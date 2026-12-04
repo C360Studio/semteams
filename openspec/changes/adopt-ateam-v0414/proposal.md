@@ -1,6 +1,6 @@
 # Adopt ATeam v0.4.14: coordinator, judge, `prepare`, and `state next`
 
-Approved-by:
+Approved-by: Coby Leuschke (2026-12-04) sha256:e5d395d5f9a7
 
 Track: design. This change edits gate files (`.github/workflows/ci.yml`, `.github/workflows/merge-check.yml`,
 `.agents/hosts/enjoy.toml`) and MODIFIES two `repository-governance` Requirements.
