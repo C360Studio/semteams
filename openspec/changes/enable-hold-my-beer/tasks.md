@@ -6,7 +6,7 @@
 
 ## 2. Policy and protocol
 
-- [ ] 2.1 Add `"hold_my_beer": true` to `.agents/review-policy.json` (no such key at `:1-52`; `internal/review/policy.go:42-45`), leaving `model_tiers` unchanged (D2). Acceptance: `scripts/ateam doctor --check` passes; in a `git archive HEAD` copy with a probe change, `scripts/ateam state spec-check` passes a `Judged-by: codex (gpt-6-sol, high) sha256:<digest>` line with the flag and fails with `judged approval without hold_my_beer` after removing it (`internal/state/openspec.go:982-995`); both outputs quoted in a PR comment.
+- [x] 2.1 Add `"hold_my_beer": true` to `.agents/review-policy.json` (no such key at `:1-52`; `internal/review/policy.go:42-45`), leaving `model_tiers` unchanged (D2). Acceptance: `scripts/ateam doctor --check` passes; in a `git archive HEAD` copy with a probe change, `scripts/ateam state spec-check` passes a `Judged-by: codex (gpt-6-sol, high) sha256:<digest>` line with the flag and fails with `judged approval without hold_my_beer` after removing it (`internal/state/openspec.go:982-995`); both outputs quoted in a PR comment.
 - [x] 2.2 In `.agents/protocol.md` § 4 add a **Hold-my-beer** bullet carrying `design.md`'s gate table (owner-only gates named: gate-file proposals, `gate-change-approved`, `class:flake`, other `status:blocked`, `CONFIRM-CLOSE`, tags and releases, `Approved-by:`), saying that the coordinator quotes the `:81-86` gate-file list in every proposal judge's Evidence and that the judge reads it as the list `judge.md:7` means by `scripts/gate-files.sh` (D1), and that the Ponytail ladder of `judge.md:9` is `.agents/skills/ponytail/SKILL.md` § 2; replace "off here; #435" at `:216` with a pointer to that bullet; add to the gate-files item (`:81-86`) that a proposal touching a listed path stays the owner's under `hold_my_beer` (#608). Drop "(off here; #435)" at `.agents/README.md:23`, naming the owner decision of 2026-12-04 on #412. Acceptance: `go test ./test/contract/... -run TestAgentSetupParity`.
 
 ## 3. Rule rows
@@ -15,5 +15,5 @@
 
 ## 4. Gates, review and archive
 
-- [ ] 4.1 Run the gates on a clean tree at the pinned binary. Acceptance: `task ateam:doctor`, `task spec:check` and `task validate` pass, quoted in the PR's `Review request`; request a cross-agent review (agent instruction files are code, `.agents/protocol.md:179-185`).
+- [x] 4.1 Run the gates on a clean tree at the pinned binary. Acceptance: `task ateam:doctor`, `task spec:check` and `task validate` pass, quoted in the PR's `Review request`; request a cross-agent review (agent instruction files are code, `.agents/protocol.md:179-185`).
 - [ ] 4.2 After the approving review record, archive this change (`openspec archive enable-hold-my-beer`) in one documents-only commit that ticks every task above. Acceptance: `task spec:check` passes with `archived tasks: ok`.
