@@ -17,7 +17,15 @@ contracts and [`.agents/review-policy.json`](review-policy.json). Each role's ca
 - Designs and inventories: `architect`; durable docs and OpenSpec task truth: `technical-writer`.
 - Read-only roles: `architect`, `go-reviewer`, `svelte-reviewer`. The other three write.
 
-SemStreams' explorer and judge contracts are not carried. Add a role only with a recorded owner decision.
+ATeam also supplies two optional roles that `ateam init` installs: the `coordinator`
+([`.agents/contracts/coordinator.md`](contracts/coordinator.md), run by the `coordinate` skill) routes issues to
+developer runs and stops at every owner gate, and the `judge` ([`.agents/contracts/judge.md`](contracts/judge.md))
+makes one ruling for a coordinator only while `.agents/review-policy.json` sets `hold_my_beer` (off here; #435). They
+are carried as ATeam ships them, with no Claude or Codex adapter and no routing row below; their contracts default to
+ATeam ADR 0003's `frontier` tier and `high` effort. Owner decision of 2026-12-04 on
+[#412](https://github.com/C360Studio/semteams/issues/412#issuecomment-7412995277) (item 4: `/coordinate` runs the
+port) and D7 of `adopt-ateam-v0414`. SemStreams' explorer contract is not carried. Add a role only with a recorded
+owner decision.
 
 ## Model routing
 

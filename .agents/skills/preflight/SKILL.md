@@ -7,7 +7,7 @@ description: >-
 
 # Verify Changes (Preflight)
 
-From [the shared protocol](../../protocol.md), read § 2 step 4 (Verify), § 3 and *Test-to-spec attribution*. One `Taskfile.yml` entrypoint serves local verification, MCP (`ateam_task`), and CI. This skill selects existing checks and records evidence; it grants no merge, tag, or cleanup authority.
+From [the shared protocol](../../protocol.md), read § 2 step 4 (Verify), § 3 and *Test-to-spec attribution*. If your protocol has no such numbered sections, read all of it. One `Taskfile.yml` entrypoint serves local verification, MCP (`ateam_task`), and CI. This skill selects existing checks and records evidence; it grants no merge, tag, or cleanup authority.
 
 ## 1. Establish the Diff and Select Gates by Scope
 
@@ -42,6 +42,7 @@ Select gates by diff scope during iteration, and run `task validate` (alias `tas
 - **SvelteKit UI (`ui/`):** `task ui:lint`, `task ui:check`, `task ui:test`, `npm --prefix ui run generate-types:check`, and `task ui:build`; prove non-trivial logic able to fail with a `cp` + SHA-256 restore check (`ateam mutate` is Go-only); add focused `task ui:test:e2e` journeys when interactive browser flows or `/work` / `/pulse` workbench behavior change.
 - **Any added or changed Go or Vitest test:** `task test:spec`.
 - **Before any implementation push:** `task validate` (`task verify`). Do not hand-run a narrower command in place of a gate CI runs.
+- **Before a handoff:** run `ateam state queue-check` (advice that never fails) and name any queue finding your work caused or can fix.
 
 ## 2. Protect Shared Test Infrastructure
 

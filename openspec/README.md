@@ -43,11 +43,12 @@ belong in issues; do not keep them as 0/N-task changes. Issue
 4. Keep tasks conservative and checkable on the branch. Do not add post-merge assertions such as "CI green",
    "merged", or "merge-ready"; the merge gate owns those facts.
 5. Implement and reconcile the change whenever reality changes its target or scope.
-6. After implementation and reviewer approval, archive in the landing pull request's **final content commit**. The
-   archive moves the change and promotes its durable requirements into the living specs for review with the code.
-7. Run a mandatory **read-only reviewer pass after archive**. The reviewer checks the archive move, promoted living
-   specs, task truth, and strict validation without editing. If it finds a defect, fold the correction into the archive
-   commit and repeat the read-only pass. No content commit may follow the accepted archive commit.
+6. Mark the pull request ready with the change unarchived and its archive task open; the reviewer reads the change
+   with the code.
+7. After the approving review record, archive in one documents-only commit that ticks every task and is the landing
+   pull request's **final content commit** (`.agents/protocol.md` § 2 step 5). The archive moves the change and
+   promotes its durable requirements into the living specs; on GitHub that commit carries the record over, and a
+   correction to it re-enters review.
 
 When a change is abandoned or deliberately parked, remove it from the active queue without running `openspec archive`.
 Git history preserves its artifacts; a GitHub issue owns any resume decision and requires a freshly reconciled change.

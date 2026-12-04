@@ -1,9 +1,11 @@
 package contract
 
 import (
+	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -16,7 +18,6 @@ import (
 // below has a sensitivity row that mutates the real workflow text and expects the violation.
 
 const (
-	ateamPin = "v0.4.0"
 	// The job guard in ci.yml: push events run, draft pull requests skip.
 	ciDraftGuard = "github.event_name != 'pull_request' || !github.event.pull_request.draft"
 	// merge-check.yml has only pull_request events, so its guard is upstream's shorter form.
@@ -99,7 +100,33 @@ func parseGateWorkflow(file string, data []byte) (gateWorkflow, []string) {
 	return wf, nil
 }
 
-func mergeCheckWorkflowViolations(data []byte) []string {
+// readAteamPin returns the ATeam release .agents/ateam.json pins (ateam_version), the one place the version is
+// written for the specs (adopt-ateam-v0414 D5); the workflows must install exactly that release.
+func readAteamPin(t *testing.T) string {
+	t.Helper()
+	repoRoot, err := findRepoRoot()
+	if err != nil {
+		t.Fatalf("findRepoRoot: %v", err)
+	}
+	data, err := os.ReadFile(filepath.Join(repoRoot, ".agents", "ateam.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var cfg struct {
+		Version string `json:"ateam_version"`
+	}
+	if err := json.Unmarshal(data, &cfg); err != nil {
+		t.Fatalf(".agents/ateam.json: %v", err)
+	}
+	if !ateamReleaseTag.MatchString(cfg.Version) {
+		t.Fatalf(".agents/ateam.json ateam_version is %q, want a release tag like v0.4.14", cfg.Version)
+	}
+	return cfg.Version
+}
+
+var ateamReleaseTag = regexp.MustCompile(`^v[0-9]+\.[0-9]+\.[0-9]+$`)
+
+func mergeCheckWorkflowViolations(data []byte, ateamPin string) []string {
 	const file = "merge-check.yml"
 	wf, v := parseGateWorkflow(file, data)
 	if v != nil {
@@ -338,7 +365,17 @@ func runWorkflowMutations(t *testing.T, text string, check func([]byte) []string
 // spec: openspec/specs/repository-governance/spec.md#Requirement: Merge check is its own required workflow
 func TestMergeCheckWorkflow(t *testing.T) {
 	text := readWorkflow(t, "merge-check.yml")
-	requireNoViolations(t, "merge-check.yml", mergeCheckWorkflowViolations([]byte(text)))
+	ateamPin := readAteamPin(t)
+	check := func(data []byte) []string { return mergeCheckWorkflowViolations(data, ateamPin) }
+	requireNoViolations(t, "merge-check.yml", check([]byte(text)))
+
+	// The pin comes from .agents/ateam.json: a workflow that still installs the pinned release fails once the
+	// file names another one, at both install steps.
+	t.Run("ateam.json pin moves without the workflow", func(t *testing.T) {
+		moved := mergeCheckWorkflowViolations([]byte(text), "v0.0.1")
+		requireViolation(t, moved, "awaiting has no step")
+		requireViolation(t, moved, "merge-check has no step")
+	})
 
 	// Both jobs check out the base commit the same way; these anchors pick one. The probe's checkout follows
 	// its steps: key directly, the merge-check job's follows the comment that ends "read through the API.".
@@ -347,7 +384,7 @@ func TestMergeCheckWorkflow(t *testing.T) {
 		probeCheckout = "    steps:\n" + checkout
 		gateCheckout  = "read through the API.\n" + checkout
 	)
-	runWorkflowMutations(t, text, mergeCheckWorkflowViolations, []workflowMutation{
+	runWorkflowMutations(t, text, check, []workflowMutation{
 		{"edited dropped", "ready_for_review, edited]", "ready_for_review]", []string{"pull_request types"}},
 		{"push trigger added", "on:\n", "on:\n  push:\n    branches: [main]\n", []string{"push"}},
 		{"concurrency cancels", "cancel-in-progress: false", "cancel-in-progress: true", []string{"cancel-in-progress"}},

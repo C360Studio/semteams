@@ -1,9 +1,9 @@
 # AGENTS.md
 
-Guidance for coding agents. Codex and Antigravity (Gemini) load this file as `AGENTS.md`; `CLAUDE.md` imports it, so
-there is one copy (kept under 24,000 bytes so 24 KB rule loaders never truncate it). Role
-contracts, model/effort routing, and shared skills live in [`.agents/README.md`](.agents/README.md); the full shared
-work protocol lives in [`.agents/protocol.md`](.agents/protocol.md); the enforcement audit matrix lives in
+Guidance for coding agents. Codex and Antigravity (Gemini) load this file; `CLAUDE.md` imports it, so there is one copy
+(under 24,000 bytes so 24 KB rule loaders never truncate it). Role contracts, model/effort routing, and shared skills
+live in [`.agents/README.md`](.agents/README.md); the full shared work protocol lives in
+[`.agents/protocol.md`](.agents/protocol.md); the enforcement audit matrix lives in
 [`.agents/rules-index.md`](.agents/rules-index.md).
 
 ## What this is for
@@ -62,26 +62,26 @@ coordinator `decide(action=<category>)` ([ADR-042](docs/adr/042-coordinator-inst
 ## Commands
 
 ```bash
-task doctor               # Report tool versions and Docker reachability against pins
-task ateam:doctor         # Check ATeam multi-agent, hook, MCP, skill, and review-policy parity
+task doctor               # Tool versions and Docker reachability vs. pins
+task ateam:doctor         # ATeam setup, hook, MCP, skill, review-policy parity
 task build                # Build bin/semteams
 task fmt                  # Format Go sources (worktree-safe)
 task fmt:check            # Check Go source formatting without writes
 task tidy:check           # Fail if go.mod or go.sum is not tidy
 task cleanup-roots:check  # Fail on unbounded context.Background/TODO test cleanup
 task lint                 # Go vet, fmt:check, tidy:check, revive, cleanup-roots, lint-test-ports
-task test                 # Run Go tests (fast)
+task test                 # Go tests (fast)
 task test:unit            # Go unit/contract tests with -race at -cpu 1
 task test:race            # Go unit/contract tests with -race
-task test:repeat          # Run unit tests 5x shuffled at -cpu 1 without -race
-task test:integration     # Integration tests (testcontainers; sequential w/ -p 1 on macOS)
+task test:repeat          # Unit tests 5x shuffled at -cpu 1, no -race
+task test:integration     # Integration tests (testcontainers; -p 1 on macOS)
 task schema:generate      # Regenerate schemas/ + specs/openapi.v3.yaml
-task spec:check           # Strict OpenSpec validation + ateam spec-check, incl. stray Hold: (alias: openspec:validate)
-task spec:queue           # In-flight OpenSpec changes and Hold: lines (alias: openspec:queue)
+task spec:check           # openspec validate --strict + ateam spec-check (alias: openspec:validate)
+task spec:queue           # In-flight changes and Hold: lines (alias: openspec:queue)
 task test:spec            # New/changed tests cite a spec (ateam test-spec)
-task publish:verify-test  # Fixture test for release publication gate
-task merge:check -- <pr>  # Run ateam review gate (ruleset, review policy/record, class:flake)
-task mutate:check -- ...  # ateam mutate: Go -overlay mutation check (-pkg -test -file -mutant -expect)
+task publish:verify-test  # Fixture test for the publish gate
+task merge:check -- <pr>  # ateam review gate (ruleset, review record, class:flake)
+task mutate:check -- ...  # Go -overlay mutation check (ateam mutate)
 task ui:lint              # ESLint
 task ui:check             # svelte-check (TypeScript)
 task ui:test              # Vitest unit/component tests
@@ -89,7 +89,7 @@ task ui:build             # Production UI build
 task ui:test:e2e          # Playwright E2E tests (auto-manages Docker stack)
 task check                # Go lint + test
 task check:all            # Go + UI lint + type-check + test + build
-task validate             # Read-only local CI parity gate (Go, UI, Governance) (alias: task verify)
+task validate             # Read-only local CI parity gate (alias: task verify)
 ```
 
 Before pushing:
@@ -102,7 +102,7 @@ Gate selection per diff and evidence rules: [`.agents/skills/preflight/SKILL.md`
 
 ## Rules and what enforces them
 
-Domain-grouped working reference. [`.agents/rules-index.md`](.agents/rules-index.md) carries the full audit matrix.
+Domain-grouped working reference; the full audit matrix is `.agents/rules-index.md`.
 Short names in "Where": `arch`, `go-dev`, `go-rev`, `svelte-dev`, `svelte-rev`, `writer` → `.agents/contracts/<role>.md`;
 `protocol` → `.agents/protocol.md`. In "Gate": `review` means review only; `verify` means enforced by `task validate`
 (`verify+review` when structural checks cover the core rule and edge cases remain review only). A new repo-wide or
@@ -163,12 +163,12 @@ agent-conduct rule updates both this file and `.agents/rules-index.md`.
 | `verify+review` | Steps end when `task validate` passes locally on a clean tree; reviewer `APPROVE` cites commit SHA + local verification run, never CI (#171) | `go-dev`, `svelte-dev`, `go-rev`, `svelte-rev`; `protocol` |
 | `CI required` | A merge needs `Required` (`Repository CI`) and `Merge check` (`merge-check.yml`) green on a head up to date with `main`; draft PRs skip both (`task merge:check -- <pr>`) | `protocol`; `repository-governance` spec; `merge-check.yml` (`ateam review gate` from the base commit) |
 | `verify+review` | No merge while a known flake (`class:flake` issue) is open in a required job unless the PR closes every open one with before/after reproduction evidence (`task merge:check -- <pr>`) | `protocol`; `scripts/merge-check.sh` (`ateam review gate`) |
-| `verify+review` | Code/UI PRs require review by the appropriate SemTeams reviewer lane (`go-reviewer`, `svelte-reviewer`, or both) and cross-agent review (`implemented-by:` and `reviewed-by:` with `(<model>, <effort>)` + commit-bound review record; `task merge:check -- <pr>`); docs-only PRs take any agent's reviewer | `protocol`; `go-rev`, `svelte-rev`; `scripts/merge-check.sh` (`ateam review gate`) |
+| `verify+review` | Code/UI PRs require review by the appropriate SemTeams reviewer lane (`go-reviewer`, `svelte-reviewer`, or both) and cross-agent review (`implemented-by:` and `reviewed-by:` with `(<model>, <effort>)` + commit-bound review record; `task merge:check -- <pr>`); docs-only PRs (no agent instruction file, #606) take any agent's reviewer | `protocol`; `go-rev`, `svelte-rev`; `scripts/merge-check.sh` (`ateam review gate`) |
 | `review` | Any defect found in repo code not fixed in the active change is filed as a GitHub issue (`status:blocked` while its code is only on a PR branch), never left in comments | `protocol`; `go-rev`, `svelte-rev` |
 | `review` | A finding needing an unchosen condition (library timing/ordering, OS state, mid-op fault, test-only call sequence) is `BLOCKING`/`HIGH` only with a named routine real-world trigger; else `MEDIUM` at most (#185) | `go-rev`, `svelte-rev`, `go-dev`, `svelte-dev`; `protocol` |
 | `verify+review` | A new repo-wide or agent-conduct rule names what enforces it and adds its row to both `AGENTS.md` and `.agents/rules-index.md` | `go-rev`, `svelte-rev`; `task ateam:doctor` |
 | `review` | Before claiming work, mutating state, or spawning role subagents on an underspecified prompt, check named issues/PRs/files first, then confirm Deliverable, Scope/non-goals, Definition of Done/verification, and Stop boundary | `protocol`; `.agents/README.md` |
-| `review` | Non-trivial work's OpenSpec `proposal.md` stays one page (≤ 60 lines; `spec:check` warns past it) and carries `Approved-by:`, empty until the owner fills `<name> (<YYYY-MM-DD>)`; the change's first task holds `Hold: OPEN-Q proposal awaits owner approval` until the owner removes it in the same edit, and an agent whose Stop boundary is proposal approval stops there and hands off | `protocol` § Clarify |
+| `review` | Non-trivial work's OpenSpec `proposal.md` stays one page (≤ 60 lines; `spec:check` warns past it) with a `## Decisions you are making by approving` section (a recommended option per question) and `Approved-by:`, empty until the owner fills `<name> (<YYYY-MM-DD>)`; the change's first task holds `Hold: OPEN-Q proposal awaits owner approval` until the owner removes it in the same edit, and an agent whose Stop boundary is proposal approval stops there and hands off | `protocol` § Clarify |
 | `review` | A non-trivial change declares the `quick` or `design` track at Clarify; `design` is required when it adds a spec Requirement, touches more than one capability under `openspec/specs/`, adds exported surface reachable from an adopting repository, or touches a boot path, durability/ack behavior, or a gate file, and then carries a `design.md` (≤ 120 lines) drafted by the read-only `design` skill and approved with the proposal under the one `OPEN-Q` hold | `protocol` § Clarify; `arch`; `design` skill |
 | `review` | Role-agent briefs carry the owner's intent and the artifact itself, not a paraphrase; resume for continuity, start fresh for mechanics; designs cap at 3 review rounds before escalating to the owner | `.agents/README.md`; `arch` |
 | `verify+review` | `architect`, `go-developer`, `go-reviewer`, `svelte-developer`, and `svelte-reviewer` run on the frontier model tier (`opus` / `gpt-6-astra` or `gpt-6-sol` / Gemini `inherit` or `pro`); `technical-writer` runs on `sonnet` / `gpt-6-sol` / Gemini `inherit` (or `flash` when requested); effort defaults match `.agents/README.md` | `.agents/README.md`; `.agents/review-policy.json`; `TestAgentSetupParity` |
@@ -181,8 +181,7 @@ agent-conduct rule updates both this file and `.agents/rules-index.md`.
 ## Shared work protocol (Claude, Codex, and Gemini)
 
 State that all agents must see lives in the repository's tools, never in private memory or a separate status file.
-The canonical protocol is [`.agents/protocol.md`](.agents/protocol.md); role contracts and model/effort routing live in
-[`.agents/README.md`](.agents/README.md). Four gates never become a pointer:
+The canonical protocol is [`.agents/protocol.md`](.agents/protocol.md). Four gates never become a pointer:
 
 - **Clarify:** before claiming work, mutating state, or spawning role subagents, read any named issue, PR, or file so
   you never ask what the repository already answers, then verify four boundaries are clear: **Deliverable** (answer,
@@ -193,16 +192,17 @@ The canonical protocol is [`.agents/protocol.md`](.agents/protocol.md); role con
   default stops at proposal approval (`Hold: OPEN-Q`).
 - **Claim:** a draft PR opened before the work, in its own worktree on an agent-prefixed branch (`claude/<topic>`,
   `codex/<topic>`, `gemini/<topic>`; CLI uses `../semteams-wt/<branch>`, Enjoy desktop uses `move_to_worktree` under
-  `.worktrees/<branch>`) with `Closes #n` (or `Addresses #n` for an epic). No draft PR, no claim. Primary checkout is
-  discovery-only. Verify worktree path and branch before every edit, commit, push, or PR mutation.
-- **Merge:** appropriate SemTeams reviewer lane (`go-reviewer`, `svelte-reviewer`, or both) + cross-agent review on
-  code/UI PRs (`Review request` and `reviewed-by:` + `Reviewed at <sha>` + `Verdict:` comments; `implemented-by:` and
-  `reviewed-by:` with `(<model>, <effort>)` in the PR body) → archive/spec sync (`openspec archive <id>`) as the final
-  content commit → `task validate`, `task merge:check -- <pr>`, `Required`, and `Merge check` green on a head up to date
-  with `main` with no open unfixed `class:flake` → squash merge.
+  `.worktrees/<branch>`) with `Closes #n` (or `Addresses #n` for an epic). No draft PR, no claim (a coordinator's own
+  worktree excepted). Primary checkout is discovery-only. Verify worktree path and branch before every edit, commit,
+  push, or PR mutation.
+- **Merge:** undraft with the change unarchived → appropriate SemTeams reviewer lane (`go-reviewer`, `svelte-reviewer`,
+  or both) + cross-agent review on code/UI PRs (`Review request` and `reviewed-by:` + `Reviewed at <sha>` + `Verdict:`
+  comments; `implemented-by:` and `reviewed-by:` with `(<model>, <effort>)` in the PR body) → after `Verdict: APPROVE`,
+  archive/spec sync (`openspec archive <id>`) in one documents-only commit → `task validate`, `task merge:check -- <pr>`,
+  `Required`, and `Merge check` green on a head up to date with `main` with no open unfixed `class:flake` → squash merge.
 - **Close:** no issue closes without the owner's explicit `CONFIRM-CLOSE` or the squash merge of an approved PR that
   declared `Closes #n`. After the squash merge, the claiming agent removes its worktree and deletes the remote branch
-  (never one it does not own, or one that is dirty or unpushed).
+  (never one it does not own, dirty, or unpushed).
 
 ## Roles and Related Repos
 
@@ -210,7 +210,7 @@ Role agents are the default path for nontrivial work ([`.agents/contracts/`](.ag
 (read-only inventories + contract/OpenSpec/ADR drafts), `go-developer` (backend/runtime/packs/contract tests),
 `go-reviewer` (independent read-only backend/pack audit), `svelte-developer` (`ui/` Svelte 5 / SvelteKit 2 + tests),
 `svelte-reviewer` (independent read-only UI/accessibility/contract audit), and `technical-writer` (durable docs +
-conservative OpenSpec task truth).
+conservative OpenSpec task truth). ATeam supplies the optional `coordinator` and `judge` contracts (no adapters).
 
 Related repos (read-only from here): [semstreams](https://github.com/c360studio/semstreams) (`8b99efe9`),
 [semengine](https://github.com/c360studio/semengine), [semdev](https://github.com/c360studio/semdev),
