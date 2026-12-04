@@ -1,6 +1,6 @@
 # Enable ATeam hold-my-beer mode: a judge takes routine gates, the owner keeps the rest
 
-Approved-by:
+Approved-by: Coby Leuschke (2026-12-04) sha256:ea4b43d62177
 
 Track: design. This change edits a gate file (`.agents/review-policy.json`) and agent instruction files, and moves
 owner decisions to an agent. It changes no Requirement (`skip_specs: true`).
