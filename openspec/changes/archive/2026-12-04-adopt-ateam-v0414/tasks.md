@@ -20,4 +20,4 @@
 ## 4. Gates and archive
 
 - [x] 4.1 Run the gates on a clean tree at the pinned binary. Acceptance: `task ateam:doctor`, `task spec:check` and `task validate` pass; `scripts/ateam state sync && scripts/ateam state queue-check && scripts/ateam state next` exit 0, with their output quoted in a PR comment.
-- [ ] 4.2 After the approving review record, archive this change (`openspec archive adopt-ateam-v0414`) in one documents-only commit that ticks every task above. Acceptance: `task spec:check` passes with `archived tasks: ok`.
+- [x] 4.2 After the approving review record, archive this change (`openspec archive adopt-ateam-v0414`) in one documents-only commit that ticks every task above. Acceptance: `task spec:check` passes with `archived tasks: ok`.
