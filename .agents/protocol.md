@@ -83,7 +83,8 @@ rewired parked pack, or an unproved composition-root invariant.
      whether a pull request may merge or how its reviewer is launched: `.agents/review-policy.json`, `.agents/hosts/`,
      `scripts/merge-check.sh`, and `.github/workflows/`. A developer whose change touches one quotes those paths in its
      proposal handoff and, last, asks the owner for `gate-change-approved: <live head sha>` as the developer contract
-     says.
+     says. Under `hold_my_beer` a proposal that touches a listed path stays the owner's: no judge approves it (#608, §
+     4 *Hold-my-beer*).
 2. **Claim (Take work & Worktree hygiene):**
    - **Take work:** an unclaimed issue → a dedicated worktree on an agent-prefixed branch (`claude/<topic>`,
      `codex/<topic>`, `gemini/<topic>`; the prefix names who claimed it) → push → draft PR with `Closes #n` (or
@@ -213,9 +214,34 @@ change's spec moves to `openspec/specs/` in the archive commit (owner ruling on 
     labelled `status:needs-decision`.
   - A third `Verdict: REQUEST CHANGES` on one pull request stops `ateam review request`. Another round needs the line
     `review-rounds-continue: <n>` (`<n>` the number of such records) in a PR comment, which is the owner's line: no
-    developer, reviewer or coordinator writes it (a judge may only under `hold_my_beer`, off here; #435).
+    developer, reviewer or coordinator writes it (a judge may, § 4 *Hold-my-beer*).
 - **Known flakes:** a known flake is an open issue labelled `class:flake`: a test or check that passes and fails on the
   same tree. A network fetch that did not answer is not one; record it on the pull request and re-run. A red you cannot
   explain by your diff is filed before the next push. An open `class:flake` the PR does not close fails `Merge check`,
   not `Required`. A fresh green over an open `class:flake` in a required job is rerun-to-green, not a fix: fix the flake
   in a PR that closes the `class:flake` issue and shows the reproduction (command and failure rate before and after). A flake that comes back reopens its issue.
+- **Hold-my-beer:** `.agents/review-policy.json` sets `"hold_my_beer": true` (owner decision of 2026-12-04 on
+  [#412](https://github.com/C360Studio/semteams/issues/412#issuecomment-7412995277), item 4; #435). Under `/coordinate`
+  only, the coordinator starts a judge ([`contracts/judge.md`](contracts/judge.md)) instead of asking the owner, once
+  `ateam review compare` passes for the judge over every run it rules on and, with `cross_provider`, its agent differs
+  from the author's; nothing starts a judge outside `/coordinate`. SemTeams has no `scripts/gate-files.sh`, so the
+  coordinator quotes the gate-file list in § 2 *Gate files* in every proposal judge's Evidence, and the judge reads that
+  list as the one `judge.md` means by `scripts/gate-files.sh`: a proposal whose `tasks.md` names a listed path gets
+  "cannot decide". The Ponytail decision ladder `judge.md` names "in `AGENTS.md`" is
+  [`skills/ponytail/SKILL.md`](skills/ponytail/SKILL.md) § 2.
+
+  | Gate | Under `hold_my_beer` |
+  | --- | --- |
+  | Proposal + design approval (`Hold: OPEN-Q`, empty `Approved-by:`) | judge writes `Judged-by: <agent> (<model>, <effort>) sha256:<12 hex>` below `Approved-by:` and removes the hold, uncommitted; the developer commits both |
+  | Design question marked for the owner; a developer's question | judge rules; after a design question, a fresh judge approves the proposal |
+  | Third `Verdict: REQUEST CHANGES` | judge rules each finding blocking or not and ends with `review-rounds-continue: <n>`; never a record or an approval |
+  | Milestone scope or order, an unplaced issue | judge edits `Order:` or the issue's milestone; `After:` only where evidence settles it |
+  | `status:needs-decision` (including a reviewer/implementer disagreement) | judge posts `Ruling:` and removes the label |
+  | `status:blocked` with every `Depends on:` closed or merged | judge quotes each state and removes the label |
+  | Proposal of a gate-file change | **owner**; the judge answers "cannot decide" |
+  | `gate-change-approved: <sha>` | **owner**'s own yes in the developer's session |
+  | `class:flake` label or waiver | **owner** |
+  | Any other `status:blocked` | **owner** |
+  | `CONFIRM-CLOSE` | **owner** |
+  | Tags and releases | **owner** |
+  | `Approved-by:` | **owner** only, never a judge; an owner's line wins over a `Judged-by:` |
