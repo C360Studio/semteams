@@ -16,4 +16,4 @@
 ## 4. Gates, review and archive
 
 - [x] 4.1 Run the gates on a clean tree at the pinned binary. Acceptance: `task ateam:doctor`, `task spec:check` and `task validate` pass, quoted in the PR's `Review request`; request a cross-agent review (agent instruction files are code, `.agents/protocol.md:179-185`).
-- [ ] 4.2 After the approving review record, archive this change (`openspec archive enable-hold-my-beer`) in one documents-only commit that ticks every task above. Acceptance: `task spec:check` passes with `archived tasks: ok`.
+- [x] 4.2 After the approving review record, archive this change (`openspec archive enable-hold-my-beer`) in one documents-only commit that ticks every task above. Acceptance: `task spec:check` passes with `archived tasks: ok`.
