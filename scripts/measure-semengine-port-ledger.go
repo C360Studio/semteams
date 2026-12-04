@@ -33,7 +33,7 @@ const semstreamsModule = "github.com/c360studio/semstreams"
 
 const (
 	groupSemEngineMain   = "1. SemEngine main"
-	groupSemEngine04A06  = "2. SemEngine setup-04a-06"
+	groupSemEngine04A06  = "2. SemEngine processor/rule (alpha.9)"
 	groupSemTeamsAbsorb  = "3. SemTeams Milestone 2 absorb"
 	groupMilestone1Prune = "4. Milestone 1 drop/decouple"
 )
@@ -111,7 +111,7 @@ var ledgerCatalog = []catalogEntry{
 		SemEngineDisposition: "adapt",
 		PostPortHome:         "semengine/model",
 		UpstreamRefs:         "semengine#155",
-		ConsumerAction:       "M2 (#404, #407): rewire test/runtime imports; track semengine#155 reader/endpoint refactor before pin",
+		ConsumerAction:       "M2 (#404, #407): rewire test/runtime imports; semengine#155 (reader/endpoint refactor) is open upstream and is not a pin gate; re-check model call sites when it lands",
 	},
 	{
 		Subpath:              "natsclient",
@@ -143,7 +143,7 @@ var ledgerCatalog = []catalogEntry{
 		SemEngineDisposition: "adapt",
 		PostPortHome:         "semengine/pkg/lifecycle",
 		UpstreamRefs:         "ADR-110, ADR-111, semengine#24",
-		ConsumerAction:       "M2 (#404, #405, #407): rewire imports; bind lifecycle.Manager onto rule processor at host construction; align with semengine#24",
+		ConsumerAction:       "M2 (#404, #405, #407): rewire imports; give lifecycle.Manager to rule.Extensions before rule.RegisterWith (processor/rule/register.go:29,45); semengine#24 stays open and is waived (no local journal)",
 	},
 	{
 		Subpath:              "pkg/projection",
@@ -210,25 +210,25 @@ var ledgerCatalog = []catalogEntry{
 		ConsumerAction:       "M1 (#401, done): RegisterPredicate(meta) in cmd/semteams/vocab/vocab.go replaced with vocabulary.Register; M2 (#407): rewire imports to semengine/vocabulary",
 	},
 
-	// Group 2: SemEngine lands in setup-04a-06 (2 paths)
+	// Group 2: SemEngine processor/rule, present since v0.1.0-alpha.9 (2 paths)
 	{
 		Subpath:              "processor/rule",
 		Group:                groupSemEngine04A06,
-		SemEngineDisposition: "unported (setup-04a-06)",
+		SemEngineDisposition: "adapt (alpha.9)",
 		PostPortHome:         "semengine/processor/rule + semteams agent actions",
-		UpstreamRefs:         "ADR-108, ADR-109, ADR-113, semengine#9, semengine#25, semengine#26, semengine#27, semengine#28",
-		ConsumerAction:       "M2 (#405, #407, #287): parked until setup-04a-06 lands after graph-clustering; register publish_agent action family via E1-E3 seam",
+		UpstreamRefs:         "ADR-108, ADR-109, ADR-113, semengine#25-#29 (closed), semengine#704, semengine#858, semengine#859, semengine#862",
+		ConsumerAction:       "M2 (#405, #407, #287): register publish_agent as a rule.ActionHandler through rule.RegisterWith; set max_iterations on every action that must fire more than 3 times; replace entity_watch_buckets with entity.pattern; start the rule config manager before StartAll",
 	},
 	{
 		Subpath:              "processor/rule/expression",
 		Group:                groupSemEngine04A06,
-		SemEngineDisposition: "unported (setup-04a-06)",
+		SemEngineDisposition: "adapt (alpha.9)",
 		PostPortHome:         "semengine/processor/rule/expression",
-		UpstreamRefs:         "semengine#9, semengine#25",
-		ConsumerAction:       "M2 (#405, #407): rewire 3 rule-pack contract test files once setup-04a-06 lands",
+		UpstreamRefs:         "semengine#9, semengine#26",
+		ConsumerAction:       "M2 (#405, #407): rewire 3 rule-pack contract test files to semengine/processor/rule/expression",
 	},
 
-	// Group 3: SemTeams absorbs on Milestone 2 branch under ADR-061 (11 direct paths)
+	// Group 3: SemTeams absorbs in Milestone 2 under ADR-061 (11 direct paths)
 	{
 		Subpath:              "agentic",
 		Group:                groupSemTeamsAbsorb,
@@ -248,10 +248,10 @@ var ledgerCatalog = []catalogEntry{
 	{
 		Subpath:              "gateway/graph-gateway",
 		Group:                groupSemTeamsAbsorb,
-		SemEngineDisposition: "defer-exclude",
-		PostPortHome:         "internal/gateway/graphgateway",
-		UpstreamRefs:         "semengine#8 (03B D4), graph-query/MIGRATION.md",
-		ConsumerAction:       "M1 (#402, done): trimmed /graphql blueprint; M2 (#406): serve trajectory/entitiesByPrefix/pathSearch/entity (kvRevision), drop globalSearch/mcp/inference/graph_index_queries",
+		SemEngineDisposition: "adapt (re-admitted; trajectory refused)",
+		PostPortHome:         "semengine/gateway/graph-gateway + internal/gateway/graphgateway (trajectory handler only)",
+		UpstreamRefs:         "semengine#567 (closed 2026-11-11), gateway/graph-gateway/MIGRATION.md",
+		ConsumerAction:       "M2 (#406): consume semengine/gateway/graph-gateway for entity/entitiesByPrefix/pathSearch (new pathSearch arguments, query_timeout_ms only); answer trajectory in a SemTeams component with RegisterHTTPHandlers; drop globalSearch/mcp/inference/graph_index_queries",
 	},
 	{
 		Subpath:              "persona",
@@ -275,7 +275,7 @@ var ledgerCatalog = []catalogEntry{
 		SemEngineDisposition: "unported (agentic cut)",
 		PostPortHome:         "internal/agentic/loop",
 		UpstreamRefs:         "ADR-108, ADR-111, ADR-112, ADR-113, semengine#24, semengine#77",
-		ConsumerAction:       "M1 (#402, done): manifest + seam blueprint; M2 (#404, #287): absorb loop + internal/agentic/{looptoken,agentterminal,graphmutation}; replace graph/llm with modelwire; align #24",
+		ConsumerAction:       "M1 (#402, done): manifest + seam blueprint; M2 (#404, #287): absorb loop + internal/agentic/{looptoken,agentterminal,graphmutation}; replace graph/llm with modelwire; keep frozen recovery semantics (#24 open and waived)",
 	},
 	{
 		Subpath:              "processor/agentic-model",
@@ -394,7 +394,7 @@ var ledgerCatalog = []catalogEntry{
 	{
 		Subpath:              "output/websocket",
 		Group:                groupMilestone1Prune,
-		SemEngineDisposition: "unported (setup-04a-05)",
+		SemEngineDisposition: "adapt (on SemEngine main)",
 		PostPortHome:         "dropped in M1 (#399)",
 		UpstreamRefs:         "semengine#34",
 		ConsumerAction:       "M1 (#399): drop uncomposed factory from internal/runtimecatalog and regenerate schemas",
@@ -434,15 +434,15 @@ var ledgerCatalog = []catalogEntry{
 	{
 		Subpath:              "processor/graph-clustering",
 		Group:                groupMilestone1Prune,
-		SemEngineDisposition: "unported (next before 04a-06)",
+		SemEngineDisposition: "adapt (on SemEngine main)",
 		PostPortHome:         "dropped in M1 (#399)",
-		UpstreamRefs:         "semengine#9 (2026-11-08 ruling)",
+		UpstreamRefs:         "semengine#9",
 		ConsumerAction:       "M1 (#399): drop uncomposed factory from internal/runtimecatalog (re-add from SemEngine only if NLQ text search is composed)",
 	},
 	{
 		Subpath:              "processor/graph-embedding",
 		Group:                groupMilestone1Prune,
-		SemEngineDisposition: "unported (setup-04a-05)",
+		SemEngineDisposition: "adapt (on SemEngine main)",
 		PostPortHome:         "dropped in M1 (#399)",
 		UpstreamRefs:         "semengine#9",
 		ConsumerAction:       "M1 (#399): drop uncomposed factory from internal/runtimecatalog and regenerate schemas",
