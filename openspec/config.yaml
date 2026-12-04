@@ -47,9 +47,14 @@ context: |
 
 rules:
   proposal:
+    - "Open with a '## Decisions you are making by approving' section: first the line 'Approving accepts the recommended option of each decision unless you name another.', then one bullet per decision saying in plain words what triggers it and what changes for the user, with no identifiers or constants."
+    - "Stay under 60 lines; task spec:check warns past the limit, and fails a change with a design.md whose proposal has no decision bullet."
     - Include a "## Non-goals" section that protects the product/framework boundary.
     - Name the GitHub issue and the claimed pull request that own the work.
     - Distinguish live product behavior from implemented-but-parked surfaces.
+  design:
+    - "Each Decision names at least two options with cost, blast radius, and what each forecloses, marks the recommended one, plus the adopter seam: what a developer who never opened this file must know, and what happens if they do nothing."
+    - "Mark each Open Question that needs an owner ruling as such and name the recommended answer; a question that would change specs, approach, or tasks is resolved before tasks."
   spec:
     - Describe accepted behavior verified against code and current wiring, not aspirations.
     - Use Requirement plus GIVEN/WHEN/THEN scenarios and name approval or fail-closed boundaries.
