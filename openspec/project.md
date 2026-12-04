@@ -63,8 +63,8 @@ controls. This direction does not claim that extraction, pack activation or the 
   durable requirements; distinguish implemented-but-parked capability from current live routing.
 - `openspec/changes/<id>/` is the target-state delta and task truth for one claimed pull request, not a backlog or
   program plan.
-- Archive a completed change in the landing pull request's final content commit so the change move and living-spec sync
-  are reviewed with the implementation.
+- Archive a completed change after its approving review record, in one documents-only commit that is the landing pull
+  request's final content commit (`.agents/protocol.md` § 2 step 5).
 - Remove abandoned or parked changes from the active queue without archive or spec promotion. Preserve the resume gate
   in a GitHub issue. Issue #258 owns the `repo-readiness-init` retirement in this baseline; #260 owns any future
   reintroduction and freshly reconciled change.

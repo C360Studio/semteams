@@ -26,9 +26,9 @@ conservative OpenSpec task truth. Role contracts, `.agents/review-policy.json`, 
 | What is wanted, what kind, is it decided | GitHub issue + labels (`type:` / `area:` / `class:` / `status:` / `horizon:`) | `status:needs-decision` is the owner's docket; a ruling is posted as an issue comment and the label removed. `status:blocked` names its blocker in a comment. |
 | What gates the next tag | GitHub milestone named for the intended version | Membership is the gate: in or out; an unruled item is out. `horizon:pre-v1` means before v1.0.0, not before the next tag. |
 | An epic | A tracking issue labeled `type:epic` whose body carries a task list of `#n` children | GitHub renders the progress; there is no separate epic document. |
-| Who has claimed what | A **draft PR** opened at the start of the work, with `Closes #n` (or `Addresses #n` for an epic) in its body; the branch prefix names the agent (`claude/...`, `codex/...`, `gemini/...`) | No draft PR, no claim. Design work claims the same way: its OpenSpec proposal is the first content commit. Put the current stop-point in the PR description. |
+| Who has claimed what | A **draft PR** opened at the start of the work, with `Closes #n` (or `Addresses #n` for an epic) in its body; the branch prefix names the agent (`claude/...`, `codex/...`, `gemini/...`) | No draft PR, no claim; the one PR-less worktree is a coordinator's own, which claims nothing (§ 2 step 2). Design work claims the same way: its OpenSpec proposal is the first content commit. Put the current stop-point in the PR description. |
 | Session checkpoint and handoff | PR/issue comment + `.ateam/state.json` via `ateam state handoff` (`ateam_state` MCP `handoff`) and `ateam state pickup` | Checkpoints emit the canonical 5-field pickup prompt (`Goal`, `Addresses`, `Constraints`, `Done when`, `Checks to run`) and clear the writer lease without creating tracked prose baton files. |
-| Target state, task truth, holds | The OpenSpec change inside that PR; `task openspec:queue` / `task spec:queue` (`ateam state spec-queue`) reads its holds | Archive (`openspec archive <id>`, moving the change into `openspec/changes/archive/` plus spec sync) as the landing PR's final content commit, reviewed with the implementation. Every task can be ticked in or before the archive commit. No task may assert a post-merge fact ("CI green", "merge-ready") or wait on a step after archive. A hold is written inside the unticked task it stops as `Hold: <reason>`. |
+| Target state, task truth, holds | The OpenSpec change inside that PR; `task openspec:queue` / `task spec:queue` (`ateam state spec-queue`) reads its holds | Archive (`openspec archive <id>`, moving the change into `openspec/changes/archive/` plus spec sync) after the approving review record, in one documents-only commit that ticks every task, before auto-merge is armed (§ 2 step 5). Every task can be ticked in or before the archive commit. No task may assert a post-merge fact ("CI green", "merge-ready") or wait on a step after archive. A hold is written inside the unticked task it stops as `Hold: <reason>`. |
 | Upstream dependencies | An issue on the owning repository (`semstreams`, `semengine`, `ateam`, `semmem`, `semsource`), linked from the SemTeams issue or task it blocks, with that task carrying the `Hold:` | Sister repositories are read-only from here; never fork unreviewed upstream mechanics locally. |
 | Why | An ADR (`docs/adr/`), or the owner's ruling comment on the issue | ADRs record durable architectural decisions, not work status or implementation checklists. |
 
@@ -65,6 +65,11 @@ rewired parked pack, or an unproved composition-root invariant.
      until the owner fills `Approved-by: <name> (<YYYY-MM-DD>) sha256:<12 hex>` (the digest `task spec:queue` prints;
      `ateam state spec-check` fails if `proposal.md` or `design.md` changes after approval) and removes the hold in the
      same edit; the line may link the issue comment where the owner ruled. The agent stops at the hold and hands off.
+     The proposal carries a `## Decisions you are making by approving` section (`task spec:check` requires it once
+     the change has a `design.md`) that opens with `Approving accepts the recommended option of each decision unless
+     you name another.`; its bullets say in plain words what each decision triggers and changes for the user. Each open
+     question in `proposal.md` or `design.md` names a recommended option, so one approval at one digest carries every
+     ruling; when the owner names another option, the developer writes it in and the owner approves the new digest.
      Non-trivial work that changes no Requirement carries a proposal-only change (`proposal.md` and `tasks.md`, no
      `specs/`) whose `.openspec.yaml` sets `skip_specs: true`, as ATeam's own proposal-only changes do;
      `openspec validate --strict` rejects a change with no delta otherwise.
@@ -72,17 +77,22 @@ rewired parked pack, or an unproved composition-root invariant.
      than one capability under `openspec/specs/`, adds exported surface reachable from an adopting repository, or
      touches a boot path, durability/ack behavior, or a gate file, otherwise `quick` with no `design.md`. On `design`,
      the [design](skills/design/SKILL.md) skill drafts `design.md` in OpenSpec's `spec-driven` sections (≤ 120 lines;
-     `task spec:check` warns past it), and the one approval hold covers `proposal.md` and `design.md`. SemTeams runs no
-     `Gate files` check (#372); a gate file here is one that decides whether a pull request may merge or how its
-     reviewer is launched: `.agents/review-policy.json`, `.agents/hosts/`, `scripts/merge-check.sh`, and
-     `.github/workflows/`.
+     `task spec:check` warns past it), and the one approval hold covers `proposal.md` and `design.md`.
+   - **Gate files:** SemTeams runs no `Gate files` check (#372) and has no `scripts/gate-files.sh`, so this list,
+     checked by review, overrides the base contracts' "no script, no gate files" reading. A gate file here decides
+     whether a pull request may merge or how its reviewer is launched: `.agents/review-policy.json`, `.agents/hosts/`,
+     `scripts/merge-check.sh`, and `.github/workflows/`. A developer whose change touches one quotes those paths in its
+     proposal handoff and, last, asks the owner for `gate-change-approved: <live head sha>` as the developer contract
+     says.
 2. **Claim (Take work & Worktree hygiene):**
    - **Take work:** an unclaimed issue → a dedicated worktree on an agent-prefixed branch (`claude/<topic>`,
      `codex/<topic>`, `gemini/<topic>`; the prefix names who claimed it) → push → draft PR with `Closes #n` (or
      `Addresses #n` for an epic) → then implementation. One claimed PR owns one worktree. When multiple agents share a
      host, the primary checkout is discovery-only and no agent commits from it. Verify the worktree path and branch
      before every edit, commit, push, or PR mutation; a mismatch stops the operation. When pausing or transferring
-     across sessions, run `ateam state handoff` (see [handoff](skills/handoff/SKILL.md)).
+     across sessions, run `ateam state handoff` (see [handoff](skills/handoff/SKILL.md)). The one exception to "no
+     draft PR, no claim" is a coordinator's own worktree (`.worktrees/<agent>-coordinator` on `<agent>/coordinator`,
+     [coordinator contract](contracts/coordinator.md)): it has no PR because it routes work and claims none.
    - **Worktree hygiene:** for standalone CLI sessions, the claim's worktree lives at a durable sibling path
      (`git worktree add ../semteams-wt/<branch> -b <branch> origin/main`), never under `/private/tmp`. For Enjoy desktop
      sessions, `move_to_worktree` creates and reuses the branch's worktree under `.worktrees/<branch>` inside the
@@ -110,12 +120,14 @@ rewired parked pack, or an unproved composition-root invariant.
    `GOFLAGS=-tags=integration` for an integration-tagged test), or `cp` + `shasum -a 256` before and after for Vitest
    and anything `-overlay` cannot reach. Report `detection`, `survivor`, `invalid`, or `inconclusive`.
 5. **Close (Handoff or Land):**
-   - **Land:** implementation review (`go-reviewer` for Go/packs, `svelte-reviewer` for `ui/`, or both for cross-stack,
-     and another agent's reviewer on code/UI pull requests: "Cross-agent review" in § 4 below) → fixes and re-review →
-     archive (`openspec archive <id>`, moving the change into `openspec/changes/archive/` + spec sync) as the final
-     content commit → narrow reviewer check of the archive/spec sync (any agent's reviewer) → undraft → `task validate`,
-     `task merge:check -- <pr>`, `Required`, and `Merge check` green on a head up to date with `main` and with **no
-     known flake open** → squash merge. A draft PR skips every `Repository CI` job and `Merge check` (no skipped
+   - **Land:** undraft once your last push has reached the PR, with the change still under `openspec/changes/<id>/`
+     and its last task (the archive) open → implementation review (`go-reviewer` for Go/packs, `svelte-reviewer` for
+     `ui/`, or both for cross-stack, and another agent's reviewer on code/UI pull requests: "Cross-agent review" in § 4
+     below) → fixes and re-review, a `REQUEST CHANGES` round appending its tasks to the change → after `Verdict:
+     APPROVE`, archive (`openspec archive <id>`, moving the change into `openspec/changes/archive/` + spec sync) in one
+     documents-only commit that ticks every task and needs no new record → `task validate`, `task merge:check -- <pr>`,
+     `Required`, and `Merge check` green on a head up to date with `main` and with **no known flake open** → arm the
+     squash auto-merge (a run a coordinator started arms only on its message). A draft PR skips every `Repository CI` job and `Merge check` (no skipped
      check-run carries the name `Required` or `Merge check`), so undrafting starts the first run that checks it. On a
      non-draft code/UI PR, `Merge check` (its own workflow, `merge-check.yml`) is skipped (under a name that is never
      `Merge check`) while the PR has no `reviewed-by:` line in its description and no passing `Merge check` already
@@ -165,10 +177,12 @@ change's spec moves to `openspec/specs/` in the archive commit (owner ruling on 
   that did the work (`claude`, `codex`, `gemini`), not the service or IDE it ran in: a Claude model running in
   Antigravity is `claude`, and a review by a different model family counts as cross-agent even when both ran in the same
   tool (owner ruling of 2026-10-15). A **documents-only** pull request changes only `.md` files or `.yml`/`.yaml`/`.json`
-  files under `openspec/`, and none under `.claude/agents/` or `.agents/contracts/`; it keeps any agent's reviewer. Any
-  other changed file (`.go`, `.svelte`, `.ts`, `go.mod`, `package.json`, a rule/persona JSON or prompt file, a script
-  including `openspec/*.sh`, `Taskfile.yml`, a CI workflow, `.claude/agents/*`, `.codex/agents/*`, `.agents/contracts/*`,
-  `.agents/review-policy.json`, `.agents/hosts/*`) makes it a code/UI pull request.
+  files under `openspec/`, and no agent instruction file; it keeps any agent's reviewer. Agent instruction files are
+  code for review (ATeam v0.4.14, `C360Studio/ateam#606`): `AGENTS.md` and `CLAUDE.md` at any depth,
+  `.agents/protocol.md`, `.agents/rules-index.md`, and anything under `.claude/agents/`, `.agents/contracts/`,
+  `.agents/skills/` or `.claude/skills/`. Any such file or any other changed file (`.go`, `.svelte`, `.ts`, `go.mod`,
+  `package.json`, a rule/persona JSON or prompt file, a script including `openspec/*.sh`, `Taskfile.yml`, a CI workflow,
+  `.codex/agents/*`, `.agents/review-policy.json`, `.agents/hosts/*`) makes it a code/UI pull request.
   - The implementer asks with a PR comment headed `Review request`: the review lane (`go-reviewer`, `svelte-reviewer`,
     or both), the commit SHA to read, the diff range, the implementer's local verification result (`task validate`) on
     that commit (clean tree), and the issue or ruling the change answers. It does not say what the reviewer should
@@ -197,6 +211,9 @@ change's spec moves to `openspec/specs/` in the archive commit (owner ruling on 
     file the pull request changes carry the record over (`ateam review gate`).
   - The reviewer does not write on the branch. If the agents disagree on a finding, it goes to the owner on the issue,
     labelled `status:needs-decision`.
+  - A third `Verdict: REQUEST CHANGES` on one pull request stops `ateam review request`. Another round needs the line
+    `review-rounds-continue: <n>` (`<n>` the number of such records) in a PR comment, which is the owner's line: no
+    developer, reviewer or coordinator writes it (a judge may only under `hold_my_beer`, off here; #435).
 - **Known flakes:** a known flake is an open issue labelled `class:flake`: a test or check that passes and fails on the
   same tree. A network fetch that did not answer is not one; record it on the pull request and re-run. A red you cannot
   explain by your diff is filed before the next push. An open `class:flake` the PR does not close fails `Merge check`,
