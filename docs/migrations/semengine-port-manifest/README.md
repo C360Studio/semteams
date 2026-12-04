@@ -183,6 +183,8 @@ All 21 absorbed units land under `internal/` so `github.com/c360studio/semteams`
 
 ### D4 — `/graphql` and `TrajectoryPage` gateway (`#406`; `semengine#567` closed and landed)
 
+> **Status: proposed, not normative.** This section is the recommended direction measured at `v0.1.0-alpha.11`. Until `#406` carries an approved OpenSpec change to it, `openspec/specs/runtime-composition/spec.md` (Scenario "Trimmed GraphQL and trajectory gateway contract", `:199-204`) governs: one SemTeams `graph-gateway` at `internal/gateway/graphgateway` serving `graph_queries` and `agentic_queries` on `POST /graphql`. Where this section and that scenario disagree (consuming SemEngine's gateway, a separate trajectory route, dropping `agentic_queries`), the spec wins and `#406` must change the spec first, through the design track and owner approval, before implementing this split. The same applies to the trajectory component listed for `#404` in the ledger's slicing section.
+
 `semengine#567` was closed on 2026-11-11 and `gateway/graph-gateway` is in the `v0.1.0-alpha.11` tree. Path A (consume it) therefore applies; the local `internal/gateway/graphgateway` blueprint shrinks to the one operation SemEngine refuses. Everything below is checked at tag `v0.1.0-alpha.11`.
 
 - **What SemEngine serves:** `entity`, `entitiesByPrefix`, `entitiesByPredicate` and `pathSearch` over `POST /graph-gateway/graphql` (`gateway/graph-gateway/schema.graphql:6-12`). Requests are parsed and checked against that schema; an undeclared field or argument is HTTP 400 (`gateway/graph-gateway/MIGRATION.md:9-14`). One root field per request.
