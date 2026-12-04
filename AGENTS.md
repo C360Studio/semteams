@@ -70,16 +70,16 @@ task fmt:check            # Check Go source formatting without writes
 task tidy:check           # Fail if go.mod or go.sum is not tidy
 task cleanup-roots:check  # Fail on unbounded context.Background/TODO test cleanup
 task lint                 # Go vet, fmt:check, tidy:check, revive, cleanup-roots, lint-test-ports
-task test                 # Run Go tests (fast)
+task test                 # Go tests (fast)
 task test:unit            # Go unit/contract tests with -race at -cpu 1
 task test:race            # Go unit/contract tests with -race
 task test:repeat          # Unit tests 5x shuffled at -cpu 1, no -race
 task test:integration     # Integration tests (testcontainers; -p 1 on macOS)
 task schema:generate      # Regenerate schemas/ + specs/openapi.v3.yaml
 task spec:check           # openspec validate --strict + ateam spec-check (alias: openspec:validate)
-task spec:queue           # In-flight OpenSpec changes and Hold: lines (alias: openspec:queue)
+task spec:queue           # In-flight changes and Hold: lines (alias: openspec:queue)
 task test:spec            # New/changed tests cite a spec (ateam test-spec)
-task publish:verify-test  # Fixture test for release publication gate
+task publish:verify-test  # Fixture test for the publish gate
 task merge:check -- <pr>  # ateam review gate (ruleset, review record, class:flake)
 task mutate:check -- ...  # Go -overlay mutation check (ateam mutate)
 task ui:lint              # ESLint
@@ -92,7 +92,11 @@ task check:all            # Go + UI lint + type-check + test + build
 task validate             # Read-only local CI parity gate (alias: task verify)
 ```
 
-Before pushing, run `task validate`.
+Before pushing:
+
+```bash
+task validate
+```
 
 Gate selection per diff and evidence rules: [`.agents/skills/preflight/SKILL.md`](.agents/skills/preflight/SKILL.md).
 
