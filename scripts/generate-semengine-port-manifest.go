@@ -56,7 +56,7 @@ const (
 	adaptStructural         = "structural-adaptation"
 	adaptReplaceTrimmed     = "replace-with-trimmed-implementation"
 	catSemEngineMain        = "semengine_main"
-	catSemEngine04A06       = "semengine_setup_04a_06"
+	catSemEngine04A06       = "semengine_rule_core"
 	catSemEnginePromotedPkg = "semengine_promoted_pkg"
 	catSemTeamsLocalAdapter = "semteams_local_adapter"
 	catDropInTrimmedGateway = "drop_in_trimmed_gateway"
@@ -185,7 +185,7 @@ var absorbedUnitSpecs = []unitSpec{
 			"internal": {"loopbucket", "looprequest"},
 		},
 		TargetIssue: "#404",
-		Notes:       "Agentic loop orchestrator; injects ToolRegistryReader via RegisterWithToolRegistry, replaces graph/llm with modelwire, rewires graph.mutation.> and RollbackFailedStart, aligns durability with semengine#24",
+		Notes:       "Agentic loop orchestrator; injects ToolRegistryReader via RegisterWithToolRegistry, replaces graph/llm with modelwire, rewires graph.mutation.> and RollbackFailedStart, keeps frozen recovery semantics (semengine#24 stays open and is waived; no local journal)",
 	},
 	{
 		ID:             "processor/agentic-loop/internal/loopbucket",
@@ -258,7 +258,7 @@ var absorbedUnitSpecs = []unitSpec{
 		DestinationDir: "internal/agentic/tools/executors",
 		Mode:           modeFullDir,
 		TargetIssue:    "#404",
-		Notes:          "Built-in tool executors (BashExecutor, DecideExecutor, rules, composition, graph/web); rewires processor/rule once setup-04a-06 pins",
+		Notes:          "Built-in tool executors (BashExecutor, DecideExecutor, rules, composition, graph/web); rewires processor/rule to SemEngine processor/rule (tag v0.1.0-alpha.9 onward)",
 	},
 	{
 		ID:             "processor/agentic-tools/runner",
@@ -277,7 +277,7 @@ var absorbedUnitSpecs = []unitSpec{
 		Mode:               modeFullDir,
 		TargetIssue:        "#406",
 		ReplaceWithTrimmed: true,
-		Notes:              "Replaced by trimmed POST /graphql gateway serving trajectory, entitiesByPrefix, pathSearch, and entity (kvRevision over kv_revision); drops globalSearch, /mcp, /inference/*, GRAPH_STATUS, graph_index_queries, and mcp_path",
+		Notes:              "Donor for the trajectory handler only. At v0.1.0-alpha.11 SemEngine gateway/graph-gateway serves entity, entitiesByPrefix, pathSearch and entitiesByPredicate and refuses trajectory with HTTP 400 (gateway/graph-gateway/MIGRATION.md); SemTeams mounts its own component answering trajectory (agentic.query.trajectory) and drops globalSearch, /mcp, /inference/*, GRAPH_STATUS, graph_index_queries and mcp_path",
 	},
 }
 
@@ -333,13 +333,13 @@ var externalImportCatalog = []externalImportRule{
 	{Subpath: "payloadregistry", Category: catSemEngineMain, Replacement: semengineModule + "/payloadregistry", TargetIssue: "#404", Notes: "GlobalPayloadRegistry() and typed Registration"},
 	{Subpath: "pkg/errs", Category: catSemEngineMain, Replacement: semengineModule + "/pkg/errs", TargetIssue: "#404, #406", Notes: "ADR-112 typed sentinel/wrapper error classification (unknown defaults to fatal)"},
 	{Subpath: "pkg/graphview", Category: catSemEngineMain, Replacement: semengineModule + "/pkg/graphview", TargetIssue: "#404", Notes: "activity/view projection helpers in agentic-dispatch"},
-	{Subpath: "pkg/lifecycle", Category: catSemEngineMain, Replacement: semengineModule + "/pkg/lifecycle", TargetIssue: "#404, #405", Notes: "ExecutionJournal / lifecycle contracts aligned with semengine#24"},
+	{Subpath: "pkg/lifecycle", Category: catSemEngineMain, Replacement: semengineModule + "/pkg/lifecycle", TargetIssue: "#404, #405", Notes: "lifecycle contracts at SemEngine pkg/lifecycle; semengine#24 durability stays open and is waived (no local journal)"},
 	{Subpath: "pkg/projection", Category: catSemEngineMain, Replacement: semengineModule + "/pkg/projection", TargetIssue: "#404", Notes: "predicate authority + MutationError helpers"},
 	{Subpath: "pkg/projection/contract", Category: catSemEngineMain, Replacement: semengineModule + "/pkg/projection/contract", TargetIssue: "#404", Notes: "LoopExecutionContract and LessonContract registration"},
 	{Subpath: "pkg/types", Category: catSemEngineMain, Replacement: semengineModule + "/pkg/types", TargetIssue: "#404", Notes: "EntityID and message/payload Type"},
 	{Subpath: "processor/gated-dag", Category: catTestOnlyRewire, Replacement: "inline string constant in internal/agentic/entity_ids_semantics_test.go", TargetIssue: "#404", Notes: "1 test file only; uncomposed processor dropped in #399"},
 	{Subpath: "processor/graph-ingest", Category: catSemEngineMain, Replacement: semengineModule + "/processor/graph-ingest", TargetIssue: "#404", Notes: "4 absorbed integration *_test.go files wire graph-ingest"},
-	{Subpath: "processor/rule", Category: catSemEngine04A06, Replacement: semengineModule + "/processor/rule", TargetIssue: "#404, #405", Notes: "executors/rules.go + 2 tests; lands in SemEngine setup-04a-06"},
+	{Subpath: "processor/rule", Category: catSemEngine04A06, Replacement: semengineModule + "/processor/rule", TargetIssue: "#404, #405", Notes: "executors/rules.go + 2 tests; SemEngine processor/rule landed at v0.1.0-alpha.9"},
 	{Subpath: "service", Category: catSemEngineMain, Replacement: semengineModule + "/service", TargetIssue: "#404, #406", Notes: "OpenAPI / HTTP handler interfaces"},
 	{Subpath: "storage", Category: catSemEngineMain, Replacement: semengineModule + "/storage", TargetIssue: "#404", Notes: "Store interface for trajectory evidence"},
 	{Subpath: "storage/storeregistry", Category: catSemEngineMain, Replacement: semengineModule + "/storage/storeregistry", TargetIssue: "#404", Notes: "ObjectStore registry lookup for oversized/evidence artifacts"},
@@ -368,7 +368,7 @@ var plannedNewFiles = []newFileObligation{
 	{
 		DestinationPath: "internal/agentic/rulefamily/register.go",
 		TargetIssue:     "#405",
-		Reason:          "Registers publish_agent action family onto semengine/processor/rule E1-E4 extension seam without introducing a local generic execution journal ahead of semengine#24",
+		Reason:          "Registers publish_agent action family onto semengine/processor/rule through rule.RegisterWith (rule.Extensions.Handlers, processor/rule/register.go:45) without introducing a local generic execution journal while semengine#24 is open",
 	},
 }
 

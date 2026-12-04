@@ -50,7 +50,7 @@
     {
       "destination_path": "internal/agentic/rulefamily/register.go",
       "target_issue": "#405",
-      "reason": "Registers publish_agent action family onto semengine/processor/rule E1-E4 extension seam without introducing a local generic execution journal ahead of semengine#24"
+      "reason": "Registers publish_agent action family onto semengine/processor/rule through rule.RegisterWith (rule.Extensions.Handlers, processor/rule/register.go:45) without introducing a local generic execution journal while semengine#24 is open"
     }
   ],
   "units": [
@@ -206,7 +206,7 @@
       "other_files": 1,
       "total_files": 156,
       "total_bytes": 2456476,
-      "notes": "Agentic loop orchestrator; injects ToolRegistryReader via RegisterWithToolRegistry, replaces graph/llm with modelwire, rewires graph.mutation.> and RollbackFailedStart, aligns durability with semengine#24"
+      "notes": "Agentic loop orchestrator; injects ToolRegistryReader via RegisterWithToolRegistry, replaces graph/llm with modelwire, rewires graph.mutation.> and RollbackFailedStart, keeps frozen recovery semantics (semengine#24 stays open and is waived; no local journal)"
     },
     {
       "id": "processor/agentic-loop/internal/loopbucket",
@@ -318,7 +318,7 @@
       "other_files": 0,
       "total_files": 41,
       "total_bytes": 382474,
-      "notes": "Built-in tool executors (BashExecutor, DecideExecutor, rules, composition, graph/web); rewires processor/rule once setup-04a-06 pins"
+      "notes": "Built-in tool executors (BashExecutor, DecideExecutor, rules, composition, graph/web); rewires processor/rule to SemEngine processor/rule (tag v0.1.0-alpha.9 onward)"
     },
     {
       "id": "processor/agentic-tools/runner",
@@ -346,7 +346,7 @@
       "other_files": 2,
       "total_files": 17,
       "total_bytes": 292297,
-      "notes": "Replaced by trimmed POST /graphql gateway serving trajectory, entitiesByPrefix, pathSearch, and entity (kvRevision over kv_revision); drops globalSearch, /mcp, /inference/*, GRAPH_STATUS, graph_index_queries, and mcp_path"
+      "notes": "Donor for the trajectory handler only. At v0.1.0-alpha.11 SemEngine gateway/graph-gateway serves entity, entitiesByPrefix, pathSearch and entitiesByPredicate and refuses trajectory with HTTP 400 (gateway/graph-gateway/MIGRATION.md); SemTeams mounts its own component answering trajectory (agentic.query.trajectory) and drops globalSearch, /mcp, /inference/*, GRAPH_STATUS, graph_index_queries and mcp_path"
     }
   ],
   "external_semstreams_imports": [
@@ -649,7 +649,7 @@
         "agentic/agentrun/agentrun_integration_test.go",
         "agentic/agentrun/agentrun_test.go"
       ],
-      "notes": "ExecutionJournal / lifecycle contracts aligned with semengine#24"
+      "notes": "lifecycle contracts at SemEngine pkg/lifecycle; semengine#24 durability stays open and is waived (no local journal)"
     },
     {
       "subpath": "pkg/projection",
@@ -721,7 +721,7 @@
     },
     {
       "subpath": "processor/rule",
-      "category": "semengine_setup_04a_06",
+      "category": "semengine_rule_core",
       "replacement": "github.com/c360studio/semengine/processor/rule",
       "target_issue": "#404, #405",
       "prod_go_files": 1,
@@ -731,7 +731,7 @@
         "processor/agentic-tools/executors/rules.go",
         "processor/agentic-tools/executors/rules_test.go"
       ],
-      "notes": "executors/rules.go + 2 tests; lands in SemEngine setup-04a-06"
+      "notes": "executors/rules.go + 2 tests; SemEngine processor/rule landed at v0.1.0-alpha.9"
     },
     {
       "subpath": "service",
