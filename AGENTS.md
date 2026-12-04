@@ -19,17 +19,17 @@ SemEngine owns the shared substrate (graph, transport, mutation, rule engine, li
 including [SemEngine #24](https://github.com/C360Studio/semengine/issues/24)); SemTeams owns the agent runtime (loop,
 dispatch, model/tool orchestration, context, approval/governance, trajectories, agent rule extensions) and absorbs
 SemDev as a separately qualified development pack. Extraction, SemEngine adoption, and dev-pack activation are future
-changes; preserve existing recovery and never create a competing journal or workflow engine.
+changes that preserve existing recovery.
 
 Deterministic structural portfolio visibility lives on `/work` (`#309`), while the read-only, evidence-backed **Program
 Pulse** (`#267`, `#268`) runs as an operator profile (`/pulse` and opt-in cron `10-scheduled-program-pulse.json`) of
-the `research` pack using replay-safe incremental `github_read` cursors (`#273`, `#268`) under the `1..4` fan-out and
-loop containment budget (`#272`). Custom work-classification buckets remain deferred to `horizon:post-mvp`.
+the `research` pack using replay-safe incremental `github_read` cursors (`#273`) under the `1..4` containment
+budget (`#272`). Custom work-classification buckets remain deferred to `horizon:post-mvp`.
 
 ## Architecture, Config Layering, and Product-Shell Wiring
 
 The product shell runs **one** flow config — `configs/flow-bootstrap.json` (`gemini-flash` default; `e2e-flow-bootstrap.json`
-is its `mock-llm` clone with disabled compaction) — wiring substrate singletons (`graph-ingest`, `graph-query`,
+is its `mock-llm` clone) — wiring substrate singletons (`graph-ingest`, `graph-query`,
 `rule-processor`, `agentic-loop`, `agentic-dispatch`, `agentic-tools`, `agentic-model`). Task classes are added as
 **category-keyed rule packs** (`configs/rules/<category>/`) + persona bundles (`configs/personas/fragments/`) +
 coordinator `decide(action=<category>)` ([ADR-042](docs/adr/042-coordinator-instantiated-flows-via-templates.md)).
@@ -38,15 +38,14 @@ coordinator `decide(action=<category>)` ([ADR-042](docs/adr/042-coordinator-inst
   `/research`: `researcher-research-plan → researcher-research-gather ×1..4 → researcher-research-synthesize →
   reviewer-research → coordinator`) and `autoresearch` (`/optimize`).
 - **Parked packs (ADR-058):** `create-change`, `proof-readiness`, `dev-from-task`, `dev-via-test` are on disk but
-  UNWIRED (`parked_packs` build tag; `test/contract/predicate_contract_test.go` CI fence). Coordinator taxonomy is
-  `research | autoresearch | respond_direct | ask_user`. Shared coordinator personas stay domain-neutral.
+  UNWIRED (`parked_packs` build tag; `TestPredicateContract` fence). Coordinator taxonomy is
+  `research | autoresearch | respond_direct | ask_user`.
 - **Ops Agent Phase 1 ([ADR-027](docs/adr/027-ops-agent-self-sufficient-operations.md), wired):**
   `configs/rules/ops/01-run-terminal-observe.json` fires once per run on `agent.run.phase in [completed, failed,
   cancelled]` (`role: ops-chain-observer`), terminates via `decide(action="observed")`, and emits `emit_diagnosis`
-  (`{org}.{platform}.diagnosis.ops.finding.{uuid}`). Cadence is set by trigger scope, never `fire_every_n_events` or
-  `cooldown`.
+  (`{org}.{platform}.diagnosis.ops.finding.{uuid}`).
 - **Product-Shell Wiring ([ADR-029](docs/adr/029-product-shell-wiring.md)):** `cmd/semteams/main.go` orders
-  `runtimecatalog.RegisterComponents` (Pattern C, shared with `cmd/openapi-generator`) → `persona.NewManager` +
+  `runtimecatalog.RegisterComponents` (Pattern C) → `persona.NewManager` +
   `LoadFromDirectory` (Pattern B) → `rule.NewConfigManager` + `config.WithKeyFamily` (Pattern B, before config startup)
   → `registerRuleConfigService` (starts after components in `StartAll`, stops before them; initial rule reconciliation
   inside readiness barrier) → `agentic.LoopExecutionContract()` / `LessonContract()` (Pattern C) →
@@ -66,9 +65,9 @@ task doctor               # Tool versions and Docker reachability vs. pins
 task ateam:doctor         # ATeam setup, hook, MCP, skill, review-policy parity
 task build                # Build bin/semteams
 task fmt                  # Format Go sources (worktree-safe)
-task fmt:check            # Check Go source formatting without writes
+task fmt:check            # Check Go formatting (no writes)
 task tidy:check           # Fail if go.mod or go.sum is not tidy
-task cleanup-roots:check  # Fail on unbounded context.Background/TODO test cleanup
+task cleanup-roots:check  # Unbounded Background/TODO test cleanup
 task lint                 # Go vet, fmt:check, tidy:check, revive, cleanup-roots, lint-test-ports
 task test                 # Go tests (fast)
 task test:unit            # Go unit/contract tests with -race at -cpu 1
@@ -86,7 +85,7 @@ task ui:lint              # ESLint
 task ui:check             # svelte-check (TypeScript)
 task ui:test              # Vitest unit/component tests
 task ui:build             # Production UI build
-task ui:test:e2e          # Playwright E2E tests (auto-manages Docker stack)
+task ui:test:e2e          # Playwright E2E (manages Docker stack)
 task check                # Go lint + test
 task check:all            # Go + UI lint + type-check + test + build
 task validate             # Read-only local CI parity gate (alias: task verify)
@@ -102,11 +101,10 @@ Gate selection per diff and evidence rules: [`.agents/skills/preflight/SKILL.md`
 
 ## Rules and what enforces them
 
-Domain-grouped working reference; the full audit matrix is `.agents/rules-index.md`.
+Domain-grouped working reference.
 Short names in "Where": `arch`, `go-dev`, `go-rev`, `svelte-dev`, `svelte-rev`, `writer` → `.agents/contracts/<role>.md`;
 `protocol` → `.agents/protocol.md`. In "Gate": `review` means review only; `verify` means enforced by `task validate`
-(`verify+review` when structural checks cover the core rule and edge cases remain review only). A new repo-wide or
-agent-conduct rule updates both this file and `.agents/rules-index.md`.
+(`verify+review` when structural checks cover the core rule and edge cases remain review only).
 
 ### 1. Go, composition root, and runtime ownership
 
@@ -177,6 +175,7 @@ agent-conduct rule updates both this file and `.agents/rules-index.md`.
 | `review` | After the squash merge, the claiming agent removes its worktree and deletes the remote branch; never one it does not own, dirty, or unpushed | `protocol`; `ateam state pickup` (merged / `no PR` worktree labels) |
 | `review` | Evidence cited in a PR or task can be opened on another machine; git-ignored paths are named as local only, and task choices not in the design go in `openspec/changes/<id>/notes/<task>.md` | `handoff`, `preflight` skills; `protocol` |
 | `review` | Docs are written for a working developer: shipped vs. target behavior kept distinct (`docs/demo-mvp-claims.md`), coined terms defined at first use, no marketing register | `writer`, `go-rev`, `svelte-rev` |
+| `spec:check+review` | Under `hold_my_beer` a `frontier`/`high` judge of another agent, passing `ateam review compare`, may rule proposal approval (`Judged-by:`), design and developer questions, a third `REQUEST CHANGES`, milestone scope/order and clearable `status:` labels (Ponytail ladder: `ponytail` skill); gate-file proposals, `gate-change-approved`, `class:flake`, `CONFIRM-CLOSE`, tags and releases stay the owner's | `protocol` § 4; `judge`, `coordinator`; `task spec:check` |
 
 ## Shared work protocol (Claude, Codex, and Gemini)
 
@@ -208,8 +207,8 @@ The canonical protocol is [`.agents/protocol.md`](.agents/protocol.md). Four gat
 
 Role agents are the default path for nontrivial work ([`.agents/contracts/`](.agents/contracts/)): `architect`
 (read-only inventories + contract/OpenSpec/ADR drafts), `go-developer` (backend/runtime/packs/contract tests),
-`go-reviewer` (independent read-only backend/pack audit), `svelte-developer` (`ui/` Svelte 5 / SvelteKit 2 + tests),
-`svelte-reviewer` (independent read-only UI/accessibility/contract audit), and `technical-writer` (durable docs +
+`go-reviewer` (read-only backend/pack audit), `svelte-developer` (`ui/` Svelte 5 / SvelteKit 2 + tests),
+`svelte-reviewer` (read-only UI/accessibility/contract audit), and `technical-writer` (durable docs +
 conservative OpenSpec task truth). ATeam supplies the optional `coordinator` and `judge` contracts (no adapters).
 
 Related repos (read-only from here): [semstreams](https://github.com/c360studio/semstreams) (`8b99efe9`),
