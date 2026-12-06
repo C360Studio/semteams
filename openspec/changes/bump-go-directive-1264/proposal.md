@@ -1,6 +1,7 @@
 # Raise go.mod to go 1.26.4 so CI's pinned ateam install needs no toolchain switch
 
 Approved-by:
+Judged-by: codex (gpt-6-sol, high) sha256:9db859264290
 
 Track: quick. It edits `go.mod` and `README.md`: no gate file (protocol § 2 *Gate files*), no Requirement
 (`skip_specs: true`), no exported surface, boot path or durability behavior.
