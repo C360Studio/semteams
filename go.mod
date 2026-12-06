@@ -1,6 +1,6 @@
 module github.com/c360studio/semteams
 
-go 1.26.3
+go 1.26.4
 
 require (
 	github.com/c360studio/semstreams v1.0.0-beta.162.0.20260930150212-8b99efe9c66a
