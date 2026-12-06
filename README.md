@@ -74,7 +74,7 @@ not expand SemEngine's first release automatically.
 ### Prereqs
 
 ```bash
-go version          # 1.26.3
+go version          # 1.26.4
 docker info         # daemon running
 node --version      # 22.20.0 for UI / Playwright journeys
 task --version      # go install github.com/go-task/task/v3/cmd/task@v3.51.1
