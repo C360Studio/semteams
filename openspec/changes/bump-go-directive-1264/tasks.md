@@ -7,7 +7,7 @@
 
 ## 2. Change
 
-- [ ] 2.1 Set `go 1.26.4` at `go.mod:3` and `1.26.4` at `README.md:77`; add a comment by `ATEAM_VERSION` (`Taskfile.yml:10`) saying a pin whose `go` line exceeds `go.mod`'s needs `go.mod` raised in the same change (#431). Acceptance: `go mod tidy -diff` prints nothing; `task doctor` reports `go 1.26.4 (go.mod: 1.26.4)`; `go version -m "$(go env GOPATH)/bin/ateam"` after `GOTOOLCHAIN=go1.26.4 go install github.com/c360studio/ateam/cmd/ateam@v0.4.14` shows `go1.26.4`.
+- [ ] 2.1 Set `go 1.26.4` at `go.mod:3` and `1.26.4` at `README.md:77`. Acceptance: `go mod tidy -diff` prints nothing; `task doctor` reports `go 1.26.4 (go.mod: 1.26.4)`; `go version -m "$(go env GOPATH)/bin/ateam"` after `GOTOOLCHAIN=go1.26.4 go install github.com/c360studio/ateam/cmd/ateam@v0.4.14` shows `go1.26.4`.
 
 ## 3. Gates, review and archive
 

@@ -2,8 +2,8 @@
 
 Approved-by:
 
-Track: quick. It edits `go.mod`, `README.md` and a `Taskfile.yml` comment: no gate file (protocol § 2 *Gate files*),
-no Requirement (`skip_specs: true`), no exported surface, boot path or durability behavior.
+Track: quick. It edits `go.mod` and `README.md`: no gate file (protocol § 2 *Gate files*), no Requirement
+(`skip_specs: true`), no exported surface, boot path or durability behavior.
 
 ## Decisions you are making by approving
 
@@ -16,9 +16,8 @@ Approving accepts the recommended option of each decision unless you name anothe
 - **Raise to exactly `go 1.26.4`, not the newest patch `go 1.26.11` (recommended).** 1.26.4 is the minimum ateam
   v0.4.14 declares and the Go this host runs, so `task doctor` keeps passing locally. Moving to 1.26.11 stays with the
   SemEngine port, which already plans it (`docs/migrations/semengine-port-ledger.md:181`, #404).
-- **Leave `GOTOOLCHAIN=auto` in place (recommended).** Once `go.mod` meets ateam's minimum, `auto` switches nothing.
-  If a later ateam pin raises its own `go` line, the switch comes back. A `Taskfile.yml` comment next to `ATEAM_VERSION`
-  tells whoever bumps the pin to raise `go.mod` in the same change.
+- **Leave `GOTOOLCHAIN=auto` in place (recommended).** With `go.mod` at `go 1.26.4`, the pinned ateam install needs
+  no toolchain switch.
 - **Do not file a `class:flake` for the 2026-11-10 failure (recommended).** A failed toolchain download is a network
   fetch that did not answer (protocol § 4 *Known flakes*), and this change removes that download.
 
@@ -33,7 +32,6 @@ published. It hits `Required` (Go lint, Governance) and `Merge check` on `main` 
 ## What changes
 
 - `go.mod:3` → `go 1.26.4`; `README.md:77` prerequisite → `1.26.4`.
-- One comment line by `ATEAM_VERSION` in `Taskfile.yml:10` (the residual above).
 
 ## Non-goals
 
