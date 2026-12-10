@@ -4,11 +4,11 @@
 
 Pins: frozen SemStreams `8b99efe9` (F below); SemEngine `v0.1.0-alpha.16`, `fc5b464e` (S below). The full import
 crosswalk, symbol table and alpha.16 items are in `docs/migrations/semengine-port-ledger.md` ("Verified symbol and wire
-adaptations", "Alpha.16 checkpoint", "Boot order against ADR-029"); the 21 absorbed units and blueprint D1-D4 are in
+adaptations", "Alpha.16 checkpoint", "Boot order against ADR-029"); the 21 donor units (20 to absorb; `gateway/graph-gateway` shipped by #406) and blueprint D1-D4 are in
 `docs/migrations/semengine-port-manifest/README.md`. This design does not repeat them; it decides what they leave open.
 
 - **Why atomic:** both modules in one graph force `nats.go v1.56.0`/`testcontainers-go v0.45.0`, and F
-  `natsclient/test_client.go:105-110` stops compiling (ledger "First-read list", row 6). 142 `.go` files import F today.
+  `natsclient/test_client.go:105-110` stops compiling (ledger "First-read list", row 6). 137 `.go` files (61 non-test, 76 test) import F at `053e8361`, counted by `go/parser` import declarations.
 - **Rule reconciliation today:** `registerRuleConfigService` (`cmd/semteams/main.go:293`,
   `rule_config_service.go:85-97`) registers the rule `ConfigManager` as service `rule-config`, started inside
   `StartAll` after the component manager. S documents `rules.Start(ctx, []*rule.Processor{p})` after
@@ -66,9 +66,10 @@ must survive = the transition's agent request; today = logged at Error, counted,
 written again. (b) A bounded retry inside the handler: a local effect journal in effect, which ADR-061 and AGENTS.md
 section 1 forbid ahead of `semengine#24`. **Recommend (a).** The handler returns the publish error so S counts it.
 
-**D4. Absorb as verbatim copies, then adaptation commits (recommended) vs. adapted copies in one commit.** (a) Commit 1
-copies the 21 units byte-for-byte (manifest digests prove it); later commits rewire imports and adapt symbols per
-ledger row, one concern per commit. The reviewer reads `git diff <copy-commit>..HEAD -- internal/` for adaptations.
+**D4. Absorb as verbatim copies, then adaptation commits (recommended) vs. adapted copies in one commit.** (a) "Copy the remaining 20 agent-runtime units byte-for-byte into their internal destinations and preserve the MIT notice; verify the copied files against their manifest digests. Exclude gateway/graph-gateway from this copy step: #406 already implemented its trimmed trajectory route. Preserve internal/gateway/trajectory and its tests, adapting only imports or symbols required by the SemEngine swap. Keep all 21 donor units in the frozen provenance record. Follow the copy commit with separate adaptation commits."
+(judge ruling https://github.com/C360Studio/semteams/pull/454#issuecomment-7601019659; manifest.json:338-349 classes
+that unit `replace-with-trimmed-implementation`, shipped as `internal/gateway/trajectory/component.go:1-29`.) Later
+commits rewire imports and adapt symbols per ledger row, one concern per commit. The reviewer reads `git diff <copy-commit>..HEAD -- internal/` for adaptations.
 The intermediate commits do not build; only the PR head must. (b) One commit: same end state, unreviewable.
 **Recommend (a).**
 

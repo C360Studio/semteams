@@ -20,8 +20,9 @@ Approving accepts the recommended option of each decision unless you name anothe
   words.
 - A `publish_agent` action that fails once is not retried: the run waits until its entity is written again. This is
   the known gap the owner waived (SemEngine #24); the pull request records it and SemTeams builds no retry of its own.
-- The copied agent-runtime code lands first as exact copies of the frozen files, then as separate adaptation commits,
-  so the reviewer reads only what changed from the frozen source.
+- The copied agent-runtime code (20 of the 21 donor units) lands first as exact copies of the frozen files, then as
+  separate adaptation commits, so the reviewer reads only what changed from the frozen source. The trajectory route
+  #406 already shipped is kept and only adapted, not recopied.
 - The migration evidence that measured SemStreams imports becomes a frozen record; one guard test now fails if code imports
   SemStreams or `go.mod` requires it again, and the provenance check keeps verifying the copied files against the frozen source.
 
@@ -34,7 +35,8 @@ pre-swap work (#405, #406, #407) has merged.
 ## What changes
 
 - `go.mod`/`go.sum` on `semengine@v0.1.0-alpha.16` (`fc5b464e`) and its toolchain; `semstreams` removed.
-- 142 files rewired; 21 units absorbed under `internal/` with provenance; `publish_agent` as a SemEngine rule action
+- 137 importing files rewired; 20 donor units absorbed under `internal/` with provenance (the 21st, the graph
+  gateway, is #406's shipped trajectory route, kept and adapted); `publish_agent` as a SemEngine rule action
   handler; `pkg/lifecyclecleanup` in the absorbed components.
 - Boot: `rules.Start` after `ConfigureRulePackMutations`, before `StartAll`; `rules.Stop` before `StopAll`.
 - Bootstrap configs and examples for SemEngine's strict decoders, carried edits from #405, #406 and #407.
