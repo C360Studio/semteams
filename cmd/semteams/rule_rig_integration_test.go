@@ -12,11 +12,13 @@ import (
 	"testing"
 	"time"
 
+	"github.com/c360studio/semengine/component"
 	"github.com/c360studio/semengine/config"
 	"github.com/c360studio/semengine/graph"
 	"github.com/c360studio/semengine/message"
 	"github.com/c360studio/semengine/pkg/lifecycle"
 	rulepkg "github.com/c360studio/semengine/processor/rule"
+	"github.com/c360studio/semengine/service"
 	"github.com/c360studio/semengine/types"
 	"github.com/c360studio/semteams/cmd/semteams/vocab"
 	"github.com/c360studio/semteams/internal/agentic"
@@ -55,6 +57,9 @@ type ruleRig struct {
 	lifecycle *lifecycle.Manager
 	rules     []string
 	edit      func(map[string]any)
+	status    jetstream.KeyValue
+	stopped   chan struct{}
+	done      chan error
 	org       string
 	platform  string
 }
@@ -98,64 +103,132 @@ func startRuleRig(t *testing.T, rules []string, edit func(map[string]any)) *rule
 	return r
 }
 
-// boot composes and starts the runtime on the rig's broker. Streams, KV
-// buckets and the configuration bucket persist across boots, as they do
-// across a process restart.
+// boot composes the runtime on the rig's broker and runs it through
+// runUntilShutdown, the function run() hands it to, so StartAll and the
+// shutdown order are production's. It returns once the rule processor has
+// started and, for a pack with an entity input, has dealt with every stored
+// entity: its GRAPH_STATUS envelope (rule.<pack_id>) reports
+// bootstrap_complete at a revision no earlier process wrote
+// (processor/rule docs/entity-watching.md, "Readiness"; the flag resets on
+// restart, graph/index_status.go). Streams, KV buckets and the configuration
+// bucket persist across boots, as across a process restart.
 func (r *ruleRig) boot() {
 	r.t.Helper()
+	require.NoError(r.t, r.tryBoot())
+}
+
+// tryBoot is boot that returns composeRuntime's error instead of failing.
+func (r *ruleRig) tryBoot() error {
+	r.t.Helper()
+	before := r.statusRevision()
 	// A restart is a new process: the process-global command registry starts
 	// empty, as composeRuntime's registerProductCommands expects.
 	agenticdispatch.ClearGlobalCommands()
 	cfg := ruleRigConfig(r.t, r.broker.URL, r.rules, r.edit)
 	rt, err := composeRuntime(r.ctx, cfg, r.broker.Client, quietLogger(), "", "")
-	require.NoError(r.t, err)
+	if err != nil {
+		return err
+	}
 	r.rt = rt
-	require.NoError(r.t, rt.manager.StartAll(r.ctx))
+	r.stopped, r.done = make(chan struct{}), make(chan error, 1)
+	go func(stopped <-chan struct{}, done chan<- error) {
+		done <- runUntilShutdown(r.ctx, rt.manager, rt.rules, stopped, 10*time.Second)
+	}(r.stopped, r.done)
+
+	svc, ok := rt.manager.GetService("component-manager")
+	require.True(r.t, ok)
+	components, ok := svc.(*service.ComponentManager)
+	require.True(r.t, ok, "component-manager is %T", svc)
+	require.Eventually(r.t, func() bool {
+		select {
+		case err := <-r.done:
+			require.NoError(r.t, err, "runUntilShutdown returned during boot")
+			require.Fail(r.t, "runUntilShutdown returned during boot")
+		default:
+		}
+		status, ok := components.GetComponentStatus()["rule"]
+		return ok && status.State == component.StateStarted
+	}, 20*time.Second, 20*time.Millisecond, "the rule processor never started")
+	if r.entityPack() {
+		require.Eventually(r.t, func() bool {
+			if r.statusRevision() <= before {
+				return false
+			}
+			entry, err := r.status.Get(r.ctx, ruleStatusKey)
+			require.NoError(r.t, err)
+			var envelope graph.IndexStatusResponse
+			require.NoError(r.t, json.Unmarshal(entry.Value(), &envelope))
+			return entry.Revision() > before && envelope.BootstrapComplete
+		}, 20*time.Second, 20*time.Millisecond, "the rule processor never completed its bootstrap")
+	}
 	if r.org != "" {
 		require.Equal(r.t, r.platform, rt.platform.Platform, "a restart keeps the stored platform ID")
 	}
 	r.org, r.platform = rt.platform.Org, rt.platform.Platform
+	return nil
 }
 
-// stop shuts the runtime down as run() does: rules first, then every service.
+// ruleStatusKey is the rig pack's readiness key on GRAPH_STATUS.
+const ruleStatusKey = "rule.semteams"
+
+// statusRevision is the rig pack's last readiness revision, 0 before any.
+// The rig never creates GRAPH_STATUS: graph-ingest owns it.
+func (r *ruleRig) statusRevision() uint64 {
+	r.t.Helper()
+	if r.status == nil {
+		js, err := r.broker.Client.JetStream()
+		require.NoError(r.t, err)
+		r.status, err = js.KeyValue(r.ctx, "GRAPH_STATUS")
+		if errors.Is(err, jetstream.ErrBucketNotFound) {
+			r.status = nil
+			return 0
+		}
+		require.NoError(r.t, err)
+	}
+	entry, err := r.status.Get(r.ctx, ruleStatusKey)
+	if errors.Is(err, jetstream.ErrKeyNotFound) {
+		return 0
+	}
+	require.NoError(r.t, err)
+	return entry.Revision()
+}
+
+// entityPack reports whether the rig's rule processor has an entity input; a
+// pack of cron rules alone has none and publishes no readiness.
+func (r *ruleRig) entityPack() bool {
+	r.t.Helper()
+	cfg := ruleRigConfig(r.t, r.broker.URL, r.rules, r.edit)
+	var c struct {
+		Ports struct {
+			Inputs []any `json:"inputs"`
+		} `json:"ports"`
+	}
+	require.NoError(r.t, json.Unmarshal(cfg.Components["rule"].Config, &c))
+	return len(c.Ports.Inputs) > 0
+}
+
+// stop ends runUntilShutdown as a shutdown signal does (rules first, then
+// every service) and stops the configuration manager after it, as run() does.
 func (r *ruleRig) stop() {
 	r.t.Helper()
-	require.NoError(r.t, shutdown(r.rt.manager, r.rt.rules, 10*time.Second))
+	close(r.stopped)
+	select {
+	case err := <-r.done:
+		require.NoError(r.t, err)
+	case <-time.After(30 * time.Second):
+		require.Fail(r.t, "runUntilShutdown did not return after the shutdown signal")
+	}
 	require.NoError(r.t, configStop(r.rt.configManager))
 	r.rt = nil
 }
 
 // restart stops the runtime and boots it again on the same broker and
-// storage. It returns once the new rule processor has dealt with every stored
-// entity: its GRAPH_STATUS envelope (rule.<pack_id>) reports
-// bootstrap_complete at a revision the previous process never wrote
-// (processor/rule docs/entity-watching.md, "Readiness"; the flag resets on
-// restart, graph/index_status.go).
+// storage, returning once the new processor has dealt with every stored
+// entity (boot).
 func (r *ruleRig) restart() {
 	r.t.Helper()
-	js, err := r.broker.Client.JetStream()
-	require.NoError(r.t, err)
-	status, err := js.KeyValue(r.ctx, "GRAPH_STATUS")
-	require.NoError(r.t, err)
-	const key = "rule.semteams"
-	before, err := status.Get(r.ctx, key)
-	if errors.Is(err, jetstream.ErrKeyNotFound) {
-		// A pack with no entity input (cron rules only) publishes no
-		// readiness and has no replay to wait for: StartAll started its timer.
-		r.stop()
-		r.boot()
-		return
-	}
-	require.NoError(r.t, err)
 	r.stop()
 	r.boot()
-	require.Eventually(r.t, func() bool {
-		entry, err := status.Get(r.ctx, key)
-		require.NoError(r.t, err)
-		var envelope graph.IndexStatusResponse
-		require.NoError(r.t, json.Unmarshal(entry.Value(), &envelope))
-		return entry.Revision() > before.Revision() && envelope.BootstrapComplete
-	}, 20*time.Second, 20*time.Millisecond, "the restarted rule processor never completed its bootstrap")
 }
 
 // ruleRigConfig is the shipped e2e bootstrap reduced to graph-ingest and the
