@@ -85,6 +85,13 @@ detection). (b) Keep all as is:
 CI fails. (c) Delete all frozen evidence: loses provenance of MIT-licensed copies. Adopter seam: a reintroduced F import
 fails `task test` with the offending file named.
 
+**D6. Rulings during implementation** (judge, https://github.com/C360Studio/semteams/pull/454#issuecomment-7604527433).
+Q1: carried tests cite existing behavioural Requirements by group, else the framework-adoption scenario "Carried donor
+runtime preserves its tested behavior", with a carried-from note. Q2: donor function-length warnings get line-scoped
+disables naming the pin. Q3: framework-adoption is modified, not left stale. Q4: S reconcile keeps other sources'
+statements (S `processor/graph-ingest/entity_writes.go:404-419`), so the lesson curator writes the lifecycle group under
+the birth source `ops-emit-lesson` in one reconcile (`internal/agentic/tools/lesson_promotion.go:17-20,172-209`).
+
 ## Risks / Trade-offs
 
 - One very large PR: mitigated by D4 and by the reviewer lanes (`go-reviewer`; `svelte-reviewer` for config/UI drift).

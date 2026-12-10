@@ -3,7 +3,7 @@
 Approved-by: Coby Leuschke (2026-12-10) sha256:83c2ab024733
 
 Track: design. This change swaps `go.mod`, touches the boot path (`cmd/semteams/main.go`), absorbs the agent runtime
-under `internal/`, and adds Requirements to `runtime-composition`. Its tasks change no gate file
+under `internal/`, adds Requirements to `runtime-composition` and modifies `framework-adoption`. Its tasks change no gate file
 (`.agents/review-policy.json`, `.agents/hosts/`, `scripts/merge-check.sh`, `.github/workflows/`; the workflows read the
 Go version from `go.mod`). It edits the agent instruction files `AGENTS.md` and `.agents/rules-index.md` (boot row).
 
@@ -23,6 +23,10 @@ Approving accepts the recommended option of each decision unless you name anothe
 - The copied agent-runtime code (20 of the 21 donor units) lands first as exact copies of the frozen files, then as
   separate adaptation commits, so the reviewer reads only what changed from the frozen source. The trajectory route
   #406 already shipped is kept and only adapted, not recopied.
+- The adoption spec names SemEngine as the pinned engine and keeps frozen SemStreams as history and the source of the
+  copied code; the copied tests count as inherited coverage of that code (judge ruling on PR #454, Q1 and Q3).
+- A lesson's lifecycle status is written under the source that created the lesson, so promoting, retiring or
+  superseding it replaces the old status instead of leaving two (judge ruling on PR #454, Q4).
 - The migration evidence that measured SemStreams imports becomes a frozen record; one guard test now fails if code imports
   SemStreams or `go.mod` requires it again, and the provenance check keeps verifying the copied files against the frozen source.
 

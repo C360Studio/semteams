@@ -3,6 +3,7 @@
 ## 1. Approval
 
 - [x] 1.1 Owner (or a judge under hold-my-beer; no gate file is touched) approves `proposal.md`, `design.md` (D1-D5) and the spec delta at the digest `task spec:queue` prints.
+- [ ] 1.2 Owner re-approves at the new digest after the framework-adoption delta and D6 (judge ruling on PR #454, Q3: the existing `Approved-by` takes precedence, so no judge line). Hold: OPEN-Q proposal awaits owner approval
 
 ## 2. Module and absorption (D4, D5)
 
@@ -29,6 +30,8 @@
 - [ ] 5.1 Both bootstrap configs: `graph-query` `query_timeout_ms: 30000` without `query_timeout`/`max_depth`; `semengine.graph.mutation` on `graph-ingest` and `rule-processor`; graph-ingest `ports.outputs` deleted; `graph-gateway` reduced per #406 D4, registered from SemEngine's `gateway/graph-gateway` (`internal/runtimecatalog/components.go:12,43`); `trajectory-gateway` registration (`:44`) and its own config keys keep their #406 shape. Delete or rewrite `configs/examples/{bm25-semantic-search,pathrag-graph-traversal}.json`. Acceptance: `TestConfigDispatch`; `task schema:generate` and `npm run generate-types:check` zero drift.
 - [ ] 5.2 `max_pending: 536870912` in `ui/docker-compose.dev.yml` and `ui/docker-compose.agentic-e2e.yml` (#407 D4). Acceptance: E2E stack boots.
 - [ ] 5.3 State the SemEngine pin in `AGENTS.md` "What this is for", `openspec/config.yaml`, `openspec/project.md`. Acceptance: `grep -rn 8b99efe9` hits only frozen records and provenance.
+
+- [ ] 5.4 Q1/Q2/Q4 rulings: carried-test citations by behaviour group in an adaptation commit; stutter rename, package comment and 27 line-scoped function-length disables (revive diagnostics checked, not only the exit code); lesson curator source `ops-emit-lesson` on metadata and triples with a failing-first regression test (real emit then curate) and a mutation proof on the reverted source. Acceptance: `task test:spec`, `task lint` with zero new revive warnings, `task test:integration`.
 
 ## 6. Verification and archive
 
