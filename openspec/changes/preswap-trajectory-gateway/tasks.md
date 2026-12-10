@@ -3,7 +3,6 @@
 ## 1. Approval
 
 - [ ] 1.1 Owner (or a judge under hold-my-beer; no gate file is touched) approves `proposal.md`, `design.md` (D1-D6) and the spec delta at the digest `task spec:queue` prints.
-  Hold: OPEN-Q proposal awaits owner approval
 
 ## 2. Trajectory component (D1, D2, D3)
 

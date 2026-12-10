@@ -1,6 +1,7 @@
 # Serve trajectory from SemTeams and use SemEngine's graph query shapes on the frozen pin
 
 Approved-by:
+Judged-by: codex (gpt-6-astra, high) sha256:55cd2e7ce84c
 
 Track: design. This change adds a spec Requirement to `runtime-composition`, adds a component to the composition
 root's catalog and both flow configs (boot path), and touches no gate file (`.agents/review-policy.json`,
