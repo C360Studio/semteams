@@ -2,7 +2,7 @@
 
 ## 1. Approval
 
-- [ ] 1.1 Owner (or a judge under hold-my-beer; no gate file is touched) approves `proposal.md`, `design.md` (D1-D4) and the spec delta at the digest `task spec:queue` prints.
+- [x] 1.1 Owner (or a judge under hold-my-beer; no gate file is touched) approves `proposal.md`, `design.md` (D1-D4) and the spec delta at the digest `task spec:queue` prints.
 
 ## 2. Boot order (D1, D2, D3)
 
@@ -12,5 +12,5 @@
 ## 3. Records and verification
 
 - [x] 3.1 Comment on #404 that it adds `max_pending: 536870912` to the dev and E2E NATS servers (D4). Acceptance: the comment link in a PR comment.
-- [ ] 3.2 `task validate` green on a clean tree at the review head. Acceptance: result quoted in the `Review request` comment.
+- [x] 3.2 `task validate` green on a clean tree at the review head. Acceptance: result quoted in the `Review request` comment.
 - [ ] 3.3 Archive the change (`openspec archive preswap-boot-order`) after `Verdict: APPROVE`, in one documents-only commit that moves the test citation to `openspec/specs/runtime-composition/spec.md`.
