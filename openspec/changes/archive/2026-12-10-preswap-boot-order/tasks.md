@@ -13,4 +13,4 @@
 
 - [x] 3.1 Comment on #404 that it adds `max_pending: 536870912` to the dev and E2E NATS servers (D4). Acceptance: the comment link in a PR comment.
 - [x] 3.2 `task validate` green on a clean tree at the review head. Acceptance: result quoted in the `Review request` comment.
-- [ ] 3.3 Archive the change (`openspec archive preswap-boot-order`) after `Verdict: APPROVE`, in one documents-only commit that moves the test citation to `openspec/specs/runtime-composition/spec.md`.
+- [x] 3.3 Archive the change (`openspec archive preswap-boot-order`) after `Verdict: APPROVE`, in one documents-only commit that moves the test citation to `openspec/specs/runtime-composition/spec.md`.

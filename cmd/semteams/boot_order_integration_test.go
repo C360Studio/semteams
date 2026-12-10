@@ -35,7 +35,7 @@ const (
 // configuration instead runs the file's services, misses the stored
 // component's stream, or wires tools and pause subscribers from file ports.
 //
-// spec: openspec/changes/preswap-boot-order/specs/runtime-composition/spec.md#Requirement: Boot runs on the effective configuration
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Boot runs on the effective configuration
 func TestComposeRuntimeBootsFromStoredConfiguration(t *testing.T) {
 	// run() registers boot vocabularies before composeRuntime (step 0).
 	agvocab.Register()
