@@ -1,0 +1,21 @@
+## ADDED Requirements
+
+### Requirement: Boot runs on the effective configuration
+
+After the configuration manager starts, every product boot step SHALL read the effective configuration it holds:
+stream creation, the service defaults, tool and pause wiring, and the services and platform given to the service
+manager. Only NATS connection and logger construction SHALL read the file. Defaults SHALL be applied in memory and
+SHALL NOT be written to the configuration bucket.
+
+#### Scenario: A stored configuration wins over the file
+
+- **GIVEN** a configuration bucket whose stored services and components differ from the file at the same version
+- **WHEN** the product boots over that bucket
+- **THEN** the service manager receives the stored service map plus the service-manager and metrics defaults
+- **AND** streams declared by stored components exist after boot
+
+#### Scenario: First boot
+
+- **GIVEN** an empty configuration bucket
+- **WHEN** the product boots
+- **THEN** it creates the same streams and services as the file declares, with the minted platform ID
