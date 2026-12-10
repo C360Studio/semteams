@@ -351,6 +351,11 @@ var wiredPersonaDirs = []string{
 // Nothing else catches this. TestWiredRulesNarrowEntityPattern covers the
 // diagnosis-entity half (an ops.diagnosis.* prefix is unclassifiable and so
 // must be recorded explicitly), but not this one.
+//
+// Loop rules are selected by family without the org segment, which wired
+// rules pin (#405); comparing the whole pattern would skip them all.
+//
+// spec: openspec/changes/rule-corpus-readiness/specs/runtime-composition/spec.md#Requirement: Engine-portable loaded rule corpus
 func TestLoopFamilyRulesGateOnRole(t *testing.T) {
 	for _, path := range bootstrapLoadedRules(t) {
 		raw, err := os.ReadFile(path) //nolint:gosec // test-controlled config path
