@@ -1,6 +1,7 @@
 # Make the live rule corpus SemEngine-ready on the frozen pin
 
 Approved-by:
+Judged-by: codex (gpt-6-astra, high) sha256:2223828ec57b
 
 Track: design. This change adds a spec Requirement to `runtime-composition`. It touches no gate file
 (`.agents/review-policy.json`, `.agents/hosts/`, `scripts/merge-check.sh`, `.github/workflows/`); it edits two agent
