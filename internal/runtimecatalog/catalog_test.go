@@ -25,6 +25,7 @@ import (
 	graphquery "github.com/c360studio/semstreams/processor/graph-query"
 	"github.com/c360studio/semstreams/processor/rule"
 	"github.com/c360studio/semstreams/storage/objectstore"
+	"github.com/c360studio/semteams/internal/gateway/trajectory"
 	"github.com/c360studio/semteams/internal/runtimecatalog"
 	"github.com/google/go-cmp/cmp"
 	"github.com/google/go-cmp/cmp/cmpopts"
@@ -40,6 +41,7 @@ var expectedFactoryNames = []string{
 	"graph-query",
 	"objectstore",
 	"rule-processor",
+	"trajectory-gateway",
 }
 
 func registerReferenceComponents(t *testing.T) *component.Registry {
@@ -55,6 +57,7 @@ func registerReferenceComponents(t *testing.T) *component.Registry {
 		func(r *component.Registry) error { return agentictools.Register(r) },
 		agenticdispatch.Register,
 		graphgateway.Register,
+		trajectory.Register,
 	}
 	for _, fn := range registrars {
 		if err := fn(reg); err != nil {

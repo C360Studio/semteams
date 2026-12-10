@@ -10,7 +10,7 @@ import type {
 } from "$lib/types/agent";
 
 const DISPATCH_BASE = "/teams-dispatch";
-const GRAPHQL_ENDPOINT = "/graphql";
+const TRAJECTORY_BASE = "/trajectory-gateway/trajectories";
 
 export class AgentApiError extends Error {
   constructor(
@@ -24,89 +24,17 @@ export class AgentApiError extends Error {
 }
 
 // ---------------------------------------------------------------------------
-// Trajectory — GraphQL `trajectory(loopId, limit, cursor)` on graph-gateway
-// (semstreams beta.160). Replaces the deleted REST
-// /teams-loop/trajectories[/{loopId}] endpoints. Mirrors graphApi.ts's
-// executeQuery pattern (POST /graphql, unwrap data/errors) but throws
-// AgentApiError so existing consumers' catch blocks keep working unchanged.
-//
-// The gateway does not perform GraphQL field-selection filtering — it
-// forwards the backend's full JSON response verbatim under `data.trajectory`
-// (see component.go's writeGraphQLSuccessWithExtensions). The query below
-// still lists every field explicitly: it documents the real wire contract
-// and keeps this client correct if the gateway starts honouring selection
-// sets later.
+// Trajectory — `GET /trajectory-gateway/trajectories/{loopId}?limit=&cursor=`
+// on SemTeams' own trajectory-gateway component (#406; SemEngine's graph
+// gateway refuses `trajectory`). 200 answers the TrajectoryPage JSON
+// directly; a failure answers `{"error": <message>, "class": <class>}` with
+// 400 (responder class `invalid`), 503 (transient/timeout) or 502 (the
+// responder's page failed validation). Errors throw AgentApiError so
+// existing consumers' catch blocks keep working unchanged.
 // ---------------------------------------------------------------------------
 
-const TRAJECTORY_QUERY = `
-  query LoopTrajectory($loopId: String!, $limit: Int, $cursor: String) {
-    trajectory(loopId: $loopId, limit: $limit, cursor: $cursor) {
-      schema_version
-      loop_id
-      coverage
-      terminal_observed
-      observed_totals {
-        facts
-        tokens_in
-        tokens_out
-        elapsed_ms
-        message_count
-        tool_count
-        url_count
-        model_requests
-        model_completions
-        tool_requests
-        tool_completions
-        context_compactions
-        terminal_observations
-        requested_observations
-        completed_observations
-        failed_observations
-        cancelled_observations
-      }
-      facts {
-        schema_version
-        loop_digest
-        attempt_id
-        attempt_ordinal
-        kind
-        source_kind
-        source_correlation
-        causal_iteration
-        causal_phase
-        causal_ordinal
-        observed_at
-        elapsed_ms
-        status
-        tokens_in
-        tokens_out
-        message_count
-        tool_count
-        url_count
-        model_preview
-        provider_preview
-        tool_preview
-        capability_preview
-        error_category
-        evidence_digest
-        evidence_size
-        evidence {
-          storage_instance
-          key
-          content_type
-          size
-        }
-        evidence_capture
-        evidence_failure
-      }
-      next_cursor
-    }
-  }
-`;
-
 // One page's worth of facts per request. Comfortably under the backend's
-// maxTrajectoryQueryLimit (256) while keeping individual GraphQL payloads
-// small.
+// maxTrajectoryQueryLimit (256) while keeping individual payloads small.
 const TRAJECTORY_PAGE_LIMIT = 100;
 
 // Hard stop for a single getTrajectory()/getLoopTrajectory() call — a very
@@ -117,11 +45,11 @@ const TRAJECTORY_FACT_CAP = 500;
 // The backend classifies "no facts recorded yet" (e.g. a loop that hasn't
 // reached its first observation) as an invalid-request error, not an empty
 // page (handleTrajectoryQueryWithMaxPayload wraps errTrajectoryNotFound as
-// "trajectory not found: trajectory not found"). Treating that as a thrown
-// AgentApiError would regress the common "task just started" case — the old
-// REST endpoint returned 200 with an empty step list. Recognise the marker
-// and synthesize an empty page instead so callers see "no steps yet", not an
-// error banner.
+// "trajectory not found: trajectory not found"), which the trajectory route
+// answers as HTTP 400 carrying that message. Treating that as a thrown
+// AgentApiError would regress the common "task just started" case, so the
+// error body is decoded first and the marker synthesizes an empty page
+// instead: callers see "no steps yet", not an error banner.
 const TRAJECTORY_NOT_FOUND_MARKER = "trajectory not found";
 
 function emptyTrajectoryPage(loopId: string): LoopTrajectory {
@@ -153,28 +81,22 @@ function emptyTrajectoryPage(loopId: string): LoopTrajectory {
   };
 }
 
-interface TrajectoryGraphQLResponse {
-  data?: { trajectory: LoopTrajectory | null };
-  errors?: Array<{ message: string; path?: string[] }>;
+interface TrajectoryErrorBody {
+  error?: unknown;
+  class?: unknown;
 }
 
 async function fetchTrajectoryPage(
   loopId: string,
   cursor?: string,
 ): Promise<LoopTrajectory> {
-  const variables: Record<string, unknown> = {
-    loopId,
-    limit: TRAJECTORY_PAGE_LIMIT,
-  };
-  if (cursor) variables.cursor = cursor;
+  const params = new URLSearchParams({ limit: String(TRAJECTORY_PAGE_LIMIT) });
+  if (cursor) params.set("cursor", cursor);
+  const url = `${TRAJECTORY_BASE}/${encodeURIComponent(loopId)}?${params.toString()}`;
 
   let response: Response;
   try {
-    response = await fetch(GRAPHQL_ENDPOINT, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ query: TRAJECTORY_QUERY, variables }),
-    });
+    response = await fetch(url);
   } catch (error) {
     throw new AgentApiError(
       `Network error during getTrajectory: ${error instanceof Error ? error.message : "Unknown error"}`,
@@ -184,13 +106,26 @@ async function fetchTrajectoryPage(
   }
 
   if (!response.ok) {
+    // Decode the error body before the marker check: the message that says
+    // "trajectory not found" lives in the body, not in statusText.
+    const body: TrajectoryErrorBody | undefined = await response
+      .json()
+      .catch(() => undefined);
+    const message = typeof body?.error === "string" ? body.error : "";
+    if (
+      response.status === 400 &&
+      message.toLowerCase().includes(TRAJECTORY_NOT_FOUND_MARKER)
+    ) {
+      return emptyTrajectoryPage(loopId);
+    }
     throw new AgentApiError(
-      `Failed to get trajectory: ${response.statusText}`,
+      message || `Failed to get trajectory: ${response.statusText}`,
       response.status,
+      body,
     );
   }
 
-  let parsed: TrajectoryGraphQLResponse;
+  let parsed: LoopTrajectory | null;
   try {
     parsed = await response.json();
   } catch (error) {
@@ -199,19 +134,11 @@ async function fetchTrajectoryPage(
     });
   }
 
-  if (parsed.errors && parsed.errors.length > 0) {
-    const message = parsed.errors[0].message;
-    if (message.toLowerCase().includes(TRAJECTORY_NOT_FOUND_MARKER)) {
-      return emptyTrajectoryPage(loopId);
-    }
-    throw new AgentApiError(message, 200, { errors: parsed.errors });
-  }
-
-  if (!parsed.data?.trajectory) {
+  if (!parsed || !Array.isArray(parsed.facts)) {
     throw new AgentApiError("No trajectory data in response", 500);
   }
 
-  return parsed.data.trajectory;
+  return parsed;
 }
 
 function sumObservedTotals(
@@ -423,8 +350,8 @@ export const agentApi = {
    * through next_cursor internally (see fetchFullTrajectory).
    *
    * getTrajectory and getLoopTrajectory are the same call under two names:
-   * both predate the beta.160 migration off REST
-   * /teams-loop/trajectories[/{loopId}], and each still has a live call
+   * both predate the move off REST /teams-loop/trajectories[/{loopId}]
+   * (beta.160) and then off GraphQL (#406), and each still has a live call
    * site (TrajectoryViewer.svelte and TaskStory.svelte/RunEvidencePanel.svelte
    * respectively), so both stay exported rather than picking a single name
    * and touching every caller.

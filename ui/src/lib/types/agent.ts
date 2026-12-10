@@ -232,10 +232,11 @@ export interface ApprovalAcceptResponse {
 }
 
 // ---------------------------------------------------------------------------
-// Loop trajectory — the GraphQL `trajectory(loopId, limit, cursor)` field on
-// graph-gateway (semstreams beta.160). Replaces the deleted REST
-// /teams-loop/trajectories[/{loopId}] endpoints, which this app no longer
-// calls. Every fact is bounded, privacy-scrubbed metadata reconstructed from
+// Loop trajectory — `GET /trajectory-gateway/trajectories/{loopId}` with
+// `limit` / `cursor` on SemTeams' trajectory-gateway component (#406), which
+// answers the agentic.TrajectoryPage JSON. Replaces the GraphQL
+// `trajectory(loopId, limit, cursor)` field on graph-gateway and, before it,
+// the deleted REST /teams-loop/trajectories[/{loopId}] endpoints. Every fact is bounded, privacy-scrubbed metadata reconstructed from
 // an immutable fact log: NO response text, NO tool arguments, NO tool
 // results ride along — only kind/status/timing/token counts and short
 // previews (model name, tool name, provider). A `StorageReference` in
@@ -351,8 +352,8 @@ export interface TrajectoryObservedTotals {
   cancelled_observations: number;
 }
 
-// LoopTrajectory mirrors the GraphQL `Trajectory` type / upstream
-// agentic.TrajectoryPage. `next_cursor` is only meaningful on a single raw
+// LoopTrajectory mirrors upstream agentic.TrajectoryPage (the
+// trajectory-gateway route's 200 body). `next_cursor` is only meaningful on a single raw
 // page fetch; agentApi.ts's public getTrajectory/getLoopTrajectory walk
 // cursors internally and return the merged result (next_cursor present only
 // if pagination stopped early via the fact cap or a cursor-repeat guard).

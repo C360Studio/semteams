@@ -18,9 +18,10 @@ import (
 	graphquery "github.com/c360studio/semstreams/processor/graph-query"
 	"github.com/c360studio/semstreams/processor/rule"
 	"github.com/c360studio/semstreams/storage/objectstore"
+	"github.com/c360studio/semteams/internal/gateway/trajectory"
 )
 
-// RegisterComponents registers the 9 component factories composed by SemTeams's
+// RegisterComponents registers the 10 component factories composed by SemTeams's
 // shipped bootstrap configurations. It does not enable components. A caller
 // must discard the registry on error; registration is not atomic.
 func RegisterComponents(registry *component.Registry) error {
@@ -40,6 +41,7 @@ func RegisterComponents(registry *component.Registry) error {
 		{"agentic-tools", func(reg *component.Registry) error { return agentictools.Register(reg) }},
 		{"agentic-dispatch", agenticdispatch.Register},
 		{"graph-gateway", graphgateway.Register},
+		{"trajectory-gateway", trajectory.Register},
 	}
 	for _, registration := range registrations {
 		if err := registration.register(registry); err != nil {

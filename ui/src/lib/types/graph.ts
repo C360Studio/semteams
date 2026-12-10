@@ -206,20 +206,33 @@ export interface BackendEntity {
 }
 
 /**
- * Backend edge structure (raw from GraphQL API).
+ * pathSearch entity (SemEngine `PathEntity { id depth }`). `depth` is
+ * optional: the frozen SemStreams graph-query answers `{ id type score }`
+ * without it (`processor/graph-query/pathrag.go:42-47`) until #404 swaps in
+ * SemEngine's gateway.
  */
-export interface BackendEdge {
-  subject: string;
-  predicate: string;
-  object: string;
+export interface PathEntity {
+  id: string;
+  depth?: number;
 }
 
 /**
- * GraphQL pathSearch query result.
+ * One pathSearch traversal step (SemEngine `Edge { from predicate to }`).
+ */
+export interface PathStep {
+  from: string;
+  predicate: string;
+  to: string;
+}
+
+/**
+ * GraphQL pathSearch query result (SemEngine `PathSearchResult`). Each path
+ * is the sequence of steps from the start entity to one reached entity.
  */
 export interface PathSearchResult {
-  entities: BackendEntity[];
-  edges: BackendEdge[];
+  entities: PathEntity[];
+  paths: PathStep[][];
+  truncated: boolean;
 }
 
 /**
@@ -229,27 +242,6 @@ export interface CommunitySummary {
   communityId: string;
   text: string;
   keywords: string[];
-}
-
-/**
- * Explicit relationship returned by a global (NLQ) search.
- */
-export interface SearchRelationship {
-  from: string;
-  to: string;
-  predicate: string;
-}
-
-/**
- * Parsed result from the globalSearch GraphQL operation.
- */
-export interface GlobalSearchResult {
-  entities: BackendEntity[];
-  communitySummaries: CommunitySummary[];
-  relationships: SearchRelationship[];
-  count: number;
-  durationMs: number;
-  classification?: ClassificationMeta;
 }
 
 /**

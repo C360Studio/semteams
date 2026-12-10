@@ -32,9 +32,8 @@ describe("agentApi", () => {
     ...overrides,
   });
 
-  // Helper to build a GraphQL trajectory page response body, matching the
-  // beta.160 wire shape (agentic.TrajectoryPage / the GraphQL Trajectory
-  // type). observed_totals defaults to zeros — tests override what they
+  // Helper to build a trajectory page response body, matching the
+  // agentic.TrajectoryPage wire shape the trajectory-gateway route answers. observed_totals defaults to zeros — tests override what they
   // need.
   const createMockTrajectoryPage = (
     overrides?: Partial<LoopTrajectory>,
@@ -66,9 +65,17 @@ describe("agentApi", () => {
     ...overrides,
   });
 
-  const graphqlOk = (trajectory: LoopTrajectory) => ({
+  const pageOk = (trajectory: LoopTrajectory) => ({
     ok: true,
-    json: async () => ({ data: { trajectory } }),
+    status: 200,
+    json: async () => trajectory,
+  });
+
+  const routeError = (status: number, error: string, errorClass: string) => ({
+    ok: false,
+    status,
+    statusText: "Error",
+    json: async () => ({ error, class: errorClass }),
   });
 
   // =========================================================================
@@ -452,15 +459,17 @@ describe("agentApi", () => {
   });
 
   // =========================================================================
-  // getTrajectory / getLoopTrajectory — GraphQL trajectory(loopId, limit,
-  // cursor) on graph-gateway (semstreams beta.160). Both names share the
-  // same underlying fetch/pagination path (fetchFullTrajectory).
+  // getTrajectory / getLoopTrajectory — GET
+  // /trajectory-gateway/trajectories/{loopId}?limit=&cursor= (#406). Both
+  // names share the same underlying fetch/pagination path
+  // (fetchFullTrajectory).
   // =========================================================================
 
   describe.each(["getTrajectory", "getLoopTrajectory"] as const)(
     "%s",
     (method) => {
-      it("POSTs a GraphQL trajectory query to /graphql", async () => {
+      // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Product-served trajectory route
+      it("GETs the trajectory route with the loop ID and page limit", async () => {
         const page = createMockTrajectoryPage({
           facts: [
             {
@@ -474,60 +483,86 @@ describe("agentApi", () => {
             },
           ],
         });
-        mockFetch.mockResolvedValueOnce(graphqlOk(page));
+        mockFetch.mockResolvedValueOnce(pageOk(page));
 
         const result = await agentApi[method]("loop-1");
 
         expect(mockFetch).toHaveBeenCalledTimes(1);
-        const [url, init] = mockFetch.mock.calls[0];
-        expect(url).toBe("/graphql");
-        expect(init.method).toBe("POST");
-        expect(init.headers["Content-Type"]).toBe("application/json");
-        const body = JSON.parse(init.body);
-        expect(body.query).toContain("trajectory(loopId: $loopId");
-        expect(body.variables).toEqual({ loopId: "loop-1", limit: 100 });
+        expect(mockFetch.mock.calls[0]).toEqual([
+          "/trajectory-gateway/trajectories/loop-1?limit=100",
+        ]);
         expect(result).toEqual(page);
       });
 
-      it("throws AgentApiError on a non-2xx HTTP response", async () => {
+      // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Product-served trajectory route
+      it("URL-encodes the loop ID path segment", async () => {
+        mockFetch.mockResolvedValueOnce(pageOk(createMockTrajectoryPage()));
+
+        await agentApi[method]("org.plat/loop 1?x");
+
+        expect(mockFetch.mock.calls[0][0]).toBe(
+          "/trajectory-gateway/trajectories/org.plat%2Floop%201%3Fx?limit=100",
+        );
+      });
+
+      // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Product-served trajectory route
+      it("throws AgentApiError carrying the route's error message and class", async () => {
+        mockFetch.mockResolvedValueOnce(
+          routeError(503, "trajectory store unavailable", "transient"),
+        );
+
+        await expect(agentApi[method]("loop-1")).rejects.toMatchObject({
+          name: "AgentApiError",
+          statusCode: 503,
+          message: "trajectory store unavailable",
+          details: { error: "trajectory store unavailable", class: "transient" },
+        });
+      });
+
+      // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Product-served trajectory route
+      it("throws AgentApiError on a 400 that is not a missing trajectory", async () => {
+        mockFetch.mockResolvedValueOnce(
+          routeError(400, "invalid cursor", "invalid"),
+        );
+
+        await expect(agentApi[method]("loop-1")).rejects.toMatchObject({
+          name: "AgentApiError",
+          statusCode: 400,
+          message: "invalid cursor",
+        });
+      });
+
+      // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Product-served trajectory route
+      it("throws AgentApiError with the status text when the error body is not JSON", async () => {
         mockFetch.mockResolvedValueOnce({
           ok: false,
-          status: 500,
-          statusText: "Internal Server Error",
+          status: 502,
+          statusText: "Bad Gateway",
+          json: async () => {
+            throw new Error("not json");
+          },
         });
 
         await expect(agentApi[method]("loop-1")).rejects.toMatchObject({
           name: "AgentApiError",
-          statusCode: 500,
+          statusCode: 502,
+          message: "Failed to get trajectory: Bad Gateway",
         });
       });
 
-      it("throws AgentApiError on a GraphQL errors[] envelope", async () => {
-        mockFetch.mockResolvedValueOnce({
-          ok: true,
-          json: async () => ({
-            errors: [{ message: "boom: something went wrong" }],
-          }),
-        });
-
-        await expect(agentApi[method]("loop-1")).rejects.toMatchObject({
-          name: "AgentApiError",
-          message: "boom: something went wrong",
-        });
-      });
-
-      it("treats a 'trajectory not found' GraphQL error as an empty page, not a thrown error", async () => {
-        // The backend classifies "no facts recorded yet" as an
-        // invalid-request error (errTrajectoryNotFound), not an empty
-        // page. Surfacing that as an error banner would regress the
-        // common "task just started" case that the old REST endpoint
-        // handled by returning 200 with an empty step list.
-        mockFetch.mockResolvedValueOnce({
-          ok: true,
-          json: async () => ({
-            errors: [{ message: "trajectory not found: trajectory not found" }],
-          }),
-        });
+      // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Product-served trajectory route
+      it("treats an HTTP 400 'trajectory not found' body as an empty page, not a thrown error", async () => {
+        // The responder classifies "no facts recorded yet" as an invalid
+        // request (errTrajectoryNotFound), which the route answers as HTTP
+        // 400 with the message in the body. Surfacing that as an error
+        // banner would regress the common "task just started" case.
+        mockFetch.mockResolvedValueOnce(
+          routeError(
+            400,
+            "trajectory not found: trajectory not found",
+            "invalid",
+          ),
+        );
 
         const result = await agentApi[method]("loop-fresh");
 
@@ -536,6 +571,7 @@ describe("agentApi", () => {
         expect(result.terminal_observed).toBe(false);
       });
 
+      // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Product-served trajectory route
       it("walks next_cursor until the backend signals exhaustion", async () => {
         const page1 = createMockTrajectoryPage({
           facts: [
@@ -573,18 +609,15 @@ describe("agentApi", () => {
           },
         });
         mockFetch
-          .mockResolvedValueOnce(graphqlOk(page1))
-          .mockResolvedValueOnce(graphqlOk(page2));
+          .mockResolvedValueOnce(pageOk(page1))
+          .mockResolvedValueOnce(pageOk(page2));
 
         const result = await agentApi[method]("loop-1");
 
         expect(mockFetch).toHaveBeenCalledTimes(2);
-        const secondBody = JSON.parse(mockFetch.mock.calls[1][1].body);
-        expect(secondBody.variables).toEqual({
-          loopId: "loop-1",
-          limit: 100,
-          cursor: "cursor-1",
-        });
+        expect(mockFetch.mock.calls[1][0]).toBe(
+          "/trajectory-gateway/trajectories/loop-1?limit=100&cursor=cursor-1",
+        );
         expect(result.facts).toHaveLength(2);
         expect(result.terminal_observed).toBe(true);
         // observed_totals is page-scoped on the wire — merged totals sum
@@ -593,6 +626,7 @@ describe("agentApi", () => {
         expect(result.next_cursor).toBeUndefined();
       });
 
+      // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Product-served trajectory route
       it("stops paginating and leaves next_cursor set if a cursor repeats", async () => {
         const looping = createMockTrajectoryPage({
           facts: [
@@ -606,8 +640,8 @@ describe("agentApi", () => {
           next_cursor: "cursor-loop",
         });
         mockFetch
-          .mockResolvedValueOnce(graphqlOk(looping))
-          .mockResolvedValueOnce(graphqlOk(looping));
+          .mockResolvedValueOnce(pageOk(looping))
+          .mockResolvedValueOnce(pageOk(looping));
 
         const result = await agentApi[method]("loop-1");
 
@@ -619,6 +653,7 @@ describe("agentApi", () => {
         expect(result.next_cursor).toBe("cursor-loop");
       });
 
+      // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Product-served trajectory route
       it("stops paginating once the fact cap is reached, leaving next_cursor set", async () => {
         // TRAJECTORY_FACT_CAP is 500 — a single page already at that size
         // (with more available) must not trigger a second fetch.
@@ -632,7 +667,7 @@ describe("agentApi", () => {
           facts: Array.from({ length: 500 }, () => bigFact),
           next_cursor: "cursor-more",
         });
-        mockFetch.mockResolvedValueOnce(graphqlOk(cappedPage));
+        mockFetch.mockResolvedValueOnce(pageOk(cappedPage));
 
         const result = await agentApi[method]("loop-1");
 

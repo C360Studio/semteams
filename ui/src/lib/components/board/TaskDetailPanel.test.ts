@@ -55,8 +55,8 @@ vi.mock("$lib/services/agentApi", () => ({
       accepted: true,
       timestamp: "2026-04-29T11:00:00Z",
     }),
-    // TaskStory/RunEvidencePanel poll the GraphQL trajectory(loopId)
-    // field (semstreams beta.160); record the arg so the focused-loop
+    // TaskStory/RunEvidencePanel poll the trajectory-gateway route
+    // (#406); record the arg so the focused-loop
     // tests can assert which loop's story is being shown.
     getLoopTrajectory: vi
       .fn()

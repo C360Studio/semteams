@@ -748,6 +748,30 @@
         "query_timeout": 60000000000
       }
     },
+    "trajectory-gateway": {
+      "type": "gateway",
+      "name": "trajectory-gateway",
+      "enabled": true,
+      "config": {
+        "ports": {
+          "outputs": [
+            {
+              "name": "agentic_queries",
+              "required": true,
+              "config": {
+                "kind": "nats-request",
+                "subject": "agentic.query.trajectory",
+                "interface": {
+                  "type": "agentic.query",
+                  "version": "v1"
+                }
+              }
+            }
+          ]
+        },
+        "query_timeout": 60000000000
+      }
+    },
     "objectstore": {
       "type": "storage",
       "name": "objectstore",

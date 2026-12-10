@@ -403,7 +403,7 @@ func verifyBaselineSuiteAndSpecFiles(t *testing.T, repoRoot string, doc baseline
 }
 
 func checkCompositionMatchesBaseline(repoRoot string, doc baselineDocJSON) error {
-	if doc.CompositionLedger.CatalogFactoryCount != 9 || doc.CompositionLedger.WarningCount != 9 ||
+	if doc.CompositionLedger.CatalogFactoryCount != 10 || doc.CompositionLedger.WarningCount != 9 ||
 		len(doc.CompositionLedger.Warnings) != 9 || doc.CompositionLedger.ErrorCount != 0 ||
 		doc.CompositionLedger.Status != "warnings" || !doc.CompositionLedger.LiveBootMatchesOfflineValidate {
 		return fmt.Errorf("unexpected composition_ledger header: %+v", doc.CompositionLedger)

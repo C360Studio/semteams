@@ -133,7 +133,7 @@
     ]
   },
   "composition_ledger": {
-    "catalog_factory_count": 9,
+    "catalog_factory_count": 10,
     "bootstrap_configs": [
       "configs/flow-bootstrap.json",
       "configs/e2e-flow-bootstrap.json"

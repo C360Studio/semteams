@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { graphApi, GraphApiError } from "./graphApi";
+import { graphApi, GraphApiError, isGraphTimeout } from "./graphApi";
 
 describe("graphApi", () => {
   // Mock fetch globally
@@ -11,115 +11,123 @@ describe("graphApi", () => {
   });
 
   describe("pathSearch", () => {
-    it("should execute pathSearch query and return PathSearchResult", async () => {
-      const mockResponse = {
-        data: {
-          pathSearch: {
-            entities: [
-              {
-                id: "c360.ops.gcs.robotics.drone.001",
-                triples: [
-                  {
-                    subject: "c360.ops.gcs.robotics.drone.001",
-                    predicate: "core.property.name",
-                    object: "Drone 001",
-                  },
-                ],
-              },
-            ],
-            edges: [
-              {
-                subject: "c360.ops.gcs.robotics.drone.001",
-                predicate: "fleet.membership.current",
-                object: "c360.ops.gcs.robotics.fleet.alpha",
-              },
-            ],
-          },
-        },
+    const START = "c360.ops.gcs.robotics.drone.001";
+    const okPathSearch = (pathSearch: unknown) => ({
+      ok: true,
+      json: async () => ({ data: { pathSearch } }),
+    });
+    const sentBody = () => JSON.parse(mockFetch.mock.calls[0][1].body);
+
+    // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+    it("sends direction outgoing and SemEngine's selection, and returns entities, paths and truncated", async () => {
+      const pathSearch = {
+        entities: [
+          { id: START, depth: 0 },
+          { id: "c360.ops.gcs.robotics.fleet.alpha", depth: 1 },
+        ],
+        paths: [
+          [
+            {
+              from: START,
+              predicate: "fleet.membership.current",
+              to: "c360.ops.gcs.robotics.fleet.alpha",
+            },
+          ],
+        ],
+        truncated: true,
       };
+      mockFetch.mockResolvedValueOnce(okPathSearch(pathSearch));
 
-      mockFetch.mockResolvedValueOnce({
-        ok: true,
-        json: async () => mockResponse,
-      });
-
-      const result = await graphApi.pathSearch(
-        "c360.ops.gcs.robotics.drone.001",
-        2,
-        50,
-      );
-
-      expect(mockFetch).toHaveBeenCalledWith("/graphql", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: expect.stringContaining("pathSearch"),
-      });
-
-      const body = JSON.parse(mockFetch.mock.calls[0][1].body);
-      expect(body.variables).toEqual({
-        startEntity: "c360.ops.gcs.robotics.drone.001",
+      const result = await graphApi.pathSearch(START, {
         maxDepth: 2,
         maxNodes: 50,
       });
 
-      expect(result).toEqual({
-        entities: mockResponse.data.pathSearch.entities,
-        edges: mockResponse.data.pathSearch.edges,
+      expect(mockFetch).toHaveBeenCalledWith("/graphql", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: expect.any(String),
       });
+      const body = sentBody();
+      expect(body.variables).toEqual({
+        startEntity: START,
+        direction: "outgoing",
+        maxDepth: 2,
+        maxNodes: 50,
+      });
+      // Selection is exactly SemEngine's PathSearchResult: no triples, no
+      // edges (refused by its schema validation).
+      const compact = body.query.replace(/\s+/g, " ");
+      expect(compact).toContain(
+        "entities { id depth } paths { from predicate to } truncated",
+      );
+      expect(compact).toContain("direction: $direction");
+      expect(compact).not.toMatch(/triples|edges|subject|object/);
+      expect(result).toEqual(pathSearch);
     });
 
-    it("should use default maxDepth and maxNodes if not provided", async () => {
-      const mockResponse = {
-        data: {
-          pathSearch: {
-            entities: [],
-            edges: [],
-          },
-        },
-      };
+    // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+    it("uses defaults and omits predicates when none are set", async () => {
+      mockFetch.mockResolvedValueOnce(
+        okPathSearch({ entities: [], paths: [], truncated: false }),
+      );
 
-      mockFetch.mockResolvedValueOnce({
-        ok: true,
-        json: async () => mockResponse,
-      });
+      await graphApi.pathSearch(START, { predicates: [] });
 
-      await graphApi.pathSearch("c360.ops.gcs.robotics.drone.001");
-
-      const body = JSON.parse(mockFetch.mock.calls[0][1].body);
-      expect(body.variables).toEqual({
-        startEntity: "c360.ops.gcs.robotics.drone.001",
+      expect(sentBody().variables).toEqual({
+        startEntity: START,
+        direction: "outgoing",
         maxDepth: 3,
         maxNodes: 100,
       });
     });
 
-    it("should handle empty result from pathSearch", async () => {
-      const mockResponse = {
-        data: {
-          pathSearch: {
-            entities: [],
-            edges: [],
-          },
-        },
-      };
-
-      mockFetch.mockResolvedValueOnce({
-        ok: true,
-        json: async () => mockResponse,
-      });
-
-      const result = await graphApi.pathSearch(
-        "c360.ops.gcs.robotics.drone.999",
-        1,
-        10,
+    // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+    it("sends direction and predicates when set", async () => {
+      mockFetch.mockResolvedValueOnce(
+        okPathSearch({ entities: [], paths: [], truncated: false }),
       );
 
-      expect(result).toEqual({
-        entities: [],
-        edges: [],
+      await graphApi.pathSearch(START, {
+        direction: "both",
+        maxDepth: 1,
+        maxNodes: 20,
+        predicates: ["fleet.membership.current"],
       });
+
+      expect(sentBody().variables).toEqual({
+        startEntity: START,
+        direction: "both",
+        maxDepth: 1,
+        maxNodes: 20,
+        predicates: ["fleet.membership.current"],
+      });
+    });
+
+    // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+    it("reads the frozen pin's answer, which has no depth and extra fields", async () => {
+      // The frozen gateway forwards graph-query's JSON verbatim:
+      // entities { id type score }, no depth.
+      mockFetch.mockResolvedValueOnce(
+        okPathSearch({
+          entities: [{ id: START, type: "drone", score: 1 }],
+          paths: [],
+          truncated: false,
+        }),
+      );
+
+      const result = await graphApi.pathSearch(START);
+
+      expect(result.entities.map((e) => e.id)).toEqual([START]);
+      expect(result.entities[0].depth).toBeUndefined();
+      expect(result.paths).toEqual([]);
+    });
+
+    // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+    it("throws GraphApiError when pathSearch is null", async () => {
+      mockFetch.mockResolvedValueOnce(okPathSearch(null));
+
+      await expect(graphApi.pathSearch(START)).rejects.toThrow(GraphApiError);
     });
 
     it("should throw GraphApiError on network failure", async () => {
@@ -130,6 +138,7 @@ describe("graphApi", () => {
       ).rejects.toThrow(GraphApiError);
     });
 
+    // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
     it("should throw GraphApiError on non-200 response", async () => {
       mockFetch.mockResolvedValueOnce({
         ok: false,
@@ -183,6 +192,97 @@ describe("graphApi", () => {
       await expect(
         graphApi.pathSearch("c360.ops.gcs.robotics.drone.001"),
       ).rejects.toThrow(GraphApiError);
+    });
+  });
+
+  describe("error classification", () => {
+    // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+    it("carries errors[0].extensions class and code from a 200 GraphQL error", async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          data: { entity: null },
+          errors: [
+            {
+              message: "request to graph.query.entity failed",
+              path: ["entity"],
+              extensions: { class: "timeout", code: "deadline_exceeded" },
+            },
+          ],
+        }),
+      });
+
+      const error = await graphApi
+        .getEntity("c360.ops.gcs.robotics.drone.001")
+        .catch((e: unknown) => e);
+
+      expect(error).toBeInstanceOf(GraphApiError);
+      expect(error).toMatchObject({
+        message: "request to graph.query.entity failed",
+        statusCode: 200,
+        errorClass: "timeout",
+        code: "deadline_exceeded",
+      });
+      expect(isGraphTimeout(error as GraphApiError)).toBe(true);
+    });
+
+    // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+    it("keeps the GraphQL error body of a non-200 answer", async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: false,
+        status: 400,
+        statusText: "Bad Request",
+        json: async () => ({
+          errors: [
+            {
+              message: "Cannot query field \"edges\" on type \"PathSearchResult\".",
+              extensions: { class: "invalid" },
+            },
+          ],
+        }),
+      });
+
+      const error = (await graphApi
+        .pathSearch("c360.ops.gcs.robotics.drone.001")
+        .catch((e: unknown) => e)) as GraphApiError;
+
+      expect(error.statusCode).toBe(400);
+      expect(error.errorClass).toBe("invalid");
+      expect(error.code).toBeUndefined();
+      expect(error.message).toContain('Cannot query field "edges"');
+      expect(isGraphTimeout(error)).toBe(false);
+    });
+
+    // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+    it("treats HTTP 504 as a timeout", async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: false,
+        status: 504,
+        statusText: "Gateway Timeout",
+        json: async () => ({ errors: [{ message: "request timeout" }] }),
+      });
+
+      const error = (await graphApi
+        .getEntitiesByPrefix("")
+        .catch((e: unknown) => e)) as GraphApiError;
+
+      expect(error.statusCode).toBe(504);
+      expect(error.errorClass).toBeUndefined();
+      expect(isGraphTimeout(error)).toBe(true);
+    });
+
+    // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+    it("does not classify a timeout from message text", () => {
+      const byMessage = new GraphApiError("query timeout exceeded", 200, undefined, {
+        errorClass: "transient",
+      });
+      const byCode = new GraphApiError("request to graph.query.prefix failed", 200, undefined, {
+        code: "request_timeout",
+      });
+
+      expect(isGraphTimeout(byMessage)).toBe(false);
+      expect(isGraphTimeout(byCode)).toBe(true);
     });
   });
 

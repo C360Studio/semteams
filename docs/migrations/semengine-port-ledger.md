@@ -45,21 +45,21 @@ The `SemEngine disposition` column of the generated crosswalk reflects the `v0.1
 ### Summary counts
 
 - Active repository `.go` import paths (excluding `scripts/`): **33** of **56** baseline paths (**23** pruned)
-- Distinct importing files: **57** non-test `.go`, **74** `_test.go`, **1** `scripts/*.go`
+- Distinct importing files: **60** non-test `.go`, **76** `_test.go`, **1** `scripts/*.go`
 - `scripts/` string-literal-only SemStreams paths: **2** (total string-matched paths across repo + `scripts/`: **35**)
 
 | Group | Baseline paths | Active paths | Pruned paths | Non-test file imports | `_test.go` file imports | `scripts/` imports |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1. SemEngine main | 20 | 20 | 0 | 94 | 148 | 2 |
+| 1. SemEngine main | 20 | 20 | 0 | 98 | 153 | 2 |
 | 2. SemEngine processor/rule (alpha.9) | 2 | 2 | 0 | 3 | 15 | 0 |
-| 3. SemTeams Milestone 2 absorb | 11 | 11 | 0 | 69 | 72 | 1 |
+| 3. SemTeams Milestone 2 absorb | 11 | 11 | 0 | 71 | 72 | 1 |
 | 4. Milestone 1 drop/decouple | 23 | 0 | 23 | 0 | 0 | 0 |
 
 ### 1. SemEngine main
 
 | SemStreams subpath | Non-test | `_test.go` | `scripts/` | SemEngine disposition | Post-port home | Upstream refs | SemTeams action |
 | --- | ---: | ---: | ---: | --- | --- | --- | --- |
-| `component` | 4 | 9 | 0 | `adapt` | `semengine/component` | ADR-108, ADR-113, semengine#29 | M2 (#404, #407): rewire imports; Registry.Register/ListFactories in catalog_test.go; types.PlatformMeta; Dependencies drops ToolRegistry/LifecycleManager |
+| `component` | 5 | 11 | 0 | `adapt` | `semengine/component` | ADR-108, ADR-113, semengine#29 | M2 (#404, #407): rewire imports; Registry.Register/ListFactories in catalog_test.go; types.PlatformMeta; Dependencies drops ToolRegistry/LifecycleManager |
 | `composition` | 0 | 2 | 0 | `repair-before-port` | `semengine/composition` | ADR-100 | M2 (#407): replace composition.AssertValid(t, registry, cfg) with composition.Validate(registry, cfg) (*Result, error) in test/contract/composition_contract_test.go |
 | `config` | 3 | 13 | 0 | `adapt` | `semengine/config` | ADR-104, ADR-113 | M2 (#407): Manager.Stop(ctx); SEMENGINE_ env prefix and semengine_config_<org>_<stem> bucket; strict unknown-key rejection |
 | `graph` | 2 | 8 | 0 | `adapt` | `semengine/graph` | ADR-109, ADR-110 | M2 (#406, #407): NewExactEntityReader returns (*ExactEntityReader, error); ExactEntity json kv_revision; EntityMutationResponse + ReconcilePredicatesRequest.Source (and per-triple Source/Timestamp) |
@@ -67,9 +67,9 @@ The `SemEngine disposition` column of the generated crosswalk reflects the `v0.1
 | `message` | 22 | 36 | 1 | `adapt` | `semengine/message` | ADR-110 | M2 (#404, #407): rewire imports; stream-lane statements require Source and Timestamp |
 | `metric` | 1 | 0 | 0 | `adapt` | `semengine/metric` | semengine#69 | M2 (#407): rewire cmd/semteams/main.go import; core metrics use semengine_ namespace |
 | `model` | 0 | 2 | 0 | `adapt` | `semengine/model` | semengine#155 | M2 (#404, #407): rewire test/runtime imports; semengine#155 (reader/endpoint refactor) is open upstream and is not a pin gate; re-check model call sites when it lands |
-| `natsclient` | 12 | 4 | 0 | `adapt` | `semengine/natsclient` | ADR-110, ADR-112 | M1 (#400, done): NewTestClient/TestClient replaced by internal/natstest; M2 (#404, #407): rewire imports (incl. internal/natstest), use pkg/retry.Config and WaitConsumerHandlers |
+| `natsclient` | 13 | 5 | 0 | `adapt` | `semengine/natsclient` | ADR-110, ADR-112 | M1 (#400, done): NewTestClient/TestClient replaced by internal/natstest; M2 (#404, #407): rewire imports (incl. internal/natstest), use pkg/retry.Config and WaitConsumerHandlers |
 | `payloadregistry` | 6 | 7 | 1 | `adapt` | `semengine/payloadregistry` | semengine#219 | M2 (#404, #407): rewire imports; GetRegistration/IndexingProfileFor take pkg/types.Type where called |
-| `pkg/errs` | 6 | 6 | 0 | `adapt` | `semengine/pkg/errs` | ADR-112, semengine#146, semengine#167 | M2 (#404, #407): rewire imports; Classify defaults unknown errors to fatal and classifies by sentinel/type only |
+| `pkg/errs` | 8 | 8 | 0 | `adapt` | `semengine/pkg/errs` | ADR-112, semengine#146, semengine#167 | M2 (#404, #407): rewire imports; Classify defaults unknown errors to fatal and classifies by sentinel/type only |
 | `pkg/lifecycle` | 3 | 6 | 0 | `adapt` | `semengine/pkg/lifecycle` | ADR-110, ADR-111, semengine#24 | M2 (#404, #405, #407): rewire imports; give lifecycle.Manager to rule.Extensions before rule.RegisterWith (processor/rule/register.go:29,45); semengine#24 stays open and is waived (no local journal) |
 | `pkg/projection` | 2 | 2 | 0 | `repair-before-port` | `semengine/pkg/projection` | ADR-110, ADR-112 | M2 (#407): rewire imports; MutationError over ErrNoResponders carries transient Class field while errs.IsTransient stays false |
 | `pkg/types` | 1 | 2 | 0 | `adapt` | `semengine/pkg/types` | ADR-102, ADR-104 | M2 (#404, #407): rewire imports; 6-part entity ID and UTF-8 Type.Validate contract unchanged for SemTeams |
@@ -91,9 +91,9 @@ The `SemEngine disposition` column of the generated crosswalk reflects the `v0.1
 
 | SemStreams subpath | Non-test | `_test.go` | `scripts/` | SemEngine disposition | Post-port home | Upstream refs | SemTeams action |
 | --- | ---: | ---: | ---: | --- | --- | --- | --- |
-| `agentic` | 34 | 41 | 1 | `defer-exclude` | `internal/agentic` | semengine#8 (03B D4) | M1 (#402, done): manifest + blueprint; M2 (#404, #287): absorb contracts/payloads to internal/agentic (+ MIT LICENSE; exclude agentic/{identity,research}) |
+| `agentic` | 36 | 41 | 1 | `defer-exclude` | `internal/agentic` | semengine#8 (03B D4) | M1 (#402, done): manifest + blueprint; M2 (#404, #287): absorb contracts/payloads to internal/agentic (+ MIT LICENSE; exclude agentic/{identity,research}) |
 | `agentic/agentrun` | 1 | 3 | 0 | `defer-exclude` | `internal/agentic/agentrun (+ internal/agentic/milestone)` | semengine#8 (03B D4), semengine#30 | M1 (#402, done): manifest + blueprint; M2 (#404, #287): absorb run projection + service/milestone_* slice from 8b99efe9 |
-| `gateway/graph-gateway` | 1 | 1 | 0 | `adapt (re-admitted; trajectory refused)` | `semengine/gateway/graph-gateway + internal/gateway/graphgateway (trajectory handler only)` | semengine#567 (closed 2026-11-11), gateway/graph-gateway/MIGRATION.md | M2 (#406): consume semengine/gateway/graph-gateway for entity/entitiesByPrefix/pathSearch (new pathSearch arguments, query_timeout_ms only); answer trajectory in a SemTeams component with RegisterHTTPHandlers; drop globalSearch/mcp/inference/graph_index_queries |
+| `gateway/graph-gateway` | 1 | 1 | 0 | `adapt (re-admitted; trajectory refused)` | `semengine/gateway/graph-gateway + internal/gateway/trajectory (trajectory-gateway page check only)` | semengine#567 (closed 2026-11-11), gateway/graph-gateway/MIGRATION.md | #406: trajectory served by SemTeams trajectory-gateway (GET /trajectory-gateway/trajectories/{loopId}) and UI graph queries narrowed to SemEngine schema shapes on the frozen pin; #404: consume semengine/gateway/graph-gateway for entity/entitiesByPrefix/entitiesByPredicate/pathSearch and drop graph_index_queries/agentic_queries/graphql_path/mcp_path/enable_playground/query_timeout |
 | `persona` | 1 | 0 | 0 | `unported (agentic cut)` | `internal/persona` | semengine#8 (03B D4) | M1 (#402, done): manifest + blueprint; M2 (#404): absorb persona manager/fragments loader from 8b99efe9 |
 | `processor/agentic-dispatch` | 6 | 4 | 0 | `unported (agentic cut)` | `internal/agentic/dispatch` | ADR-108, ADR-112, ADR-113, semengine#77 | M1 (#402, done): manifest + DI blueprint; M2 (#404, #287): absorb dispatch + internal/agentic/{deliverylane,modelwire}; RegisterWithToolRegistry + pkg/lifecyclecleanup |
 | `processor/agentic-loop` | 1 | 3 | 0 | `unported (agentic cut)` | `internal/agentic/loop` | ADR-108, ADR-111, ADR-112, ADR-113, semengine#24, semengine#77 | M1 (#402, done): manifest + seam blueprint; M2 (#404, #287): absorb loop + internal/agentic/{looptoken,agentterminal,graphmutation}; replace graph/llm with modelwire; keep frozen recovery semantics (#24 open and waived) |

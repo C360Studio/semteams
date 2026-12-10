@@ -56,6 +56,13 @@
 		reverse_proxy backend:9090
 	}
 
+	# Loop trajectory pages: SemTeams' trajectory-gateway component mounts
+	# under its instance prefix (#406); product trajectory reads use it
+	# instead of the graph gateway.
+	handle /trajectory-gateway/* {
+		reverse_proxy backend:8080
+	}
+
 	# GraphQL gateway: the graph-gateway component mounts under its
 	# instance prefix on the ServiceManager HTTP surface (beta.160),
 	# so /graphql rewrites to /graph-gateway/graphql.

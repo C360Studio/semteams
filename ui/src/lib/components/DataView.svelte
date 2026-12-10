@@ -13,8 +13,11 @@
 
 	import { graphStore } from '$lib/stores/graphStore.svelte';
 	import type { GraphEntity, GraphRelationship, GraphFilters as GraphFiltersType } from '$lib/types/graph';
-	import { graphApi, GraphApiError } from '$lib/services/graphApi';
-	import { transformPathSearchResult } from '$lib/services/graphTransform';
+	import { graphApi, GraphApiError, isGraphTimeout } from '$lib/services/graphApi';
+	import {
+		transformBackendEntities,
+		transformPathSearchResult
+	} from '$lib/services/graphTransform';
 
 	import GraphFiltersPanel from './runtime/GraphFilters.svelte';
 	import SigmaCanvas from './runtime/SigmaCanvas.svelte';
@@ -80,18 +83,14 @@
 	// Load graph data from GraphQL API
 	async function loadGraphData() {
 		try {
-			// Load all entities via prefix scan, then enrich with pathSearch
-			// for relationship discovery from connected entities.
+			// Load all entities via prefix scan; expansion (pathSearch) adds
+			// neighbours and path relationships later.
 			const backendEntities = await graphApi.getEntitiesByPrefix('', 200);
 
 			// Guard: treat null/undefined response as an empty list.
 			const safeBackendEntities = Array.isArray(backendEntities) ? backendEntities : [];
 
-			// Transform to frontend entities using the same PathSearchResult shape
-			const entities = transformPathSearchResult({
-				entities: safeBackendEntities,
-				edges: [],
-			});
+			const entities = transformBackendEntities(safeBackendEntities);
 
 			// Update store with entities
 			graphStore.upsertEntities(entities);
@@ -104,8 +103,9 @@
 				if (error.statusCode === 0) {
 					errorMessage = 'Unable to connect to graph service';
 				}
-				// Timeout error (statusCode 504 OR message includes 'timeout')
-				else if (error.statusCode === 504 || error.message.toLowerCase().includes('timeout')) {
+				// Timeout: HTTP 504 or a timeout class/code, never message text
+				// (SemEngine replaces resolver text with `request to <subject> failed`)
+				else if (isGraphTimeout(error)) {
 					errorMessage = 'Query timed out';
 				}
 				// Other GraphApiError - use the error message directly
@@ -140,12 +140,32 @@
 		}
 
 		try {
-			// Query for entity neighbors with depth 1, up to 20 nodes
-			const result = await graphApi.pathSearch(entityId, 1, 20);
+			// Query for entity neighbours with depth 1, up to 20 nodes
+			const maxNodes = 20;
+			const result = await graphApi.pathSearch(entityId, { maxDepth: 1, maxNodes });
 
-			// Transform and upsert entities
-			const entities = transformPathSearchResult(result);
-			graphStore.upsertEntities(entities);
+			// pathSearch answers IDs and path steps only. Fetch details for
+			// neighbours not already loaded (at most maxNodes `entity` calls).
+			const pathEntities = transformPathSearchResult(result);
+			const missing = pathEntities
+				.filter((e) => !graphStore.entities.has(e.id))
+				.slice(0, maxNodes)
+				.map((e) => e.id);
+			const fetched = await Promise.allSettled(missing.map((id) => graphApi.getEntity(id)));
+			const loaded = transformBackendEntities(
+				fetched.flatMap((outcome) => (outcome.status === 'fulfilled' ? [outcome.value] : []))
+			);
+
+			// Never upsert an ID-only path entity over one already loaded
+			// (upsertEntities replaces entries), including the start entity:
+			// keep its details and add only the new path relationships. A
+			// neighbour whose detail fetch failed still shows, ID-only.
+			const merged = pathEntities.map((pathEntity) => {
+				const base =
+					graphStore.entities.get(pathEntity.id) ?? loaded.find((e) => e.id === pathEntity.id);
+				return base ? withRelationships(base, pathEntity) : pathEntity;
+			});
+			graphStore.upsertEntities(merged);
 
 			// Mark entity as expanded
 			graphStore.markExpanded(entityId);
@@ -161,6 +181,16 @@
 
 			graphStore.setError(errorMessage);
 		}
+	}
+
+	function withRelationships(base: GraphEntity, extra: GraphEntity): GraphEntity {
+		const outgoingIds = new Set(base.outgoing.map((r) => r.id));
+		const incomingIds = new Set(base.incoming.map((r) => r.id));
+		return {
+			...base,
+			outgoing: [...base.outgoing, ...extra.outgoing.filter((r) => !outgoingIds.has(r.id))],
+			incoming: [...base.incoming, ...extra.incoming.filter((r) => !incomingIds.has(r.id))]
+		};
 	}
 
 	function handleEntityHover(entityId: string | null) {

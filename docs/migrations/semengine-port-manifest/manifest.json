@@ -337,7 +337,7 @@
     {
       "id": "gateway/graph-gateway",
       "source_subpath": "gateway/graph-gateway",
-      "destination_dir": "internal/gateway/graphgateway",
+      "destination_dir": "internal/gateway/trajectory",
       "scan_mode": "full_dir",
       "target_issue": "#406",
       "unit_adaptation_class": "replace-with-trimmed-implementation",
@@ -346,7 +346,7 @@
       "other_files": 2,
       "total_files": 17,
       "total_bytes": 292297,
-      "notes": "Donor for the trajectory handler only. At v0.1.0-alpha.11 SemEngine gateway/graph-gateway serves entity, entitiesByPrefix, pathSearch and entitiesByPredicate and refuses trajectory with HTTP 400 (gateway/graph-gateway/MIGRATION.md); SemTeams mounts its own component answering trajectory (agentic.query.trajectory) and drops globalSearch, /mcp, /inference/*, GRAPH_STATUS, graph_index_queries and mcp_path"
+      "notes": "Donor for the trajectory-gateway strict page check only (component.go validateTrajectoryResponse, MIT notice kept). SemEngine gateway/graph-gateway (v0.1.0-alpha.11 onward) serves entity, entitiesByPrefix, pathSearch and entitiesByPredicate and refuses trajectory with HTTP 400 (gateway/graph-gateway/MIGRATION.md); #406 serves trajectory from the SemTeams trajectory-gateway component (GET /trajectory-gateway/trajectories/{loopId} over agentic.query.trajectory); the frozen gateway keeps its three query ports and config keys until #404 replaces it"
     }
   ],
   "external_semstreams_imports": [
@@ -394,14 +394,14 @@
     {
       "subpath": "gateway",
       "category": "drop_in_trimmed_gateway",
-      "replacement": "dropped in internal/gateway/graphgateway",
+      "replacement": "not imported by internal/gateway/trajectory",
       "target_issue": "#406",
       "prod_go_files": 1,
       "test_go_files": 0,
       "example_files": [
         "gateway/graph-gateway/component.go"
       ],
-      "notes": "remove dead _ gateway.Gateway = (*Component)(nil) assertion"
+      "notes": "trajectory-gateway asserts component.LifecycleComponent only; no _ gateway.Gateway assertion"
     },
     {
       "subpath": "graph",
@@ -420,7 +420,7 @@
     {
       "subpath": "graph/inference",
       "category": "drop_in_trimmed_gateway",
-      "replacement": "dropped in internal/gateway/graphgateway",
+      "replacement": "not imported by internal/gateway/trajectory",
       "target_issue": "#406",
       "prod_go_files": 2,
       "test_go_files": 1,
@@ -429,7 +429,7 @@
         "gateway/graph-gateway/lifecycle_owner_test.go",
         "gateway/graph-gateway/openapi.go"
       ],
-      "notes": "anomaly review /inference/* routes excluded from trimmed SemTeams gateway"
+      "notes": "anomaly review /inference/* routes are not served by trajectory-gateway; SemEngine gateway does not serve them (#404)"
     },
     {
       "subpath": "graph/llm",
@@ -456,12 +456,12 @@
         "gateway/graph-gateway/classifier_wiring_test.go",
         "gateway/graph-gateway/component.go"
       ],
-      "notes": "query envelope/classifier helpers for trimmed graphgateway"
+      "notes": "query envelope/classifier helpers used by SemEngine gateway/graph-gateway after #404; not imported by internal/gateway/trajectory"
     },
     {
       "subpath": "graph/readiness",
       "category": "drop_in_trimmed_gateway",
-      "replacement": "dropped in internal/gateway/graphgateway",
+      "replacement": "not imported by internal/gateway/trajectory",
       "target_issue": "#406",
       "prod_go_files": 2,
       "test_go_files": 2,
@@ -470,7 +470,7 @@
         "gateway/graph-gateway/readiness_surface.go",
         "gateway/graph-gateway/readiness_surface_integration_test.go"
       ],
-      "notes": "GRAPH_STATUS readiness watcher excluded with globalSearch"
+      "notes": "GRAPH_STATUS readiness watcher not served by trajectory-gateway; excluded with globalSearch"
     },
     {
       "subpath": "health",
@@ -6410,7 +6410,7 @@
     {
       "unit_id": "gateway/graph-gateway",
       "source_path": "gateway/graph-gateway/README.md",
-      "destination_path": "internal/gateway/graphgateway/README.md",
+      "destination_path": "internal/gateway/trajectory/README.md",
       "kind": "doc",
       "bytes": 7431,
       "sha256": "a33587f1013fd9d39972d8f83d04e97d4398192b43465e40668db690ad187540",
@@ -6420,7 +6420,7 @@
     {
       "unit_id": "gateway/graph-gateway",
       "source_path": "gateway/graph-gateway/TEST_REQUIREMENTS.md",
-      "destination_path": "internal/gateway/graphgateway/TEST_REQUIREMENTS.md",
+      "destination_path": "internal/gateway/trajectory/TEST_REQUIREMENTS.md",
       "kind": "doc",
       "bytes": 10210,
       "sha256": "935bdfc36dfda36851ed6e6cee4fe1a86d4dba7e3c565e65bab42ca1f1f3189b",
@@ -6430,7 +6430,7 @@
     {
       "unit_id": "gateway/graph-gateway",
       "source_path": "gateway/graph-gateway/classifier_wiring_test.go",
-      "destination_path": "internal/gateway/graphgateway/classifier_wiring_test.go",
+      "destination_path": "internal/gateway/trajectory/classifier_wiring_test.go",
       "kind": "go_test",
       "bytes": 13469,
       "sha256": "4f74fc8fdb0c8305a29ab85a917fc8ec6299374b805d76aeb342cc2d5972291f",
@@ -6440,7 +6440,7 @@
     {
       "unit_id": "gateway/graph-gateway",
       "source_path": "gateway/graph-gateway/component.go",
-      "destination_path": "internal/gateway/graphgateway/component.go",
+      "destination_path": "internal/gateway/trajectory/component.go",
       "kind": "go_prod",
       "bytes": 80998,
       "sha256": "e97d4e55117991e0016f8bdb709614c77d45b394de4d5216be1c838ae277c01f",
@@ -6450,7 +6450,7 @@
     {
       "unit_id": "gateway/graph-gateway",
       "source_path": "gateway/graph-gateway/component_test.go",
-      "destination_path": "internal/gateway/graphgateway/component_test.go",
+      "destination_path": "internal/gateway/trajectory/component_test.go",
       "kind": "go_test",
       "bytes": 26170,
       "sha256": "e6d81e897ce2095372f4b401d2b8d13d56209b9c42c9ef4df5363e6fe70f8c5f",
@@ -6460,7 +6460,7 @@
     {
       "unit_id": "gateway/graph-gateway",
       "source_path": "gateway/graph-gateway/doc.go",
-      "destination_path": "internal/gateway/graphgateway/doc.go",
+      "destination_path": "internal/gateway/trajectory/doc.go",
       "kind": "go_prod",
       "bytes": 2974,
       "sha256": "3673d1b5fc7cbfc41a19d27e6781686d0d7a6c78ea930ae739bf0b3b6918311e",
@@ -6470,7 +6470,7 @@
     {
       "unit_id": "gateway/graph-gateway",
       "source_path": "gateway/graph-gateway/entity_state_contract_test.go",
-      "destination_path": "internal/gateway/graphgateway/entity_state_contract_test.go",
+      "destination_path": "internal/gateway/trajectory/entity_state_contract_test.go",
       "kind": "go_test",
       "bytes": 2237,
       "sha256": "262f5e473a59e066d4a9a57dcf395c8ee3fc94eb2fd3a960fab7f43351c6ad09",
@@ -6480,7 +6480,7 @@
     {
       "unit_id": "gateway/graph-gateway",
       "source_path": "gateway/graph-gateway/exact_entity_contract_test.go",
-      "destination_path": "internal/gateway/graphgateway/exact_entity_contract_test.go",
+      "destination_path": "internal/gateway/trajectory/exact_entity_contract_test.go",
       "kind": "go_test",
       "bytes": 1530,
       "sha256": "113c5e5f6052c35624c90c124163b4d42e8aa5a8d599133f7b62e0f2766cd65e",
@@ -6490,7 +6490,7 @@
     {
       "unit_id": "gateway/graph-gateway",
       "source_path": "gateway/graph-gateway/lifecycle_owner_test.go",
-      "destination_path": "internal/gateway/graphgateway/lifecycle_owner_test.go",
+      "destination_path": "internal/gateway/trajectory/lifecycle_owner_test.go",
       "kind": "go_test",
       "bytes": 9610,
       "sha256": "4c13bb533ce99c2ef10b359ebb97c1d4ed1263bf994c4eba1e33d6305c9ce765",
@@ -6500,7 +6500,7 @@
     {
       "unit_id": "gateway/graph-gateway",
       "source_path": "gateway/graph-gateway/openapi.go",
-      "destination_path": "internal/gateway/graphgateway/openapi.go",
+      "destination_path": "internal/gateway/trajectory/openapi.go",
       "kind": "go_prod",
       "bytes": 5651,
       "sha256": "a1642e62798fea7518a10b267f29a0946d484f5be67b20ec14387feab2ed041a",
@@ -6510,7 +6510,7 @@
     {
       "unit_id": "gateway/graph-gateway",
       "source_path": "gateway/graph-gateway/port_config_test.go",
-      "destination_path": "internal/gateway/graphgateway/port_config_test.go",
+      "destination_path": "internal/gateway/trajectory/port_config_test.go",
       "kind": "go_test",
       "bytes": 7693,
       "sha256": "811bd8c9b76c587b92c9241b39cebf83f9a47215bbdd630a73246031ac3934e7",
@@ -6520,7 +6520,7 @@
     {
       "unit_id": "gateway/graph-gateway",
       "source_path": "gateway/graph-gateway/query_contract_closure_test.go",
-      "destination_path": "internal/gateway/graphgateway/query_contract_closure_test.go",
+      "destination_path": "internal/gateway/trajectory/query_contract_closure_test.go",
       "kind": "go_test",
       "bytes": 6487,
       "sha256": "bc5dfc0644e57f0d3603bce7327b727d18ff37d306cf5acfbfaa733d4c70fd46",
@@ -6530,7 +6530,7 @@
     {
       "unit_id": "gateway/graph-gateway",
       "source_path": "gateway/graph-gateway/query_test.go",
-      "destination_path": "internal/gateway/graphgateway/query_test.go",
+      "destination_path": "internal/gateway/trajectory/query_test.go",
       "kind": "go_test",
       "bytes": 79552,
       "sha256": "5f2dcef0b50418335b796a3908cec49b459fcf4160b103e645c431e1ddb81077",
@@ -6540,7 +6540,7 @@
     {
       "unit_id": "gateway/graph-gateway",
       "source_path": "gateway/graph-gateway/readiness_surface.go",
-      "destination_path": "internal/gateway/graphgateway/readiness_surface.go",
+      "destination_path": "internal/gateway/trajectory/readiness_surface.go",
       "kind": "go_prod",
       "bytes": 4420,
       "sha256": "50d6c43cef1a9791eb95a0311a74de1623486469f180a8de1e96a9987acb4627",
@@ -6550,7 +6550,7 @@
     {
       "unit_id": "gateway/graph-gateway",
       "source_path": "gateway/graph-gateway/readiness_surface_integration_test.go",
-      "destination_path": "internal/gateway/graphgateway/readiness_surface_integration_test.go",
+      "destination_path": "internal/gateway/trajectory/readiness_surface_integration_test.go",
       "kind": "go_test",
       "bytes": 5799,
       "sha256": "07049245e031f5ee01e6899d90941bb942e6804895fbfd0a7fc84c36263bae06",
@@ -6560,7 +6560,7 @@
     {
       "unit_id": "gateway/graph-gateway",
       "source_path": "gateway/graph-gateway/readiness_surface_test.go",
-      "destination_path": "internal/gateway/graphgateway/readiness_surface_test.go",
+      "destination_path": "internal/gateway/trajectory/readiness_surface_test.go",
       "kind": "go_test",
       "bytes": 5638,
       "sha256": "30630b00e8beaa49e1b599698d967dc7dedb69890ba8e6ed9ebdb34305e30c34",
@@ -6570,7 +6570,7 @@
     {
       "unit_id": "gateway/graph-gateway",
       "source_path": "gateway/graph-gateway/response_shape_test.go",
-      "destination_path": "internal/gateway/graphgateway/response_shape_test.go",
+      "destination_path": "internal/gateway/trajectory/response_shape_test.go",
       "kind": "go_test",
       "bytes": 22428,
       "sha256": "18d6ef18285ddfaa23d641c07e23e8a6c29261f955f57f2b6fc2f93844c602d6",
