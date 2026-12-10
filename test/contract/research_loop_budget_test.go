@@ -517,6 +517,90 @@ func TestReviewerRejectedRetry_PerEntityCounterScope(t *testing.T) {
 	})
 }
 
+// loadedRuleFile is the raw shape of a wired rule file, decoded without the
+// frozen rule package so the firing-cap checks hold for any engine.
+type loadedRuleFile struct {
+	MaxIterations *int             `json:"max_iterations"`
+	OnEnter       []map[string]any `json:"on_enter"`
+	OnExit        []map[string]any `json:"on_exit"`
+	WhileTrue     []map[string]any `json:"while_true"`
+	Actions       []map[string]any `json:"actions"`
+}
+
+func readLoadedRuleFile(t *testing.T, path string) loadedRuleFile {
+	t.Helper()
+	data, err := os.ReadFile(path) //nolint:gosec // test-controlled config path
+	require.NoError(t, err)
+	var f loadedRuleFile
+	require.NoError(t, json.Unmarshal(data, &f), path)
+	return f
+}
+
+func (f loadedRuleFile) allActions() []map[string]any {
+	out := append([]map[string]any{}, f.OnEnter...)
+	out = append(out, f.OnExit...)
+	out = append(out, f.WhileTrue...)
+	return append(out, f.Actions...)
+}
+
+// TestLoadedRuleActionsDeclareFiringCap requires an explicit max_iterations on
+// every action of every wired rule (#405, D2). The frozen engine resets the
+// per-action cap each match cycle; SemEngine's never resets and defaults to 3
+// per action, rule and entity, so an action left on the default would stop
+// silently on its fourth firing after the swap. The value and its reason come
+// from the cap audit on PR #450; this test only makes leaving it out fail.
+//
+// spec: openspec/changes/rule-corpus-readiness/specs/runtime-composition/spec.md#Requirement: Engine-portable loaded rule corpus
+func TestLoadedRuleActionsDeclareFiringCap(t *testing.T) {
+	paths := bootstrapLoadedRules(t)
+	require.NotEmpty(t, paths)
+	for _, path := range paths {
+		for i, action := range readLoadedRuleFile(t, path).allActions() {
+			raw, ok := action["max_iterations"]
+			if !ok {
+				t.Errorf("%s: action[%d] (%v) has no max_iterations — state the firing cap: 0 when it must "+
+					"keep firing, 3 when the default suits, or the rule's own bound", path, i, action["type"])
+				continue
+			}
+			n, isNumber := raw.(float64)
+			if !isNumber || n < 0 || n != float64(int(n)) {
+				t.Errorf("%s: action[%d] max_iterations %v is not a non-negative integer", path, i, raw)
+			}
+		}
+	}
+}
+
+// TestRuleLevelBoundsStatedOnAction pins D3 of #405: a rule-level
+// max_iterations is a per-entity cap on the frozen engine but only
+// $state.max_iterations at SemEngine, so each bounded wired rule states the
+// same bound on its existing action. The rule-level field stays until #404.
+//
+// spec: openspec/changes/rule-corpus-readiness/specs/runtime-composition/spec.md#Requirement: Engine-portable loaded rule corpus
+func TestRuleLevelBoundsStatedOnAction(t *testing.T) {
+	// Literal policy, independent of the files: rule file → bound.
+	want := map[string]int{
+		"research/05-reviewer-rejected-retry.json":                   3,
+		"research/06-needs-clarification-replan.json":                3,
+		"autoresearch/09-reviewer-rejected-resynthesize.json":        2,
+		"autoresearch/10-needs-clarification-replan.json":            3,
+		"autoresearch/10b-descended-needs-clarification-replan.json": 3,
+	}
+	got := map[string]int{}
+	for _, path := range bootstrapLoadedRules(t) {
+		f := readLoadedRuleFile(t, path)
+		if f.MaxIterations == nil {
+			continue
+		}
+		name := filepath.Base(filepath.Dir(path)) + "/" + filepath.Base(path)
+		got[name] = *f.MaxIterations
+		actions := f.allActions()
+		require.Len(t, actions, 1, "%s: a bounded rule has exactly one action to carry its bound", name)
+		require.Equal(t, float64(*f.MaxIterations), actions[0]["max_iterations"],
+			"%s: action max_iterations must equal the rule-level bound", name)
+	}
+	require.Equal(t, want, got, "wired rules with a rule-level max_iterations")
+}
+
 type inMemoryKVBucket struct {
 	jetstream.KeyValue
 	mu   sync.RWMutex

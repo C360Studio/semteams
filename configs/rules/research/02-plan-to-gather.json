@@ -5,7 +5,7 @@
   "description": "ADR-042 §Phase 2 redesign + ADR-046 Phase 1 fan-out + ADR-060 §7 (#272) containment ceiling. Fires when the plan-phase researcher terminates with decide(action=gather, subtopics=[...]) carrying 1..4 subtopics. The decide tool stamps coordinator.decision.subtopics as a JSON-encoded list triple on the planner's loop entity (after researchdecide enforces minItems=1/maxItems=4 pre-mutation); this rule gates on a 1..4 element JSON string-array regex as defense-in-depth and uses for_each over that list to spawn ONE researcher-research-gather per subtopic, in parallel. Each spawned gatherer carries $subtopic in its prompt and properties as its scope. The join half lives in rule 03a (stamp completion on parent) + rule 03b (synthesize when all complete). N=1 (non-decomposable prompt) degenerates to a single sequential gatherer — first-class case, not a special path.",
   "enabled": true,
   "entity": {
-    "pattern": "*.*.agentic-loop.agent.execution.*"
+    "pattern": "c360.*.agentic-loop.agent.execution.*"
   },
   "conditions": [
     {
@@ -31,6 +31,7 @@
   "on_enter": [
     {
       "type": "publish_agent",
+      "max_iterations": 3,
       "subject": "agent.task.researcher-research-gather",
       "role": "researcher-research-gather",
       "loop_max_iterations": "20",

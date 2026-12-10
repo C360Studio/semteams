@@ -9,6 +9,7 @@
   "actions": [
     {
       "type": "publish_agent",
+      "max_iterations": 0,
       "subject": "agent.task.coordinator",
       "role": "coordinator",
       "loop_max_iterations": "8",
