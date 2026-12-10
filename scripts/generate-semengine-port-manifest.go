@@ -277,7 +277,7 @@ var absorbedUnitSpecs = []unitSpec{
 		Mode:               modeFullDir,
 		TargetIssue:        "#406",
 		ReplaceWithTrimmed: true,
-		Notes:              "Donor for the trajectory handler only. At v0.1.0-alpha.16 (unchanged since alpha.11) SemEngine gateway/graph-gateway serves entity, entitiesByPrefix, pathSearch and entitiesByPredicate and refuses trajectory with HTTP 400 (gateway/graph-gateway/MIGRATION.md); SemTeams mounts its own component answering trajectory (agentic.query.trajectory) and drops globalSearch, /mcp, /inference/*, GRAPH_STATUS, graph_index_queries and mcp_path",
+		Notes:              "Donor for the trajectory handler only. At v0.1.0-alpha.11 SemEngine gateway/graph-gateway serves entity, entitiesByPrefix, pathSearch and entitiesByPredicate and refuses trajectory with HTTP 400 (gateway/graph-gateway/MIGRATION.md); SemTeams mounts its own component answering trajectory (agentic.query.trajectory) and drops globalSearch, /mcp, /inference/*, GRAPH_STATUS, graph_index_queries and mcp_path",
 	},
 }
 
