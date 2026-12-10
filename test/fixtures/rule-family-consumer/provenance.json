@@ -7,7 +7,7 @@
     "classification": "live research action projection; fixture envelope is test-only",
     "source_path": "configs/rules/research/01-coordinator-research-spawn.json",
     "source_json_pointer": "/on_enter/0",
-    "source_sha256": "58e511d8d52bb3ddbe04a294313d7bbca05f3fa6c4857edc105a45ffd9d8492e",
+    "source_sha256": "792c76aaeed966864bef7544c0a08ab510e7d9c86ac2065b6efdcf37d46a6d75",
     "source_url": "https://github.com/C360Studio/semteams/blob/775eab76eff84262c0b50918fb8d371cbc4febe2/configs/rules/research/01-coordinator-research-spawn.json",
     "retained_action_fields": [
       "type",
@@ -22,7 +22,8 @@
     "omitted_action_fields": [
       "run_scope",
       "properties",
-      "loop_max_iterations"
+      "loop_max_iterations",
+      "max_iterations"
     ]
   },
   "supplemental": [

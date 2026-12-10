@@ -5,7 +5,7 @@
   "description": "Forward an immutable result only from the eligible run phase with one source and exactly one canonical same-authority origin whose instance equals the run. Never invent agent.loop.run on a run entity. Append facts remain durable; ordinary persisted rule state suppresses repeat publication after normal replay/restart. No cross-entity transaction or crash-window exactly-once claim.",
   "enabled": true,
   "entity": {
-    "pattern": "*.*.chain.agent.execution.*"
+    "pattern": "c360.*.chain.agent.execution.*"
   },
   "conditions": [
     {
@@ -37,6 +37,7 @@
   "on_enter": [
     {
       "type": "add_triple",
+      "max_iterations": 0,
       "subject": "$entity.triple.agent.run.origin-entity-id",
       "predicate": "autoresearch.reply.clarification",
       "object": "$entity.triple.autoresearch.reply.clarification"

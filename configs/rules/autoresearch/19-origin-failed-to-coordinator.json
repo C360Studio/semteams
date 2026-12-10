@@ -5,7 +5,7 @@
   "description": "The actual origin loop publishes the reply coordinator using native parent inheritance. run_scope=new idempotently asserts the existing origin-rooted run, preserving its phase and verifying its stored origin; it selects this root even if the loop retains an older inherited run anchor. The frozen executor can publish parent-only after a Mint error; this rule does not claim transactional fail-closed publication.",
   "enabled": true,
   "entity": {
-    "pattern": "*.*.agentic-loop.agent.execution.*"
+    "pattern": "c360.*.agentic-loop.agent.execution.*"
   },
   "conditions": [
     {
@@ -31,6 +31,7 @@
   "on_enter": [
     {
       "type": "publish_agent",
+      "max_iterations": 3,
       "subject": "agent.task.coordinator",
       "role": "coordinator",
       "loop_max_iterations": "8",
