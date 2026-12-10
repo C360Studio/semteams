@@ -24,7 +24,9 @@ services:
   nats:
     image: nats:2.14.4-alpine
     container_name: semteams-ui-dev-nats
-    command: ["-js", "-m", "8222", "--name", "ui-dev-nats"]
+    command: ["-c", "/etc/nats/nats-server.conf", "-js", "-m", "8222", "--name", "ui-dev-nats"]
+    volumes:
+      - ./nats-server.conf:/etc/nats/nats-server.conf:ro
     # NO ports exposed - internal Docker network only
     healthcheck:
       test:
