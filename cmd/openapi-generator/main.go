@@ -32,7 +32,7 @@ func main() {
 	registry := component.NewRegistry()
 
 	// Register all components
-	if err := runtimecatalog.RegisterComponents(registry); err != nil {
+	if err := runtimecatalog.RegisterSchemaComponents(registry); err != nil {
 		log.Fatalf("Failed to register components: %v", err)
 	}
 

@@ -12,6 +12,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/c360studio/semengine/component"
+	"github.com/c360studio/semengine/types"
 	"github.com/c360studio/semengine/natsclient"
 	rulepkg "github.com/c360studio/semengine/processor/rule"
 	"github.com/c360studio/semengine/processor/rule/expression"
@@ -80,7 +81,7 @@ func startedRuleProcessor(t *testing.T, client *natsclient.Client) *rulepkg.Proc
 	cfg.InlineRules = []rulepkg.Definition{hotReloadRule("file_rule")}
 	proc, err := rulepkg.NewProcessor(client, &cfg)
 	require.NoError(t, err)
-	proc.SetPlatform(component.PlatformMeta{Org: "c360", Platform: "platform1"})
+	proc.SetPlatform(types.PlatformMeta{Org: "c360", Platform: "platform1"})
 	require.NoError(t, proc.Initialize())
 	startCtx, cancelStart := context.WithCancel(context.Background())
 	t.Cleanup(cancelStart)

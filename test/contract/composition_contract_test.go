@@ -14,7 +14,7 @@ import (
 // gates boot, so an upstream port change is caught without starting production.
 func TestShippedBootstrapCompositions(t *testing.T) {
 	registry := component.NewRegistry()
-	if err := runtimecatalog.RegisterComponents(registry); err != nil {
+	if err := runtimecatalog.RegisterSchemaComponents(registry); err != nil {
 		t.Fatal(err)
 	}
 	for _, path := range []string{"../../configs/flow-bootstrap.json", "../../configs/e2e-flow-bootstrap.json"} {
@@ -34,7 +34,7 @@ func TestShippedBootstrapCompositions(t *testing.T) {
 
 func inspectBootstrapComposition(configPath string) (string, int, []baselineCompositionWarning, int, error) {
 	registry := component.NewRegistry()
-	if err := runtimecatalog.RegisterComponents(registry); err != nil {
+	if err := runtimecatalog.RegisterSchemaComponents(registry); err != nil {
 		return "", 0, nil, 0, err
 	}
 	data, err := os.ReadFile(configPath)

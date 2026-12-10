@@ -34,7 +34,7 @@ func TestSetupRegistriesAndManagerRegistersProductCatalog(t *testing.T) {
 	}
 
 	wantRegistry := component.NewRegistry()
-	if err := runtimecatalog.RegisterComponents(wantRegistry); err != nil {
+	if err := runtimecatalog.RegisterSchemaComponents(wantRegistry); err != nil {
 		t.Fatalf("RegisterComponents: %v", err)
 	}
 	for name := range wantRegistry.ListFactories() {

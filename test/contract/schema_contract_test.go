@@ -34,7 +34,7 @@ func TestCommittedSchemasMatchCode(t *testing.T) {
 
 	// Initialize component registry
 	registry := component.NewRegistry()
-	if err := runtimecatalog.RegisterComponents(registry); err != nil {
+	if err := runtimecatalog.RegisterSchemaComponents(registry); err != nil {
 		t.Fatalf("Failed to register components: %v", err)
 	}
 
@@ -158,7 +158,7 @@ func TestNoOrphanedSchemaFiles(t *testing.T) {
 
 	// Initialize component registry
 	registry := component.NewRegistry()
-	if err := runtimecatalog.RegisterComponents(registry); err != nil {
+	if err := runtimecatalog.RegisterSchemaComponents(registry); err != nil {
 		t.Fatalf("Failed to register components: %v", err)
 	}
 

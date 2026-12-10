@@ -92,7 +92,7 @@ func registerReferencePayloads(t *testing.T) *payloadregistry.Registry {
 func TestComponentsMatchComposedCatalog(t *testing.T) {
 	want := registerReferenceComponents(t)
 	got := component.NewRegistry()
-	if err := runtimecatalog.RegisterComponents(got); err != nil {
+	if err := runtimecatalog.RegisterSchemaComponents(got); err != nil {
 		t.Fatal(err)
 	}
 	expected, actual := want.ListFactories(), got.ListFactories()
@@ -123,7 +123,7 @@ func TestComponentsMatchComposedCatalog(t *testing.T) {
 // spec: openspec/specs/runtime-composition/spec.md#Requirement: Product-owned registration boundary
 func TestComponentsMatchShippedBootstraps(t *testing.T) {
 	registry := component.NewRegistry()
-	if err := runtimecatalog.RegisterComponents(registry); err != nil {
+	if err := runtimecatalog.RegisterSchemaComponents(registry); err != nil {
 		t.Fatal(err)
 	}
 	registered := registry.ListFactories()
@@ -227,7 +227,7 @@ func TestComponentCollisionNamesFactory(t *testing.T) {
 			if err := registry.RegisterFactory(name, registration); err != nil {
 				t.Fatal(err)
 			}
-			err := runtimecatalog.RegisterComponents(registry)
+			err := runtimecatalog.RegisterSchemaComponents(registry)
 			wantPrefix := fmt.Sprintf("register component %q: ", name)
 			if err == nil || !strings.HasPrefix(err.Error(), wantPrefix) || errors.Unwrap(err) == nil {
 				t.Fatalf("want wrapped collision starting with %q and non-nil Unwrap, got %v", wantPrefix, err)
@@ -268,7 +268,7 @@ func TestPayloadCollisionsNameEveryOwner(t *testing.T) {
 
 // spec: openspec/specs/runtime-composition/spec.md#Requirement: Product-owned registration boundary
 func TestNilRegistriesReturnErrors(t *testing.T) {
-	if err := runtimecatalog.RegisterComponents(nil); err == nil {
+	if err := runtimecatalog.RegisterSchemaComponents(nil); err == nil {
 		t.Error("nil component registry accepted")
 	}
 	if err := runtimecatalog.RegisterPayloads(nil); err == nil {

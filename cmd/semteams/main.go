@@ -5,6 +5,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
 	_ "net/http/pprof" // Register pprof handlers on DefaultServeMux (served by service.MaybeStartPProf)
@@ -32,6 +33,8 @@ import (
 	"github.com/c360studio/semteams/cmd/semteams/vocab"
 	"github.com/c360studio/semteams/internal/agentic"
 	"github.com/c360studio/semteams/internal/agentic/agentrun"
+	"github.com/c360studio/semteams/internal/agentic/milestone"
+	"github.com/c360studio/semteams/internal/agentic/rulefamily"
 	agentictools "github.com/c360studio/semteams/internal/agentic/tools"
 	"github.com/c360studio/semteams/internal/agentic/tools/executors"
 	agvocab "github.com/c360studio/semteams/internal/agentic/vocab"
@@ -91,7 +94,15 @@ func run() error {
 	// 2.5. Start pprof server if debug mode enabled (before NATS - independent).
 	// ADR-058 step 4: shared helper, deliberately NOT a Service (kept early so a
 	// wedged boot stays profilable). Mirrors upstream cmd/semstreams/main.go.
-	service.MaybeStartPProf(cliCfg.Debug, cliCfg.DebugPort)
+	pprof := service.MaybeStartPProf(cliCfg.Debug, cliCfg.DebugPort, slog.Default())
+	defer func() {
+		if pprof == nil {
+			return
+		}
+		stopCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		_ = pprof.Shutdown(stopCtx)
+	}()
 
 	// 3. Load and validate configuration
 	cfg, err := loadConfig(cliCfg.ConfigPath)
@@ -144,7 +155,7 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	defer rt.configManager.Stop(5 * time.Second)
+	defer stopConfigManager(rt.configManager)
 	manager := rt.manager
 	chainPauseHTTP := rt.chainPauseHTTP
 
@@ -162,7 +173,17 @@ func run() error {
 	manager.UseHTTPMiddleware(productMiddleware(chainPauseHTTP, slog.Default())...)
 
 	// 13. Run application with signal handling
-	return runWithSignalHandling(ctx, manager, cliCfg.ShutdownTimeout)
+	return runWithSignalHandling(ctx, manager, rt.rules, cliCfg.ShutdownTimeout)
+}
+
+// stopConfigManager stops the configuration manager under a fresh bounded
+// context, after the services have stopped.
+func stopConfigManager(manager *config.Manager) {
+	stopCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := manager.Stop(stopCtx); err != nil {
+		slog.Warn("stop configuration manager", "error", err)
+	}
 }
 
 // composedRuntime is what composeRuntime hands back to run(). effective,
@@ -171,6 +192,7 @@ func run() error {
 type composedRuntime struct {
 	configManager  *config.Manager
 	manager        *service.Manager
+	rules          *rulepkg.ConfigManager
 	chainPauseHTTP *chainpause.HTTPHandler
 	effective      *config.Config
 	platform       types.PlatformMeta
@@ -207,7 +229,7 @@ func composeRuntime(
 	}
 	defer func() {
 		if err != nil {
-			_ = configManager.Stop(5 * time.Second)
+			stopConfigManager(configManager)
 		}
 	}()
 	platform := extractPlatformMeta(effective)
@@ -222,7 +244,19 @@ func composeRuntime(
 	ensureServiceManagerConfig(effective)
 	ensureMetricsConfig(effective)
 
-	componentRegistry, manager, err := setupRegistriesAndManager()
+	// 8c. The shared tool registry and the lifecycle manager exist before the
+	// catalog registers, because SemEngine hands neither to factories through
+	// component.Dependencies (semengine#29): the agent-runtime factories and
+	// the rule processor are bound to them at registration (manifest D2;
+	// processor/rule/register.go:29,45). Executors are added in 9d, before
+	// any factory runs.
+	toolRegistry := agentictools.NewExecutorRegistry()
+	lifecycleManager := lifecycle.NewManager(natsClient, logger)
+	componentRegistry, manager, err := setupRegistriesAndManager(runtimecatalog.Wiring{
+		Tools:     toolRegistry,
+		Lifecycle: lifecycleManager,
+		Rules:     rulefamily.Config{Platform: platform, Lifecycle: lifecycleManager, Logger: logger},
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -250,7 +284,7 @@ func composeRuntime(
 	// substrate (registries, heartbeaters, shutdown joins) wholesale; the
 	// mutation client carries no background goroutines, so there is nothing to
 	// defer here anymore.
-	substrate, err := wireAgentRunSubstrate(ctx, manager, natsClient, platform, logger)
+	substrate, err := wireAgentRunSubstrate(ctx, manager, natsClient, lifecycleManager, platform, logger)
 	if err != nil {
 		return nil, err
 	}
@@ -260,7 +294,7 @@ func composeRuntime(
 	// Extracted to keep run() under revive's function-length threshold while
 	// keeping the ordering invariant: tools before svcDeps, preprocessors after.
 	wiring := effectiveWiringFrom(effective, logger)
-	toolRegistry, chainPauseHTTP, err := setupToolsAndPreprocessor(ctx, wiring, natsClient, platform, componentRegistry, personaMgr, ruleManager, substrate.mutation, slog.Default())
+	chainPauseHTTP, err := setupToolsAndPreprocessor(ctx, toolRegistry, wiring, natsClient, platform, componentRegistry, personaMgr, ruleManager, substrate.mutation, slog.Default())
 	if err != nil {
 		return nil, err
 	}
@@ -278,19 +312,10 @@ func composeRuntime(
 	// every component constructed by the service manager sees the same
 	// tool + payload registry instances.
 	svcDeps := createServiceDependencies(natsClient, metricsRegistry, logger, platform, configManager, componentRegistry)
-	svcDeps.ToolRegistry = toolRegistry
 	svcDeps.PayloadRegistry = payloadReg
-	// The Lifecycle harness Manager was built in 9c (wireAgentRunSubstrate);
-	// thread it here so the rule processor factory installs it via
-	// SetLifecycleManager during configureAndCreateServices.
-	svcDeps.LifecycleManager = substrate.lifecycle
 
 	// 11. Configure and create services
 	if err := configureAndCreateServices(effective, manager, svcDeps); err != nil {
-		return nil, err
-	}
-
-	if err := registerRuleConfigService(manager, ruleManager, logger); err != nil {
 		return nil, err
 	}
 
@@ -309,9 +334,23 @@ func composeRuntime(
 		return nil, fmt.Errorf("validate rule-pack composition: %w", err)
 	}
 
+	// 11c. Stored rules apply before any component starts (design D1;
+	// SemEngine docs/boot.md:196-207): the rule manager reads the stored rule
+	// set completely and applies it to the one rule processor the composition
+	// built, so after a restart a stored disabled or edited rule cannot fire
+	// its file-set action first. It takes exactly one processor; zero or two
+	// fail the boot (processor/rule/config_manager.go:119-135). A refused
+	// stored rule fails it too, naming the rule, before StartAll. No boot step
+	// can fail between here and StartAll; StartAll's own failure stops the
+	// rule manager (runUntilShutdown).
+	if err := ruleManager.Start(ctx, service.ComponentsImplementing[*rulepkg.Processor](manager)); err != nil {
+		return nil, fmt.Errorf("start rule configuration manager: %w", err)
+	}
+
 	return &composedRuntime{
 		configManager:  configManager,
 		manager:        manager,
+		rules:          ruleManager,
 		chainPauseHTTP: chainPauseHTTP,
 		effective:      effective,
 		platform:       platform,
@@ -329,6 +368,7 @@ func composeRuntime(
 // is wired into productMiddleware by run() so it is registered before StartAll.
 func setupToolsAndPreprocessor(
 	ctx context.Context,
+	toolRegistry *agentictools.ExecutorRegistry,
 	wiring effectiveWiring,
 	natsClient *natsclient.Client,
 	platform types.PlatformMeta,
@@ -337,7 +377,7 @@ func setupToolsAndPreprocessor(
 	ruleManager *rulepkg.ConfigManager,
 	mutationClient *projection.MutationClient,
 	logger *slog.Logger,
-) (*agentictools.ExecutorRegistry, *chainpause.HTTPHandler, error) {
+) (*chainpause.HTTPHandler, error) {
 	// 9c. First-party tool executors. Pattern-B tools (create_rule, etc.)
 	// each need their matching manager; nil manager → registerX skips.
 	//
@@ -352,7 +392,6 @@ func setupToolsAndPreprocessor(
 	//     ceiling pre-mutation before delegating to DecideExecutor.
 
 	restrictedDecideActions := wiring.restrictedDecideActions
-	toolRegistry := agentictools.NewExecutorRegistry()
 	if err := executors.RegisterBuiltins(ctx, toolRegistry, executors.ToolDependencies{
 		NATSClient:              natsClient,
 		MutationClient:          mutationClient,
@@ -365,7 +404,7 @@ func setupToolsAndPreprocessor(
 		RestrictedDecideActions: restrictedDecideActions,
 		SkipBuiltins:            []string{"bash", "decide"},
 	}); err != nil {
-		return nil, nil, fmt.Errorf("register builtin tools: %w", err)
+		return nil, fmt.Errorf("register builtin tools: %w", err)
 	}
 
 	// 9d. Product-shell-local tool executors (add_source_repo,
@@ -376,7 +415,7 @@ func setupToolsAndPreprocessor(
 	// executors (emit_dev_via_spec_artifact, builder_decide,
 	// bootstrap_workspace) retired in the ADR-042 MVP-7 follow-up sweep.
 	if err := registerProductTools(toolRegistry, natsClient, platform, wiring.storageBuckets, restrictedDecideActions, logger); err != nil {
-		return nil, nil, fmt.Errorf("register product tools: %w", err)
+		return nil, fmt.Errorf("register product tools: %w", err)
 	}
 
 	// 9e. Chain-pause subscriber + HTTP handler (ADR-037 v1).
@@ -385,7 +424,7 @@ func setupToolsAndPreprocessor(
 	// /teams-loop/chain-pause/decide — mounted in productMiddleware.
 	chainPauseHTTP, err := startChainPauseSubscriber(ctx, wiring.loopFailedSubject, natsClient, platform, logger)
 	if err != nil {
-		return nil, nil, fmt.Errorf("start chain-pause subscriber: %w", err)
+		return nil, fmt.Errorf("start chain-pause subscriber: %w", err)
 	}
 
 	// 9f. Approval-pause subscriber (ADR-053 §4c PR-1). Subscribes to
@@ -397,7 +436,7 @@ func setupToolsAndPreprocessor(
 	// POST /teams-dispatch/loops/{id}/approval (ADR-030); PR-2 will add the
 	// resume-marker half.
 	if err := startApprovalPauseSubscriber(ctx, wiring.approvalPendingSubject, wiring.approvalResponseSubject, natsClient, platform, logger); err != nil {
-		return nil, nil, fmt.Errorf("start approval-pause subscriber: %w", err)
+		return nil, fmt.Errorf("start approval-pause subscriber: %w", err)
 	}
 
 	// 9g. (ADR-053) The hand-rolled chain milestone stampers were RETIRED
@@ -410,7 +449,7 @@ func setupToolsAndPreprocessor(
 	// stampers makes agent-run the sole writer of the run entity. The
 	// resolver/lineage helpers survive for chainbash + the sandbox tools
 	// (migrated to typed RunID in the follow-up slice).
-	return toolRegistry, chainPauseHTTP, nil
+	return chainPauseHTTP, nil
 }
 
 // startChainPauseSubscriber builds the chain-pause pauser + decision handler,
@@ -791,10 +830,10 @@ func extractPlatformMeta(cfg *config.Config) types.PlatformMeta {
 // setupRegistriesAndManager creates registries and service manager. It reads
 // no configuration; service defaults are applied by composeRuntime.
 // The product catalog selects factories implemented by frozen SemStreams.
-func setupRegistriesAndManager() (*component.Registry, *service.Manager, error) {
+func setupRegistriesAndManager(wiring runtimecatalog.Wiring) (*component.Registry, *service.Manager, error) {
 	componentRegistry := component.NewRegistry()
 
-	if err := runtimecatalog.RegisterComponents(componentRegistry); err != nil {
+	if err := runtimecatalog.RegisterComponents(componentRegistry, wiring); err != nil {
 		return nil, nil, fmt.Errorf("register framework components: %w", err)
 	}
 
@@ -921,8 +960,14 @@ func buildPayloadRegistry() (*payloadregistry.Registry, error) {
 // dispatched-zombie-prevention fallback). Terminal run transitions are the
 // agent-run rule pack's job (configs/rules/agent-run/); the dispatched-root
 // gap is audited in the beta.160 config-migration pass.
-func wireAgentRunSubstrate(ctx context.Context, manager *service.Manager, natsClient *natsclient.Client, platform types.PlatformMeta, logger *slog.Logger) (agentRunSubstrate, error) {
-	mgr := lifecycle.NewManager(natsClient, logger)
+func wireAgentRunSubstrate(
+	ctx context.Context,
+	manager *service.Manager,
+	natsClient *natsclient.Client,
+	mgr *lifecycle.Manager,
+	platform types.PlatformMeta,
+	logger *slog.Logger,
+) (agentRunSubstrate, error) {
 	substrate := agentRunSubstrate{lifecycle: mgr}
 
 	mutationClient, err := service.WireGraphRuntime(ctx, natsClient, logger, builtinProjectionContracts()...)
@@ -943,7 +988,7 @@ func wireAgentRunSubstrate(ctx context.Context, manager *service.Manager, natsCl
 	// beta.160 (rejected after the service set is sealed).
 	sub := agentrun.NewMilestoneSubscriber(mgr, agentrun.NewNATSLoopTripleReader(natsClient),
 		platform.Org, platform.Platform, logger)
-	if err := manager.RegisterInstance("milestone", service.NewMilestoneService(sub, natsClient,
+	if err := manager.RegisterInstance("milestone", milestone.NewService(sub, natsClient,
 		agentrun.StartConfig{StreamName: agentrun.AgentStreamName}, logger)); err != nil {
 		return substrate, fmt.Errorf("register milestone service: %w", err)
 	}
@@ -984,12 +1029,17 @@ func configureAndCreateServices(
 }
 
 // runWithSignalHandling starts services and handles shutdown signals
-func runWithSignalHandling(ctx context.Context, manager *service.Manager, shutdownTimeout time.Duration) error {
+func runWithSignalHandling(
+	ctx context.Context,
+	manager *service.Manager,
+	rules ruleLifecycle,
+	shutdownTimeout time.Duration,
+) error {
 	slog.Debug("Setting up signal handling")
 	signalCtx, signalCancel := signal.NotifyContext(ctx, syscall.SIGINT, syscall.SIGTERM)
 	defer signalCancel()
 
-	return runUntilShutdown(ctx, manager, signalCtx.Done(), shutdownTimeout)
+	return runUntilShutdown(ctx, manager, rules, signalCtx.Done(), shutdownTimeout)
 }
 
 type serviceLifecycle interface {
@@ -997,22 +1047,32 @@ type serviceLifecycle interface {
 	StopAll(context.Context) error
 }
 
+// ruleLifecycle is the started rule configuration manager's stop.
+type ruleLifecycle interface {
+	Stop(context.Context) error
+}
+
 // A stop signal requests controlled shutdown; it must not cancel Start authority
 // before StopAll has joined the services (frozen lifecycle ownership contract).
-func runUntilShutdown(ctx context.Context, manager serviceLifecycle, stopped <-chan struct{}, shutdownTimeout time.Duration) error {
+// A failed StartAll still stops the rule manager and the services: SemEngine's
+// StopAll reruns a rollback that itself failed (docs/boot.md, step 10).
+func runUntilShutdown(
+	ctx context.Context,
+	manager serviceLifecycle,
+	rules ruleLifecycle,
+	stopped <-chan struct{},
+	shutdownTimeout time.Duration,
+) error {
 	slog.Info("Starting all services")
 	if err := manager.StartAll(ctx); err != nil {
-		return fmt.Errorf("start services: %w", err)
+		return errors.Join(fmt.Errorf("start services: %w", err), shutdown(manager, rules, shutdownTimeout))
 	}
 	slog.Info("All services started successfully")
 
 	<-stopped
 	slog.Info("Received shutdown signal")
 
-	shutdownCtx, shutdownCancel := context.WithTimeout(context.Background(), shutdownTimeout)
-	defer shutdownCancel()
-
-	if err := shutdown(shutdownCtx, manager); err != nil {
+	if err := shutdown(manager, rules, shutdownTimeout); err != nil {
 		return fmt.Errorf("graceful shutdown failed: %w", err)
 	}
 
@@ -1020,12 +1080,25 @@ func runUntilShutdown(ctx context.Context, manager serviceLifecycle, stopped <-c
 	return nil
 }
 
-// shutdown performs graceful shutdown of all services
-func shutdown(ctx context.Context, manager serviceLifecycle) error {
-	if err := manager.StopAll(ctx); err != nil {
-		return fmt.Errorf("stop services: %w", err)
+// shutdown stops the rule manager first, so no stored change reaches a
+// stopping processor, then the services; StopAll is attempted even when the
+// rule manager's Stop fails. Each gets a fresh context bounded by timeout
+// (design D1; SemEngine docs/boot.md:216-226). Both errors are reported.
+func shutdown(manager serviceLifecycle, rules ruleLifecycle, timeout time.Duration) error {
+	var errs []error
+	if rules != nil {
+		ruleCtx, cancel := context.WithTimeout(context.Background(), timeout)
+		if err := rules.Stop(ruleCtx); err != nil {
+			errs = append(errs, fmt.Errorf("stop rule configuration manager: %w", err))
+		}
+		cancel()
 	}
-	return nil
+	stopCtx, cancel := context.WithTimeout(context.Background(), timeout)
+	defer cancel()
+	if err := manager.StopAll(stopCtx); err != nil {
+		errs = append(errs, fmt.Errorf("stop services: %w", err))
+	}
+	return errors.Join(errs...)
 }
 
 // printHelp prints help information
