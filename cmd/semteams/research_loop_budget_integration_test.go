@@ -41,7 +41,7 @@ func TestResearchLoopBudgetTerminalBoundary(t *testing.T) {
 	require.NoError(t, err)
 	instance.Config = encoded
 	cfg.Components["teams-loop"] = instance
-	registry, _, err := setupRegistriesAndManager(cfg)
+	registry, _, err := setupRegistriesAndManager()
 	require.NoError(t, err)
 	payloads, err := buildPayloadRegistry()
 	require.NoError(t, err)
