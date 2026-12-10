@@ -351,6 +351,11 @@ var wiredPersonaDirs = []string{
 // Nothing else catches this. TestWiredRulesNarrowEntityPattern covers the
 // diagnosis-entity half (an ops.diagnosis.* prefix is unclassifiable and so
 // must be recorded explicitly), but not this one.
+//
+// Loop rules are selected by family without the org segment, which wired
+// rules pin (#405); comparing the whole pattern would skip them all.
+//
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Engine-portable loaded rule corpus
 func TestLoopFamilyRulesGateOnRole(t *testing.T) {
 	for _, path := range bootstrapLoadedRules(t) {
 		raw, err := os.ReadFile(path) //nolint:gosec // test-controlled config path
@@ -370,7 +375,7 @@ func TestLoopFamilyRulesGateOnRole(t *testing.T) {
 		if err := json.Unmarshal(raw, &rule); err != nil {
 			t.Fatalf("unmarshal %s: %v", path, err)
 		}
-		if rule.Type == "cron" || rule.Entity.Pattern != loopEntityPattern {
+		if rule.Type == "cron" || patternSuffix(rule.Entity.Pattern) != patternSuffix(loopEntityPattern) {
 			continue
 		}
 
@@ -466,10 +471,55 @@ func TestWiredRulesDeclareEntityPattern(t *testing.T) {
 // The run pattern comes from upstream so a family rename breaks compilation
 // instead of silently diverging. The loop pattern has no exported equivalent
 // (its source of truth, semstreams internal/builtinprojection/contracts.go,
-// is an internal package), so it stays a literal.
+// is an internal package), so it stays a literal. Both leave the org segment
+// as `*`; a wired rule writes the configured org there (withOrg).
 const loopEntityPattern = "*.*.agentic-loop.agent.execution.*"
 
 var runEntityPattern = agentrun.EntityIDPattern
+
+// withOrg returns a family pattern with its org segment set to org.
+func withOrg(org, familyPattern string) string {
+	return org + "." + patternSuffix(familyPattern)
+}
+
+// patternSuffix drops the org segment of a dotted entity pattern.
+func patternSuffix(pattern string) string {
+	_, rest, _ := strings.Cut(pattern, ".")
+	return rest
+}
+
+// configuredOrg returns platform.org, which both bootstraps must set to the
+// same non-empty value: it is the one place a wired rule's org comes from.
+func configuredOrg(t *testing.T) string {
+	t.Helper()
+	org := ""
+	for _, path := range []string{
+		"../../configs/flow-bootstrap.json",
+		"../../configs/e2e-flow-bootstrap.json",
+	} {
+		data, err := os.ReadFile(path) //nolint:gosec // test-controlled config path
+		if err != nil {
+			t.Fatalf("read %s: %v", path, err)
+		}
+		var bootstrap struct {
+			Platform struct {
+				Org string `json:"org"`
+			} `json:"platform"`
+		}
+		if err := json.Unmarshal(data, &bootstrap); err != nil {
+			t.Fatalf("unmarshal %s: %v", path, err)
+		}
+		got := bootstrap.Platform.Org
+		if got == "" || got == "*" || strings.Contains(got, ".") {
+			t.Fatalf("%s: platform.org %q is not one literal entity-ID segment", path, got)
+		}
+		if org != "" && got != org {
+			t.Fatalf("%s: platform.org %q differs from the other bootstrap's %q", path, got, org)
+		}
+		org = got
+	}
+	return org
+}
 
 // Wired rules whose conditions read no predicate the family classifier
 // recognizes, mapped to the fence that covers their entity.pattern instead.
@@ -501,8 +551,15 @@ var unclassifiedRuleFamilies = map[string]string{
 // entity_watch_buckets containment is checked here too — a rule pattern the
 // component's watch patterns do not cover never receives a snapshot, which is
 // the same silent-never-fires failure as a missing pattern.
+//
+// Every wired pattern also names the configured org (#405): SemEngine refuses
+// entity_watch_buckets, so after the swap the pattern alone keeps a rule off
+// other organisations' entities on a shared NATS.
+//
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Engine-portable loaded rule corpus
 func TestWiredRulesNarrowEntityPattern(t *testing.T) {
 	watchPatterns := ruleWatchPatterns(t)
+	org := configuredOrg(t)
 	for _, path := range bootstrapLoadedRules(t) {
 		raw, err := os.ReadFile(path) //nolint:gosec // test-controlled config path
 		if err != nil {
@@ -532,6 +589,12 @@ func TestWiredRulesNarrowEntityPattern(t *testing.T) {
 			continue
 		}
 
+		if first, _, _ := strings.Cut(pattern, "."); first != org {
+			t.Errorf("%s: entity.pattern %q must name the configured org %q as its first segment, "+
+				"not %q — after the SemEngine swap nothing else filters other orgs' entities",
+				path, pattern, org, first)
+		}
+
 		var readsLoop, readsRun bool
 		for _, c := range rule.Conditions {
 			switch {
@@ -553,12 +616,12 @@ func TestWiredRulesNarrowEntityPattern(t *testing.T) {
 			}
 		}
 		switch {
-		case readsLoop && pattern != loopEntityPattern:
+		case readsLoop && pattern != withOrg(org, loopEntityPattern):
 			t.Errorf("%s: conditions read loop-entity facts but entity.pattern is %q, want %q",
-				path, pattern, loopEntityPattern)
-		case !readsLoop && readsRun && pattern != runEntityPattern:
+				path, pattern, withOrg(org, loopEntityPattern))
+		case !readsLoop && readsRun && pattern != withOrg(org, runEntityPattern):
 			t.Errorf("%s: conditions read only run-entity facts but entity.pattern is %q, want %q",
-				path, pattern, runEntityPattern)
+				path, pattern, withOrg(org, runEntityPattern))
 		case !readsLoop && !readsRun:
 			// Abstaining here is how a future category pack (ops.diagnosis.*,
 			// a new pack's namespace) would sail through unchecked. Make the
@@ -624,10 +687,10 @@ func ruleWatchPatterns(t *testing.T) map[string][]string {
 // anyWatchPatternReaches reports whether some watch pattern can deliver an
 // entity the rule pattern matches. Both are six-position dotted globs, and the
 // relation that matters is INTERSECTION, not containment: rule patterns leave
-// the org/platform positions as `*` (upstream's own convention — see
-// internal/builtinprojection contracts) while the watch pattern pins the
-// deployment org, so a containment test would demand a literal org in all 41
-// rule files for no benefit. What this catches is the reachability failure —
+// the platform position as `*` (upstream's own convention — see
+// internal/builtinprojection contracts) while a watch pattern may pin it.
+// Wired rules now pin the org themselves (#405), which
+// TestWiredRulesNarrowEntityPattern checks directly. What this catches is the reachability failure —
 // a rule naming an entity family whose literal segments the watcher excludes.
 func anyWatchPatternReaches(watchPatterns []string, rulePattern string) bool {
 	ruleParts := strings.Split(rulePattern, ".")

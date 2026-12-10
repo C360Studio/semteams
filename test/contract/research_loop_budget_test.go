@@ -517,6 +517,162 @@ func TestReviewerRejectedRetry_PerEntityCounterScope(t *testing.T) {
 	})
 }
 
+// loadedRuleFile is the raw shape of a wired rule file, decoded without the
+// frozen rule package so the firing-cap checks hold for any engine.
+type loadedRuleFile struct {
+	MaxIterations *int             `json:"max_iterations"`
+	OnEnter       []map[string]any `json:"on_enter"`
+	OnExit        []map[string]any `json:"on_exit"`
+	WhileTrue     []map[string]any `json:"while_true"`
+	OnRecovery    []map[string]any `json:"on_recovery"` // frozen and SemEngine
+	OnDeadline    []map[string]any `json:"on_deadline"` // SemEngine alpha.16
+	Actions       []map[string]any `json:"actions"`
+}
+
+func readLoadedRuleFile(t *testing.T, path string) loadedRuleFile {
+	t.Helper()
+	data, err := os.ReadFile(path) //nolint:gosec // test-controlled config path
+	require.NoError(t, err)
+	var f loadedRuleFile
+	require.NoError(t, json.Unmarshal(data, &f), path)
+	return f
+}
+
+func (f loadedRuleFile) allActions() []map[string]any {
+	out := append([]map[string]any{}, f.OnEnter...)
+	out = append(out, f.OnExit...)
+	out = append(out, f.WhileTrue...)
+	out = append(out, f.OnRecovery...)
+	out = append(out, f.OnDeadline...)
+	return append(out, f.Actions...)
+}
+
+// TestLoadedRuleFileEnumeratesEveryActionList is the sensitivity pair for the
+// firing-cap checks: an action in any list either engine runs (on_enter,
+// on_exit, while_true, on_recovery, on_deadline, cron actions) must reach
+// allActions, or an uncapped action there would pass unseen.
+//
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Engine-portable loaded rule corpus
+func TestLoadedRuleFileEnumeratesEveryActionList(t *testing.T) {
+	lists := []string{"on_enter", "on_exit", "while_true", "on_recovery", "on_deadline", "actions"}
+	for _, list := range lists {
+		var f loadedRuleFile
+		raw := fmt.Sprintf(`{%q: [{"type": "add_triple", "predicate": "chain.paused.marker"}]}`, list)
+		require.NoError(t, json.Unmarshal([]byte(raw), &f))
+		require.Len(t, f.allActions(), 1, "an uncapped action in %s must be enumerated", list)
+	}
+}
+
+// TestLoadedRuleActionsDeclareFiringCap requires an explicit max_iterations on
+// every action of every wired rule (#405, D2). Both engines keep the
+// per-action count for the life of a rule and entity (frozen: semstreams
+// stateful_evaluator.go:188-207 at 8b99efe9) and default it to 3, so an action
+// left on the default stops silently on its fourth firing for one entity, today
+// and after the swap. The value and its reason come
+// from the cap audit on PR #450; this test only makes leaving it out fail.
+//
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Engine-portable loaded rule corpus
+func TestLoadedRuleActionsDeclareFiringCap(t *testing.T) {
+	paths := bootstrapLoadedRules(t)
+	require.NotEmpty(t, paths)
+	for _, path := range paths {
+		for i, action := range readLoadedRuleFile(t, path).allActions() {
+			raw, ok := action["max_iterations"]
+			if !ok {
+				t.Errorf("%s: action[%d] (%v) has no max_iterations — state the firing cap: 0 when it must "+
+					"keep firing, 3 when the default suits, or the rule's own bound", path, i, action["type"])
+				continue
+			}
+			n, isNumber := raw.(float64)
+			if !isNumber || n < 0 || n != float64(int(n)) {
+				t.Errorf("%s: action[%d] max_iterations %v is not a non-negative integer", path, i, raw)
+			}
+		}
+	}
+}
+
+// TestRuleLevelBoundsStatedOnAction pins D3 of #405: a rule-level
+// max_iterations is a per-entity cap on the frozen engine but only
+// $state.max_iterations at SemEngine, so each bounded wired rule states the
+// same bound on its existing action. The rule-level field stays until #404.
+//
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Engine-portable loaded rule corpus
+func TestRuleLevelBoundsStatedOnAction(t *testing.T) {
+	// Literal policy, independent of the files: rule file → bound.
+	want := map[string]int{
+		"research/05-reviewer-rejected-retry.json":                   3,
+		"research/06-needs-clarification-replan.json":                3,
+		"autoresearch/09-reviewer-rejected-resynthesize.json":        2,
+		"autoresearch/10-needs-clarification-replan.json":            3,
+		"autoresearch/10b-descended-needs-clarification-replan.json": 3,
+	}
+	got := map[string]int{}
+	for _, path := range bootstrapLoadedRules(t) {
+		f := readLoadedRuleFile(t, path)
+		if f.MaxIterations == nil {
+			continue
+		}
+		name := filepath.Base(filepath.Dir(path)) + "/" + filepath.Base(path)
+		got[name] = *f.MaxIterations
+		actions := f.allActions()
+		require.Len(t, actions, 1, "%s: a bounded rule has exactly one action to carry its bound", name)
+		require.Equal(t, float64(*f.MaxIterations), actions[0]["max_iterations"],
+			"%s: action max_iterations must equal the rule-level bound", name)
+	}
+	require.Equal(t, want, got, "wired rules with a rule-level max_iterations")
+}
+
+// TestFrozenCapRoundsBeyondDefault qualifies the behaviour #405 changes on the
+// frozen pin. The frozen StatefulEvaluator carries ActionIterations across
+// match exits (semstreams processor/rule/stateful_evaluator.go:188-207 at
+// 8b99efe9), so an action left on the default stops after its third entry for
+// one rule and entity. The explicit 0 on the pause/resume and clarification
+// forwarding actions lifts that: a fourth and fifth round on one run proceeds.
+// The control rule keeps an explicit 3 and still stops at 3.
+//
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Engine-portable loaded rule corpus
+func TestFrozenCapRoundsBeyondDefault(t *testing.T) {
+	const rounds = 5 // independent oracle: more rounds than the default cap of 3
+	cases := []struct {
+		file string
+		want int // per-action gate count after `rounds` entries
+	}{
+		{"agent-run/09-executing-to-awaiting-on-clarification.json", rounds},
+		{"agent-run/11-resume-awaiting-to-executing.json", rounds},
+		{"agent-run/12-executing-to-awaiting-on-approval.json", rounds},
+		{"agent-run/13-resume-awaiting-to-executing-on-approval.json", rounds},
+		{"autoresearch/16-clarification-result-to-origin.json", rounds},
+		{"agent-run/02-dispatched-to-executing.json", 3}, // control: explicit default
+	}
+	platform := types.PlatformMeta{Org: "c360", Platform: "cap-test"}
+	runID := "c360.cap-test.chain.agent.execution.66666666-6666-6666-6666-666666666666"
+	for _, tc := range cases {
+		t.Run(tc.file, func(t *testing.T) {
+			def := loadRuleDefinition(t, "../../configs/rules/"+tc.file)
+			tracker := rule.NewStateTracker(newInMemoryKVBucket(), discardLogger())
+			actionExec := rule.NewActionExecutorFull(discardLogger(), nil, &ruleFamilyPublisher{}, platform)
+			evaluator := rule.NewStatefulEvaluator(tracker, actionExec, discardLogger())
+			entity := &graph.EntityState{ID: runID}
+			for round := 0; round < rounds; round++ {
+				for _, matching := range []bool{true, false} {
+					// Action errors from the absent graph and lifecycle
+					// dependencies are expected; the cap gate runs before them.
+					_, _ = evaluator.Evaluate(t.Context(), rule.Evaluation{
+						Rule: def, EntityID: runID, CurrentlyMatching: matching, Entity: entity,
+					})
+				}
+			}
+			state, err := tracker.Get(t.Context(), def.ID, runID)
+			require.NoError(t, err)
+			actions := len(def.OnEnter)
+			require.Len(t, state.ActionIterations, actions, "one gate counter per on_enter action")
+			for id, n := range state.ActionIterations {
+				require.Equal(t, tc.want, n, "%s: action %s gate count after %d rounds", tc.file, id, rounds)
+			}
+		})
+	}
+}
+
 type inMemoryKVBucket struct {
 	jetstream.KeyValue
 	mu   sync.RWMutex

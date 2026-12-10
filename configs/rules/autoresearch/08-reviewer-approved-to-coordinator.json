@@ -5,7 +5,7 @@
   "description": "A successful terminal reviewer records its full loop entity ID on the run and retains the existing success outcome. The completed-run rule forwards this immutable result to the actual origin coordinator, whose native parent/run route delivers the answer. Iteration state stays on the run; no route is invented on that non-loop entity.",
   "enabled": true,
   "entity": {
-    "pattern": "*.*.agentic-loop.agent.execution.*"
+    "pattern": "c360.*.agentic-loop.agent.execution.*"
   },
   "conditions": [
     {
@@ -37,12 +37,14 @@
   "on_enter": [
     {
       "type": "add_triple",
+      "max_iterations": 3,
       "subject": "$entity.triple.agent.lineage.run-loop-entity-id",
       "predicate": "autoresearch.reply.approved",
       "object": "$entity.id"
     },
     {
       "type": "add_triple",
+      "max_iterations": 3,
       "subject": "$entity.triple.agent.lineage.run-loop-entity-id",
       "predicate": "agent.run.outcome",
       "object": "success"

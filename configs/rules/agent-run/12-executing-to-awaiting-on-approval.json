@@ -5,7 +5,7 @@
   "description": "Gate facts are append-only JSON string pairs [loopID,executionID]. Answers reconcile both pending and answered in one revision-fenced run mutation, so answered is a subset of pending. The same mutation derives approval-outstanding; duplicate tuples do not inflate it. An unanswered observed gate pauses an executing run. The reserved reason, source=rule and from=executing identify this pause atomically in lifecycle audit triples.",
   "enabled": true,
   "entity": {
-    "pattern": "*.*.chain.agent.execution.*"
+    "pattern": "c360.*.chain.agent.execution.*"
   },
   "conditions": [
     {
@@ -25,6 +25,7 @@
   "on_enter": [
     {
       "type": "lifecycle_transition",
+      "max_iterations": 0,
       "workflow": "agent-run",
       "phase": "awaiting_approval",
       "reason": "tool approval pending"

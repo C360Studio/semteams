@@ -5,7 +5,7 @@
   "description": "Successful terminal needs_clarification from a run-triggered role is recorded on the run. Only an executing run forwards it to its canonical origin. The origin coordinator publishes a native routed clarification coordinator; baseline clarification remains on its existing native parent path.",
   "enabled": true,
   "entity": {
-    "pattern": "*.*.agentic-loop.agent.execution.*"
+    "pattern": "c360.*.agentic-loop.agent.execution.*"
   },
   "conditions": [
     {
@@ -43,6 +43,7 @@
   "on_enter": [
     {
       "type": "add_triple",
+      "max_iterations": 3,
       "subject": "$entity.triple.agent.lineage.run-loop-entity-id",
       "predicate": "autoresearch.reply.clarification",
       "object": "$entity.id"

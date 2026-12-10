@@ -5,7 +5,7 @@
   "description": "Gate facts are append-only JSON string pairs [loopID,executionID]. Answers reconcile both pending and answered in one revision-fenced run mutation, so answered is a subset of pending. The same mutation derives approval-outstanding; duplicate tuples do not inflate it. Resume only this rule pack's tool approval pause after every observed gate has an answer. Clarification and operator pauses are excluded. No cleanup can erase a newer gate; a later gate retriggers rule 12 even if this action was already selected.",
   "enabled": true,
   "entity": {
-    "pattern": "*.*.chain.agent.execution.*"
+    "pattern": "c360.*.chain.agent.execution.*"
   },
   "conditions": [
     {
@@ -49,6 +49,7 @@
   "on_enter": [
     {
       "type": "lifecycle_transition",
+      "max_iterations": 0,
       "workflow": "agent-run",
       "phase": "executing",
       "reason": "all observed tool approval gates answered"
