@@ -15,6 +15,7 @@ import (
 	"github.com/c360studio/semengine/config"
 	"github.com/c360studio/semengine/types"
 	"github.com/c360studio/semteams/cmd/semteams/vocab"
+	agenticdispatch "github.com/c360studio/semteams/internal/agentic/dispatch"
 	agvocab "github.com/c360studio/semteams/internal/agentic/vocab"
 	"github.com/c360studio/semteams/internal/natstest"
 	"github.com/nats-io/nats.go/jetstream"
@@ -75,6 +76,10 @@ func TestComposeRuntimeBootsFromStoredConfiguration(t *testing.T) {
 	_, err = tc.CreateKVBucket(ctx, bootOrderStoredLoopsBucket)
 	require.NoError(t, err)
 
+	// composeRuntime registers product commands in a process-global registry,
+	// which a process boots once; other tests in this binary compose too.
+	agenticdispatch.ClearGlobalCommands()
+	t.Cleanup(agenticdispatch.ClearGlobalCommands)
 	rt, err := composeRuntime(ctx, file, tc.Client, logger, "", "")
 	require.NoError(t, err)
 	t.Cleanup(func() {

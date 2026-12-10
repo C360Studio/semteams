@@ -79,6 +79,7 @@ func startRuleRig(t *testing.T, rules []string, edit func(map[string]any)) *rule
 		if r.rt != nil {
 			r.stop()
 		}
+		agenticdispatch.ClearGlobalCommands()
 	})
 
 	js, err := broker.Client.JetStream()
