@@ -2,7 +2,7 @@
 
 ## 1. Approval
 
-- [ ] 1.1 Owner (or a judge under hold-my-beer; no gate file is touched) approves `proposal.md`, `design.md` (D1–D4) and the spec delta at the digest `task spec:queue` prints. Re-approval needed after review round 1 corrected the frozen-behaviour claims (the earlier `Judged-by:` digest is stale).
+- [ ] 1.1 Owner (or a judge under hold-my-beer; no gate file is touched) approves `proposal.md`, `design.md` (D1–D4) and the spec delta at the digest `task spec:queue` prints. Approved by judge re-ruling at `sha256:dfa9cf57abda` (PR #450 comment 7594874627), after review round 1 corrected the frozen-behaviour claims.
 
 ## 2. Org-first entity patterns (D1)
 

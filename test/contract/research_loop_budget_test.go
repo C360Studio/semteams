@@ -564,10 +564,11 @@ func TestLoadedRuleFileEnumeratesEveryActionList(t *testing.T) {
 }
 
 // TestLoadedRuleActionsDeclareFiringCap requires an explicit max_iterations on
-// every action of every wired rule (#405, D2). The frozen engine resets the
-// per-action cap each match cycle; SemEngine's never resets and defaults to 3
-// per action, rule and entity, so an action left on the default would stop
-// silently on its fourth firing after the swap. The value and its reason come
+// every action of every wired rule (#405, D2). Both engines keep the
+// per-action count for the life of a rule and entity (frozen: semstreams
+// stateful_evaluator.go:188-207 at 8b99efe9) and default it to 3, so an action
+// left on the default stops silently on its fourth firing for one entity, today
+// and after the swap. The value and its reason come
 // from the cap audit on PR #450; this test only makes leaving it out fail.
 //
 // spec: openspec/changes/rule-corpus-readiness/specs/runtime-composition/spec.md#Requirement: Engine-portable loaded rule corpus
