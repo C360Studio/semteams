@@ -243,7 +243,8 @@ var errReadUnavailable = errors.New("read unavailable")
 // the record itself is — the dispatch-replacement E2E fixture minted a readable
 // synthetic id and its terminal never reached the response publish.
 //
-// spec: agentic-dispatch / Dispatch uses one authority-backed current-state projection
+// upstream spec: semstreams agentic-dispatch / Dispatch uses one authority-backed current-state projection (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestSettleAgentTerminalRefusesNonCanonicalLoopIDBeforeReadingAuthority(t *testing.T) {
 	const synthetic = "e2e-dispatch-replacement-unknown-publish-1"
 	c := terminalTestComponent(t)
@@ -492,7 +493,8 @@ func TestSettleAgentTerminalRecordsExactlyOneFixedDisposition(t *testing.T) {
 	}
 }
 
-// spec: jetstream-consumer-policy / delivery work returns a validated decision/error tuple
+// upstream spec: semstreams jetstream-consumer-policy / delivery work returns a validated decision/error tuple (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestTerminalDeliveryClassificationFailsClosedOnUnclassifiedError(t *testing.T) {
 	ordinary := fmt.Errorf("settle terminal: %w", errors.New("boom"))
 

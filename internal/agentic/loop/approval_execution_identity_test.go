@@ -54,7 +54,8 @@ func dispatchedToolNames(t *testing.T, result HandlerResult) []string {
 // approval a human gave for tool A authorise tool B — a different invocation,
 // with different arguments, that nobody approved.
 //
-// spec: agentic-loop / Tool execution has stable framework correlation
+// upstream spec: semstreams agentic-loop / Tool execution has stable framework correlation (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestReplayedApprovalDoesNotAuthoriseALaterCallWithTheSameProviderCallID(t *testing.T) {
 	h := NewMessageHandler(DefaultConfig())
 	loopID, err := h.loopManager.CreateLoop("task-replay", "general", "model")
@@ -106,7 +107,8 @@ func TestReplayedApprovalDoesNotAuthoriseALaterCallWithTheSameProviderCallID(t *
 // against a pending approval that has one is refused rather than matched on
 // CallID — the fallback is the hole, so it must not exist.
 //
-// spec: agentic-loop / Tool execution has stable framework correlation
+// upstream spec: semstreams agentic-loop / Tool execution has stable framework correlation (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestApprovalWithoutExecutionIdentityIsRefusedAgainstAGatedCall(t *testing.T) {
 	h := NewMessageHandler(DefaultConfig())
 	loopID, err := h.loopManager.CreateLoop("task-no-exec", "general", "model")
@@ -135,7 +137,8 @@ func TestApprovalWithoutExecutionIdentityIsRefusedAgainstAGatedCall(t *testing.T
 // the published event rather than on the entity, because the event is what a
 // product approval UI reads.
 //
-// spec: agentic-loop / Tool execution has stable framework correlation
+// upstream spec: semstreams agentic-loop / Tool execution has stable framework correlation (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestApprovalPendingEventCarriesTheGatedExecutionIdentity(t *testing.T) {
 	h := NewMessageHandler(DefaultConfig())
 	loopID, err := h.loopManager.CreateLoop("task-event", "general", "model")
@@ -170,7 +173,8 @@ func TestApprovalPendingEventCarriesTheGatedExecutionIdentity(t *testing.T) {
 // the execution identity too, or its auto-reject is refused by the matcher and
 // the gated loop waits forever — the exact wedge the timeout exists to prevent.
 //
-// spec: agentic-loop / Tool execution has stable framework correlation
+// upstream spec: semstreams agentic-loop / Tool execution has stable framework correlation (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestExpiredApprovalCandidateCarriesTheGatedExecutionIdentity(t *testing.T) {
 	cfg := DefaultConfig()
 	// A zero timeout is the wait-indefinitely policy and is skipped by the

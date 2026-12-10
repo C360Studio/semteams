@@ -455,7 +455,8 @@ func requireNextAnswerDispatches(t *testing.T, lane *raceLane, loopID string, ga
 // T3 — W3: the cancel lands after the approval's AddPendingTool and before the
 // carrier's entry check, with the cancel's terminal commit still in flight.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestACancelBeforeTheCarriersCheckPublishesAndWritesNothing(t *testing.T) {
 	lane := startRaceLane(t)
 	loopID, gate := gatedLaneLoop(t, lane, "task-t3")
@@ -525,7 +526,8 @@ func TestACancelBeforeTheCarriersCheckPublishesAndWritesNothing(t *testing.T) {
 // T4 — W4: the cancel commits and releases the loop while the approval is
 // mid-dispatch, before the carrier's entry check.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestALoopReleasedBeforeTheCarriersCheckIsSettledByItsRecord(t *testing.T) {
 	lane := startRaceLane(t)
 	loopID, gate := gatedLaneLoop(t, lane, "task-t4")
@@ -575,7 +577,8 @@ func TestALoopReleasedBeforeTheCarriersCheckIsSettledByItsRecord(t *testing.T) {
 // marker. The second half is the process dying there: a second process with
 // no memory of the loop takes the cancel.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestACancelAfterTheCheckBeforeItsMarkerLeavesTheRecordToItsOwner(t *testing.T) {
 	lane := startRaceLane(t)
 	loopID, gate := gatedLaneLoop(t, lane, "task-t7")
@@ -643,7 +646,8 @@ func TestACancelAfterTheCheckBeforeItsMarkerLeavesTheRecordToItsOwner(t *testing
 // approved call (mints nothing); the tool arm completes a batch and mints the
 // next request, so it meets the release at the stamp, before the render.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestALoopReleasedBetweenPublishAndWriteIsSettledByItsRecord(t *testing.T) {
 	t.Run("approval lane", func(t *testing.T) {
 		lane := startRaceLane(t)
@@ -768,7 +772,8 @@ func TestALoopReleasedBetweenPublishAndWriteIsSettledByItsRecord(t *testing.T) {
 // T9 — ordering C: the owner has written the cancelled record and not yet
 // released the loop when the carrier renders its write.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestACarrierWriteAfterTheOwnersRecordIsRefused(t *testing.T) {
 	lane := startRaceLane(t)
 	loopID, gate := gatedLaneLoop(t, lane, "task-t9")
@@ -833,7 +838,8 @@ func TestACarrierWriteAfterTheOwnersRecordIsRefused(t *testing.T) {
 // anything else is retried" (scenario "A non-terminal result with an error
 // settles on its lane's own disposition").
 //
-// spec: agentic-loop / Loop input classes settle after owner-specific durable done
+// upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestALoopReleasedBeforeTheApprovedCallIsRegisteredIsRetriedThenInapplicable(t *testing.T) {
 	lane := startRaceLane(t)
 	loopID, gate := gatedLaneLoop(t, lane, "task-pre-add")
@@ -879,7 +885,8 @@ func TestALoopReleasedBeforeTheApprovedCallIsRegisteredIsRetriedThenInapplicable
 // ErrLoopNotFound, so this FIRST delivery takes the cold branch: the record is
 // cancelled, and the answer is acknowledged as inapplicable — never retried.
 //
-// spec: agentic-loop / Loop input classes settle after owner-specific durable done
+// upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestARejectWhoseLoopWasReleasedAfterItsGateResolvedIsSettledColdOnItsFirstDelivery(t *testing.T) {
 	lane := startRaceLane(t)
 	loopID, gate := gatedLaneLoop(t, lane, "task-reject-released")
@@ -929,7 +936,8 @@ func TestARejectWhoseLoopWasReleasedAfterItsGateResolvedIsSettledColdOnItsFirstD
 // before its marker, and the carrier then publishes the approved call — the
 // one publication let out — and its record write is refused.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestACancelBetweenTheCarriersCheckAndItsPublicationLetsOnePublicationOut(t *testing.T) {
 	lane := startRaceLane(t)
 	loopID, gate := gatedLaneLoop(t, lane, "task-checked")
@@ -1070,7 +1078,8 @@ func siblingPendingLoop(t *testing.T) (*raceLane, string, agentic.ToolCall) {
 // durable attempt. The carrier records it, and still publishes no work (the
 // sibling's tool.execute) and writes no loop record.
 //
-// spec: agentic-loop / Loop input classes settle after owner-specific durable done
+// upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestACarrierRefusalStillRecordsTheEvidenceTheHandlerCollected(t *testing.T) {
 	for _, released := range []bool{true, false} {
 		name := "the cancel released the loop"

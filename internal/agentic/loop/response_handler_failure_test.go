@@ -25,7 +25,8 @@ import (
 // lane, so both subtests drive the production callback through
 // deliverylane.Consume rather than calling handleLoopFailure directly.
 //
-// spec: agentic-loop / Loop input classes settle after owner-specific durable done
+// upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestResponseHandlerFailureSettlesOnTheDurableRecord(t *testing.T) {
 	responseBytes := func(t *testing.T, requestID string) []byte {
 		t.Helper()

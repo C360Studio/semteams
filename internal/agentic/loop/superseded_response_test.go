@@ -84,7 +84,8 @@ func persistedLoop(t *testing.T, bucket *recordingLoopBucket, loopID string) age
 // loop's state and its durable record rather than on the guard being called:
 // the obligation is "the redelivery changes nothing", not "some branch ran".
 //
-// spec: agentic-loop / A logical model request has one deterministic identity
+// upstream spec: semstreams agentic-loop / A logical model request has one deterministic identity (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestRedeliveredCarriedCompletionDoesNotCompleteTheLoop(t *testing.T) {
 	c, bucket, loopID, first := loopWithADeferredTurn(t)
 	wire := completionResponseBytes(t, first, "the first thing is done")
@@ -177,7 +178,8 @@ func timedOutLoopWithASupersededRequest(t *testing.T) (*Component, *recordingLoo
 // delivery attempts fails and shows up as a Quarantine decision: the Ack below
 // is the assertion that nothing was published.
 //
-// spec: agentic-loop / A logical model request has one deterministic identity
+// upstream spec: semstreams agentic-loop / A logical model request has one deterministic identity (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestSupersededResponseDoesNotSettleATimedOutLoop(t *testing.T) {
 	c, bucket, loopID, superseded := timedOutLoopWithASupersededRequest(t)
 

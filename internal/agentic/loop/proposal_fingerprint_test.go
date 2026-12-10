@@ -39,7 +39,8 @@ import (
 // subtest is the observer that will fail the day someone implements a
 // comparison, forcing the spec to move with the code.
 //
-// spec: agentic-governance / Governance publications are durably at-least-once
+// upstream spec: semstreams agentic-governance / Governance publications are durably at-least-once (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestProposalFingerprintIsCarriedAndNotVerified(t *testing.T) {
 	t.Parallel()
 

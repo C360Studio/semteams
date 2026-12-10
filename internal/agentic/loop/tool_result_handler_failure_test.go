@@ -27,7 +27,8 @@ import (
 // terminal result and settles on that write; anything else is commit-unknown
 // and quarantines, with cancellation the one ordinary Retry.
 //
-// spec: agentic-loop / Loop input classes settle after owner-specific durable done
+// upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestToolResultHandlerFailureSettlesOnTheDurableRecord(t *testing.T) {
 	newPolicy := func(t *testing.T, handler inputHandler) natsclient.HeartbeatDeliveryPolicy {
 		t.Helper()
@@ -170,7 +171,8 @@ func (r *cancellingTodoReader) ReadTodos(_ context.Context, _ string) ([]TodoSta
 // cancels the work context when a heartbeat InProgress fails, in a live
 // process.
 //
-// spec: agentic-loop / Loop input classes settle after owner-specific durable done
+// upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestToolResultCancellationRetriesOnlyBeforeMutation(t *testing.T) {
 	toolResultBytes := func(t *testing.T, executionID, callID string) []byte {
 		t.Helper()

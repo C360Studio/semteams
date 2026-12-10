@@ -44,7 +44,8 @@ import (
 // Retry would have asked for and observes what it costs — the identity that is
 // recovered, and the count that is not.
 //
-// spec: agentic-dispatch / Every dispatch durable input settles through its owner
+// upstream spec: semstreams agentic-dispatch / Every dispatch durable input settles through its owner (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestIntegrationPublishedTaskWithFailedResponseQuarantines(t *testing.T) {
 	newComponent := func(t *testing.T) (*Component, *natstest.TestClient) {
 		t.Helper()
@@ -154,7 +155,8 @@ func TestIntegrationPublishedTaskWithFailedResponseQuarantines(t *testing.T) {
 // cancel signal names a loop that cannot be cancelled*), and covers the race
 // where a redelivery beats the loop's settlement.
 //
-// spec: agentic-dispatch / Every dispatch durable input settles through its owner
+// upstream spec: semstreams agentic-dispatch / Every dispatch durable input settles through its owner (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestIntegrationPublishedCancelWithFailedResponseRetries(t *testing.T) {
 	const cancelLoopID = "0e0b3f52-6f4a-4c6f-9c3f-1f2d3a4b5c6d"
 
@@ -273,7 +275,8 @@ func TestIntegrationPublishedCancelWithFailedResponseRetries(t *testing.T) {
 // client fails the task first and never reaches it. The accepted operation is
 // unchanged — that is the whole reason this lane observes rather than settles.
 //
-// spec: agentic-dispatch / Every dispatch durable input settles through its owner
+// upstream spec: semstreams agentic-dispatch / Every dispatch durable input settles through its owner (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestIntegrationHTTPSubmissionResponseFailureNamesItsOwnLane(t *testing.T) {
 	tc := natstest.NewTestClient(t, natstest.WithStreams(
 		natstest.TestStreamConfig{Name: "AGENT", Subjects: []string{"agent.>"}},
@@ -353,7 +356,8 @@ func TestIntegrationHTTPSubmissionResponseFailureNamesItsOwnLane(t *testing.T) {
 // terminal, activeLoop matches nothing left on this route, and nothing is
 // signalled. It is a belt-and-braces guard on the Retry branch.
 //
-// spec: agentic-dispatch / Every dispatch durable input settles through its owner
+// upstream spec: semstreams agentic-dispatch / Every dispatch durable input settles through its owner (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestIntegrationBareCancelWithFailedResponseQuarantines(t *testing.T) {
 	const (
 		loopA = "0e0b3f52-6f4a-4c6f-9c3f-1f2d3a4b5c6d"

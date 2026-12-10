@@ -48,7 +48,8 @@ func TestRunWithBudget_ReturnsCompletedFalseWhenFnReturnsFast(t *testing.T) {
 	}
 }
 
-// spec: agentic-loop / Loop input classes settle after owner-specific durable done
+// upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 // A terminal whose publication failed is not committed, and since #1362
 // (review H1) the terminal owner releases the loop on any failed commit: the
 // error is returned AND nothing of the loop is held for a later delivery.
@@ -73,7 +74,8 @@ func TestPersistHandlerResultReleasesTheLoopWhenItsTerminalPublicationFails(t *t
 	require.Error(t, err, "a failed terminal commit kept the loop's transient state")
 }
 
-// spec: agentic-loop / Loop input classes settle after owner-specific durable done
+// upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestRequiredLoopStatePersistenceReturnsErrors(t *testing.T) {
 	want := errors.New("kv unavailable")
 	handler := NewMessageHandler(DefaultConfig())
@@ -147,7 +149,8 @@ func TestRunWithBudget_ParentContextCancellationPropagates(t *testing.T) {
 	}
 }
 
-// spec: agentic-loop / Delivery work joins before settlement
+// upstream spec: semstreams agentic-loop / Delivery work joins before settlement (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestRunWithBudgetWaitsForCooperativeWorkToJoinAfterCancellation(t *testing.T) {
 	started := make(chan struct{})
 	cancelObserved := make(chan struct{})
@@ -204,7 +207,8 @@ func TestGraphWritePublishBudget_IsReasonable(t *testing.T) {
 // can ask otherwise (#1376) — so an unpublishable client still leaves the gate
 // durable.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestAGateIsWrittenBeforeItIsPublished(t *testing.T) {
 	c, bucket, loopID := carrierLoop(t)
 	entity, err := c.handler.GetLoop(loopID)
@@ -248,7 +252,8 @@ func TestAGateIsWrittenBeforeItIsPublished(t *testing.T) {
 // it. Adding an ahead-of-gate Retry arm is new scope and an owner question
 // (OQ-A), not built.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestAnApprovalAnswerThatOutrunsItsGateIsAcknowledged(t *testing.T) {
 	a := newColdApproval(t, nil, func(e *agentic.LoopEntity) {
 		// The gate's write never landed: the record is as the tool lane's

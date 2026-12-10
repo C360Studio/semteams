@@ -82,7 +82,8 @@ func TestAgenticLoopConsumerPolicyOwnsMaxAckPending(t *testing.T) {
 	}
 }
 
-// spec: agentic-loop / Long-running loop heartbeat policy is valid before acquisition
+// upstream spec: semstreams agentic-loop / Long-running loop heartbeat policy is valid before acquisition (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestLongRunningLoopHeartbeatPolicyValidatedBeforeConsumerAcquisition(t *testing.T) {
 	for _, portName := range []string{"agent.task", "agent.response", "tool.result"} {
 		for _, test := range []struct {
@@ -139,7 +140,8 @@ func TestLongRunningLoopHeartbeatPolicyValidatedBeforeConsumerAcquisition(t *tes
 	}
 }
 
-// spec: agentic-loop / Long-running loop heartbeat policy is valid before acquisition
+// upstream spec: semstreams agentic-loop / Long-running loop heartbeat policy is valid before acquisition (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestLoopDefaultConsumerDeclaresValidHeartbeatPolicy(t *testing.T) {
 	consumer := DefaultConsumerConfig()
 	require.Equal(t, "90s", consumer.AckWait)
@@ -152,7 +154,8 @@ func TestLoopDefaultConsumerDeclaresValidHeartbeatPolicy(t *testing.T) {
 	require.Equal(t, 2, omitted.MaxDeliver)
 }
 
-// spec: agentic-loop / Long-running loop heartbeat policy is valid before acquisition
+// upstream spec: semstreams agentic-loop / Long-running loop heartbeat policy is valid before acquisition (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestResolveConfigAppliesLoopMaxDeliverFloor(t *testing.T) {
 	t.Run("explicit one reports observed and required values", func(t *testing.T) {
 		_, _, _, err := resolveConfig(json.RawMessage(`{"consumer":{"max_deliver":1}}`))
@@ -171,7 +174,8 @@ func TestResolveConfigAppliesLoopMaxDeliverFloor(t *testing.T) {
 	})
 }
 
-// spec: agentic-loop / Long-running loop heartbeat policy is valid before acquisition
+// upstream spec: semstreams agentic-loop / Long-running loop heartbeat policy is valid before acquisition (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestLoopMaxDeliverCoversFixedBackOffBeforeConsumerAcquisition(t *testing.T) {
 	for _, test := range []struct {
 		name       string
@@ -232,7 +236,8 @@ func TestLoopMaxDeliverCoversFixedBackOffBeforeConsumerAcquisition(t *testing.T)
 	}
 }
 
-// spec: agentic-loop / Long-running loop heartbeat policy is valid before acquisition
+// upstream spec: semstreams agentic-loop / Long-running loop heartbeat policy is valid before acquisition (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestShippedLoopFixturesResolveValidHeartbeatPolicy(t *testing.T) {
 	// SemTeams's shipped flow configs (loop instance teams-loop); the frozen
 	// SemStreams list named files that live only in the SemStreams repository.

@@ -50,7 +50,8 @@ func propResult(fatal bool, cause string) natsclient.DeliveryResult {
 // that result once and only once, and the observer drains the exact handle on
 // that same first cause.
 //
-// spec: jetstream-consumer-policy / control loss shuts down through the existing exact owner
+// upstream spec: semstreams jetstream-consumer-policy / control loss shuts down through the existing exact owner (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestPropFirstOwnerStopResultWins(t *testing.T) {
 	rapid.Check(t, func(rt *rapid.T) {
 		history := rapid.SliceOfN(rapid.Bool(), 0, 6).Draw(rt, "ownerStopAtStep")

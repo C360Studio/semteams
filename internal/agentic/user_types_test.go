@@ -202,7 +202,8 @@ func TestUserSignal_Validate(t *testing.T) {
 			wantErr: "type must be one of: cancel",
 		},
 		{
-			// spec: agentic-dispatch / One control-signal payload travels the loop signal subject
+			// upstream spec: semstreams agentic-dispatch / One control-signal payload travels the loop signal subject (8b99efe9)
+			// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 			// A removed verb is refused, and the refusal names it rather than
 			// handing back a list that silently omits what was sent (#1239).
 			name: "removed verb pause is refused and named",
@@ -270,7 +271,8 @@ func TestUserSignal_Validate(t *testing.T) {
 	}
 }
 
-// spec: entity-id-contract / A loop instance token is a framework-minted UUID
+// upstream spec: semstreams entity-id-contract / A loop instance token is a framework-minted UUID (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 // Scenario: every remaining loop-token carrier refuses a non-canonical token.
 //
 // A control signal is the one lane on which a client-authored token used to

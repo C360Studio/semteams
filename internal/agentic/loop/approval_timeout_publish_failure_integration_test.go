@@ -44,7 +44,8 @@ import (
 // counted or retried (#1362 OQ-B). This test asserts the DURABLE half, which
 // is the half a replacement recovers from.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestAnApprovalTimeoutWhosePublicationFailedLeavesTheRecordAsItWas(t *testing.T) {
 	client := newLoopNATS(t)
 	c, handler := startLoopProcess(t, client, DefaultConfig())

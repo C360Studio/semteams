@@ -62,7 +62,8 @@ func gatedRecord(loopID, callID, executionID string) *agentic.LoopEntity {
 // not have published, and the record is re-read afterwards to prove the refusal
 // also left the gate alone.
 //
-// spec: agentic-dispatch / An approval decision names the execution it answers
+// upstream spec: semstreams agentic-dispatch / An approval decision names the execution it answers (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestStaleApprovalPOSTIsRefusedAgainstTheGateThatIsPending(t *testing.T) {
 	comp := newTestComponent(t)
 	records := map[string]*agentic.LoopEntity{
@@ -98,7 +99,8 @@ func TestStaleApprovalPOSTIsRefusedAgainstTheGateThatIsPending(t *testing.T) {
 // with the loop's state, the body is incomplete. The refusal also lands BEFORE
 // the durable read, which is why the record is asserted untouched.
 //
-// spec: agentic-dispatch / An approval decision names the execution it answers
+// upstream spec: semstreams agentic-dispatch / An approval decision names the execution it answers (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestApprovalWithoutAnExecutionIdentityIsRefused(t *testing.T) {
 	comp := newTestComponent(t)
 	record := gatedRecord(seamTestLoopA, "call-a", "exec-call-a")

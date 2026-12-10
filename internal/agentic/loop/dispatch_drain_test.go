@@ -111,7 +111,8 @@ func failEveryQueuedDispatch(t *testing.T, h *MessageHandler, loopID string) {
 // bracket the retired constant: at 65 calls the queue is 64 long and fits
 // inside it, at 66 it does not.
 //
-// spec: agentic-loop / A logical model request has one deterministic identity
+// upstream spec: semstreams agentic-loop / A logical model request has one deterministic identity (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestEveryQueuedCallIsAnsweredWhenAllOfThemFailToDispatch(t *testing.T) {
 	for _, batch := range []int{20, 65, 66, 70} {
 		t.Run(fmt.Sprintf("%d_calls", batch), func(t *testing.T) {

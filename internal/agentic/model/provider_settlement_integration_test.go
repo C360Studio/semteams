@@ -217,7 +217,8 @@ func TestBlockingRetainedResponseReaderToleratesARedelivery(t *testing.T) {
 	}
 }
 
-// spec: agentic-model / Request delivery settles only on its own response
+// upstream spec: semstreams agentic-model / Request delivery settles only on its own response (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestIntegrationMatchingRetainedResponseSkipsProviderAndAcknowledgesSource(t *testing.T) {
 	tc := newProviderSettlementNATS(t)
 	var calls atomic.Int32
@@ -243,7 +244,8 @@ func TestIntegrationMatchingRetainedResponseSkipsProviderAndAcknowledgesSource(t
 	require.Zero(t, calls.Load())
 }
 
-// spec: agentic-model / Model response publication is durably at-least-once
+// upstream spec: semstreams agentic-model / Model response publication is durably at-least-once (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestIntegrationTypedAbsenceInvokesProviderAndPubAckPrecedesSourceAck(t *testing.T) {
 	tc := newProviderSettlementNATS(t)
 	var calls atomic.Int32
@@ -265,7 +267,8 @@ func TestIntegrationTypedAbsenceInvokesProviderAndPubAckPrecedesSourceAck(t *tes
 	require.Equal(t, int32(1), calls.Load())
 }
 
-// spec: agentic-model / Model response publication is durably at-least-once
+// upstream spec: semstreams agentic-model / Model response publication is durably at-least-once (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestIntegrationProviderErrorPubAckPrecedesSourceAck(t *testing.T) {
 	tc := newProviderSettlementNATS(t)
 	var calls atomic.Int32
@@ -306,7 +309,8 @@ func TestIntegrationProviderErrorPubAckPrecedesSourceAck(t *testing.T) {
 	require.Equal(t, int32(1), calls.Load())
 }
 
-// spec: agentic-model / Request delivery settles only on its own response
+// upstream spec: semstreams agentic-model / Request delivery settles only on its own response (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestIntegrationRetainedResponseRequestIDConflictQuarantinesWithoutProvider(t *testing.T) {
 	tc := newProviderSettlementNATS(t)
 	var calls atomic.Int32
@@ -333,7 +337,8 @@ func TestIntegrationRetainedResponseRequestIDConflictQuarantinesWithoutProvider(
 	require.Zero(t, calls.Load())
 }
 
-// spec: agentic-model / Request delivery settles only on its own response
+// upstream spec: semstreams agentic-model / Request delivery settles only on its own response (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestIntegrationRetainedResponseLookupFailureRetriesWithoutProvider(t *testing.T) {
 	tc := newProviderSettlementNATS(t)
 	var calls atomic.Int32
@@ -355,8 +360,9 @@ func TestIntegrationRetainedResponseLookupFailureRetriesWithoutProvider(t *testi
 	require.Zero(t, calls.Load())
 }
 
-// spec: agentic-model / Request delivery settles only on its own response
-// spec: agentic-model / Started markers do not claim invocation certainty
+// upstream spec: semstreams agentic-model / Request delivery settles only on its own response (8b99efe9)
+// upstream spec: semstreams agentic-model / Started markers do not claim invocation certainty (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestIntegrationPreProviderReplacementSeesAbsenceAndInvokesOnce(t *testing.T) {
 	tc := newProviderSettlementNATS(t)
 	var calls atomic.Int32
@@ -441,8 +447,9 @@ func TestIntegrationPreProviderReplacementSeesAbsenceAndInvokesOnce(t *testing.T
 	require.Equal(t, int32(1), calls.Load())
 }
 
-// spec: agentic-model / Model response publication is durably at-least-once
-// spec: agentic-model / Started markers do not claim invocation certainty
+// upstream spec: semstreams agentic-model / Model response publication is durably at-least-once (8b99efe9)
+// upstream spec: semstreams agentic-model / Started markers do not claim invocation certainty (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestIntegrationPostProviderPrePubAckReplacementMayInvokeAgain(t *testing.T) {
 	tc := newProviderSettlementNATS(t)
 	var calls atomic.Int32
@@ -520,7 +527,8 @@ func TestIntegrationPostProviderPrePubAckReplacementMayInvokeAgain(t *testing.T)
 	require.Equal(t, int32(2), calls.Load())
 }
 
-// spec: agentic-model / Request delivery settles only on its own response
+// upstream spec: semstreams agentic-model / Request delivery settles only on its own response (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 //
 // A request naming an endpoint the registry cannot resolve fails before any
 // provider call. The delivery still settles on a durable response — the error
@@ -565,7 +573,8 @@ func TestIntegrationEndpointResolutionFailurePublishesErrorBeforeSourceAck(t *te
 	require.Zero(t, calls.Load(), "endpoint resolution fails before any provider call")
 }
 
-// spec: agentic-model / Request delivery settles only on its own response
+// upstream spec: semstreams agentic-model / Request delivery settles only on its own response (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 //
 // The #1328 acceptance half that does not depend on a duplicate window: a
 // second publish of the SAME deterministic RequestID, arriving as its own

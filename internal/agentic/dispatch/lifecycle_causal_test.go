@@ -190,7 +190,8 @@ func (s *blockedActivitySource) WatchAll(context.Context, ...jetstream.WatchOpt)
 	return nil, errors.New("watch refused after release")
 }
 
-// spec: graph-view-subscription / View lifecycle and ownership
+// upstream spec: semstreams graph-view-subscription / View lifecycle and ownership (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestComponentStopJoinsBlockedActivityAcquisition(t *testing.T) {
 	discoverable, err := NewComponent([]byte(`{}`), componentDependenciesForCausalTest())
 	if err != nil {

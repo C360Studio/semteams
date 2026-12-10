@@ -68,7 +68,8 @@ func terminalMarkerOf(t *testing.T, bucket *recordingLoopBucket, loopID string) 
 	return marker
 }
 
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestTerminalOwnerArms(t *testing.T) {
 	t.Run("(c) no durable terminal: the marker is created before the record is written terminal", func(t *testing.T) {
 		c, bucket, published, _ := terminalOwnerLoop(t)
@@ -218,7 +219,8 @@ func TestTerminalOwnerArms(t *testing.T) {
 // deferred item (archived L3 design :50), landed by the owner that writes the
 // terminal record.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestCancelTakesTheTerminalOwnerAndClearsAPendingApproval(t *testing.T) {
 	c, bucket, published, _ := terminalOwnerLoop(t)
 	entity, err := c.handler.GetLoop(terminalOwnerLoopID)
@@ -258,7 +260,8 @@ func exhaustedTerminalOwnerLoop(t *testing.T) (*Component, *recordingLoopBucket,
 // response lane (#1362 review M5): marker first, record last; a lost
 // compare-and-swap is a Retry; and a failed step stops every step after it.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestLoopFailureTakesTheTerminalOwnersOrder(t *testing.T) {
 	t.Run("marker first, record last", func(t *testing.T) {
 		c, bucket, published := exhaustedTerminalOwnerLoop(t)
@@ -310,7 +313,8 @@ func TestLoopFailureTakesTheTerminalOwnersOrder(t *testing.T) {
 // owner ruling 3): failing it would create the loop's create-once terminal on
 // a shutdown.
 //
-// spec: agentic-loop / Loop input classes settle after owner-specific durable done
+// upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestAResponseCancelledBeforeMutationRetries(t *testing.T) {
 	c, bucket, published, _ := terminalOwnerLoop(t)
 	before, err := c.handler.GetLoop(terminalOwnerLoopID)
@@ -338,7 +342,8 @@ func TestAResponseCancelledBeforeMutationRetries(t *testing.T) {
 // would commit a cancelled record outside the terminal owner, possibly beside
 // a marker that says something else.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestAResponseMeetingAnUncommittedTerminalWritesNothing(t *testing.T) {
 	c, bucket, published, _ := terminalOwnerLoop(t)
 	_, err := c.handler.CancelLoop(terminalOwnerLoopID, "operator")
@@ -356,7 +361,8 @@ func TestAResponseMeetingAnUncommittedTerminalWritesNothing(t *testing.T) {
 // M1): a terminal record is acknowledged without effect, with the drop
 // counted.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestAResponseMeetingACommittedTerminalIsAcknowledged(t *testing.T) {
 	c, bucket, published, _ := terminalOwnerLoop(t)
 	require.NoError(t, c.handler.loopManager.TransitionLoop(terminalOwnerLoopID, agentic.LoopStateFailed))
@@ -384,7 +390,8 @@ func TestAResponseMeetingACommittedTerminalIsAcknowledged(t *testing.T) {
 // terminal's Outcome and Error are not rewritten to a timeout failure and no
 // failure is committed for it (#1362 re-review M2).
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestALateResponseToATimedOutCancelledLoopTouchesNothing(t *testing.T) {
 	c, bucket, published, _ := terminalOwnerLoop(t)
 	require.NoError(t, c.handler.loopManager.SetTimeout(terminalOwnerLoopID, -time.Second))
@@ -408,7 +415,8 @@ func TestALateResponseToATimedOutCancelledLoopTouchesNothing(t *testing.T) {
 // The tool LANE settles a terminal loop earlier (Q7's warm classification);
 // this guard is reached by the approval lane's synthesized rejection.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestAToolResultForATerminalLoopTouchesNothing(t *testing.T) {
 	c, bucket, published, _ := terminalOwnerLoop(t)
 	executionID := deriveToolExecutionID(published, "call-late", 1)
@@ -442,7 +450,8 @@ func TestAToolResultForATerminalLoopTouchesNothing(t *testing.T) {
 // compare-and-swap has released the loop and is retried, never quarantined
 // (#1362 re-review M3).
 //
-// spec: agentic-loop / Loop input classes settle after owner-specific durable done
+// upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestAnApprovalWhoseRecordMovedIsRetried(t *testing.T) {
 	c, bucket, published, _ := terminalOwnerLoop(t)
 	executionID := deriveToolExecutionID(published, "call-gated", 1)
@@ -474,7 +483,8 @@ func TestAnApprovalWhoseRecordMovedIsRetried(t *testing.T) {
 // before the owner ran — and leaves in the durable terminal's, with the losing
 // outcome's fields cleared, because the record is rendered from it next.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestSettleTerminalReSeatsTheEntityToTheAdoptedKind(t *testing.T) {
 	at := time.Date(2026, 9, 27, 12, 0, 0, 0, time.UTC)
 	cases := []struct {

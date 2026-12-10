@@ -59,7 +59,8 @@ func failurePayload(t *testing.T, ev *agentic.LoopFailedEvent) []byte {
 	return data
 }
 
-// spec: agentic-dispatch / Dispatch is exclusively an edge gateway
+// upstream spec: semstreams agentic-dispatch / Dispatch is exclusively an edge gateway (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestHandleAgentCompleteDeliversResultWithoutAdvancingLoopAuthority(t *testing.T) {
 	c, sink := newCompletionTestComponent(t)
 	const loopID = admissionLoopA
@@ -88,7 +89,8 @@ func TestHandleAgentCompleteDeliversResultWithoutAdvancingLoopAuthority(t *testi
 	require.Equal(t, "session-1", responses[0].ChannelID)
 }
 
-// spec: agentic-dispatch / Dispatch is exclusively an edge gateway
+// upstream spec: semstreams agentic-dispatch / Dispatch is exclusively an edge gateway (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestHandleAgentCompleteDoesNotOverwritePersistedTerminalState(t *testing.T) {
 	c, sink := newCompletionTestComponent(t)
 	const loopID = admissionLoopB
@@ -114,7 +116,8 @@ func TestHandleAgentCompleteDoesNotOverwritePersistedTerminalState(t *testing.T)
 	require.Equal(t, "done", responses[0].Content)
 }
 
-// spec: agentic-dispatch / Dispatch is exclusively an edge gateway
+// upstream spec: semstreams agentic-dispatch / Dispatch is exclusively an edge gateway (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestHandleAgentFailedDeliversErrorWithoutAdvancingLoopAuthority(t *testing.T) {
 	c, sink := newCompletionTestComponent(t)
 	const loopID = admissionLoopA

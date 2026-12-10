@@ -95,7 +95,8 @@ func requireAdoptedAtTheCap(t *testing.T, a coldApproval, marker []byte, failedB
 // cap arm and cancel arm (#1377, OQ2 (a), OQ7 (a)): the record converges on
 // the next answer to the gate and on nothing else.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestASweepAtTheIterationCapWhosePublishFailedSettlesOnTheNextAnswer(t *testing.T) {
 	t.Run("a reject dispatches nothing and adopts the durable terminal", func(t *testing.T) {
 		a, marker := sweptAtTheCap(t, newLoopNATS(t))
@@ -212,7 +213,8 @@ func TestASweepAtTheIterationCapWhosePublishFailedSettlesOnTheNextAnswer(t *test
 // tool result for another loop in the same process was then refused
 // unsettled. That second loop's result is now consumed and applied.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestAnApprovedTerminalToolAtTheCapAdoptsTheSavedFailureAndTheLaneKeepsConsuming(t *testing.T) {
 	lane := startRaceLane(t)
 	c, h := lane.c, lane.h

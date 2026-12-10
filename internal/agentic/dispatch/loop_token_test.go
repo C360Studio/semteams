@@ -121,7 +121,8 @@ func TestNonUUIDReplyToChannelGetsErrorResponse(t *testing.T) {
 	require.Zero(t, testutil.ToFloat64(c.metrics.tasksSubmitted), "a refused submission cannot count a task publication")
 }
 
-// spec: agentic-dispatch / The shared view separates current authority from activity
+// upstream spec: semstreams agentic-dispatch / The shared view separates current authority from activity (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestAutoContinueRefusesMalformedCurrentLoop(t *testing.T) {
 	source := newFakeActivitySource()
 	hooks := newActivityHookChans()
@@ -189,7 +190,8 @@ func TestNonUUIDInReplyToChannelGetsErrorResponse(t *testing.T) {
 	require.Zero(t, testutil.ToFloat64(c.metrics.tasksSubmitted))
 }
 
-// spec: agentic-dispatch / Dispatch task redelivery recovers the committed LoopID
+// upstream spec: semstreams agentic-dispatch / Dispatch task redelivery recovers the committed LoopID (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestPrepareNewDispatchTaskMintsCanonicalUUID(t *testing.T) {
 	c, _ := newLoopTokenTestComponent()
 	msg := newLoopTokenUserMessage()

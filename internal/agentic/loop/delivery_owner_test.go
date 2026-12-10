@@ -215,7 +215,8 @@ func (b *recordingLoopBucket) written() []string {
 // now releases the loop whenever its commit fails (review H1), so no later
 // delivery can be answered by a terminal that was never committed.
 //
-// spec: agentic-loop / Loop input classes settle after owner-specific durable done
+// upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestResponseAndToolResultPersistenceFailureCannotAck(t *testing.T) {
 	newPolicy := func(t *testing.T, port string, handler inputHandler) natsclient.HeartbeatDeliveryPolicy {
 		t.Helper()
@@ -300,7 +301,8 @@ func TestResponseAndToolResultPersistenceFailureCannotAck(t *testing.T) {
 	})
 }
 
-// spec: agentic-loop / Loop input classes settle after owner-specific durable done
+// upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestLoopUnavailableDeliveryMetadataQuarantinesAndStopsExactOwner(t *testing.T) {
 	retry, err := natsclient.DelayedDeliveryRetry(30 * time.Second)
 	require.NoError(t, err)
@@ -351,7 +353,8 @@ func TestLoopUnavailableDeliveryMetadataQuarantinesAndStopsExactOwner(t *testing
 	<-binding.Done()
 }
 
-// spec: agentic-loop / Loop input classes settle after owner-specific durable done
+// upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestLoopSetupWiresMetadataFailureToAcquiredOwner(t *testing.T) {
 	handles := []*loopPolicyHandle{
 		{closed: make(chan struct{})},
@@ -430,7 +433,8 @@ func TestLoopSetupWiresMetadataFailureToAcquiredOwner(t *testing.T) {
 	}
 }
 
-// spec: agentic-loop / Loop input classes settle after owner-specific durable done
+// upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestLoopProductionCallbacksTerminateMalformedNonHeartbeatInputs(t *testing.T) {
 	discoverable, err := NewComponent([]byte(`{}`), component.Dependencies{
 		NATSClient: &natsclient.Client{}, PayloadRegistry: payloadbuiltins.NewTestRegistry(t),
@@ -490,7 +494,8 @@ func (d *settlementVerdictDispatcher) HandleVerdict(decision, callID string, _ V
 }
 func (*settlementVerdictDispatcher) Mode() string { return "enforce" }
 
-// spec: agentic-loop / Loop input classes settle after owner-specific durable done
+// upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 // scenario: Approval handler panics
 func TestLoopApprovalPanicProductionCallbackQuarantinesExactOwner(t *testing.T) {
 	discoverable, err := NewComponent([]byte(`{}`), component.Dependencies{
@@ -559,7 +564,8 @@ func TestLoopApprovalPanicProductionCallbackQuarantinesExactOwner(t *testing.T) 
 // loop: memory never holds a terminal the owner did not commit, so the cancel's
 // redelivery re-reads the record instead of meeting "already terminal".
 //
-// spec: agentic-loop / Loop input classes settle after owner-specific durable done
+// upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestLoopCancellationUnknownPublicationQuarantinesAndReleasesTheLoop(t *testing.T) {
 	discoverable, err := NewComponent([]byte(`{}`), component.Dependencies{
 		NATSClient: &natsclient.Client{}, PayloadRegistry: payloadbuiltins.NewTestRegistry(t),

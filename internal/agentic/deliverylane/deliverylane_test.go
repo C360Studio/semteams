@@ -137,7 +137,8 @@ func latchedAdmission(t *testing.T, onRefused func(string)) *Admission {
 // later result — fatal or not — changes neither the health writer's view nor
 // the one buffered cause.
 //
-// spec: jetstream-consumer-policy / control loss shuts down through the existing exact owner
+// upstream spec: semstreams jetstream-consumer-policy / control loss shuts down through the existing exact owner (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestLatchClosesOnFirstOwnerStopAndIgnoresEveryLaterResult(t *testing.T) {
 	var recorded []natsclient.DeliveryResult
 	admission := NewAdmission(func(result natsclient.DeliveryResult) {
@@ -184,7 +185,8 @@ func TestLatchClosesOnFirstOwnerStopAndIgnoresEveryLaterResult(t *testing.T) {
 // Nothing here is a synchronization contract for that case, and the assertions
 // below only hold because no Stop competes with them.
 //
-// spec: jetstream-consumer-policy / control loss shuts down through the existing exact owner
+// upstream spec: semstreams jetstream-consumer-policy / control loss shuts down through the existing exact owner (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestHealthWriterCompletesBeforeTheResultIsBuffered(t *testing.T) {
 	entered := make(chan struct{})
 	release := make(chan struct{})
@@ -222,7 +224,8 @@ func TestHealthWriterCompletesBeforeTheResultIsBuffered(t *testing.T) {
 // I4: the exact handle drains at most once however many drainers race — the
 // observer's fatal arm and every Stop-side call.
 //
-// spec: jetstream-consumer-policy / control loss shuts down through the existing exact owner
+// upstream spec: semstreams jetstream-consumer-policy / control loss shuts down through the existing exact owner (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestDrainHappensAtMostOnceAcrossObserverAndStop(t *testing.T) {
 	admission := NewAdmission(nil, nil)
 	handle := newFakeHandle()
@@ -256,7 +259,8 @@ func TestDrainHappensAtMostOnceAcrossObserverAndStop(t *testing.T) {
 // method, and reads nothing from the delivery — not even its subject — when no
 // declarer exists to receive it.
 //
-// spec: jetstream-consumer-policy / control loss shuts down through the existing exact owner
+// upstream spec: semstreams jetstream-consumer-policy / control loss shuts down through the existing exact owner (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestClosedLaneTouchesNothingOnARefusedDelivery(t *testing.T) {
 	admission := latchedAdmission(t, nil)
 	var workRuns atomic.Int32
@@ -295,7 +299,8 @@ func TestClosedLaneTouchesNothingOnARefusedDelivery(t *testing.T) {
 // subject — the buffered deliveries a drained handle flushes included, which is
 // why the first fatal alone is not the signal.
 //
-// spec: jetstream-consumer-policy / control loss shuts down through the existing exact owner
+// upstream spec: semstreams jetstream-consumer-policy / control loss shuts down through the existing exact owner (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestRefusalDeclarerSeesEverySubjectExactlyOnce(t *testing.T) {
 	var declared []string
 	admission := latchedAdmission(t, func(subject string) { declared = append(declared, subject) })
@@ -328,7 +333,8 @@ func TestRefusalDeclarerSeesEverySubjectExactlyOnce(t *testing.T) {
 // I6, first half: a binding no observer was started on is joinable at once, so
 // a Stop that joins every binding cannot block on a lane that never observed.
 //
-// spec: jetstream-consumer-policy / control loss shuts down through the existing exact owner
+// upstream spec: semstreams jetstream-consumer-policy / control loss shuts down through the existing exact owner (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestDoneIsClosedWhenNoObserverRan(t *testing.T) {
 	binding := NewBinding(newFakeHandle())
 	select {
@@ -341,7 +347,8 @@ func TestDoneIsClosedWhenNoObserverRan(t *testing.T) {
 // I6, second half: the observer exits on the owner's context cancellation
 // without draining, and Done closes either way.
 //
-// spec: jetstream-consumer-policy / control loss shuts down through the existing exact owner
+// upstream spec: semstreams jetstream-consumer-policy / control loss shuts down through the existing exact owner (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestObserverExitsOnCancellationWithoutDraining(t *testing.T) {
 	admission := NewAdmission(nil, nil)
 	handle := newFakeHandle()
@@ -364,7 +371,8 @@ func TestObserverExitsOnCancellationWithoutDraining(t *testing.T) {
 // I7: a panic in settlement-only work becomes Quarantine with a cause naming
 // the owner, never a nil error and never an unwound NATS callback.
 //
-// spec: jetstream-consumer-policy / settlement-only delivery decisions use one shared interpreter
+// upstream spec: semstreams jetstream-consumer-policy / settlement-only delivery decisions use one shared interpreter (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestSettleQuarantinesPanickingWorkWithTheOwnerNamedCause(t *testing.T) {
 	admission := NewAdmission(nil, nil)
 	msg := deliveredMsg("governance.request")
@@ -386,7 +394,8 @@ func TestSettleQuarantinesPanickingWorkWithTheOwnerNamedCause(t *testing.T) {
 // I8: a terminal-method error is local, unconfirmed evidence — it never closes
 // admission by itself.
 //
-// spec: jetstream-consumer-policy / settlement-only delivery decisions use one shared interpreter
+// upstream spec: semstreams jetstream-consumer-policy / settlement-only delivery decisions use one shared interpreter (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestTerminalMethodErrorAloneKeepsTheLaneOpen(t *testing.T) {
 	var recorded atomic.Int32
 	admission := NewAdmission(func(natsclient.DeliveryResult) { recorded.Add(1) }, nil)
@@ -408,7 +417,8 @@ func TestTerminalMethodErrorAloneKeepsTheLaneOpen(t *testing.T) {
 // M8's primitive detector: the admission guard inside Settle is what stops a
 // latched settlement lane from running work again.
 //
-// spec: jetstream-consumer-policy / control loss shuts down through the existing exact owner
+// upstream spec: semstreams jetstream-consumer-policy / control loss shuts down through the existing exact owner (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestSettleRefusesWithoutInvokingWork(t *testing.T) {
 	admission := latchedAdmission(t, nil)
 	msg := deliveredMsg("governance.request")
@@ -431,7 +441,8 @@ func TestSettleRefusesWithoutInvokingWork(t *testing.T) {
 // on Err() without the admission bool reports a delivery that ran no work and
 // attempted no terminal method as a settlement failure.
 //
-// spec: jetstream-consumer-policy / settlement-only delivery decisions use one shared interpreter
+// upstream spec: semstreams jetstream-consumer-policy / settlement-only delivery decisions use one shared interpreter (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestSettleRefusalReturnsAZeroResultWhoseErrIsNonNil(t *testing.T) {
 	admission := latchedAdmission(t, nil)
 	msg := deliveredMsg("user.message")
@@ -452,7 +463,8 @@ func TestSettleRefusalReturnsAZeroResultWhoseErrIsNonNil(t *testing.T) {
 // A lane whose fatal drains with no owner reaction is a silent degrade, so a
 // nil reaction fails at wiring rather than at the first fatal.
 //
-// spec: jetstream-consumer-policy / control loss shuts down through the existing exact owner
+// upstream spec: semstreams jetstream-consumer-policy / control loss shuts down through the existing exact owner (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestObserveRefusesNilReact(t *testing.T) {
 	binding := NewBinding(newFakeHandle())
 	require.PanicsWithValue(t, "deliverylane: Observe requires a non-nil react", func() {
@@ -468,7 +480,8 @@ func TestObserveRefusesNilReact(t *testing.T) {
 // Consume runs the production typed heartbeat path: an admitted delivery is
 // consumed and settled through it, and its owner-stop result latches the lane.
 //
-// spec: jetstream-consumer-policy / shared settlement remains stateless and heartbeat-specific
+// upstream spec: semstreams jetstream-consumer-policy / shared settlement remains stateless and heartbeat-specific (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestConsumeRunsTheTypedHeartbeatPathAndLatchesItsResult(t *testing.T) {
 	var workRuns atomic.Int32
 	policy := heartbeatPolicy(t, func(context.Context, []byte) (natsclient.DeliveryDecision, error) {

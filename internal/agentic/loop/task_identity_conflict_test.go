@@ -22,7 +22,8 @@ import (
 // because "quarantines" is a settlement claim: the error class only matters if
 // the lane reads it, and the lane used to swallow every intake error and ACK.
 //
-// spec: agentic-loop / Loop task, request, and tool work use only required correlation
+// upstream spec: semstreams agentic-loop / Loop task, request, and tool work use only required correlation (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestTaskNamingADifferentLoopThanItsTaskIDQuarantines(t *testing.T) {
 	const (
 		taskID  = "task-conflict"

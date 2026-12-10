@@ -106,9 +106,10 @@ func requireOversizedBirthTerminated(t *testing.T, c *Component, collector *appe
 // production heartbeat callback, with the graph writer wired to real NATS
 // request/reply.
 //
-// spec: agentic-loop / Loop input classes settle after owner-specific durable done
-// spec: agentic-loop / Terminal trajectory facts are ordinary observations
-// spec: agentic-loop / Observed audit loss MUST be readable from the loop entity as a classified condition
+// upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
+// upstream spec: semstreams agentic-loop / Terminal trajectory facts are ordinary observations (8b99efe9)
+// upstream spec: semstreams agentic-loop / Observed audit loss MUST be readable from the loop entity as a classified condition (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestAnOversizedBirthStampsItsExecutionFailed(t *testing.T) {
 	t.Run("healthy recorder records a failed terminal fact and the stamp claims no loss", func(t *testing.T) {
 		tc := natstest.NewTestClient(t, natstest.WithFastStartup())

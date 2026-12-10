@@ -34,7 +34,8 @@ import (
 // the refused delivery is a genuinely buffered one — the server has sent it
 // before the first delivery latches the lane, and the drained handle flushes it.
 //
-// spec: jetstream-consumer-policy / control loss shuts down through the existing exact owner
+// upstream spec: semstreams jetstream-consumer-policy / control loss shuts down through the existing exact owner (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestIntegrationSettlementLaneDeclaresBufferedRefusal(t *testing.T) {
 	const lane = "agent.approval_response"
 	tc := natstest.NewTestClient(t, natstest.WithJetStream(), natstest.WithStreams(
@@ -91,7 +92,8 @@ func TestIntegrationSettlementLaneDeclaresBufferedRefusal(t *testing.T) {
 // The latch itself is the delivery-metadata failure the typed heartbeat helper
 // answers with owner stop.
 //
-// spec: jetstream-consumer-policy / control loss shuts down through the existing exact owner
+// upstream spec: semstreams jetstream-consumer-policy / control loss shuts down through the existing exact owner (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestIntegrationHeartbeatLaneDeclaresRefusalAfterLatch(t *testing.T) {
 	const lane = "agent.task"
 	tc := natstest.NewTestClient(t, natstest.WithJetStream(), natstest.WithStreams(

@@ -179,7 +179,8 @@ func deferContinuation(t *testing.T, c *Component, loopID, taskID string) loopRe
 // and the tool lane's unpublished advance rides its own write, once R2 is
 // really retained.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestADeferredContinuationWritesOnlyTheMarkerItOwns(t *testing.T) {
 	client := newLoopNATS(t)
 

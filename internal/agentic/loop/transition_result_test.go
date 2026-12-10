@@ -36,7 +36,8 @@ func timeoutError(op string) error {
 	return errs.WrapFatal(errLoopTimedOut, "agentic-loop", op, "check timeout")
 }
 
-// spec: agentic-loop / Loop input classes settle after owner-specific durable done
+// upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestFailedTerminalReadsEachProducedPairOnce(t *testing.T) {
 	const loopID = "loop-transition-result"
 	for _, row := range []struct {
@@ -120,7 +121,8 @@ func TestFailedTerminalReadsEachProducedPairOnce(t *testing.T) {
 // error keeps the lane's own disposition — retried only when the cancellation
 // provably preceded any mutation, quarantined otherwise, whatever the class.
 //
-// spec: agentic-loop / Loop input classes settle after owner-specific durable done
+// upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestTheToolLaneSettlesEachProducedErrorPairOnItsOwnDisposition(t *testing.T) {
 	for _, row := range []struct {
 		name      string
@@ -200,7 +202,8 @@ func TestTheToolLaneSettlesEachProducedErrorPairOnItsOwnDisposition(t *testing.T
 // There is no post-registration row: no production path fails there (design
 // § 6.12).
 //
-// spec: agentic-loop / Loop input classes settle after owner-specific durable done
+// upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestTheTaskLaneSettlesEachProducedErrorOnItsOwnDisposition(t *testing.T) {
 	const heldLoop = "0d5e7f3a-2b1c-4e8d-9f60-7a8b9c0d1e2f"
 	task := func(taskID, loopID string, shape func(*agentic.TaskMessage)) []byte {

@@ -123,7 +123,8 @@ func markerFailure(t *testing.T, bucket *recordingLoopBucket, loopID string) age
 // branch (settleFailedToolResult) commits the timeout failure HandleToolResult
 // returns with its error.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestAToolLaneTimeoutCountsOneTimeoutFailure(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 	loopID, err := handler.loopManager.CreateLoop("task-tool-timeout", "general", "model", 3)
@@ -155,7 +156,8 @@ func TestAToolLaneTimeoutCountsOneTimeoutFailure(t *testing.T) {
 // TestAnApprovalLaneTimeoutCountsOneTimeoutFailure: the approval lane's
 // error-with-terminal-result branch commits the loop's timeout failure.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestAnApprovalLaneTimeoutCountsOneTimeoutFailure(t *testing.T) {
 	a := newColdApproval(t, nil, func(e *agentic.LoopEntity) {
 		e.TimeoutAt = time.Now().Add(-time.Minute)
@@ -174,7 +176,8 @@ func TestAnApprovalLaneTimeoutCountsOneTimeoutFailure(t *testing.T) {
 // TestTheApprovalSweepCountsOneTimeoutFailure: the approval-timeout sweeper's
 // loop-deadline branch commits the loop's timeout failure.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestTheApprovalSweepCountsOneTimeoutFailure(t *testing.T) {
 	a := newColdApproval(t, nil, func(e *agentic.LoopEntity) {
 		e.TimeoutAt = time.Now().Add(-time.Minute)
@@ -199,7 +202,8 @@ func TestTheApprovalSweepCountsOneTimeoutFailure(t *testing.T) {
 // which lane noticed it. It is "timeout" in the published failure and in
 // loops_failed_total, as on every other lane.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestAModelLaneTimeoutIsATimeout(t *testing.T) {
 	c, bucket, loopID, _ := timedOutLoopWithASupersededRequest(t)
 	m := withLoopMetrics(c)
@@ -260,7 +264,8 @@ func TestAHandleLoopFailureCountsOnlyTheCommittedTerminal(t *testing.T) {
 // retry: a lost compare-and-swap counts nothing and releases the loop, and the
 // redelivery that adopts the durable marker counts the terminal once.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestARetriedTerminalCommitIsCountedOnce(t *testing.T) {
 	a := newColdApproval(t, nil, func(e *agentic.LoopEntity) {
 		e.TimeoutAt = time.Now().Add(-time.Minute)
@@ -314,7 +319,8 @@ func TestACancelIsCountedOnceAtItsCommit(t *testing.T) {
 // redelivered cancel finds no held loop, adopts the marker, writes the record
 // cancelled and counts it once.
 //
-// spec: agentic-loop / Loop input classes settle after owner-specific durable done
+// upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestARetriedCancelIsCountedOnceAtItsAdoption(t *testing.T) {
 	h := NewMessageHandler(DefaultConfig())
 	c := releaseTestComponent(t, h)
@@ -344,7 +350,8 @@ func TestARetriedCancelIsCountedOnceAtItsAdoption(t *testing.T) {
 // TestAModelLaneCompletionCountsOneCompletion: a completion is counted by the
 // terminal owner as loops_completed_total, and under no failure reason.
 //
-// spec: agentic-loop / Loop input classes settle after owner-specific durable done
+// upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestAModelLaneCompletionCountsOneCompletion(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 	loopID, err := handler.loopManager.CreateLoop("task-completes", "general", "model", 5)
@@ -374,7 +381,8 @@ func TestAModelLaneCompletionCountsOneCompletion(t *testing.T) {
 // budget, is counted under the event's reason "max_iterations". The branch this
 // replaced counted every non-budget terminal on that path as "unknown".
 //
-// spec: agentic-loop / Iteration exhaustion publishes one uniform reason
+// upstream spec: semstreams agentic-loop / Iteration exhaustion publishes one uniform reason (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestAToolResultThatExhaustsTheBudgetCountsOneMaxIterations(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 	loopID, err := handler.loopManager.CreateLoop("task-exhausts", "general", "model", 1)

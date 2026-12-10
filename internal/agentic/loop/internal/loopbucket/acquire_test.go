@@ -62,7 +62,8 @@ func (m *authorityManager) CreateKeyValue(ctx context.Context, cfg jetstream.Key
 	return m.create.bucket, m.create.err
 }
 
-// spec: agentic-loop / Loop-state authority is acquired and observed before loop work
+// upstream spec: semstreams agentic-loop / Loop-state authority is acquired and observed before loop work (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestAcquireOwnerTypedPathsAndObservedPolicy(t *testing.T) {
 	cause := errors.New("I/O failed")
 	for _, row := range []struct {

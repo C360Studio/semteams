@@ -59,7 +59,8 @@ func providerSettlementComponent(t *testing.T, reader retainedResponseEvidenceRe
 	}
 }
 
-// spec: agentic-model / Request delivery settles only on its own response
+// upstream spec: semstreams agentic-model / Request delivery settles only on its own response (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 //
 // An undecodable request names no RequestID, so no response can be addressed to
 // it and no redelivery can decode it either. The only honest settlement is
@@ -76,7 +77,8 @@ func TestUnparseableRequestTerminatesWithoutRetainedLookup(t *testing.T) {
 	require.Zero(t, reader.calls, "a request that cannot be parsed has no identity to look up")
 }
 
-// spec: agentic-model / Request delivery settles only on its own response
+// upstream spec: semstreams agentic-model / Request delivery settles only on its own response (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestMatchingRetainedResponseAcknowledgesWithoutProviderWork(t *testing.T) {
 	req := providerSettlementRequest()
 	response := agentic.AgentResponse{
@@ -100,7 +102,8 @@ func TestMatchingRetainedResponseAcknowledgesWithoutProviderWork(t *testing.T) {
 	require.Equal(t, 1, reader.calls)
 }
 
-// spec: agentic-model / Request delivery settles only on its own response
+// upstream spec: semstreams agentic-model / Request delivery settles only on its own response (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestRetainedResponseCorrelationConflictQuarantinesBeforeProviderWork(t *testing.T) {
 	req := providerSettlementRequest()
 	tests := []struct {
@@ -148,7 +151,8 @@ func TestRetainedResponseCorrelationConflictQuarantinesBeforeProviderWork(t *tes
 	}
 }
 
-// spec: agentic-model / Request delivery settles only on its own response
+// upstream spec: semstreams agentic-model / Request delivery settles only on its own response (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestRetainedResponseLookupFailureRetriesBeforeProviderWork(t *testing.T) {
 	req := providerSettlementRequest()
 	lookupErr := errors.New("retained response unavailable")
@@ -163,7 +167,8 @@ func TestRetainedResponseLookupFailureRetriesBeforeProviderWork(t *testing.T) {
 	require.Equal(t, 1, reader.calls)
 }
 
-// spec: agentic-model / Request delivery settles only on its own response
+// upstream spec: semstreams agentic-model / Request delivery settles only on its own response (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestTypedRetainedResponseAbsencePermitsProviderPath(t *testing.T) {
 	req := providerSettlementRequest()
 	reader := &stubRetainedResponseReader{}

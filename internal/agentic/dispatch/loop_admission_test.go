@@ -73,7 +73,8 @@ func requireRefusal(t *testing.T, c *Component, err error, wantCode, wantReason,
 		"exactly one increment on %s/%s", wantSeam, wantReason)
 }
 
-// spec: agentic-dispatch / One gate admits every request that names an existing loop
+// upstream spec: semstreams agentic-dispatch / One gate admits every request that names an existing loop (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 // I1: a malformed token is refused with the form reason whatever the loop's
 // existence or ownership. Both later checks would ALSO refuse this request, so
 // the test only passes if form runs first.
@@ -94,7 +95,8 @@ func TestFormRefusalPrecedesExistenceRefusal(t *testing.T) {
 		"a malformed token is never answered as not found")
 }
 
-// spec: agentic-dispatch / One gate admits every request that names an existing loop
+// upstream spec: semstreams agentic-dispatch / One gate admits every request that names an existing loop (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 // I2: an absent loop is refused as absent whatever the requester. The requester
 // owns no such loop, so the ownership check would ALSO refuse.
 func TestExistenceRefusalPrecedesOwnershipRefusal(t *testing.T) {
@@ -114,7 +116,8 @@ func TestExistenceRefusalPrecedesOwnershipRefusal(t *testing.T) {
 		"an absent loop is never answered as not yours")
 }
 
-// spec: agentic-dispatch / One gate admits every request that names an existing loop
+// upstream spec: semstreams agentic-dispatch / One gate admits every request that names an existing loop (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 // I3: each refusal emitted by the exact-authority gate moves exactly one series
 // by exactly one and produces one diagnostic log.
 func TestGateRefusalIsCountedExactlyOnce(t *testing.T) {
@@ -216,7 +219,8 @@ func TestGateRefusalIsCountedExactlyOnce(t *testing.T) {
 	}
 }
 
-// spec: agentic-dispatch / Loop existence and ownership come from durable authority alone
+// upstream spec: semstreams agentic-dispatch / Loop existence and ownership come from durable authority alone (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestContinuationAfterReplacementIsAdmittedFromDurableRecord(t *testing.T) {
 	c := admissionTestComponent(t)
 	// A replacement process needs only the exact current authority.
@@ -239,7 +243,8 @@ func TestContinuationAfterReplacementIsAdmittedFromDurableRecord(t *testing.T) {
 	require.Equal(t, 0, testutil.CollectAndCount(c.metrics.loopAdmissionRefusals))
 }
 
-// spec: agentic-dispatch / Loop existence and ownership come from durable authority alone
+// upstream spec: semstreams agentic-dispatch / Loop existence and ownership come from durable authority alone (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 // Scenario: "a loop this process admitted before, whose record is now gone, is not found".
 //
 // This test used to cite "a live loop with no durable record is admitted from
@@ -268,7 +273,8 @@ func TestPreviouslyObservedLoopWithoutDurableRecordIsRefused(t *testing.T) {
 	require.Equal(t, loopFacts{}, facts, "a prior observation cannot establish current existence")
 }
 
-// spec: agentic-dispatch / Loop existence and ownership come from durable authority alone
+// upstream spec: semstreams agentic-dispatch / Loop existence and ownership come from durable authority alone (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestUnreadableDurableRecordRefusesTransient(t *testing.T) {
 	c := admissionTestComponent(t)
 	c.loadPersistedLoopFn = func(context.Context, string) (*agentic.LoopEntity, error) {
@@ -288,7 +294,8 @@ func TestUnreadableDurableRecordRefusesTransient(t *testing.T) {
 	require.NotEqual(t, codeLoopNotFound, classified.Code, "an outage is never answered as not found")
 }
 
-// spec: agentic-dispatch / Loop existence and ownership come from durable authority alone
+// upstream spec: semstreams agentic-dispatch / Loop existence and ownership come from durable authority alone (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestPriorAdmissionDoesNotBypassADurableReadFailure(t *testing.T) {
 	c := admissionTestComponent(t)
 	withPersistedLoops(c, map[string]*agentic.LoopEntity{admissionLoopA: {
@@ -311,7 +318,8 @@ func TestPriorAdmissionDoesNotBypassADurableReadFailure(t *testing.T) {
 	require.Equal(t, loopFacts{}, facts, "a prior admission cannot provide fallback ownership")
 }
 
-// spec: agentic-dispatch / Loop existence and ownership come from durable authority alone
+// upstream spec: semstreams agentic-dispatch / Loop existence and ownership come from durable authority alone (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestCurrentOwnerReplacesPreviouslyObservedOwner(t *testing.T) {
 	c := admissionTestComponent(t)
 	records := map[string]*agentic.LoopEntity{admissionLoopA: {
@@ -425,7 +433,8 @@ func TestGateDoesNotConsultCancelOwn(t *testing.T) {
 	require.NoError(t, err)
 }
 
-// spec: agentic-dispatch / Loop existence and ownership come from durable authority alone
+// upstream spec: semstreams agentic-dispatch / Loop existence and ownership come from durable authority alone (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 // Terminal authority refuses continuation, but remains readable and controllable.
 func TestGateTerminalAuthorityRefusesContinuation(t *testing.T) {
 	for _, state := range []agentic.LoopState{
@@ -456,7 +465,8 @@ func TestGateTerminalAuthorityRefusesContinuation(t *testing.T) {
 	}
 }
 
-// spec: agentic-dispatch / Loop existence and ownership come from durable authority alone
+// upstream spec: semstreams agentic-dispatch / Loop existence and ownership come from durable authority alone (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestGateReportsExactCurrentStateWithoutMutatingAuthority(t *testing.T) {
 	for _, state := range []agentic.LoopState{
 		agentic.LoopStateExecuting, agentic.LoopStateAwaitingApproval,
@@ -483,7 +493,8 @@ func TestGateReportsExactCurrentStateWithoutMutatingAuthority(t *testing.T) {
 	}
 }
 
-// spec: agentic-dispatch / Loop existence and ownership come from durable authority alone
+// upstream spec: semstreams agentic-dispatch / Loop existence and ownership come from durable authority alone (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestGateRefusesInvalidCurrentAuthorityBeforeOwnership(t *testing.T) {
 	for _, tc := range []struct {
 		name   string

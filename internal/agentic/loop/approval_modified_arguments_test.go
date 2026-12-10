@@ -73,7 +73,8 @@ func recordedArguments(t *testing.T, result HandlerResult) (evidence, step map[s
 // TestAColdRecoveredApprovedCallRecordsNoDispatchArguments is the review's
 // modify → approval persisted → transient state lost → cold result recovery.
 //
-// spec: agentic-loop / Full trajectory evidence uses the registered Store
+// upstream spec: semstreams agentic-loop / Full trajectory evidence uses the registered Store (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestAColdRecoveredApprovedCallRecordsNoDispatchArguments(t *testing.T) {
 	_, result := modifiedApprovalResult(t, true)
 
@@ -88,7 +89,8 @@ func TestAColdRecoveredApprovedCallRecordsNoDispatchArguments(t *testing.T) {
 // the process that dispatched the modified call — here one that rebuilt the
 // loop cold to apply the answer — still knows and records what it sent.
 //
-// spec: agentic-loop / Full trajectory evidence uses the registered Store
+// upstream spec: semstreams agentic-loop / Full trajectory evidence uses the registered Store (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestAColdApprovedCallStillRecordsItsModifiedArguments(t *testing.T) {
 	modified, result := modifiedApprovalResult(t, false)
 

@@ -23,7 +23,8 @@ import (
 // missing piece was the schedule, not the ceiling. This drives the production
 // setup path and reads the consumer it actually acquires.
 //
-// spec: agentic-loop / Long-running loop heartbeat policy is valid before acquisition
+// upstream spec: semstreams agentic-loop / Long-running loop heartbeat policy is valid before acquisition (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestNonHeartbeatLanesAcquireABoundedConsumer(t *testing.T) {
 	t.Parallel()
 
@@ -69,7 +70,8 @@ func TestNonHeartbeatLanesAcquireABoundedConsumer(t *testing.T) {
 // the production setup path, keeps the callback it installs, and pushes one
 // Retry-classified message through it.
 //
-// spec: agentic-loop / Long-running loop heartbeat policy is valid before acquisition
+// upstream spec: semstreams agentic-loop / Long-running loop heartbeat policy is valid before acquisition (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestNonHeartbeatLaneRetrySettlesAsADelayedNak(t *testing.T) {
 	t.Parallel()
 
@@ -104,7 +106,8 @@ func TestNonHeartbeatLaneRetrySettlesAsADelayedNak(t *testing.T) {
 // And the same floor refuses before allocation when it is not met, exactly as
 // it does on the heartbeat lanes.
 //
-// spec: agentic-loop / Long-running loop heartbeat policy is valid before acquisition
+// upstream spec: semstreams agentic-loop / Long-running loop heartbeat policy is valid before acquisition (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestNonHeartbeatLaneRefusesSingleDeliveryBeforeAllocation(t *testing.T) {
 	t.Parallel()
 
@@ -140,7 +143,8 @@ func TestNonHeartbeatLaneRefusesSingleDeliveryBeforeAllocation(t *testing.T) {
 // The delayed NAK itself, through the exported settlement surface the four
 // lanes now use.
 //
-// spec: jetstream-consumer-policy / settlement-only delivery decisions use one shared interpreter
+// upstream spec: semstreams jetstream-consumer-policy / settlement-only delivery decisions use one shared interpreter (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestSettleDeliveryWithRetryPerformsTheDelayedNak(t *testing.T) {
 	t.Parallel()
 

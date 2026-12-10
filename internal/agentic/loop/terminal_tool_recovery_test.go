@@ -22,7 +22,8 @@ import (
 // a legitimate no-op for the other callers of a state machine this lane does
 // not own.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestTerminalLoopAcknowledgesAToolResultWithoutEffect(t *testing.T) {
 	t.Run("warm: the loop is terminal in memory and its record is complete", func(t *testing.T) {
 		c, h, loopID := warmToolLane(t)

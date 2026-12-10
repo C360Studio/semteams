@@ -23,7 +23,8 @@ import (
 // deliberately circuit-neutral at the client, so nothing else would have seen
 // it.
 //
-// spec: agentic-dispatch / Every dispatch durable input settles through its owner
+// upstream spec: semstreams agentic-dispatch / Every dispatch durable input settles through its owner (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestHTTPResponsePublicationFailureIsObservedWithoutChangingTheResult(t *testing.T) {
 	var logged bytes.Buffer
 	registry := metric.NewMetricsRegistry()
@@ -87,7 +88,8 @@ func TestHTTPResponsePublicationFailureIsObservedWithoutChangingTheResult(t *tes
 // other two lanes' tests, because a label value nothing observes is a metric
 // nobody can trust the shape of.
 //
-// spec: agentic-dispatch / Every dispatch durable input settles through its owner
+// upstream spec: semstreams agentic-dispatch / Every dispatch durable input settles through its owner (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestLoopUserChannelResponseFailureNamesItsOwnLane(t *testing.T) {
 	var logged bytes.Buffer
 	c := &Component{

@@ -86,7 +86,8 @@ func deliverToolResult(t *testing.T, c *Component, result agentic.ToolResult) (*
 // model as a duplicate tool message in the next turn's request. The
 // classification runs at component entry, where nothing has been touched yet.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestRedeliveredToolResultIsClassifiedBeforeTheHandlerTouchesIt(t *testing.T) {
 	t.Run("a result for an older request is acknowledged without effect", func(t *testing.T) {
 		c, h, loopID := warmToolLane(t)
@@ -181,7 +182,8 @@ func TestRedeliveredToolResultIsClassifiedBeforeTheHandlerTouchesIt(t *testing.T
 // against THAT — which is what turns the W4 crash window from a redelivery
 // storm into one acknowledgement.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestColdToolResultIsClassifiedAgainstTheAdoptedRecord(t *testing.T) {
 	const loopID = "b0f7a1e2-2c4d-4a5b-8e6f-1d2c3b4a5e60"
 	retained := looprequest.ID{LoopID: loopID, Iteration: 3, Retry: 0}.String()
@@ -236,7 +238,8 @@ func TestColdToolResultIsClassifiedAgainstTheAdoptedRecord(t *testing.T) {
 // An operator reading a result applied to a loop nothing guarded needs the
 // line saying the guard did not run.
 //
-// spec: agentic-loop / A loop absent from process memory is settled from its record
+// upstream spec: semstreams agentic-loop / A loop absent from process memory is settled from its record (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestASkippedClassificationSaysSoInTheLog(t *testing.T) {
 	const loopID = "6d5e4f3a-2b1c-4098-8877-665544332211"
 	const executionID = "execution-orphan-route"

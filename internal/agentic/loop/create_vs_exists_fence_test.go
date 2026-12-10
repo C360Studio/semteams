@@ -444,7 +444,8 @@ func countContent(msgs []agentic.ChatMessage, content string) int {
 // continuation would send it — orphan tool_calls to the provider, two rounds
 // over one context manager. Owner ruling 2026-09-02: refuse (do not queue).
 //
-// spec: agentic-loop / Creating a loop that already exists is refused; a continuation attaches to it
+// upstream spec: semstreams agentic-loop / Creating a loop that already exists is refused; a continuation attaches to it (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestContinuationOfLoopWithToolsInFlightIsRefused(t *testing.T) {
 	ctx := context.Background()
 	h := fenceHandler(t)
@@ -525,7 +526,8 @@ func TestContinuationOfLoopWithToolsInFlightIsRefused(t *testing.T) {
 // afterwards then takes the stale-drop path — the gated call is abandoned with
 // nobody told. Refuse instead, and the human's answer still resolves it.
 //
-// spec: agentic-loop / Creating a loop that already exists is refused; a continuation attaches to it
+// upstream spec: semstreams agentic-loop / Creating a loop that already exists is refused; a continuation attaches to it (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestContinuationOfLoopAwaitingApprovalIsRefused(t *testing.T) {
 	ctx := context.Background()
 	h := fenceHandler(t)

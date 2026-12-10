@@ -40,7 +40,8 @@ import (
 // publication and never reaches the counter. The alternative was a production
 // publish seam that exists only for a test.
 //
-// spec: agentic-dispatch / The task submission counter is at-least-once under redelivery
+// upstream spec: semstreams agentic-dispatch / The task submission counter is at-least-once under redelivery (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestTaskSubmissionCounterIsAtLeastOnceUnderRedelivery(t *testing.T) {
 	tc := natstest.NewTestClient(t, natstest.WithStreams(
 		natstest.TestStreamConfig{Name: "AGENT", Subjects: []string{"agent.>"}},

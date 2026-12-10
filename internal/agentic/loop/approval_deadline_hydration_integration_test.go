@@ -37,7 +37,8 @@ import (
 // asking about a later instant — no sleep, no backdated fixture, and the
 // configured 12h wait stays the production one.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestAReplacementReArmsNoApprovalDeadline(t *testing.T) {
 	client := newLoopNATS(t)
 	predecessor, handler := startLoopProcess(t, client, DefaultConfig())

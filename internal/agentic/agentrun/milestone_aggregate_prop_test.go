@@ -43,7 +43,8 @@ func expectedAggregate(outcomes []milestoneOutcome) milestoneOutcome {
 	return outcomeDone
 }
 
-// spec: agent-run-milestones / milestone fanout settles as one replay-safe unit
+// upstream spec: semstreams agent-run-milestones / milestone fanout settles as one replay-safe unit (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestMilestoneAggregateIsPureOverOrderedOutcomes(t *testing.T) {
 	t.Parallel()
 	rapid.Check(t, func(t *rapid.T) {

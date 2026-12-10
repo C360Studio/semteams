@@ -15,7 +15,8 @@ import (
 // first-class and an ADR (098) that routes execution signals to graph
 // conditions rather than logs.
 //
-// spec: agentic-loop / A logical model request has one deterministic identity
+// upstream spec: semstreams agentic-loop / A logical model request has one deterministic identity (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestDeferredContinuationRecordsTheTaskThatContributedTheTurn(t *testing.T) {
 	h := NewMessageHandler(DefaultConfig())
 	ctx := t.Context()

@@ -205,7 +205,8 @@ func (b readCountingLoopBucket) Get(context.Context, string) (jetstream.KeyValue
 // consumer bookkeeping — and, with no consumer bound here, UNKNOWN rather than
 // zero.
 //
-// spec: agentic-loop / In-flight state MUST NOT be derived from the acknowledgement floor
+// upstream spec: semstreams agentic-loop / In-flight state MUST NOT be derived from the acknowledgement floor (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestInFlight_ALoudLoopRecordIsNotAnInFlightAnswer(t *testing.T) {
 	t.Parallel()
 

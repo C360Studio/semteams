@@ -81,7 +81,8 @@ func baseMessageBytes(t *testing.T, payload message.Payload) []byte {
 // Before this, both heartbeat lanes logged and returned nil, which the policy
 // read as done and ACKed — the exact log-only-to-ACK shape the change removes.
 //
-// spec: agentic-loop / Loop input classes settle after owner-specific durable done
+// upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestUndecodableHeartbeatLaneInputTerminatesRatherThanAcking(t *testing.T) {
 	t.Parallel()
 
@@ -108,7 +109,8 @@ func TestUndecodableHeartbeatLaneInputTerminatesRatherThanAcking(t *testing.T) {
 
 // A payload that decodes but is the wrong registered type is equally permanent.
 //
-// spec: agentic-loop / Loop input classes settle after owner-specific durable done
+// upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestWrongPayloadTypeOnHeartbeatLaneTerminatesRatherThanAcking(t *testing.T) {
 	t.Parallel()
 
@@ -128,7 +130,8 @@ func TestWrongPayloadTypeOnHeartbeatLaneTerminatesRatherThanAcking(t *testing.T)
 // A terminal record is the expected settled-drop and ACKs; a live record means
 // this process lost the loop and an ACK would destroy the model's work.
 //
-// spec: agentic-loop / A loop absent from process memory is settled from its record
+// upstream spec: semstreams agentic-loop / A loop absent from process memory is settled from its record (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestUncorrelatedResponseSettlesByRecordNotByMemory(t *testing.T) {
 	t.Parallel()
 
@@ -199,7 +202,8 @@ func TestUncorrelatedResponseSettlesByRecordNotByMemory(t *testing.T) {
 // Same pair on the tool-result lane, where an ACK discards an executor's
 // already-completed side effect.
 //
-// spec: agentic-loop / A loop absent from process memory is settled from its record
+// upstream spec: semstreams agentic-loop / A loop absent from process memory is settled from its record (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestUncorrelatedToolResultSettlesByRecordNotByMemory(t *testing.T) {
 	t.Parallel()
 
@@ -257,7 +261,8 @@ func TestUncorrelatedToolResultSettlesByRecordNotByMemory(t *testing.T) {
 // else the RequestID grammar, else the legacy structured call_id. A payload
 // with none of the three names no loop and acknowledges.
 //
-// spec: agentic-loop / A loop absent from process memory is settled from its record
+// upstream spec: semstreams agentic-loop / A loop absent from process memory is settled from its record (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestVerdictWithoutWaiterSettlesByRecordNotByWaiterMap(t *testing.T) {
 	t.Parallel()
 
@@ -397,7 +402,8 @@ func settleOn(t *testing.T, c *Component, loopHint map[string]any) (natsclient.D
 // the third case, a loop that is live in another process, still is owed the
 // cancel and must not be acknowledged away with them.
 //
-// spec: agentic-loop / A loop absent from process memory is settled from its record
+// upstream spec: semstreams agentic-loop / A loop absent from process memory is settled from its record (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 // Deliberately NOT parallel: loopMetrics counters are process-global, so a
 // before/after delta on one is only meaningful when nothing else is moving it.
 func TestUncancellableLoopSettlesWithoutRetrying(t *testing.T) {
@@ -472,7 +478,8 @@ func TestUncancellableLoopSettlesWithoutRetrying(t *testing.T) {
 // Deliberately NOT parallel: loopMetrics counters are process-global, so a
 // before/after delta on one is only meaningful when nothing else is moving it.
 //
-// spec: agentic-loop / A loop absent from process memory is settled from its record
+// upstream spec: semstreams agentic-loop / A loop absent from process memory is settled from its record (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestRetriedInputsAreNotCountedAsDrops(t *testing.T) {
 	const (
 		terminalLoopID = "c1e8b2f3-3d5e-4b6c-9f70-2e3d4c5b6f71"

@@ -34,7 +34,8 @@ import (
 // Deliberately NOT parallel: loopMetrics is a process-global singleton, so a
 // before/after delta on it only means something while nothing else moves it.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestVerdictWithoutWaiterIsClassifiedAgainstTheLoopRecord(t *testing.T) {
 	const (
 		liveLoopID     = "d2f9c3a4-4e6f-4c7d-8a81-3f4e5d6c7a82"

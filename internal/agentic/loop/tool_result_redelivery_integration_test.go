@@ -193,7 +193,8 @@ func loopRecordOf(t *testing.T, c *Component, loopID string) loopRecord {
 // is acknowledged after the record is brought forward; the second is still
 // owed to somebody and must not be acknowledged away.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestToolResultRedeliveredToAReplacementProcess(t *testing.T) {
 	client := newLoopNATS(t)
 
@@ -397,7 +398,8 @@ func TestToolResultRedeliveredToAReplacementProcess(t *testing.T) {
 	// because a test cannot wait out a 120s one; the predecessor's whole run
 	// above it takes milliseconds.
 	//
-	// spec: agentic-loop / The loop record names its outstanding request
+	// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+	// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 	t.Run("the replacement gap outran the loop's deadline: rebuilt, then failed", func(t *testing.T) {
 		config := DefaultConfig()
 		config.Timeout = shortLoopDeadline.String()
@@ -539,7 +541,8 @@ func failureReasonOn(t *testing.T, client *natsclient.Client, subject string) st
 // is read BEFORE anything is rebuilt: the replay settles, nothing is touched,
 // and the sibling's own arrival is what recovers the batch.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestAReplayedAppliedToolResultDoesNotQuarantineItsLane(t *testing.T) {
 	client := newLoopNATS(t)
 

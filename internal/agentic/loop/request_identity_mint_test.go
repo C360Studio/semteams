@@ -70,7 +70,8 @@ func oneMintedRequestID(t *testing.T, stage string, result agenticloop.HandlerRe
 // answer the second from the first's retained response and the loop would stall
 // with no error anywhere. Only an assertion at the mint SITES can see that.
 //
-// spec: agentic-loop / A logical model request has one deterministic identity
+// upstream spec: semstreams agentic-loop / A logical model request has one deterministic identity (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestMintedRequestIDsAreInjectiveAcrossTheHandlerPath(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	handler.SetToolRegistry(newTestToolRegistry(t))

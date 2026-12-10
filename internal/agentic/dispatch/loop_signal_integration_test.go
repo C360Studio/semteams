@@ -74,7 +74,8 @@ func signalSubjectMessages(t *testing.T, ctx context.Context, tc *natstest.TestC
 	return out
 }
 
-// spec: agentic-dispatch / One control-signal payload travels the loop signal subject
+// upstream spec: semstreams agentic-dispatch / One control-signal payload travels the loop signal subject (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 // I10: every message on agent.signal.<loop_id>, FROM ANY LANE, decodes to
 // exactly one payload type.
 //
@@ -133,7 +134,8 @@ func TestSignalSubjectCarriesExactlyOnePayloadType(t *testing.T) {
 	assert.Equal(t, agentic.SignalCancel, signal.Type)
 }
 
-// spec: agentic-dispatch / Every dispatch durable input settles through its owner
+// upstream spec: semstreams agentic-dispatch / Every dispatch durable input settles through its owner (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestIntegrationCancelRequiresJetStreamPubAck(t *testing.T) {
 	ctx := t.Context()
 	tc := natstest.NewTestClient(t, natstest.WithJetStream())
@@ -144,7 +146,8 @@ func TestIntegrationCancelRequiresJetStreamPubAck(t *testing.T) {
 		"a cancel cannot report done when no JetStream owns the declared output")
 }
 
-// spec: agentic-dispatch / Every dispatch durable input settles through its owner
+// upstream spec: semstreams agentic-dispatch / Every dispatch durable input settles through its owner (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestIntegrationCancelPublishFailureCannotBecomeSuccessfulCommand(t *testing.T) {
 	ctx := t.Context()
 	tc := natstest.NewTestClient(t, natstest.WithStreams(
@@ -169,7 +172,8 @@ func TestIntegrationCancelPublishFailureCannotBecomeSuccessfulCommand(t *testing
 		"dispatch must not claim the uncertain cancel failed while its durable outcome is unknown")
 }
 
-// spec: agentic-dispatch / The ownership model binds the user lane, and approval is deliberately not owner-scoped
+// upstream spec: semstreams agentic-dispatch / The ownership model binds the user lane, and approval is deliberately not owner-scoped (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 // I11 on the wire: for a refused cancel, NOTHING is published on the loop's
 // signal subject. The unit form asserts the answer the requester gets; this one
 // counts the messages that actually arrived.

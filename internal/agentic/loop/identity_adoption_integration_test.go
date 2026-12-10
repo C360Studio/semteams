@@ -63,7 +63,8 @@ func fillContextAboveCompactThreshold(t *testing.T, h *MessageHandler, loopID st
 // classification that compared anything coarser than the full identity would
 // read them as the same request and re-apply a response the loop moved past.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestModelResponseRedeliveredToAReplacementProcess(t *testing.T) {
 	client := newLoopNATS(t)
 

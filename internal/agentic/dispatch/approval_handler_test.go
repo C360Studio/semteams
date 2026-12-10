@@ -20,7 +20,8 @@ import (
 
 const approvalTestExecutionID = "observed-pending-execution"
 
-// spec: agentic-dispatch / Dispatch uses one authority-backed current-state projection
+// upstream spec: semstreams agentic-dispatch / Dispatch uses one authority-backed current-state projection (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 // An explicit approval reads current durable authority, including when the
 // original created/pending events have settled; there is no memory fallback.
 func TestHandleLoopApproval_CurrentAuthority(t *testing.T) {

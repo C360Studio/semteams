@@ -295,7 +295,8 @@ func TestApprovalResponse_BaseMessageRoundTrip(t *testing.T) {
 	}
 }
 
-// spec: entity-id-contract / A loop instance token is a framework-minted UUID
+// upstream spec: semstreams entity-id-contract / A loop instance token is a framework-minted UUID (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 // Scenario: every remaining loop-token carrier refuses a non-canonical token.
 func TestApprovalPendingEventRefusesNonCanonicalLoopID(t *testing.T) {
 	t.Parallel()
@@ -325,7 +326,8 @@ func TestApprovalPendingEventRefusesNonCanonicalLoopID(t *testing.T) {
 	}
 }
 
-// spec: entity-id-contract / A loop instance token is a framework-minted UUID
+// upstream spec: semstreams entity-id-contract / A loop instance token is a framework-minted UUID (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 // Scenario: every remaining loop-token carrier refuses a non-canonical token.
 func TestApprovalResponseRefusesNonCanonicalLoopID(t *testing.T) {
 	t.Parallel()
@@ -351,7 +353,8 @@ func TestApprovalResponseRefusesNonCanonicalLoopID(t *testing.T) {
 	}
 }
 
-// spec: entity-id-contract / A loop instance token is a framework-minted UUID
+// upstream spec: semstreams entity-id-contract / A loop instance token is a framework-minted UUID (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 // Scenario: every remaining loop-token carrier refuses a non-canonical token —
 // "no payload type carrying a loop token remains whose validation accepts every
 // input".

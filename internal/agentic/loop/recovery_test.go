@@ -798,7 +798,8 @@ func deliverTask(t *testing.T, c *Component, task agentic.TaskMessage) (*loopDel
 // Q11, 2026-09-23: a retained request means R1 went out, so the delivery is
 // acknowledged without effect rather than republished).
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestTaskRedeliveredToAProcessWithNoMemoryOfItsLoop(t *testing.T) {
 	const loopID = "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d"
 	task := agentic.TaskMessage{

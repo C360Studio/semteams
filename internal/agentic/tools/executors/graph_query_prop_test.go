@@ -36,7 +36,8 @@ var canonicalSegment = rapid.StringMatching(`[a-z0-9][a-z0-9_-]{0,7}`)
 // ADR-102 type segment, and that pattern matches exactly the identities whose
 // corresponding positions agree.
 //
-// spec: agentic-tools / query_by_type lists entity identities by the ADR-102 type segment through the existing filtered key listing
+// upstream spec: semstreams agentic-tools / query_by_type lists entity identities by the ADR-102 type segment through the existing filtered key listing (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestPropTypePatternRightAnchors(t *testing.T) {
 	rapid.Check(t, func(t *rapid.T) {
 		// 1..4: the accept range plus the first refused arity, so the bound is
@@ -113,7 +114,8 @@ func buildIdentityFor(t *rapid.T, tokens []string) string {
 // caller's tokens, and this property injects one into every position of every
 // arity to prove it does.
 //
-// spec: agentic-tools / query_by_type lists entity identities by the ADR-102 type segment through the existing filtered key listing
+// upstream spec: semstreams agentic-tools / query_by_type lists entity identities by the ADR-102 type segment through the existing filtered key listing (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestPropTypePatternRefusesInjectedWildcards(t *testing.T) {
 	rapid.Check(t, func(t *rapid.T) {
 		count := rapid.IntRange(1, entityTypeMaxTokens).Draw(t, "tokenCount")
@@ -140,7 +142,8 @@ func TestPropTypePatternRefusesInjectedWildcards(t *testing.T) {
 // The expected value is the sorted set of generated keys, which the test holds
 // independently; nothing here recomputes the executor's paging.
 //
-// spec: agentic-tools / query_by_type lists entity identities by the ADR-102 type segment through the existing filtered key listing
+// upstream spec: semstreams agentic-tools / query_by_type lists entity identities by the ADR-102 type segment through the existing filtered key listing (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestPropQueryByTypeCursorPartitionsTheMatch(t *testing.T) {
 	rapid.Check(t, func(t *rapid.T) {
 		const entityType = "propfixture"

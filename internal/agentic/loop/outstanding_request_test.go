@@ -18,7 +18,8 @@ import (
 // The sequence is the one production produces when a request is superseded —
 // two requests minted for one loop, the older one answered last.
 //
-// spec: agentic-loop / A logical model request has one deterministic identity
+// upstream spec: semstreams agentic-loop / A logical model request has one deterministic identity (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestSettleRequestOnlyClearsTheRequestItNames(t *testing.T) {
 	m := NewLoopManager()
 	loopID, err := m.CreateLoop("task-settle", "general", "model", 5)
@@ -45,7 +46,8 @@ func TestSettleRequestOnlyClearsTheRequestItNames(t *testing.T) {
 // other request must not end a deferral the carrying request has not answered
 // yet — that would settle the loop with the user's turn unanswered.
 //
-// spec: agentic-loop / A logical model request has one deterministic identity
+// upstream spec: semstreams agentic-loop / A logical model request has one deterministic identity (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestSettleRequestEndsTheDeferralOnlyForTheCarrier(t *testing.T) {
 	m := NewLoopManager()
 	loopID, err := m.CreateLoop("task-carrier", "general", "model", 5)
@@ -84,7 +86,8 @@ func TestSettleRequestEndsTheDeferralOnlyForTheCarrier(t *testing.T) {
 // have been re-marked as waiting on the answered request, which is the state
 // the superseded-response guard reads.
 //
-// spec: agentic-loop / A logical model request has one deterministic identity
+// upstream spec: semstreams agentic-loop / A logical model request has one deterministic identity (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestRequestRecoveryRepairsRoutingWithoutMarkingOutstanding(t *testing.T) {
 	m := NewLoopManager()
 	loopID, err := m.CreateLoop("task-recovery", "general", "model", 5)

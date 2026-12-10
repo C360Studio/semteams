@@ -23,7 +23,8 @@ import (
 // the cancel together behind one barrier and joins both, and the invariant is
 // checked on every iteration. Run under -race.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestAGateNeverRevertsACancelThatRacesIt(t *testing.T) {
 	const iterations = 300
 	ctx := context.Background()
@@ -93,7 +94,8 @@ func aLoopWithAGatedResultInFlight(t *testing.T) (*MessageHandler, string, agent
 // follows refuses, leaving the cancel standing (#1362 checkpoint 2 delta
 // review).
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestAGateAfterACancelRefusesAndLeavesTheCancel(t *testing.T) {
 	h, loopID, gated := aLoopWithAGatedResultInFlight(t)
 	_, err := h.CancelLoop(loopID, "operator")
@@ -114,7 +116,8 @@ func TestAGateAfterACancelRefusesAndLeavesTheCancel(t *testing.T) {
 // before it gates survives the gate, because the gate is written over the live
 // entity rather than a copy taken before the store (#1362 checkpoint 2).
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestTheGateKeepsTheGatedResultStoredBeforeIt(t *testing.T) {
 	h, loopID, gated := aLoopWithAGatedResultInFlight(t)
 	require.NoError(t, h.loopManager.StoreToolResult(loopID, gated))
@@ -137,7 +140,8 @@ func TestTheGateKeepsTheGatedResultStoredBeforeIt(t *testing.T) {
 // the record — a terminal outside its owner, ahead of COMPLETE_ and the cancel
 // event (#1362 checkpoint 2 delta review, HIGH).
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestACancelBetweenTheTerminalGuardAndTheGateIsLeftToItsOwner(t *testing.T) {
 	c, bucket, published, _ := terminalOwnerLoop(t)
 	executionID := deriveToolExecutionID(published, "call-gated", 1)

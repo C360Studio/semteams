@@ -87,7 +87,8 @@ func startLoopAndAdmitContinuation(t *testing.T, handler *agenticloop.MessageHan
 // Asserted on the published messages rather than on the marker, because the
 // marker is the mechanism and "no second request goes out" is the obligation.
 //
-// spec: agentic-loop / A logical model request has one deterministic identity
+// upstream spec: semstreams agentic-loop / A logical model request has one deterministic identity (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestContinuationBehindAnOutstandingRequestPublishesNothing(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	handler.SetToolRegistry(newTestToolRegistry(t))
@@ -111,7 +112,8 @@ func TestContinuationBehindAnOutstandingRequestPublishesNothing(t *testing.T) {
 // response and FALSE on a completion: the loop completes and there is no next
 // request. The completion response must carry the turn instead of settling.
 //
-// spec: agentic-loop / A logical model request has one deterministic identity
+// upstream spec: semstreams agentic-loop / A logical model request has one deterministic identity (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestDeferredContinuationIsCarriedByTheCompletionResponse(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	handler.SetToolRegistry(newTestToolRegistry(t))
@@ -169,7 +171,8 @@ func TestDeferredContinuationIsCarriedByTheCompletionResponse(t *testing.T) {
 // completion on this loop would defer again forever against a turn that was
 // already sent.
 //
-// spec: agentic-loop / A logical model request has one deterministic identity
+// upstream spec: semstreams agentic-loop / A logical model request has one deterministic identity (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestDeferredContinuationRidesTheToolCallPath(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	handler.SetToolRegistry(newTestToolRegistry(t))
@@ -233,7 +236,8 @@ func TestDeferredContinuationRidesTheToolCallPath(t *testing.T) {
 // completion that answered it deferred a turn that had already been sent and
 // spent an iteration re-asking with a context that had gained nothing.
 //
-// spec: agentic-loop / A logical model request has one deterministic identity
+// upstream spec: semstreams agentic-loop / A logical model request has one deterministic identity (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestTruncationRetryCarriesTheDeferredTurn(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	handler.SetToolRegistry(newTestToolRegistry(t))
@@ -329,7 +333,8 @@ func TestTruncationRetryCarriesTheDeferredTurn(t *testing.T) {
 // retry re-asked the birth task alone and the user's turn was never answered,
 // with nothing but the generic empty-context warning to say so.
 //
-// spec: agentic-loop / Loop input classes settle after owner-specific durable done
+// upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestTheCarriersTruncationRetryCarriesTheDeferredTurn(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	handler.SetToolRegistry(newTestToolRegistry(t))
@@ -453,7 +458,8 @@ func TestTheCarriersTruncationRetryCarriesTheDeferredTurn(t *testing.T) {
 // sitting in its context, never asked. That is the lost turn the deferral
 // exists to prevent, arriving one admission later.
 //
-// spec: agentic-loop / A logical model request has one deterministic identity
+// upstream spec: semstreams agentic-loop / A logical model request has one deterministic identity (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestASecondContinuationUncarriesTheDeferralAndSendsBothTurns(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	handler.SetToolRegistry(newTestToolRegistry(t))
@@ -577,7 +583,8 @@ func TestASecondContinuationUncarriesTheDeferralAndSendsBothTurns(t *testing.T) 
 // message answering it, and RepairToolPairs would drop the call the model just
 // made rather than send a broken pair.
 //
-// spec: agentic-loop / A logical model request has one deterministic identity
+// upstream spec: semstreams agentic-loop / A logical model request has one deterministic identity (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestDeferredContinuationIsCarriedByATerminalTool(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	handler.SetToolRegistry(newTestToolRegistry(t))
@@ -680,7 +687,8 @@ func TestDeferredContinuationIsCarriedByATerminalTool(t *testing.T) {
 // terminal-tool carry is the caller that reaches it, so it is a production
 // shape and this is what watches it.
 //
-// spec: agentic-loop / A logical model request has one deterministic identity
+// upstream spec: semstreams agentic-loop / A logical model request has one deterministic identity (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestATerminalToolAtTheIterationCeilingKeepsTheDeferredTurnOnTheRecord(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	handler.SetToolRegistry(newTestToolRegistry(t))
@@ -873,7 +881,8 @@ func carriedMessages(t *testing.T, result agenticloop.HandlerResult) []agentic.C
 // the batch the model sees is complete and honest: the terminal tool's own
 // result, and a skipped marker for the call that never ran.
 //
-// spec: agentic-loop / A logical model request has one deterministic identity
+// upstream spec: semstreams agentic-loop / A logical model request has one deterministic identity (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestATerminalToolCarriesItsOwnResultWhenTheBatchHasQueuedSiblings(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	handler.SetToolRegistry(newTestToolRegistry(t))
@@ -975,7 +984,8 @@ func TestATerminalToolCarriesItsOwnResultWhenTheBatchHasQueuedSiblings(t *testin
 // the model converter keeps the whole slice, so the only honest bound is the
 // queue's own length. The sizes bracket the retired constant.
 //
-// spec: agentic-loop / A logical model request has one deterministic identity
+// upstream spec: semstreams agentic-loop / A logical model request has one deterministic identity (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestTheWholeQueuedBatchIsAnsweredWhateverItsSize(t *testing.T) {
 	for _, batch := range []int{2, 256, 257, 258} {
 		t.Run(fmt.Sprintf("%d_calls", batch), func(t *testing.T) {

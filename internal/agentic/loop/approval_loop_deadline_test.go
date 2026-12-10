@@ -57,7 +57,8 @@ func requireLoopTimedOut(t *testing.T, a coldApproval) {
 // gap outran the loop's deadline, so the rebuilt loop fails on the answer and
 // the answer is acknowledged — whatever the human decided.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestAColdApprovalAnswerForAnExpiredLoopSettlesTheTimeout(t *testing.T) {
 	for _, decision := range approvalDecisions {
 		t.Run(decision, func(t *testing.T) {
@@ -78,7 +79,8 @@ func TestAColdApprovalAnswerForAnExpiredLoopSettlesTheTimeout(t *testing.T) {
 // reaching the process that holds the loop. The warm path had the same
 // defect: nothing on it read the loop's deadline.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestAWarmApprovalAnswerForAnExpiredLoopSettlesTheTimeout(t *testing.T) {
 	for _, decision := range approvalDecisions {
 		t.Run(decision, func(t *testing.T) {
@@ -106,7 +108,8 @@ func TestAWarmApprovalAnswerForAnExpiredLoopSettlesTheTimeout(t *testing.T) {
 // broker: an approved or modified call must not reach tool.execute once the
 // loop's deadline has passed.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestAnApprovalForAnExpiredLoopDispatchesNothing(t *testing.T) {
 	for _, decision := range approvalDecisions {
 		t.Run(decision, func(t *testing.T) {
@@ -139,7 +142,8 @@ func TestAnApprovalForAnExpiredLoopDispatchesNothing(t *testing.T) {
 // populated timeout failure with its error. The sweeper logged the error and
 // dropped the failure, leaving memory terminal and the record gated.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestTheApprovalSweepSettlesAnExpiredLoopOnItsTimeout(t *testing.T) {
 	a := newColdApproval(t, nil, func(e *agentic.LoopEntity) {
 		e.TimeoutAt = time.Now().Add(-time.Minute)
@@ -162,7 +166,8 @@ func TestTheApprovalSweepSettlesAnExpiredLoopOnItsTimeout(t *testing.T) {
 // commit unknown and is quarantined, with the loop released so memory never
 // answers for a terminal that is not durable.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestAnExpiredApprovalSettlesOnWhatItsTerminalCommitReturns(t *testing.T) {
 	t.Run("a lost compare-and-swap on the record is retried", func(t *testing.T) {
 		a := newColdApproval(t, nil, func(e *agentic.LoopEntity) {
@@ -215,7 +220,8 @@ func TestAnExpiredApprovalSettlesOnWhatItsTerminalCommitReturns(t *testing.T) {
 // the same timeout, and adopts the durable marker — the kinds match — so the
 // loop settles on that answer rather than being applied.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestASweepTimeoutWhosePublishFailedSettlesOnTheNextAnswer(t *testing.T) {
 	a := newColdApproval(t, nil, func(e *agentic.LoopEntity) {
 		e.TimeoutAt = time.Now().Add(-time.Minute)

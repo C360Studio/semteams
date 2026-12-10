@@ -12,7 +12,8 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// spec: agentic-dispatch / One control-signal payload travels the loop signal subject
+// upstream spec: semstreams agentic-dispatch / One control-signal payload travels the loop signal subject (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 // The dispatch-local control-signal category is gone from the composed
 // registry, and the user control signal is the only payload registered for the
 // loop signal subject.
@@ -40,7 +41,8 @@ func TestRetiredSignalMessageCategoryIsUnregistered(t *testing.T) {
 	}
 }
 
-// spec: agentic-dispatch / One control-signal payload travels the loop signal subject
+// upstream spec: semstreams agentic-dispatch / One control-signal payload travels the loop signal subject (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 // The loop signal endpoint is gone, and it is gone from BOTH surfaces an
 // adopter can see: the route table a running process serves, and the OpenAPI
 // document generated from the same declaration. Asserting only one of them

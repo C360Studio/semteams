@@ -66,7 +66,8 @@ func nonTerminalResultWithAPublication(loopID string) HandlerResult {
 // commit leaves NO record behind. A result that CREATES an approval gate is
 // written first (task 1.6 of #1362), so the same failure leaves it committed.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestTheResultShapeDecidesWhatAFailedPublishLeavesBehind(t *testing.T) {
 	t.Run("an ordinary advance publishes first and leaves no record", func(t *testing.T) {
 		c, bucket, loopID := carrierLoop(t)
@@ -102,7 +103,8 @@ func TestTheResultShapeDecidesWhatAFailedPublishLeavesBehind(t *testing.T) {
 // publishes before it writes (#1362 task 1.4), landed with the cold branch
 // that closes the reject-minted window the order opens.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestApprovalLanePublishesBeforeItWrites(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 	loopID, err := handler.loopManager.CreateLoop("task-approval-order", "general", "model", 5)
@@ -153,7 +155,8 @@ func TestApprovalLanePublishesBeforeItWrites(t *testing.T) {
 // The delivery runs through the real lane, so what is asserted is the order
 // the CALL SITE and the carrier produce together, not the carrier alone.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestAnApprovalGateIsWrittenBeforeItsEventIsPublished(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 
@@ -227,7 +230,8 @@ func TestAnApprovalGateIsWrittenBeforeItsEventIsPublished(t *testing.T) {
 // sweep's own mint tracked as outstanding — two facts written by two different
 // production paths, not one fact read twice.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestTheApprovalTimeoutSweepNamesTheRequestItPublished(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 
@@ -327,7 +331,8 @@ func TestTheApprovalTimeoutSweepNamesTheRequestItPublished(t *testing.T) {
 // delivery transient, so the redelivery re-enters cold against the record that
 // won. Without the release the loser keeps a stale conversation forever.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestCarrierCompareAndSwapLossRetriesAndReleasesTheLoop(t *testing.T) {
 	c, bucket, loopID := carrierLoop(t)
 
@@ -348,7 +353,8 @@ func TestCarrierCompareAndSwapLossRetriesAndReleasesTheLoop(t *testing.T) {
 // consumer racing the same loop ID is refused instead of overwriting a record
 // that may already carry iterations, a published request and an applied set.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestBirthRefusesASecondCreateForTheSameLoop(t *testing.T) {
 	c, bucket, loopID := carrierLoop(t)
 	require.Equal(t, []byte(nil), mustNotExist(bucket, "COMPLETE_"+loopID))
@@ -379,7 +385,8 @@ func TestBirthRefusesASecondCreateForTheSameLoop(t *testing.T) {
 // and the delivery acknowledges — needs a broker and is
 // TestIntegrationBirthAcknowledgesOnlyWhatTheStreamRetains.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestBirthWhosePublishFailsIsNotAcknowledged(t *testing.T) {
 	const loopID = "5c1d9f2a-8b3e-4d6c-9a70-1e2f3a4b5c60"
 	c := evidenceComponent(t, "") // the stream retains nothing for this loop
@@ -450,7 +457,8 @@ func mustNotExist(bucket *recordingLoopBucket, key string) []byte {
 // older request or none (publish), and the stream holds a request BEYOND the
 // one being minted (quarantine — some other writer advanced this loop).
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestMintedRequestAdoptsAnAlreadyRetainedIdentity(t *testing.T) {
 	loopID := "1a5ba1b7-1f2b-4a2f-9f8a-2a52e2f5f9aa"
 	minting := looprequest.ID{LoopID: loopID, Iteration: 2, Retry: 0}.String()
@@ -487,7 +495,8 @@ func TestMintedRequestAdoptsAnAlreadyRetainedIdentity(t *testing.T) {
 // With a client that cannot publish, adoption is the only way this returns
 // nil — and the second arm shows the nil is adoption's, not the path's.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestPublishingAMintedRequestConsultsTheRetainedIdentity(t *testing.T) {
 	loopID := "1a5ba1b7-1f2b-4a2f-9f8a-2a52e2f5f9aa"
 	minting := looprequest.ID{LoopID: loopID, Iteration: 2, Retry: 0}.String()
@@ -515,7 +524,8 @@ func TestPublishingAMintedRequestConsultsTheRetainedIdentity(t *testing.T) {
 // the next request and died before the record update — and classifying against
 // the stale record there re-applies an input the loop has moved past.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestColdReadAdoptsTheNewestRetainedRequestFirst(t *testing.T) {
 	loopID := "1a5ba1b7-1f2b-4a2f-9f8a-2a52e2f5f9aa"
 
@@ -635,7 +645,8 @@ func TestColdReadAdoptsTheNewestRetainedRequestFirst(t *testing.T) {
 // the decision and nothing about who asks for it. This one drives the real
 // callbacks through the delivery lane and reads the record afterwards.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestColdSettlementArmsAdoptBeforeTheyRefuseTheDelivery(t *testing.T) {
 	const loopID = "b0f7a1e2-2c4d-4a5b-8e6f-1d2c3b4a5e60"
 	retained := looprequest.ID{LoopID: loopID, Iteration: 3, Retry: 0}.String()
@@ -706,7 +717,8 @@ func TestColdSettlementArmsAdoptBeforeTheyRefuseTheDelivery(t *testing.T) {
 // The evidence the holder was about to apply was drained by the one process
 // that could not apply it.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestStep0LeavesAnUnnamedRecordExactlyAsItFoundIt(t *testing.T) {
 	const loopID = "5a1c9e32-7b84-4d60-9f13-2c8e5b7a0d44"
 	retained := looprequest.ID{LoopID: loopID, Iteration: 4, Retry: 0}.String()
@@ -832,7 +844,8 @@ func decodeRecord(t *testing.T, c *Component, loopID string) agentic.LoopEntity 
 // arrives, every loop a sibling holds. The revision travels in the returned
 // record to the one caller that writes with it.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestAColdReadRetainsNoRevisionForALoopItDoesNotHold(t *testing.T) {
 	const loopID = "7e4c8a10-5b2d-4f3e-8c91-6a7b8c9d0e11"
 
@@ -898,7 +911,8 @@ var _ jetstream.KeyValue = unreadableLoopBucket{}
 // and a delivery was quarantined because a KV read failed. A failed read is
 // the one thing this change must never let decide anything.
 //
-// spec: agentic-loop / A loop absent from process memory is settled from its record
+// upstream spec: semstreams agentic-loop / A loop absent from process memory is settled from its record (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestColdArmsRefuseAnUnreadableRecordRatherThanAdoptIntoIt(t *testing.T) {
 	const loopID = "d4c3b2a1-9e8f-4a7b-8c6d-5e4f3a2b1c09"
 	retained := looprequest.ID{LoopID: loopID, Iteration: 3, Retry: 0}.String()
@@ -968,7 +982,8 @@ func dropHelpText(t *testing.T, counter *prometheus.CounterVec) string {
 // The behaviour is the first half of this test and the text is the second, so
 // neither can drift from the other without a failure.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestADropCounterDoesNotDenyTheDropItCounts(t *testing.T) {
 	const loopID = "9b8a7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c65"
 	const deniedClaim = "held by another process is NOT counted here"

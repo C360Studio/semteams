@@ -100,7 +100,8 @@ func requireEnforcedMetadata(t *testing.T, call agentic.ToolCall, lane string) {
 // cache is the mechanism and the emitted call is what the executors enforce
 // against.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestARebuiltLoopDispatchesWithItsTaskEnforcementMetadata(t *testing.T) {
 	client := newLoopNATS(t)
 

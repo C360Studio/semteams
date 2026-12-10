@@ -7,7 +7,8 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// spec: agentic-tools / Completed tool outcome identity is globally unambiguous
+// upstream spec: semstreams agentic-tools / Completed tool outcome identity is globally unambiguous (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestCompletedOutcomeIdentitySeparatesRepeatedProviderCallID(t *testing.T) {
 	first := agentic.ToolCall{
 		ID: "provider-call", Name: "lookup", RequestID: "request-a",
@@ -35,7 +36,8 @@ func TestCompletedOutcomeIdentitySeparatesRepeatedProviderCallID(t *testing.T) {
 	require.Error(t, err, "a different logical request cannot replay this outcome")
 }
 
-// spec: agentic-tools / Tool outcomes preserve framework execution correlation
+// upstream spec: semstreams agentic-tools / Tool outcomes preserve framework execution correlation (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestHostedToolResultCorrelationIsFrameworkStamped(t *testing.T) {
 	call := agentic.ToolCall{
 		ID: "provider-call", Name: "lookup", LoopID: "loop-a", TraceID: "trace-a",

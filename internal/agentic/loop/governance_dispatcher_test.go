@@ -32,7 +32,8 @@ func governanceTestCall(id, name string) agentic.ToolCall {
 	}
 }
 
-// spec: agentic-loop / Loop input classes settle after owner-specific durable done
+// upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestGovernanceDispatcherHandleVerdictDeclaresDeliveryOutcome(t *testing.T) {
 	t.Parallel()
 

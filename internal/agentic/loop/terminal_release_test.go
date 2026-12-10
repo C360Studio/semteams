@@ -502,7 +502,8 @@ func TestLateToolResultForSettledLoopIsExpectedDrop(t *testing.T) {
 // it is that the drop is DECLARED — a warn AND a counter, the same pair its
 // sibling one function away already emits — not merely quiet.
 //
-// spec: agentic-loop / Per-loop in-process state is released at terminal, through the one release point
+// upstream spec: semstreams agentic-loop / Per-loop in-process state is released at terminal, through the one release point (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestLateModelResponseForSettledLoopIsExpectedDrop(t *testing.T) {
 	ctx := context.Background()
 	h := NewMessageHandler(DefaultConfig())

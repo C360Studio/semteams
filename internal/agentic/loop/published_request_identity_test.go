@@ -29,7 +29,8 @@ import (
 // iteration site is asserted twice here — the record still names the PREVIOUS
 // request at the mint, and the new one once the carrier has run.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestEveryMintedRequestIsNamedOnTheLoopRecord(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	handler.SetToolRegistry(newTestToolRegistry(t))

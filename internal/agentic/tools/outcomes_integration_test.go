@@ -259,7 +259,8 @@ func TestIntegrationAckFailureRestartReplaysWithoutSecondExecution(t *testing.T)
 	assert.Equal(t, int32(1), executor.calls.Load(), "ACK failure redelivery must not execute again")
 }
 
-// spec: agentic-tools / Tool-result publication is durably at-least-once
+// upstream spec: semstreams agentic-tools / Tool-result publication is durably at-least-once (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestIntegrationResultPublishFailureRestartReplaysStoredOutcome(t *testing.T) {
 	testClient := natstest.NewTestClient(t, natstest.WithJetStream(), natstest.WithStreams(
 		natstest.TestStreamConfig{Name: "TOOL_PUBLISH_REPLAY", Subjects: []string{"tool.execute.>"}},

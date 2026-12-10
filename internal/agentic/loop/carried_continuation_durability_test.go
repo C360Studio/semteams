@@ -28,7 +28,8 @@ import (
 // Asserted on the durable record rather than on the in-memory manager: what
 // survives a quarantine is what was written to KV.
 //
-// spec: agentic-loop / A logical model request has one deterministic identity
+// upstream spec: semstreams agentic-loop / A logical model request has one deterministic identity (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestQuarantinedCarryWritesNoRecordAndLeavesTheTurnUncarried(t *testing.T) {
 	c, bucket, loopID, first := loopWithADeferredTurn(t)
 

@@ -25,7 +25,8 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// spec: agentic-dispatch / One control-signal payload travels the loop signal subject
+// upstream spec: semstreams agentic-dispatch / One control-signal payload travels the loop signal subject (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 // The cancel lane actually stops the loop.
 //
 // POST /loops/{id}/signal is deleted; the /cancel chat command over the same

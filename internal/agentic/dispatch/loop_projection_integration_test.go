@@ -17,7 +17,8 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// spec: agentic-dispatch / The shared view separates current authority from activity
+// upstream spec: semstreams agentic-dispatch / The shared view separates current authority from activity (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 // This exercises real KV replay and the started dispatch control owner. The
 // records are native persisted fixtures, not a claimed agent conversation.
 func TestIntegrationMixedLoopBucketSharesOneCurrentView(t *testing.T) {

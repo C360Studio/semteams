@@ -45,7 +45,8 @@ func (m *modelDeliveryOwnerMsg) InProgress() error                { m.heartbeats
 func (m *modelDeliveryOwnerMsg) Term() error                      { m.settlement.Add(1); return nil }
 func (m *modelDeliveryOwnerMsg) TermWithReason(string) error      { m.settlement.Add(1); return nil }
 
-// spec: agentic-model / The model delivery owner latches its first fatal result into health
+// upstream spec: semstreams agentic-model / The model delivery owner latches its first fatal result into health (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestModelUnavailableDeliveryMetadataQuarantinesAndStopsExactOwner(t *testing.T) {
 	var workCalls atomic.Int32
 	policy, err := natsclient.ValidateHeartbeatDeliveryPolicy(
@@ -92,7 +93,8 @@ func TestModelUnavailableDeliveryMetadataQuarantinesAndStopsExactOwner(t *testin
 	<-binding.Done()
 }
 
-// spec: agentic-model / The model delivery owner latches its first fatal result into health
+// upstream spec: semstreams agentic-model / The model delivery owner latches its first fatal result into health (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestModelSetupWiresMetadataFailureToAcquiredOwner(t *testing.T) {
 	port, err := (component.PortDefinition{
 		Name: "agent.request",

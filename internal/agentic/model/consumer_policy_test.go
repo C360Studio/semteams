@@ -67,7 +67,8 @@ func testNameForMaxAckPending(value int) string {
 	}
 }
 
-// spec: agentic-model / Model heartbeat policy is valid before acquisition
+// upstream spec: semstreams agentic-model / Model heartbeat policy is valid before acquisition (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestModelHeartbeatPolicyValidatedBeforeConsumerAcquisition(t *testing.T) {
 	for _, test := range []struct {
 		name      string
@@ -121,7 +122,8 @@ func TestModelHeartbeatPolicyValidatedBeforeConsumerAcquisition(t *testing.T) {
 	}
 }
 
-// spec: agentic-model / Model heartbeat policy is valid before acquisition
+// upstream spec: semstreams agentic-model / Model heartbeat policy is valid before acquisition (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestModelDefaultPortDeclaresValidHeartbeatPolicy(t *testing.T) {
 	config := DefaultConfig()
 	require.NotNil(t, config.Ports)
@@ -134,7 +136,8 @@ func TestModelDefaultPortDeclaresValidHeartbeatPolicy(t *testing.T) {
 	require.Equal(t, 60*time.Second, consumer.HeartbeatInterval)
 }
 
-// spec: agentic-model / Model heartbeat policy is valid before acquisition
+// upstream spec: semstreams agentic-model / Model heartbeat policy is valid before acquisition (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestShippedModelFixturesResolveValidHeartbeatPolicy(t *testing.T) {
 	// SemTeams's shipped flow configs; the frozen SemStreams fixture list named
 	// files that live only in the SemStreams repository.

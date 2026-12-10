@@ -241,7 +241,8 @@ func (e *countingExecutor) ListTools() []agentic.ToolDefinition {
 	return []agentic.ToolDefinition{{Name: "count", Parameters: map[string]any{"type": "object"}}}
 }
 
-// spec: agentic-tools / Tool-result publication is durably at-least-once
+// upstream spec: semstreams agentic-tools / Tool-result publication is durably at-least-once (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestHandleToolCallPublishFailureReplaysWithoutExecutor(t *testing.T) {
 	store := &memoryOutcomeStore{values: make(map[string][]byte)}
 	executor := &countingExecutor{}
@@ -400,7 +401,8 @@ func TestHandleToolDeliveryDecisionMatrix(t *testing.T) {
 	})
 }
 
-// spec: jetstream-consumer-policy / delivery work returns a validated decision/error tuple
+// upstream spec: semstreams jetstream-consumer-policy / delivery work returns a validated decision/error tuple (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestToolDeliveryClassificationFailsClosedOnUnclassifiedError(t *testing.T) {
 	ordinary := fmt.Errorf("persist outcome: %w", errors.New("boom"))
 
@@ -426,7 +428,8 @@ func TestToolDeliveryClassificationFailsClosedOnUnclassifiedError(t *testing.T) 
 // and with a working store it would EXECUTE the tool and only fail later at
 // newCompletedOutcome, which is one external effect with no result published.
 //
-// spec: agentic-tools / Tool outcomes preserve framework execution correlation
+// upstream spec: semstreams agentic-tools / Tool outcomes preserve framework execution correlation (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestUncorrelatedToolCallTerminatesBeforeLedgerOrExecutor(t *testing.T) {
 	correlated := correlatedOutcomeTestCall(agentic.ToolCall{ID: "gate", Name: "count"})
 

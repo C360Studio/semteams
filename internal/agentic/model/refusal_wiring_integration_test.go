@@ -31,7 +31,8 @@ import (
 // the production callback the same real message a second time after the latch
 // — the shape of a redelivery arriving at a lane that has already closed.
 //
-// spec: jetstream-consumer-policy / control loss shuts down through the existing exact owner
+// upstream spec: semstreams jetstream-consumer-policy / control loss shuts down through the existing exact owner (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestIntegrationLatchedLaneDeclaresRefusal(t *testing.T) {
 	const lane = "agent.request"
 	tc := newProviderSettlementNATS(t)

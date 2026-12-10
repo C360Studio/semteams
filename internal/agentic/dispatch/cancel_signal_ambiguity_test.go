@@ -117,7 +117,8 @@ func cancelCommandMessage(t *testing.T, content string) []byte {
 // the Quarantine assertion and then the NotContains fires; dropping the
 // proven-refusal conjunct flips the third subtest.
 //
-// spec: agentic-dispatch / Every dispatch durable input settles through its owner
+// upstream spec: semstreams agentic-dispatch / Every dispatch durable input settles through its owner (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestBareCancelWithUnconfirmedSignalQuarantines(t *testing.T) {
 	t.Run("an ambiguous failure on a resolved target quarantines", func(t *testing.T) {
 		// ErrNoStreamResponse is the ambiguity in its purest form: no responder

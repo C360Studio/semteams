@@ -159,7 +159,8 @@ func TestIntegrationPersistedLoopMalformedJSONAndIDMismatchArePermanent(t *testi
 // gate would reason about it. It takes the reader's existing permanent
 // classification — a state outside the vocabulary never becomes valid — and no
 // new one is invented for it.
-// spec: agentic-dispatch / Loop existence and ownership come from durable authority alone
+// upstream spec: semstreams agentic-dispatch / Loop existence and ownership come from durable authority alone (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestIntegrationPersistedInvalidStateIsPermanent(t *testing.T) {
 	ctx := t.Context()
 	tc := natstest.NewTestClient(t, natstest.WithKVBuckets(defaultAgentLoopsBucket(t)))

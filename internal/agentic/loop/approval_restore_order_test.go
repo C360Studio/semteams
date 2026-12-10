@@ -158,7 +158,8 @@ func (unreadableEvidence) ReadRetainedResponse(context.Context, string, string) 
 // the order it takes them. Every one leaves the loop unheld, and every one
 // but the confirmed-absence arm writes nothing.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestAColdApprovalAnswerIsSettledByTheRecord(t *testing.T) {
 	t.Run("an absent record is acknowledged", func(t *testing.T) {
 		a := newColdApproval(t, nil, nil)
@@ -276,7 +277,8 @@ func TestAColdApprovalAnswerIsSettledByTheRecord(t *testing.T) {
 // owner, so COMPLETE_<loopID> is created before the record is written
 // terminal, and the delivery is acknowledged only after both.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestAColdApprovalWhoseEvidenceIsGoneFailsTheLoop(t *testing.T) {
 	for name, evidence := range map[string]func(request string) loopEvidenceReader{
 		"the retained response is gone": func(request string) loopEvidenceReader {
@@ -312,7 +314,8 @@ func TestAColdApprovalWhoseEvidenceIsGoneFailsTheLoop(t *testing.T) {
 // the evidence to rebuild from. The answer is applied exactly as the process
 // that gated the loop would have applied it.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestAColdApprovalAnswerRebuildsTheLoopAndAppliesIt(t *testing.T) {
 	t.Run("an approval dispatches the gated call and clears the gate", func(t *testing.T) {
 		a := newColdApproval(t, nil, nil)
@@ -374,7 +377,8 @@ func TestAColdApprovalAnswerRebuildsTheLoopAndAppliesIt(t *testing.T) {
 // the gate in the same compare-and-swap, the answer finds no gate, and it is
 // acknowledged with nothing republished or re-applied.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestAColdReplacementAdoptsPastARejectionAndAcknowledgesTheApproval(t *testing.T) {
 	next := looprequest.ID{LoopID: coldApprovalLoopID, Iteration: 2, Retry: 0}.String()
 	a := newColdApproval(t, stubEvidenceReader{requestID: next}, nil)
@@ -401,7 +405,8 @@ func TestAColdReplacementAdoptsPastARejectionAndAcknowledgesTheApproval(t *testi
 // set answered "already applied", so a gate whose event never went out was
 // never shown to a human.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestAColdGatedResultReEchoesItsPendingGate(t *testing.T) {
 	gatedResult := func(a coldApproval) agentic.ToolResult {
 		return agentic.ToolResult{
@@ -440,7 +445,8 @@ func TestAColdGatedResultReEchoesItsPendingGate(t *testing.T) {
 // once, and its redelivery to the process that now holds the loop — no longer
 // awaiting — is acknowledged without effect and counted.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestADuplicateApprovalAnswerIsCountedAsInapplicable(t *testing.T) {
 	a := newColdApproval(t, nil, nil)
 	answer := a.answer(agentic.ApprovalDecisionApprove)

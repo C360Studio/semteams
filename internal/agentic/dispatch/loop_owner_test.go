@@ -20,7 +20,8 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// spec: agentic-dispatch / Dispatch uses one authority-backed current-state projection
+// upstream spec: semstreams agentic-dispatch / Dispatch uses one authority-backed current-state projection (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestLoopOwnerLookupReturnsOnlyCurrentOwnerOrClassifiedRefusal(t *testing.T) {
 	for _, tc := range []struct {
 		name, id, code string
@@ -75,7 +76,8 @@ func TestLoopOwnerLookupReturnsOnlyCurrentOwnerOrClassifiedRefusal(t *testing.T)
 	}
 }
 
-// spec: agentic-dispatch / Dispatch uses one authority-backed current-state projection
+// upstream spec: semstreams agentic-dispatch / Dispatch uses one authority-backed current-state projection (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestHTTPProjectionRefusesHeldBootstrapBeforeRequestCancellation(t *testing.T) {
 	for _, endpoint := range []string{"list", "debug", "auto_continue"} {
 		t.Run(endpoint, func(t *testing.T) {
@@ -117,7 +119,8 @@ func TestHTTPProjectionRefusesHeldBootstrapBeforeRequestCancellation(t *testing.
 	}
 }
 
-// spec: agentic-dispatch / Dispatch uses one authority-backed current-state projection
+// upstream spec: semstreams agentic-dispatch / Dispatch uses one authority-backed current-state projection (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func FuzzLoopOwnerLookup(f *testing.F) {
 	for _, seed := range []string{"", "authored", admissionLoopA, admissionLoopB,
 		"00000000-0000-0000-0000-000000000000", "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
@@ -147,7 +150,8 @@ func FuzzLoopOwnerLookup(f *testing.F) {
 	})
 }
 
-// spec: agentic-dispatch / Dispatch uses one authority-backed current-state projection
+// upstream spec: semstreams agentic-dispatch / Dispatch uses one authority-backed current-state projection (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestHTTPAutoContinueRefusesUnavailableOrAmbiguousViewWithoutEffects(t *testing.T) {
 	for _, ambiguous := range []bool{false, true} {
 		t.Run(map[bool]string{false: "unavailable", true: "ambiguous"}[ambiguous], func(t *testing.T) {

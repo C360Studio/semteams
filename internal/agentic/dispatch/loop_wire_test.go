@@ -10,7 +10,8 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// spec: agentic-dispatch / Dispatch uses one authority-backed current-state projection
+// upstream spec: semstreams agentic-dispatch / Dispatch uses one authority-backed current-state projection (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestColdLoopWirePreservesPendingExecutionEcho(t *testing.T) {
 	comp := newTestComponent(t)
 	pending := &agentic.PendingApprovalState{

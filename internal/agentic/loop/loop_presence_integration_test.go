@@ -16,7 +16,8 @@ import (
 // settlements, so they are proved against the same real bucket in one test:
 // a terminal record and an absent record are both stale; a non-terminal
 // record is live and must not be acknowledged away.
-// spec: agentic-loop / A loop absent from process memory is settled from its record
+// upstream spec: semstreams agentic-loop / A loop absent from process memory is settled from its record (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestClassifyMissingLoopReadsTheLoopsBucketNotMemory_Integration(t *testing.T) {
 	testClient := natstest.NewTestClient(t, natstest.WithKV())
 	ctx := t.Context()

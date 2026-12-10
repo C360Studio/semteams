@@ -13,7 +13,8 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// spec: agentic-model / Model response publication is durably at-least-once
+// upstream spec: semstreams agentic-model / Model response publication is durably at-least-once (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestIntegrationModelResponsePublicationMayRepeat(t *testing.T) {
 	ctx := t.Context()
 	tc := natstest.NewTestClient(t, natstest.WithStreams(

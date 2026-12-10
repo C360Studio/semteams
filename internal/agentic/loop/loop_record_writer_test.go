@@ -57,7 +57,8 @@ var _ jetstream.KeyValue = (*barrierLoopBucket)(nil)
 // magnitude of margin. Removing the serialization makes this test fail at the
 // first scheduling of the second goroutine, not after the timeout.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestTwoLanesWritingOneLoopDoNotRefuseEachOther(t *testing.T) {
 	c, base, loopID := carrierLoop(t)
 	bucket := &barrierLoopBucket{
@@ -118,7 +119,8 @@ func TestTwoLanesWritingOneLoopDoNotRefuseEachOther(t *testing.T) {
 // the test above; the started channel is what keeps it from passing vacuously
 // on a goroutine that never ran.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestAColdAdoptAndAWarmWriteOfOneLoopDoNotRefuseEachOther(t *testing.T) {
 	c, base, loopID := carrierLoop(t)
 	first := looprequest.ID{LoopID: loopID, Iteration: 1, Retry: 0}.String()
@@ -199,7 +201,8 @@ func TestAColdAdoptAndAWarmWriteOfOneLoopDoNotRefuseEachOther(t *testing.T) {
 // running next reads, which the durable check cannot see — and a gate built
 // by the production constructor rather than a hand-written struct.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestAnAdoptedRequestClearsTheGateItAdvancedPast(t *testing.T) {
 	const loopID = "6d2b8f51-0a93-4c17-8e46-9b3f7a1c5d20"
 	gatedRequest := looprequest.ID{LoopID: loopID, Iteration: 2, Retry: 0}.String()
@@ -248,7 +251,8 @@ func TestAnAdoptedRequestClearsTheGateItAdvancedPast(t *testing.T) {
 // makes the detector's shadow history certain to hold both accesses; no sleep
 // decides anything.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestRenderingTheRecordDoesNotRaceAStoredToolResult(t *testing.T) {
 	c, _, loopID := carrierLoop(t)
 	require.NoError(t, c.handler.loopManager.StoreToolResult(loopID,
@@ -336,7 +340,8 @@ var _ loopEvidenceReader = (*gatedEvidenceReader)(nil)
 // carrier is held inside its own publication and the other lane commits while
 // it waits; what the record may name at that instant is the whole question.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestARecordNeverNamesARequestBeforeItsPubAck(t *testing.T) {
 	c, bucket, loopID := carrierLoop(t)
 	outstanding := looprequest.ID{LoopID: loopID, Iteration: 1, Retry: 0}.String()

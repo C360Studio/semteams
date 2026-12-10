@@ -40,7 +40,8 @@ import (
 // retained request outstanding from the only evidence it has — so the cold
 // arm's first response still applies.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestARedeliveredResponseTheLoopAlreadyAppliedIsAcknowledged(t *testing.T) {
 	client := newLoopNATS(t)
 

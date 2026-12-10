@@ -33,7 +33,8 @@ import (
 // is acknowledged as inapplicable: the rejection is not applied a second time
 // and R(N+1) is not published a second time.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestARejectionRedeliveredAfterItsNextRequestWasPublished(t *testing.T) {
 	client := newLoopNATS(t)
 	predecessor, handler := startLoopProcess(t, client, DefaultConfig())
@@ -107,7 +108,8 @@ func TestARejectionRedeliveredAfterItsNextRequestWasPublished(t *testing.T) {
 // saved terminal or the candidate went out is therefore observable on the
 // stream.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestATerminalRedeliveredAfterItsPublicationAdoptsTheDurableTerminal(t *testing.T) {
 	client := newLoopNATS(t)
 	predecessor, handler := startLoopProcess(t, client, DefaultConfig())
@@ -207,7 +209,8 @@ func TestATerminalRedeliveredAfterItsPublicationAdoptsTheDurableTerminal(t *test
 // loop's other lanes carried on past a published cancel. It now adopts the
 // cancel marker: republish, record cancelled under compare-and-swap, ACK.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestACancelRedeliveredAfterItsPublicationAdoptsTheDurableCancel(t *testing.T) {
 	client := newLoopNATS(t)
 	predecessor, handler := startLoopProcess(t, client, DefaultConfig())
@@ -275,7 +278,8 @@ func TestACancelRedeliveredAfterItsPublicationAdoptsTheDurableCancel(t *testing.
 // poison — and converges the record; the cancel's redelivery then finds the
 // record terminal and is acknowledged.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestAResponseRedeliveredFirstDoesNotStrandACrashedCancel(t *testing.T) {
 	client := newLoopNATS(t)
 	predecessor, handler := startLoopProcess(t, client, DefaultConfig())

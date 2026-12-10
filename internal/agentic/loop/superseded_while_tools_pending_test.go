@@ -29,7 +29,8 @@ import (
 // record and on the tool result still landing, because "the redelivery changed
 // nothing AND the live iteration still finishes" is the obligation.
 //
-// spec: agentic-loop / A logical model request has one deterministic identity
+// upstream spec: semstreams agentic-loop / A logical model request has one deterministic identity (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestRedeliveredCompletionIsRefusedWhileTheCarrierWaitsOnTools(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	handler.SetToolRegistry(newTestToolRegistry(t))

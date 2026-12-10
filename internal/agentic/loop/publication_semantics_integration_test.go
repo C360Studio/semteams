@@ -16,7 +16,8 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// spec: agentic-loop / Loop task, request, and tool work use only required correlation
+// upstream spec: semstreams agentic-loop / Loop task, request, and tool work use only required correlation (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestIntegrationOrdinaryLoopPublicationsMayRepeat(t *testing.T) {
 	ctx := t.Context()
 	tc := natstest.NewTestClient(t, natstest.WithStreams(
@@ -55,7 +56,8 @@ func TestIntegrationOrdinaryLoopPublicationsMayRepeat(t *testing.T) {
 	}
 }
 
-// spec: agentic-loop / A logical model request has one deterministic identity
+// upstream spec: semstreams agentic-loop / A logical model request has one deterministic identity (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 //
 // Ruling Q5 (#1330): every agent.request publish stamps its deterministic
 // RequestID as Nats-Msg-Id, so a stream that declares a Duplicates window
@@ -123,7 +125,8 @@ func storedMessageCount(ctx context.Context, t *testing.T, stream jetstream.Stre
 // alone distinguishes "acknowledges what was published" from "acknowledges
 // regardless"; the pair does.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestIntegrationBirthAcknowledgesOnlyWhatTheStreamRetains(t *testing.T) {
 	testClient := natstest.NewTestClient(t, natstest.WithJetStream(), natstest.WithKV(), natstest.WithStreams(
 		natstest.TestStreamConfig{Name: "AGENT", Subjects: []string{"agent.>"}},

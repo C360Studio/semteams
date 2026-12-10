@@ -104,7 +104,8 @@ func (s deferredWriteStage) timesInContext(prompt string) int {
 // matches that text, so a failure returned without an explicit Transient
 // wrapper would quarantine the task lane over one loop's write.
 //
-// spec: agentic-loop / Loop input classes settle after owner-specific durable done
+// upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestADeferredTurnWhoseWriteFailsIsRetried(t *testing.T) {
 	client := newLoopNATS(t)
 	bucketDown := errors.New("nats: insufficient storage — disk full on the loops bucket")

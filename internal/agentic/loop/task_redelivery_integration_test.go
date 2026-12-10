@@ -74,7 +74,8 @@ func birthWhosePublishNeverLanded(
 // Assertions read the record's fields, the per-subject message count and the
 // retained message's Nats-Msg-Id. No message body is compared.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestTaskRedeliveredToAReplacementLeavesOneFirstRequest(t *testing.T) {
 	client := newLoopNATS(t)
 
@@ -145,7 +146,8 @@ func TestTaskRedeliveredToAReplacementLeavesOneFirstRequest(t *testing.T) {
 // record under test is the one production writes rather than a fixture's idea
 // of it.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestATaskRedeliveredOverAProgressedFirstBatchIsNotRepublished(t *testing.T) {
 	client := newLoopNATS(t)
 
@@ -267,7 +269,8 @@ func TestATaskRedeliveredOverAProgressedFirstBatchIsNotRepublished(t *testing.T)
 // work — its own response, or its first tool result. The tail below is that
 // proof.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestATaskRedeliveredOverADispatchedFirstBatchIsAcknowledged(t *testing.T) {
 	client := newLoopNATS(t)
 
@@ -404,7 +407,8 @@ func (b *refusesFirstCreate) Create(
 // store is healthy again the retry finishes the birth, or it is not
 // acknowledged.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestABirthWhoseRecordWriteFailedIsFinishedByItsRetry(t *testing.T) {
 	client := newLoopNATS(t)
 
@@ -485,7 +489,8 @@ func TestABirthWhoseRecordWriteFailedIsFinishedByItsRetry(t *testing.T) {
 // response through the real carrier — so the record under test is the one
 // production writes.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestATaskRedeliveredAfterItsFirstIterationRetriedIsNotRepublished(t *testing.T) {
 	client := newLoopNATS(t)
 
@@ -591,7 +596,8 @@ func TestATaskRedeliveredAfterItsFirstIterationRetriedIsNotRepublished(t *testin
 // The gap is expressed the way production expresses it — wall clock against
 // the record's own TimeoutAt — rather than by rewriting the record.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestAColdR1ReconstructionKeepsTheRecordsDeadline(t *testing.T) {
 	client := newLoopNATS(t)
 
@@ -714,7 +720,8 @@ func TestAColdR1ReconstructionKeepsTheRecordsDeadline(t *testing.T) {
 // Both arms are built by running them, so the record under test is the one
 // production writes.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestAColdContinuationForALoopNoProcessHoldsIsRefused(t *testing.T) {
 	client := newLoopNATS(t)
 

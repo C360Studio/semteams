@@ -125,7 +125,8 @@ func stringSlice(t *testing.T, raw any) []string {
 // unregistered one, a typo, and one present only as a property all answered
 // the identical `count: 0` with nothing to tell them apart.
 //
-// spec: agentic-tools / Direct graph-read tools classify an empty result and show the vocabulary they observed
+// upstream spec: semstreams agentic-tools / Direct graph-read tools classify an empty result and show the vocabulary they observed (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestQueryRelationships_FilteredAbsenceIsClassified(t *testing.T) {
 	defer vocabulary.SnapshotRegistry()()
 	vocabulary.Register("agent.lineage.parent", vocabulary.WithDescription("the loop that spawned this one"))
@@ -191,7 +192,8 @@ func TestQueryRelationships_FilteredAbsenceIsClassified(t *testing.T) {
 // message.Triple.IsRelationship() decides, so a literal reading never arrives
 // at the model dressed as an edge.
 //
-// spec: agentic-tools / Direct graph-read tools classify an empty result and show the vocabulary they observed
+// upstream spec: semstreams agentic-tools / Direct graph-read tools classify an empty result and show the vocabulary they observed (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestQueryRelationships_LiteralObjectsAreNotRelationships(t *testing.T) {
 	kv := newMockKVGetter()
 	kv.Put(fixtureDroneOne, entityFixture(t, fixtureDroneOne,
@@ -247,7 +249,8 @@ func stringSliceOfField(t *testing.T, raw any, field string) []string {
 // vocabulary is reported with the registry's own words, so the model reads the
 // names instead of guessing at a spelling.
 //
-// spec: agentic-tools / Direct graph-read tools classify an empty result and show the vocabulary they observed
+// upstream spec: semstreams agentic-tools / Direct graph-read tools classify an empty result and show the vocabulary they observed (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestQueryRelationships_PredicatesPresentCarriesRegistryMetadata(t *testing.T) {
 	defer vocabulary.SnapshotRegistry()()
 	vocabulary.Register("robotics.fleet.member",
@@ -291,7 +294,8 @@ func TestQueryRelationships_PredicatesPresentCarriesRegistryMetadata(t *testing.
 // entity's own record, so it can only answer outgoing. HintEmpty on `incoming`
 // would have said "nothing exists" when the truth is "this tool cannot see it".
 //
-// spec: agentic-tools / query_relationships serves the direction it can read and names the owner of the one it cannot
+// upstream spec: semstreams agentic-tools / query_relationships serves the direction it can read and names the owner of the one it cannot (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestQueryRelationships_UnservedDirectionIsRefused(t *testing.T) {
 	kv := newMockKVGetter()
 	kv.Put(fixtureDroneOne, entityFixture(t, fixtureDroneOne,
@@ -377,7 +381,8 @@ func listerFixture(t *testing.T) (*GraphQueryExecutor, *mockKVLister) {
 // TestQueryByType_ListsIDsByTypeSegment: the advertised-but-never-served stub
 // answers for real, at all three arities of the right-anchored grammar.
 //
-// spec: agentic-tools / query_by_type lists entity identities by the ADR-102 type segment through the existing filtered key listing
+// upstream spec: semstreams agentic-tools / query_by_type lists entity identities by the ADR-102 type segment through the existing filtered key listing (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestQueryByType_ListsIDsByTypeSegment(t *testing.T) {
 	tests := []struct {
 		name        string
@@ -450,7 +455,8 @@ func TestQueryByType_ListsIDsByTypeSegment(t *testing.T) {
 // collectFilteredKeys), so the deterministic order the cursor rests on is the
 // executor's own work. The mock returns scan order; the result must not.
 //
-// spec: agentic-tools / query_by_type lists entity identities by the ADR-102 type segment through the existing filtered key listing
+// upstream spec: semstreams agentic-tools / query_by_type lists entity identities by the ADR-102 type segment through the existing filtered key listing (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestQueryByType_SortsUnsortedListerOutput(t *testing.T) {
 	executor, lister := listerFixture(t)
 	require.NotEqual(t, sortedCopy(lister.keys), lister.keys,
@@ -478,7 +484,8 @@ func sortedCopy(in []string) []string {
 // hint was written for, so the model is told both to narrow and that it may
 // continue.
 //
-// spec: agentic-tools / query_by_type lists entity identities by the ADR-102 type segment through the existing filtered key listing
+// upstream spec: semstreams agentic-tools / query_by_type lists entity identities by the ADR-102 type segment through the existing filtered key listing (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestQueryByType_PageOneSetsHasMoreAndCursor(t *testing.T) {
 	executor, _ := listerFixture(t)
 	result, err := executor.Execute(context.Background(), agentic.ToolCall{
@@ -508,7 +515,8 @@ func TestQueryByType_PageOneSetsHasMoreAndCursor(t *testing.T) {
 // TestQueryByType_CursorContinuesWithoutRepeats: over one unchanged key set,
 // the pages partition the match exactly once.
 //
-// spec: agentic-tools / query_by_type lists entity identities by the ADR-102 type segment through the existing filtered key listing
+// upstream spec: semstreams agentic-tools / query_by_type lists entity identities by the ADR-102 type segment through the existing filtered key listing (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestQueryByType_CursorContinuesWithoutRepeats(t *testing.T) {
 	executor, _ := listerFixture(t)
 
@@ -553,7 +561,8 @@ func TestQueryByType_CursorContinuesWithoutRepeats(t *testing.T) {
 // forever; "abcd" decodes past every key and would return an empty page
 // alongside a non-zero `matched`, with no hint and no error at all.
 //
-// spec: agentic-tools / query_by_type lists entity identities by the ADR-102 type segment through the existing filtered key listing
+// upstream spec: semstreams agentic-tools / query_by_type lists entity identities by the ADR-102 type segment through the existing filtered key listing (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestQueryByType_RejectsUndecodableCursor(t *testing.T) {
 	cases := map[string]string{
 		"not base64 at all":                   "not base64 url!!",
@@ -615,7 +624,8 @@ func TestQueryByType_RejectsUndecodableCursor(t *testing.T) {
 // TestQueryByType_RejectsNonSegmentTokens: the grammar is enforced with a typed
 // refusal rather than a silent zero, and never at the cost of a full key scan.
 //
-// spec: agentic-tools / query_by_type lists entity identities by the ADR-102 type segment through the existing filtered key listing
+// upstream spec: semstreams agentic-tools / query_by_type lists entity identities by the ADR-102 type segment through the existing filtered key listing (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestQueryByType_RejectsNonSegmentTokens(t *testing.T) {
 	cases := map[string]string{
 		"bare wildcard":     "*",
@@ -644,7 +654,8 @@ func TestQueryByType_RejectsNonSegmentTokens(t *testing.T) {
 // cannot answer this question, and reporting zero matches would be a positive
 // signal ("nothing of that type exists") the tool never established.
 //
-// spec: agentic-tools / query_by_type lists entity identities by the ADR-102 type segment through the existing filtered key listing
+// upstream spec: semstreams agentic-tools / query_by_type lists entity identities by the ADR-102 type segment through the existing filtered key listing (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestQueryByType_WithoutKeyListerIsLoud(t *testing.T) {
 	kv := newMockKVGetter()
 	var _ KVGetter = kv
@@ -666,7 +677,8 @@ func TestQueryByType_WithoutKeyListerIsLoud(t *testing.T) {
 // TestQueryByType_ListerFailureIsNotAnEmptyListing: a transient listing failure
 // fails the call. The alternative — an empty result — is the fail-open shape.
 //
-// spec: agentic-tools / query_by_type lists entity identities by the ADR-102 type segment through the existing filtered key listing
+// upstream spec: semstreams agentic-tools / query_by_type lists entity identities by the ADR-102 type segment through the existing filtered key listing (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestQueryByType_ListerFailureIsNotAnEmptyListing(t *testing.T) {
 	executor, lister := listerFixture(t)
 	lister.err = errors.New("kv unavailable")
@@ -685,7 +697,8 @@ func TestQueryByType_ListerFailureIsNotAnEmptyListing(t *testing.T) {
 // refuses rather than skipping it. A skip would drop a row from a set the
 // result reports as the complete match.
 //
-// spec: agentic-tools / query_by_type lists entity identities by the ADR-102 type segment through the existing filtered key listing
+// upstream spec: semstreams agentic-tools / query_by_type lists entity identities by the ADR-102 type segment through the existing filtered key listing (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestQueryByType_NonCanonicalKeyFailsClosed(t *testing.T) {
 	lister := &mockKVLister{
 		mockKVGetter: newMockKVGetter(),
@@ -739,7 +752,8 @@ const fixtureNeighborDepth = float64(1)
 // under-answer is recoverable by a model that keeps looking. A confident
 // false negative is not.
 //
-// spec: agentic-tools / query_neighbors bounds its content by a model-facing budget and reports unresolved targets
+// upstream spec: semstreams agentic-tools / query_neighbors bounds its content by a model-facing budget and reports unresolved targets (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestQueryNeighbors_DefaultDepthReturnsDirectNeighbors(t *testing.T) {
 	kv := newMockKVGetter()
 	kv.Put(fixtureSiteOne, entityFixture(t, fixtureSiteOne,
@@ -772,7 +786,8 @@ func TestQueryNeighbors_DefaultDepthReturnsDirectNeighbors(t *testing.T) {
 // compared a `type` key the graph authority never writes, so the filter was
 // advertised and inert.
 //
-// spec: agentic-tools / query_neighbors bounds its content by a model-facing budget and reports unresolved targets
+// upstream spec: semstreams agentic-tools / query_neighbors bounds its content by a model-facing budget and reports unresolved targets (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestQueryNeighbors_FilterTypeReadsIDSegment(t *testing.T) {
 	kv := newMockKVGetter()
 	kv.Put(fixtureSiteOne, entityFixture(t, fixtureSiteOne,
@@ -848,7 +863,8 @@ func TestQueryNeighbors_FilterTypeReadsIDSegment(t *testing.T) {
 // "this edge does not exist". A transient read failure is a different class and
 // fails the call.
 //
-// spec: agentic-tools / query_neighbors bounds its content by a model-facing budget and reports unresolved targets
+// upstream spec: semstreams agentic-tools / query_neighbors bounds its content by a model-facing budget and reports unresolved targets (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestQueryNeighbors_UnresolvedTargetsAreReported(t *testing.T) {
 	const missing = "acme.test.gcs.environmental.temperature.gone"
 	kv := newMockKVGetter()
@@ -932,7 +948,8 @@ func TestQueryNeighbors_UnresolvedTargetsAreReported(t *testing.T) {
 // not-found classification query_entity and query_relationships give the same
 // input.
 //
-// spec: agentic-tools / query_neighbors bounds its content by a model-facing budget and reports unresolved targets
+// upstream spec: semstreams agentic-tools / query_neighbors bounds its content by a model-facing budget and reports unresolved targets (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestQueryNeighbors_AbsentSourceIsNotAnEmptyNeighborhood(t *testing.T) {
 	executor := NewGraphQueryExecutor(newMockKVGetter())
 	result, err := executor.Execute(context.Background(), agentic.ToolCall{
@@ -982,7 +999,8 @@ func neighborBudgetFixture(t *testing.T) (*GraphQueryExecutor, []string) {
 // of the real records it assembled and stops before the next one crosses the
 // cap — it does not predict a limit it would get wrong.
 //
-// spec: agentic-tools / query_neighbors bounds its content by a model-facing budget and reports unresolved targets
+// upstream spec: semstreams agentic-tools / query_neighbors bounds its content by a model-facing budget and reports unresolved targets (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestQueryNeighbors_BudgetTruncatesWithHint(t *testing.T) {
 	executor, targets := neighborBudgetFixture(t)
 
@@ -1047,7 +1065,8 @@ func neighborWideFixture(t *testing.T) (*GraphQueryExecutor, []string, int) {
 // explicit size check that leaves an over-cap body reported as fine — the same
 // failure the budget exists to prevent, at a rarer input.
 //
-// spec: agentic-tools / query_neighbors bounds its content by a model-facing budget and reports unresolved targets
+// upstream spec: semstreams agentic-tools / query_neighbors bounds its content by a model-facing budget and reports unresolved targets (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestQueryNeighbors_OverBudgetIsAlwaysSignalled(t *testing.T) {
 	const wideTargets = 2000
 	kv := newMockKVGetter()
@@ -1085,7 +1104,8 @@ func TestQueryNeighbors_OverBudgetIsAlwaysSignalled(t *testing.T) {
 // that re-indents every embedded record, so a set measured on its compact
 // bytes can be reported as inside a budget it is ~50% outside of.
 //
-// spec: agentic-tools / query_neighbors bounds its content by a model-facing budget and reports unresolved targets
+// upstream spec: semstreams agentic-tools / query_neighbors bounds its content by a model-facing budget and reports unresolved targets (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestQueryNeighbors_BudgetMetersTheEmittedResult(t *testing.T) {
 	executor, targets, rawTotal := neighborWideFixture(t)
 
@@ -1116,7 +1136,8 @@ func TestQueryNeighbors_BudgetMetersTheEmittedResult(t *testing.T) {
 // worse than silence — the loop would render "pass the continuation token"
 // for a token that does not exist.
 //
-// spec: agentic-tools / query_neighbors bounds its content by a model-facing budget and reports unresolved targets
+// upstream spec: semstreams agentic-tools / query_neighbors bounds its content by a model-facing budget and reports unresolved targets (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestQueryNeighbors_NeverAnnouncesContinuation(t *testing.T) {
 	executor, _ := neighborBudgetFixture(t)
 	result, err := executor.Execute(context.Background(), agentic.ToolCall{
@@ -1148,7 +1169,8 @@ func TestQueryNeighbors_NeverAnnouncesContinuation(t *testing.T) {
 // directly, so a shift in the ADR-102 order is a named failure rather than a
 // wrong result set two tools down.
 //
-// spec: agentic-tools / query_by_type lists entity identities by the ADR-102 type segment through the existing filtered key listing
+// upstream spec: semstreams agentic-tools / query_by_type lists entity identities by the ADR-102 type segment through the existing filtered key listing (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestBuildTypePattern_RightAnchorsSegments(t *testing.T) {
 	cases := map[string]string{
 		"temperature":                   "*.*.*.*.temperature.*",

@@ -35,7 +35,8 @@ import (
 // wired can move the refusal counter under that lane's label — read back
 // through the registry a /metrics scrape gathers.
 //
-// spec: jetstream-consumer-policy / control loss shuts down through the existing exact owner
+// upstream spec: semstreams jetstream-consumer-policy / control loss shuts down through the existing exact owner (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestIntegration_MilestoneLanesDeclareBufferedRefusal(t *testing.T) {
 	at := time.Now().UTC()
 	rows := []struct {

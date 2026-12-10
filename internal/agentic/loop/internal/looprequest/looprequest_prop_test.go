@@ -38,7 +38,8 @@ func drawID(t *rapid.T, label string) ID {
 // parses back into the exact parts it was built from. This is what lets
 // recovery compare a retained request's identity against the record's
 // published_request_id for equality instead of comparing bodies.
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestPropParseRoundTripsEveryMintedName(t *testing.T) {
 	t.Parallel()
 	rapid.Check(t, func(t *rapid.T) {
@@ -58,7 +59,8 @@ func TestPropParseRoundTripsEveryMintedName(t *testing.T) {
 // the order behind those three words must be total (exactly one of <, =, >
 // holds for every pair, and it is transitive) and must agree with the direction
 // the loop advances — every request Next mints sorts after the one it followed.
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestPropCompareIsATotalOrderConsistentWithNext(t *testing.T) {
 	t.Parallel()
 	rapid.Check(t, func(t *rapid.T) {

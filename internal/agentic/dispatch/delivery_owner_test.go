@@ -33,7 +33,8 @@ type dispatchSettlementMsg struct {
 	terms atomic.Int32
 }
 
-// spec: agentic-dispatch / Every dispatch durable input settles through its owner
+// upstream spec: semstreams agentic-dispatch / Every dispatch durable input settles through its owner (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestDispatchProductionCallbacksDoNotAckFalseDone(t *testing.T) {
 	t.Run("unknown task publication quarantines", func(t *testing.T) {
 		deps := componentDependenciesForCausalTest()
@@ -254,7 +255,8 @@ type refusedDeliveryMsg struct{ jetstream.Msg }
 
 func (*refusedDeliveryMsg) Subject() string { return "agent.complete" }
 
-// spec: agentic-dispatch / Every dispatch durable input settles through its owner
+// upstream spec: semstreams agentic-dispatch / Every dispatch durable input settles through its owner (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestDispatchProductionCallbacksTerminateMalformedNonHeartbeatInputs(t *testing.T) {
 	deps := componentDependenciesForCausalTest()
 	deps.PayloadRegistry = payloadbuiltins.NewTestRegistry(t)
@@ -329,7 +331,8 @@ var _ component.Discoverable = (*Component)(nil)
 // (commands.go:204), so these cases are distinguished by what they did rather
 // than by what they were called.
 //
-// spec: agentic-dispatch / Every dispatch durable input settles through its owner
+// upstream spec: semstreams agentic-dispatch / Every dispatch durable input settles through its owner (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestEffectFreeCommandWithFailedResponseRetries(t *testing.T) {
 	const (
 		activeLoopID  = "00000000-0000-4000-8000-0000000000a1"
@@ -535,7 +538,8 @@ func seedCurrentLoops(t *testing.T, c *Component, records ...*agentic.LoopEntity
 // deleted guard would produce — a terminal method on a lane that lost delivery
 // ownership, and work run for a second time after the owner stopped.
 //
-// spec: agentic-dispatch / Every dispatch durable input settles through its owner
+// upstream spec: semstreams agentic-dispatch / Every dispatch durable input settles through its owner (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestLatchedSettlementLaneRefusesTheNextDeliveryWithoutWorkOrSettlement(t *testing.T) {
 	deps := componentDependenciesForCausalTest()
 	deps.PayloadRegistry = payloadbuiltins.NewTestRegistry(t)

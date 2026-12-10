@@ -39,7 +39,8 @@ func approveAnswer(t *testing.T, gate *agentic.PendingApprovalState, loopID stri
 	})
 }
 
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestAnApprovedCallsResultIsAppliedByAProcessThatDoesNotHoldTheLoop(t *testing.T) {
 	client := newLoopNATS(t)
 	predecessor, handler := startLoopProcess(t, client, DefaultConfig())
@@ -78,7 +79,8 @@ func TestAnApprovedCallsResultIsAppliedByAProcessThatDoesNotHoldTheLoop(t *testi
 // tool.execute under the same message ID, which the stream's duplicate window
 // suppresses, so no second result is coming: the first one must not be lost.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestAnApprovedResultThatOutrunsTheApprovalsRecordConverges(t *testing.T) {
 	client := newLoopNATS(t)
 	predecessor, handler := startLoopProcess(t, client, DefaultConfig())
@@ -124,7 +126,8 @@ func TestAnApprovedResultThatOutrunsTheApprovalsRecordConverges(t *testing.T) {
 // to a replacement while the record still awaits that gate re-publishes the
 // ApprovalPendingEvent, read back off the stream, and is acknowledged.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestAColdGatedResultReEchoesItsGateOnTheStream(t *testing.T) {
 	client := newLoopNATS(t)
 	predecessor, handler := startLoopProcess(t, client, DefaultConfig())
@@ -154,7 +157,8 @@ func TestAColdGatedResultReEchoesItsGateOnTheStream(t *testing.T) {
 // process that holds the gated loop re-publishes the ApprovalPendingEvent,
 // counted on the stream, and is acknowledged.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestAWarmGatedResultReEchoesItsGateThroughTheLane(t *testing.T) {
 	client := newLoopNATS(t)
 	holder, handler := startLoopProcess(t, client, DefaultConfig())
@@ -185,7 +189,8 @@ func TestAWarmGatedResultReEchoesItsGateThroughTheLane(t *testing.T) {
 // Warm and cold now agree: an approval_required result for an execution the
 // record already holds is applied work.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestAWarmGatedResultRedeliveredAfterItsApprovalIsAcknowledged(t *testing.T) {
 	client := newLoopNATS(t)
 	holder, handler := startLoopProcess(t, client, DefaultConfig())
@@ -219,7 +224,8 @@ func TestAWarmGatedResultRedeliveredAfterItsApprovalIsAcknowledged(t *testing.T)
 // approval_required result re-echoes a pending gate, as on the cold arm; a
 // result that merely shares the gate's identity does not.
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestAWarmResultThatIsNotAGateDoesNotReEchoIt(t *testing.T) {
 	client := newLoopNATS(t)
 	holder, handler := startLoopProcess(t, client, DefaultConfig())

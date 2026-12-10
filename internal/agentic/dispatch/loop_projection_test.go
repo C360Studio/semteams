@@ -27,7 +27,8 @@ func mustDefaultLoopsBucket() string {
 	return bucket
 }
 
-// spec: agentic-dispatch / The shared view separates current authority from activity
+// upstream spec: semstreams agentic-dispatch / The shared view separates current authority from activity (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestLoopProjectionClassifiesCurrentAuthority(t *testing.T) {
 	c := terminalTestComponent(t)
 	valid := agentic.LoopEntity{ID: admissionLoopA, State: agentic.LoopStateExecuting, MaxIterations: 20}
@@ -75,7 +76,8 @@ func TestLoopProjectionClassifiesCurrentAuthority(t *testing.T) {
 	}
 }
 
-// spec: agentic-dispatch / The shared view separates current authority from activity
+// upstream spec: semstreams agentic-dispatch / The shared view separates current authority from activity (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestLoopProjectionPreservesOrdinaryCompletionRepresentations(t *testing.T) {
 	c := terminalTestComponent(t)
 	at := time.Unix(1700000000, 0).UTC()
@@ -120,7 +122,8 @@ func TestLoopProjectionPreservesOrdinaryCompletionRepresentations(t *testing.T) 
 	}
 }
 
-// spec: agentic-dispatch / The shared view separates current authority from activity
+// upstream spec: semstreams agentic-dispatch / The shared view separates current authority from activity (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestLoopProjectionRejectsInvalidRegisteredCompletion(t *testing.T) {
 	c := terminalTestComponent(t)
 	wire := terminalEnvelopeForDispatch(t, &agentic.LoopCompletedEvent{
@@ -145,7 +148,8 @@ func TestLoopProjectionRejectsInvalidRegisteredCompletion(t *testing.T) {
 	}
 }
 
-// spec: agentic-dispatch / Dispatch uses one authority-backed current-state projection
+// upstream spec: semstreams agentic-dispatch / Dispatch uses one authority-backed current-state projection (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestLoopListDoesNotReportUnreadyAsEmpty(t *testing.T) {
 	c := newTestComponent(t)
 	r := httptest.NewRequest(http.MethodGet, "/loops", nil)
@@ -154,7 +158,8 @@ func TestLoopListDoesNotReportUnreadyAsEmpty(t *testing.T) {
 	require.Equal(t, http.StatusServiceUnavailable, w.Code)
 }
 
-// spec: agentic-dispatch / Loop existence and ownership come from durable authority alone
+// upstream spec: semstreams agentic-dispatch / Loop existence and ownership come from durable authority alone (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestLoopAdmissionValidatesPersistedAuthority(t *testing.T) {
 	c := admissionTestComponent(t)
 	withPersistedLoops(c, map[string]*agentic.LoopEntity{admissionLoopA: {

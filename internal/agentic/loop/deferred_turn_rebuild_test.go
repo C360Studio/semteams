@@ -112,7 +112,8 @@ func rebuildAcrossAReplacement(
 // The five subtests are the five places a replacement can fall, by what the
 // marker write left on the record and what the stream retains.
 //
-// spec: agentic-loop / Loop input classes settle after owner-specific durable done
+// upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestARebuiltLoopCarriesTheTurnItsRecordAccepted(t *testing.T) {
 	req := func(iteration int) string {
 		return looprequest.ID{LoopID: rebuildLoopID, Iteration: iteration, Retry: 0}.String()
@@ -279,7 +280,8 @@ func TestARebuiltLoopCarriesTheTurnItsRecordAccepted(t *testing.T) {
 // result carried neither. The unit harness was green and the tier was red on
 // the same seams; this is the harness with the tier's configuration.
 //
-// spec: agentic-loop / Loop input classes settle after owner-specific durable done
+// upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestTheAgenticTierCarriesADeferredTurnPastARebuiltToolCall(t *testing.T) {
 	// Read here and loaded through the production merge: the loader's own
 	// file path refuses a path outside the working directory. SemTeams's
@@ -407,7 +409,8 @@ func rebuildAcrossAReplacementWithoutAnswer(
 // a continuation — deferred and then carried — never rewrites it, so the
 // continued loop's completion publishes the BIRTH prompt.
 //
-// spec: agentic-loop / Loop input classes settle after owner-specific durable done
+// upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestTheLoopsPromptIsTheOneThatBoreIt(t *testing.T) {
 	const loopID = "9a1b2c3d-4e5f-4a6b-8c7d-0e1f2a3b4c5d"
 	const birthPrompt, turnPrompt = "look in the first drawer", "and also check the second drawer"

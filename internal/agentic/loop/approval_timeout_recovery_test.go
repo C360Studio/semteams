@@ -46,7 +46,8 @@ func expiredGateOnALoop(t *testing.T, spent bool) (*Component, *recordingLoopBuc
 	return c, bucket, loopID
 }
 
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestAnApprovalTimeoutTakesTheCarrier(t *testing.T) {
 	t.Run("a rejection that ends the loop commits its terminal through the owner", func(t *testing.T) {
 		c, bucket, loopID := expiredGateOnALoop(t, true)
@@ -89,7 +90,8 @@ func TestAnApprovalTimeoutTakesTheCarrier(t *testing.T) {
 // as approval_inapplicable, whether the loop is still held (the rejection
 // advanced it) or already released (the rejection ended it).
 //
-// spec: agentic-loop / The loop record names its outstanding request
+// upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestTheSweepersOwnEchoIsNotCountedAsAnInapplicableAnswer(t *testing.T) {
 	for name, spent := range map[string]bool{
 		"the loop is still held":        false,
