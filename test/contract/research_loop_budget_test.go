@@ -430,20 +430,6 @@ func TestLiveCronRulesHaveCooldownAndLoopBudget(t *testing.T) {
 	})
 }
 
-// TestReviewerRejectedRetry_PerEntityCounterScope mechanically pins the
-// partial-containment boundary of rule 05-reviewer-rejected-retry.json
-// (max_iterations: 3):
-//   - For a single reviewer loop entity ID, StatefulEvaluator caps OnEnter
-//     executions at 3 across re-entries.
-//   - Across distinct reviewer loop entity IDs (each review pass in a live
-//     research chain runs as a fresh reviewer-research loop entity), the
-//     per-entity counter starts at 1 for each new entity. Total-run retry
-//     caps across fresh loop identities remain tracked upstream
-//     (semstreams#383, semstreams#1005, semengine#24).
-func TestReviewerRejectedRetry_PerEntityCounterScope(t *testing.T) {
-	t.Skip("phase B: task 2.5 replaces this (#404)")
-}
-
 // loadedRuleFile is the raw shape of a wired rule file, decoded without the
 // frozen rule package so the firing-cap checks hold for any engine.
 type loadedRuleFile struct {
@@ -549,19 +535,6 @@ func TestRuleLevelBoundsStatedOnAction(t *testing.T) {
 		got[name] = bound
 	}
 	require.Equal(t, want, got, "bounded wired rules and their action caps")
-}
-
-// TestFrozenCapRoundsBeyondDefault qualifies the behaviour #405 changes on the
-// frozen pin. The frozen StatefulEvaluator carries ActionIterations across
-// match exits (semstreams processor/rule/stateful_evaluator.go:188-207 at
-// 8b99efe9), so an action left on the default stops after its third entry for
-// one rule and entity. The explicit 0 on the pause/resume and clarification
-// forwarding actions lifts that: a fourth and fifth round on one run proceeds.
-// The control rule keeps an explicit 3 and still stops at 3.
-//
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Engine-portable loaded rule corpus
-func TestFrozenCapRoundsBeyondDefault(t *testing.T) {
-	t.Skip("phase B: task 2.5 replaces this (#404)")
 }
 
 // ruleMatches answers whether r's conditions hold for entity (SemEngine
