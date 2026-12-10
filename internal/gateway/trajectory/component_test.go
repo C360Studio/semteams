@@ -23,7 +23,7 @@ const validPage = `{"schema_version":"v1","loop_id":"loop-1","coverage":"observe
 // The strict decode refuses every page shape the frozen donor refuses
 // (gateway/graph-gateway/component.go:2092-2120 at 8b99efe9).
 //
-// spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Product-served trajectory route
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Product-served trajectory route
 func TestValidatePage(t *testing.T) {
 	cases := []struct {
 		name    string
@@ -58,7 +58,7 @@ func TestValidatePage(t *testing.T) {
 // Design D2: the responder's class passes through; a transport failure is
 // transient.
 //
-// spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Product-served trajectory route
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Product-served trajectory route
 func TestFailureStatus(t *testing.T) {
 	cases := []struct {
 		name       string
@@ -126,7 +126,7 @@ func getFailure(t *testing.T, method, rawURL string) (int, errorBody) {
 	return resp.StatusCode, body
 }
 
-// spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Product-served trajectory route
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Product-served trajectory route
 func TestRouteRefusesInvalidRequestBeforeNATS(t *testing.T) {
 	server := newDisconnectedServer(t)
 	base := server.URL + "/trajectory-gateway/trajectories/"
@@ -163,7 +163,7 @@ func TestRouteRefusesInvalidRequestBeforeNATS(t *testing.T) {
 	})
 }
 
-// spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Product-served trajectory route
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Product-served trajectory route
 func TestConfigSubjectFromPort(t *testing.T) {
 	port := func(subject string) string {
 		return fmt.Sprintf(`{"ports":{"outputs":[{"name":"agentic_queries","required":true,"config":{"kind":"nats-request","subject":%q}}]}}`, subject)

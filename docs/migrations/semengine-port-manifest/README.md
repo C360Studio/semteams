@@ -183,7 +183,7 @@ All 21 absorbed units land under `internal/` so `github.com/c360studio/semteams`
 
 ### D4 — `/graphql` and `TrajectoryPage` routes (`#406`; `semengine#567` closed and landed)
 
-> **Status: approved.** This split is ruled by the OpenSpec change `preswap-trajectory-gateway` (`openspec/changes/preswap-trajectory-gateway/`, design D1-D6), approved at `sha256:55cd2e7ce84c`. Its `runtime-composition` spec delta (Requirement "Product-served trajectory route" and the modified port-blueprint scenario) governs where this section and any older text disagree.
+> **Status: approved.** This split is ruled by the OpenSpec change `preswap-trajectory-gateway` (archived at `openspec/changes/archive/2026-12-10-preswap-trajectory-gateway/`, design D1-D6), approved at `sha256:55cd2e7ce84c`. `openspec/specs/runtime-composition/spec.md` (Requirement "Product-served trajectory route" and the port-blueprint scenario) governs where this section and any older text disagree.
 
 `semengine#567` was closed on 2026-11-11 and `gateway/graph-gateway` is in the `v0.1.0-alpha.11` tree, so SemTeams consumes SemEngine's gateway for graph queries and serves `trajectory`, the one operation it refuses, from its own component. Checked at tag `v0.1.0-alpha.11` and re-checked at `v0.1.0-alpha.16` (`#446`): `schema.graphql` is unchanged; the gateway now replaces a resolver failure's internal text (no code, or code `internal`) with `request to <subject> failed`, so callers classify by `errors[].extensions.class` and `.code`, which the frozen gateway already sends.
 

@@ -21,4 +21,4 @@
 ## 4. Verification and archive
 
 - [x] 4.1 `npm run generate-types:check`, `task ui:test`, `task ui:test:e2e` (background, monitored) and `task validate` green on a clean tree at the review head. Acceptance: results quoted in the `Review request` comment.
-- [ ] 4.2 Archive the change (`openspec archive preswap-trajectory-gateway`) after `Verdict: APPROVE`, in one documents-only commit that moves test citations to `openspec/specs/runtime-composition/spec.md`.
+- [x] 4.2 Archive the change (`openspec archive preswap-trajectory-gateway`) after `Verdict: APPROVE`, in one documents-only commit that moves test citations to `openspec/specs/runtime-composition/spec.md`.

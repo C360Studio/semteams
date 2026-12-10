@@ -6,7 +6,7 @@ import {
 
 describe("graphTransform", () => {
   describe("transformBackendEntities", () => {
-    // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+    // spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
     it("should transform backend entities to GraphEntity array", () => {
       const backendResult = {
         entities: [
@@ -43,7 +43,7 @@ describe("graphTransform", () => {
       expect(result[0].properties).toHaveLength(2);
     });
 
-    // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+    // spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
     it("should convert triples with literal objects to properties", () => {
       const backendResult = {
         entities: [
@@ -89,7 +89,7 @@ describe("graphTransform", () => {
       expect(result[0].incoming).toHaveLength(0);
     });
 
-    // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+    // spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
     it("should convert triples with 6-part entity IDs to relationships", () => {
       const backendResult = {
         entities: [
@@ -120,7 +120,7 @@ describe("graphTransform", () => {
       );
     });
 
-    // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+    // spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
     it("should handle entities with no triples", () => {
       const backendResult = {
         entities: [
@@ -139,7 +139,7 @@ describe("graphTransform", () => {
       expect(result[0].incoming).toHaveLength(0);
     });
 
-    // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+    // spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
     it("should distinguish between entity references and literal strings", () => {
       const backendResult = {
         entities: [
@@ -180,7 +180,7 @@ describe("graphTransform", () => {
       expect(result[0].outgoing[0].predicate).toBe("fleet.membership.current");
     });
 
-    // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+    // spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
     it("should handle malformed entity IDs (less than 6 parts)", () => {
       const backendResult = {
         entities: [
@@ -211,7 +211,7 @@ describe("graphTransform", () => {
       });
     });
 
-    // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+    // spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
     it("should handle entity references that are not in the entities list", () => {
       const backendResult = {
         entities: [
@@ -237,7 +237,7 @@ describe("graphTransform", () => {
       );
     });
 
-    // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+    // spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
     it("should handle numeric and boolean object values correctly", () => {
       const backendResult = {
         entities: [
@@ -273,7 +273,7 @@ describe("graphTransform", () => {
       expect(result[0].outgoing).toHaveLength(0);
     });
 
-    // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+    // spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
     it("should not create relationships for non-6-part string objects", () => {
       const backendResult = {
         entities: [
@@ -301,7 +301,7 @@ describe("graphTransform", () => {
       expect(result[0].outgoing).toHaveLength(0);
     });
 
-    // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+    // spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
     it("should return empty array for no entities", () => {
       expect(transformBackendEntities([])).toEqual([]);
     });
@@ -312,7 +312,7 @@ describe("graphTransform", () => {
     const DRONE2 = "c360.ops.gcs.robotics.drone.002";
     const FLEET = "c360.ops.gcs.robotics.fleet.alpha";
 
-    // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+    // spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
     it("builds ID-only entities with relationships from path steps", () => {
       const result = transformPathSearchResult({
         entities: [
@@ -340,7 +340,7 @@ describe("graphTransform", () => {
       expect(fleet.outgoing).toEqual([]);
     });
 
-    // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+    // spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
     it("yields one relationship for a step shared by several paths", () => {
       const shared = { from: DRONE1, predicate: "fleet.membership.current", to: FLEET };
       const result = transformPathSearchResult({
@@ -365,7 +365,7 @@ describe("graphTransform", () => {
       expect(drone2.incoming.map((r) => r.sourceId)).toEqual([FLEET]);
     });
 
-    // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+    // spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
     it("adds step endpoints missing from entities and tolerates absent depth", () => {
       const result = transformPathSearchResult({
         entities: [{ id: DRONE1 }],
@@ -377,7 +377,7 @@ describe("graphTransform", () => {
       expect(result[1].incoming[0].sourceId).toBe(DRONE1);
     });
 
-    // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+    // spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
     it("handles a self-referential step", () => {
       const result = transformPathSearchResult({
         entities: [{ id: DRONE1, depth: 0 }],
@@ -390,7 +390,7 @@ describe("graphTransform", () => {
       expect(result[0].incoming).toHaveLength(1);
     });
 
-    // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+    // spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
     it("keeps distinct predicates between the same entities apart", () => {
       const result = transformPathSearchResult({
         entities: [
@@ -411,7 +411,7 @@ describe("graphTransform", () => {
       ]);
     });
 
-    // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+    // spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
     it("returns an empty array for an empty result", () => {
       expect(
         transformPathSearchResult({ entities: [], paths: [], truncated: false }),

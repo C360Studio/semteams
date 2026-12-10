@@ -468,7 +468,7 @@ describe("agentApi", () => {
   describe.each(["getTrajectory", "getLoopTrajectory"] as const)(
     "%s",
     (method) => {
-      // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Product-served trajectory route
+      // spec: openspec/specs/runtime-composition/spec.md#Requirement: Product-served trajectory route
       it("GETs the trajectory route with the loop ID and page limit", async () => {
         const page = createMockTrajectoryPage({
           facts: [
@@ -494,7 +494,7 @@ describe("agentApi", () => {
         expect(result).toEqual(page);
       });
 
-      // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Product-served trajectory route
+      // spec: openspec/specs/runtime-composition/spec.md#Requirement: Product-served trajectory route
       it("URL-encodes the loop ID path segment", async () => {
         mockFetch.mockResolvedValueOnce(pageOk(createMockTrajectoryPage()));
 
@@ -505,7 +505,7 @@ describe("agentApi", () => {
         );
       });
 
-      // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Product-served trajectory route
+      // spec: openspec/specs/runtime-composition/spec.md#Requirement: Product-served trajectory route
       it("throws AgentApiError carrying the route's error message and class", async () => {
         mockFetch.mockResolvedValueOnce(
           routeError(503, "trajectory store unavailable", "transient"),
@@ -519,7 +519,7 @@ describe("agentApi", () => {
         });
       });
 
-      // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Product-served trajectory route
+      // spec: openspec/specs/runtime-composition/spec.md#Requirement: Product-served trajectory route
       it("throws AgentApiError on a 400 that is not a missing trajectory", async () => {
         mockFetch.mockResolvedValueOnce(
           routeError(400, "invalid cursor", "invalid"),
@@ -532,7 +532,7 @@ describe("agentApi", () => {
         });
       });
 
-      // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Product-served trajectory route
+      // spec: openspec/specs/runtime-composition/spec.md#Requirement: Product-served trajectory route
       it("throws AgentApiError with the status text when the error body is not JSON", async () => {
         mockFetch.mockResolvedValueOnce({
           ok: false,
@@ -550,7 +550,7 @@ describe("agentApi", () => {
         });
       });
 
-      // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Product-served trajectory route
+      // spec: openspec/specs/runtime-composition/spec.md#Requirement: Product-served trajectory route
       it("treats an HTTP 400 'trajectory not found' body as an empty page, not a thrown error", async () => {
         // The responder classifies "no facts recorded yet" as an invalid
         // request (errTrajectoryNotFound), which the route answers as HTTP
@@ -571,7 +571,7 @@ describe("agentApi", () => {
         expect(result.terminal_observed).toBe(false);
       });
 
-      // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Product-served trajectory route
+      // spec: openspec/specs/runtime-composition/spec.md#Requirement: Product-served trajectory route
       it("walks next_cursor until the backend signals exhaustion", async () => {
         const page1 = createMockTrajectoryPage({
           facts: [
@@ -626,7 +626,7 @@ describe("agentApi", () => {
         expect(result.next_cursor).toBeUndefined();
       });
 
-      // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Product-served trajectory route
+      // spec: openspec/specs/runtime-composition/spec.md#Requirement: Product-served trajectory route
       it("stops paginating and leaves next_cursor set if a cursor repeats", async () => {
         const looping = createMockTrajectoryPage({
           facts: [
@@ -653,7 +653,7 @@ describe("agentApi", () => {
         expect(result.next_cursor).toBe("cursor-loop");
       });
 
-      // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Product-served trajectory route
+      // spec: openspec/specs/runtime-composition/spec.md#Requirement: Product-served trajectory route
       it("stops paginating once the fact cap is reached, leaving next_cursor set", async () => {
         // TRAJECTORY_FACT_CAP is 500 — a single page already at that size
         // (with more available) must not trigger a second fetch.

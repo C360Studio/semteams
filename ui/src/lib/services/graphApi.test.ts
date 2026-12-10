@@ -18,7 +18,7 @@ describe("graphApi", () => {
     });
     const sentBody = () => JSON.parse(mockFetch.mock.calls[0][1].body);
 
-    // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+    // spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
     it("sends direction outgoing and SemEngine's selection, and returns entities, paths and truncated", async () => {
       const pathSearch = {
         entities: [
@@ -66,7 +66,7 @@ describe("graphApi", () => {
       expect(result).toEqual(pathSearch);
     });
 
-    // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+    // spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
     it("uses defaults and omits predicates when none are set", async () => {
       mockFetch.mockResolvedValueOnce(
         okPathSearch({ entities: [], paths: [], truncated: false }),
@@ -82,7 +82,7 @@ describe("graphApi", () => {
       });
     });
 
-    // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+    // spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
     it("sends direction and predicates when set", async () => {
       mockFetch.mockResolvedValueOnce(
         okPathSearch({ entities: [], paths: [], truncated: false }),
@@ -104,7 +104,7 @@ describe("graphApi", () => {
       });
     });
 
-    // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+    // spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
     it("reads the frozen pin's answer, which has no depth and extra fields", async () => {
       // The frozen gateway forwards graph-query's JSON verbatim:
       // entities { id type score }, no depth.
@@ -123,7 +123,7 @@ describe("graphApi", () => {
       expect(result.paths).toEqual([]);
     });
 
-    // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+    // spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
     it("throws GraphApiError when pathSearch is null", async () => {
       mockFetch.mockResolvedValueOnce(okPathSearch(null));
 
@@ -138,7 +138,7 @@ describe("graphApi", () => {
       ).rejects.toThrow(GraphApiError);
     });
 
-    // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+    // spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
     it("should throw GraphApiError on non-200 response", async () => {
       mockFetch.mockResolvedValueOnce({
         ok: false,
@@ -196,7 +196,7 @@ describe("graphApi", () => {
   });
 
   describe("error classification", () => {
-    // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+    // spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
     it("carries errors[0].extensions class and code from a 200 GraphQL error", async () => {
       mockFetch.mockResolvedValueOnce({
         ok: true,
@@ -227,7 +227,7 @@ describe("graphApi", () => {
       expect(isGraphTimeout(error as GraphApiError)).toBe(true);
     });
 
-    // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+    // spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
     it("keeps the GraphQL error body of a non-200 answer", async () => {
       mockFetch.mockResolvedValueOnce({
         ok: false,
@@ -254,7 +254,7 @@ describe("graphApi", () => {
       expect(isGraphTimeout(error)).toBe(false);
     });
 
-    // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+    // spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
     it("treats HTTP 504 as a timeout", async () => {
       mockFetch.mockResolvedValueOnce({
         ok: false,
@@ -272,7 +272,7 @@ describe("graphApi", () => {
       expect(isGraphTimeout(error)).toBe(true);
     });
 
-    // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+    // spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
     it("does not classify a timeout from message text", () => {
       const byMessage = new GraphApiError("query timeout exceeded", 200, undefined, {
         errorClass: "transient",

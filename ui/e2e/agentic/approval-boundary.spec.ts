@@ -4,7 +4,7 @@ import { test, expect } from "@playwright/test";
 // bootstrap with request_sandbox added to approval_required. Production keeps
 // its existing policy. Each action gets a fresh stack/fixture cursor.
 const action = process.env.APPROVAL_BOUNDARY_ACTION ?? "approve";
-// spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Product-served trajectory route
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Product-served trajectory route
 test(`pending sandbox request: ${action} preserves execution and identity boundaries`, async ({ page, request }) => {
   test.setTimeout(60_000);
   await page.goto("/");

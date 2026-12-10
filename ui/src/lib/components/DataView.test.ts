@@ -220,7 +220,7 @@ describe("DataView GraphQL Integration", () => {
   });
 
   describe("Error handling - Timeout errors", () => {
-// spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
     it("should display timeout error message for 504 status", async () => {
       const timeoutError = new GraphApiError("Gateway Timeout", 504);
       mockGetEntitiesByPrefixFn.mockRejectedValue(timeoutError);
@@ -232,7 +232,7 @@ describe("DataView GraphQL Integration", () => {
       });
     });
 
-    // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+    // spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
     it("should display timeout error for class timeout whatever the message says", async () => {
       // SemEngine replaces resolver text with `request to <subject> failed`;
       // the classification, not the message, says it timed out.
@@ -251,7 +251,7 @@ describe("DataView GraphQL Integration", () => {
       });
     });
 
-    // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+    // spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
     it("should not report a timeout from the word in the message alone", async () => {
       const notTimeout = new GraphApiError(
         "Request timeout after 30 seconds",
@@ -510,7 +510,7 @@ describe("DataView GraphQL Integration", () => {
   });
 
   describe("Entity expansion (handleEntityExpand)", () => {
-    // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+    // spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
     it("should call pathSearch outgoing at depth 1 with up to 20 nodes", async () => {
       mockGetEntitiesByPrefixFn.mockResolvedValue(createMockEntities());
 
@@ -537,7 +537,7 @@ describe("DataView GraphQL Integration", () => {
       expect(mockGetEntityFn).not.toHaveBeenCalled();
     });
 
-    // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+    // spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
     it("fetches only new neighbours, keeps loaded details, and shows a neighbour's details on selection", async () => {
       mockGetEntitiesByPrefixFn.mockResolvedValue(createMockEntities());
 
@@ -594,7 +594,7 @@ describe("DataView GraphQL Integration", () => {
       );
     });
 
-    // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+    // spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
     it("shows a neighbour ID-only when its detail fetch fails", async () => {
       mockGetEntitiesByPrefixFn.mockResolvedValue(createMockEntities());
 
@@ -720,7 +720,7 @@ describe("DataView GraphQL Integration", () => {
       },
     ];
 
-    // spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+    // spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
     it.each(errorCases)(
       "should display correct message for $error.statusCode: $expectedMessage",
       async ({ error, expectedMessage }) => {

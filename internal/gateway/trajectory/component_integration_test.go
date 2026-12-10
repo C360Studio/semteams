@@ -133,7 +133,7 @@ func decodeFailure(t *testing.T, data []byte) errorBody {
 
 // The oracle for every case is what the fake responder sent or received.
 //
-// spec: openspec/changes/preswap-trajectory-gateway/specs/runtime-composition/spec.md#Requirement: Product-served trajectory route
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Product-served trajectory route
 func TestTrajectoryRouteAgainstResponder(t *testing.T) {
 	responder, base := startRoute(t)
 
