@@ -2,12 +2,10 @@
 
 ### Requirement: Engine-portable loaded rule corpus
 
-Every entity rule the product bootstraps load SHALL name the configured organisation as the first segment of its
-`entity.pattern`, and every loaded rule action SHALL carry an explicit `max_iterations`. A rule-level
-`max_iterations` SHALL NOT be the only statement of a bound: the rule's existing action SHALL carry the same value.
-Each condition SHALL be accepted by the frozen engine. An explicit value equal to the default or to the rule's own
-bound SHALL leave frozen behaviour unchanged; an explicit 0 SHALL lift the frozen engine's per-entity limit of three
-firings, so the action keeps firing on every entry.
+Every loaded entity rule SHALL name the configured organisation as the first segment of `entity.pattern`. Every
+loaded action SHALL state `max_iterations`; an action under a rule-level bound SHALL repeat that bound. These edits
+SHALL be accepted by the frozen engine. Explicit default or existing-bound values SHALL preserve frozen behaviour;
+explicit 0 SHALL permit repeated firings beyond three.
 
 #### Scenario: A loaded rule omits the organisation
 
