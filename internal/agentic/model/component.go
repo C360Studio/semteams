@@ -404,7 +404,11 @@ func (c *Component) setupConsumer(ctx context.Context, port component.Port) erro
 		c.recordDeliveryRefused(port.Name, subject)
 	})
 
-	consume := c.natsClient.ConsumeStreamWithConfig
+	// Handlers descend from ctx, as under frozen SemStreams; SemEngine's
+	// ConsumeStreamWithConfig would parent them on a client-owned context.
+	consume := func(ctx context.Context, owner natsclient.PortConsumerContext, cfg natsclient.StreamConsumerConfig, handler func(context.Context, jetstream.Msg)) (jetstream.ConsumeContext, error) {
+		return c.natsClient.ConsumeStreamWithConfigContexts(ctx, ctx, owner, cfg, handler)
+	}
 	if c.consumeStream != nil {
 		consume = c.consumeStream
 	}

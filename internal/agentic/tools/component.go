@@ -447,7 +447,11 @@ func (c *Component) setupConsumer(ctx context.Context, setup consumerSetup) erro
 	// Without heartbeat, any tool exceeding AckWait gets redelivered
 	// while the original handler is still working — duplicate work +
 	// potential duplicate publishes.
-	consume := c.natsClient.ConsumeStreamWithConfig
+	// Handlers descend from ctx, as under frozen SemStreams; SemEngine's
+	// ConsumeStreamWithConfig would parent them on a client-owned context.
+	consume := func(ctx context.Context, owner natsclient.PortConsumerContext, cfg natsclient.StreamConsumerConfig, handler func(context.Context, jetstream.Msg)) (jetstream.ConsumeContext, error) {
+		return c.natsClient.ConsumeStreamWithConfigContexts(ctx, ctx, owner, cfg, handler)
+	}
 	if c.consumeStream != nil {
 		consume = c.consumeStream
 	}

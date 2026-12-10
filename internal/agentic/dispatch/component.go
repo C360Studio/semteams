@@ -529,7 +529,11 @@ func (c *Component) consumeStreamHandle(ctx context.Context, owner natsclient.Po
 	if c.consumeStream != nil {
 		return c.consumeStream(ctx, owner, cfg, handler)
 	}
-	return c.natsClient.ConsumeStreamWithConfig(ctx, owner, cfg, handler)
+	// SemEngine's ConsumeStreamWithConfig parents handlers on a client-owned
+	// context (natsclient/stream.go:430-437 at alpha.16); frozen SemStreams
+	// parented them on ctx. Keep the frozen contract: ending the run context
+	// cancels in-flight terminal work so it settles with a shutdown delayed-NAK.
+	return c.natsClient.ConsumeStreamWithConfigContexts(ctx, ctx, owner, cfg, handler)
 }
 
 func (c *Component) clearLifecycleHandles() {
