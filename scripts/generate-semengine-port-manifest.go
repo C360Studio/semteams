@@ -372,12 +372,14 @@ var plannedNewFiles = []newFileObligation{
 	},
 }
 
+// goModuleInfo is the subset of `go mod download -json` output the manifest
+// reads. Error is set when the module cannot be fetched or verified.
 type goModuleInfo struct {
-	Path    string        `json:"Path"`
-	Version string        `json:"Version"`
-	Sum     string        `json:"Sum"`
-	Dir     string        `json:"Dir"`
-	Replace *goModuleInfo `json:"Replace"`
+	Path    string `json:"Path"`
+	Version string `json:"Version"`
+	Sum     string `json:"Sum"`
+	Dir     string `json:"Dir"`
+	Error   string `json:"Error"`
 }
 
 type licenseProvenance struct {
@@ -540,19 +542,22 @@ func resolveFrameworkSource(repoRoot, overrideDir string) (string, string, strin
 		return absOverride, expectedSemStreamsVersion, expectedSemStreamsSum, nil
 	}
 
-	cmd := exec.Command("go", "list", "-m", "-json", semstreamsModule)
+	// SemTeams no longer requires the frozen module (#404 D5), so it is
+	// resolved by exact version outside the module graph, and its h1: sum is
+	// checked against the pinned value below.
+	target := semstreamsModule + "@" + expectedSemStreamsVersion
+	cmd := exec.Command("go", "mod", "download", "-json", target)
 	cmd.Dir = repoRoot
-	out, err := cmd.CombinedOutput()
-	if err != nil {
-		return "", "", "", fmt.Errorf("go list -m -json %s failed: %w\n%s", semstreamsModule, err, string(out))
-	}
-
+	out, err := cmd.Output()
 	var info goModuleInfo
-	if err := json.Unmarshal(out, &info); err != nil {
-		return "", "", "", fmt.Errorf("parse go list -m output: %w", err)
+	if jsonErr := json.Unmarshal(out, &info); jsonErr != nil {
+		return "", "", "", fmt.Errorf("go mod download -json %s failed: %v (parse: %v)", target, err, jsonErr)
 	}
-	if info.Replace != nil {
-		return "", "", "", fmt.Errorf("go.mod replace directive active on %s (%s); manifest must measure the unmodified frozen module cache", semstreamsModule, info.Replace.Dir)
+	if info.Error != "" {
+		return "", "", "", fmt.Errorf("go mod download %s: %s", target, info.Error)
+	}
+	if err != nil {
+		return "", "", "", fmt.Errorf("go mod download -json %s failed: %w", target, err)
 	}
 	if info.Version != expectedSemStreamsVersion {
 		return "", "", "", fmt.Errorf("unexpected %s version %q (want %q)", semstreamsModule, info.Version, expectedSemStreamsVersion)
@@ -561,7 +566,7 @@ func resolveFrameworkSource(repoRoot, overrideDir string) (string, string, strin
 		return "", "", "", fmt.Errorf("unexpected %s sum %q (want %q)", semstreamsModule, info.Sum, expectedSemStreamsSum)
 	}
 	if info.Dir == "" {
-		return "", "", "", fmt.Errorf("%s module cache directory is empty; run go mod download", semstreamsModule)
+		return "", "", "", fmt.Errorf("%s module cache directory is empty after go mod download", semstreamsModule)
 	}
 	return info.Dir, info.Version, info.Sum, nil
 }
