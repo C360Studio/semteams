@@ -13,6 +13,8 @@ import (
 
 // TestCommittedSchemasMatchCode validates that committed schemas match generated schemas
 // This ensures no schema drift between committed artifacts and source code
+//
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Product-owned registration boundary
 func TestCommittedSchemasMatchCode(t *testing.T) {
 	// Get repository root
 	repoRoot, err := findRepoRoot()
@@ -142,6 +144,8 @@ func TestCommittedSchemasValidStructure(t *testing.T) {
 }
 
 // TestNoOrphanedSchemaFiles ensures no schema files exist without corresponding components
+//
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Product-owned registration boundary
 func TestNoOrphanedSchemaFiles(t *testing.T) {
 	repoRoot, err := findRepoRoot()
 	if err != nil {

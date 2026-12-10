@@ -12,6 +12,8 @@ import (
 
 // These are the two shipped compositions. The same declaration-based validator
 // gates boot, so an upstream port change is caught without starting production.
+//
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Product-owned registration boundary
 func TestShippedBootstrapCompositions(t *testing.T) {
 	registry := component.NewRegistry()
 	if err := runtimecatalog.RegisterSchemaComponents(registry); err != nil {

@@ -124,6 +124,8 @@ func ruleFamilyDecoded(t *testing.T, action rule.Action) ruleFamilyExpected {
 // rule.Definition JSON decode and byte-preserving action round trip; it does not exercise
 // SemTeams product code and would pass with all SemTeams code deleted.
 // TestRuleFamilyEmission below is the real product-catalog boundary test.
+//
+// spec: openspec/specs/rule-family-consumer/spec.md#Requirement: Pinned rule-family consumer evidence
 func TestRuleFamilyDecode(t *testing.T) {
 	for name, want := range ruleFamilyGoldens(t) {
 		t.Run(name, func(t *testing.T) {
@@ -193,6 +195,8 @@ func TestRuleFamilyEmission(t *testing.T) {
 
 // Reject both absent fields and changed values using the same oracle as the
 // positive decode/emission tests. All mutations remain valid executor inputs.
+//
+// spec: openspec/specs/rule-family-consumer/spec.md#Requirement: Pinned rule-family consumer evidence
 func TestRuleFamilyOracleRejectsDrift(t *testing.T) {
 	cases := []struct {
 		name, fixture string

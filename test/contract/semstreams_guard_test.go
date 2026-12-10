@@ -137,7 +137,7 @@ func goModSemStreamsDirectives(goModPath string) ([]string, error) {
 // Provenance constants, comments and fixture strings stay allowed; there is
 // no exemption list (#404 design D5).
 //
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/runtime-composition/spec.md#Requirement: SemEngine-only module graph
 func TestNoSemStreamsImports(t *testing.T) {
 	repoRoot, err := findRepoRoot()
 	if err != nil {
@@ -157,7 +157,7 @@ func TestNoSemStreamsImports(t *testing.T) {
 // go.mod directives is caught, and the provenance shapes the guard must allow
 // (string constants, comments, lookalike modules) are not.
 //
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/runtime-composition/spec.md#Requirement: SemEngine-only module graph
 func TestNoSemStreamsImportsSensitivity(t *testing.T) {
 	root := t.TempDir()
 	writeLedgerFixtureFiles(t, root, map[string]string{

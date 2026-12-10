@@ -252,6 +252,8 @@ func validateScheduledProgramPulseDefinition(def rule.Definition) error {
 // TestScheduledProgramPulseRuleContract verifies that
 // configs/rules/research/10-scheduled-program-pulse.json satisfies #268 and
 // ADR-060 §7 containment invariants and is wired into both bootstrap configs.
+//
+// spec: openspec/specs/program-pulse-github-read/spec.md#Requirement: Program Pulse execution via the research pack and `/pulse` operator command
 func TestScheduledProgramPulseRuleContract(t *testing.T) {
 	t.Parallel()
 
@@ -283,6 +285,7 @@ func TestScheduledProgramPulseRuleContract(t *testing.T) {
 	}
 }
 
+// spec: openspec/specs/program-pulse-github-read/spec.md#Requirement: Program Pulse execution via the research pack and `/pulse` operator command
 func TestScheduledProgramPulseRuleContractSensitivity(t *testing.T) {
 	t.Parallel()
 

@@ -17,6 +17,8 @@ import (
 )
 
 // TestSchemaGeneration tests the complete schema generation pipeline
+//
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Product-owned registration boundary
 func TestSchemaGeneration(t *testing.T) {
 	// Setup test directories
 	schemasDir, _, openapiPath := setupTestDirectories(t)
@@ -163,6 +165,8 @@ func verifyOpenAPISpec(t *testing.T, openapiPath string, openapi OpenAPIDocument
 }
 
 // TestSchemaValidationWithMetaSchema tests schema validation against meta-schema
+//
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Product-owned registration boundary
 func TestSchemaValidationWithMetaSchema(t *testing.T) {
 	// Try to find meta-schema
 	metaSchemaPath, err := loadMetaSchemaPath()
@@ -429,6 +433,8 @@ func TestTypeNameFromReflect(t *testing.T) {
 }
 
 // TestServiceOpenAPIRegistry tests that services register their specs
+//
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Product-owned registration boundary
 func TestServiceOpenAPIRegistry(t *testing.T) {
 	if err := registerServiceSpecs(); err != nil {
 		t.Fatal(err)
@@ -446,6 +452,8 @@ func TestServiceOpenAPIRegistry(t *testing.T) {
 }
 
 // TestResponseTypesInRegistry tests that services declare their response types
+//
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Product-owned registration boundary
 func TestResponseTypesInRegistry(t *testing.T) {
 	if err := registerServiceSpecs(); err != nil {
 		t.Fatal(err)

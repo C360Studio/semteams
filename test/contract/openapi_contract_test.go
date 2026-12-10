@@ -107,6 +107,8 @@ func TestCommittedOpenAPISpecValid(t *testing.T) {
 }
 
 // TestOpenAPISpecContainsAllComponents validates all registered components are in OpenAPI spec
+//
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Product-owned registration boundary
 func TestOpenAPISpecContainsAllComponents(t *testing.T) {
 	repoRoot, err := findRepoRoot()
 	if err != nil {

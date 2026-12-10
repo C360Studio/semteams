@@ -82,6 +82,8 @@ var flowBootstrapAllowedSharedRuleFiles = []string{
 // either (a) demonstrate it belongs in substrate, or (b) put it in
 // a category rule pack / persona dir instead. The test exists to
 // hold that line.
+//
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestFlowBootstrapShape(t *testing.T) {
 	t.Parallel()
 

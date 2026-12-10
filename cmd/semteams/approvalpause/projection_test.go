@@ -273,6 +273,8 @@ func TestProjectionRejectsInconsistentDuplicateHistory(t *testing.T) {
 		t.Fatal("invalid history reached mutation")
 	}
 }
+
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestProjectionBadMutationReceiptsAreUnknownAndNeverRetried(t *testing.T) {
 	for _, tc := range []struct {
 		name   string

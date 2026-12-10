@@ -35,6 +35,7 @@ var researchRoleBudgets = map[string]int{
 	"autoresearch-synthesize": 30, "reviewer-autoresearch": 8,
 }
 
+// spec: openspec/specs/research-containment/spec.md#Requirement: Explicit live-pack loop ceilings
 func TestResearchSpawnLoopBudgets(t *testing.T) {
 	registry := payloadregistry.New()
 	require.NoError(t, runtimecatalog.RegisterPayloads(registry))
@@ -144,6 +145,8 @@ func makeSubtopicSlice(n int) []any {
 //  4. Rule 02-plan-to-gather's 1..4 element JSON string-array regex condition rejects
 //     out-of-bounds subtopics in graph state as defense-in-depth.
 //  5. Same-loop correction: N=5 rejected pre-mutation followed by N=4 accepted.
+//
+// spec: openspec/specs/research-containment/spec.md#Requirement: Bounded research planner fan-out
 func TestResearchPlannerFanOutSchemasAndEnforcement(t *testing.T) {
 	platform := types.PlatformMeta{Org: "c360", Platform: "budget-test"}
 	registry := payloadregistry.New()
@@ -371,6 +374,8 @@ func TestResearchPlannerFanOutSchemasAndEnforcement(t *testing.T) {
 // configs/rules/**/*.json (plus the canonical scheduled pulse cron shape from
 // ADR-060 §7 / #272) declares a positive cooldown duration and a positive
 // loop_max_iterations on every publish_agent action.
+//
+// spec: openspec/specs/research-containment/spec.md#Requirement: Scheduled cron inflight, cooldown, and Pattern-B kill-switch containment
 func TestLiveCronRulesHaveCooldownAndLoopBudget(t *testing.T) {
 	paths, err := filepath.Glob("../../configs/rules/*/*.json")
 	require.NoError(t, err)
