@@ -22,8 +22,8 @@ Approving accepts the recommended option of each decision unless you name anothe
   the known gap the owner waived (SemEngine #24); the pull request records it and SemTeams builds no retry of its own.
 - The copied agent-runtime code lands first as exact copies of the frozen files, then as separate adaptation commits,
   so the reviewer reads only what changed from the frozen source.
-- The migration evidence that measured SemStreams imports becomes a frozen record; one guard test now fails if any file
-  imports SemStreams again, and the provenance check keeps verifying the copied files against the frozen source.
+- The migration evidence that measured SemStreams imports becomes a frozen record; one guard test now fails if code imports
+  SemStreams or `go.mod` requires it again, and the provenance check keeps verifying the copied files against the frozen source.
 
 ## Why
 

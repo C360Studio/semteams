@@ -41,11 +41,12 @@ diff. Non-goals: as in `proposal.md`.
 
 ## Decisions
 
-**D1. Stored-rule reconciliation before `StartAll` (recommended) vs. keep the `rule-config` service.**
+**D1. Stored-rule reconciliation before `StartAll` (ruled (a)) vs. keep the `rule-config` service.**
 (a) After `ConfigureRulePackMutations` (`main.go:308`), get `p` with
 `service.ComponentsImplementing[*rule.Processor](manager)`, call `ruleManager.Start(ctx, ps)`; on any later boot
 failure call `ruleManager.Stop`; `runUntilShutdown` (`main.go:1002-1021`) stops the rule manager first, then `StopAll`,
-in the same deferred function, under the fresh bounded context. Delete `rule_config_service.go` and its tests; replace
+in the same deferred function, each under a fresh bounded cleanup context. `StopAll` is still attempted when
+`rules.Stop` fails and after a failed `StartAll`; errors are joined (S `docs/boot.md:196-226`). Delete `rule_config_service.go` and its tests; replace
 them with the restart test in tasks 4.2. Cost: the health listing loses `health.service.rule-config`; readiness still
 waits for reconciliation, now before any component starts. A config with zero or two rule processors fails boot
 naming the packs (S `config_manager.go:119-135`), which is fail-closed. (b) Keep the service: smaller diff, but after
@@ -71,11 +72,15 @@ ledger row, one concern per commit. The reviewer reads `git diff <copy-commit>..
 The intermediate commits do not build; only the PR head must. (b) One commit: same end state, unreviewable.
 **Recommend (a).**
 
-**D5. Frozen-pin evidence after the swap.** (a, recommended) The manifest test and generator resolve F with
+**D5. Frozen-pin evidence after the swap.** (a, ruled) The manifest test and generator resolve F with
 `go mod download -json <module>@<version>` (works outside the module graph; checks the pinned `h1:` sum), so the
 `runtime-composition` provenance scenario keeps holding. The ledger and baseline measurement tests are retired; their
-documents stay as frozen records with a header naming this PR, and one contract test fails if any `.go` file or
-`go.mod` names `github.com/c360studio/semstreams` (mutation: add the import, expect detection). (b) Keep all as is:
+documents stay as frozen records with a header naming this PR. A guard test fails, naming the file, on a Go import
+declaration of `github.com/c360studio/semstreams` or a subpackage, or a `go.mod` dependency directive reintroducing
+that module. It reads imports with `go/parser` (`ImportsOnly`) over every `.go` file, test and build-tagged files
+included, and `go.mod` through `go mod edit -json` (no new dependency). Provenance
+constants, comments and fixture strings stay allowed, with no exemption list (mutation: add a real import, expect
+detection). (b) Keep all as is:
 CI fails. (c) Delete all frozen evidence: loses provenance of MIT-licensed copies. Adopter seam: a reintroduced F import
 fails `task test` with the offending file named.
 
@@ -92,5 +97,6 @@ Fresh storage only (`docker compose down -v`), stated in the PR body. Rollback: 
 
 ## Open Questions
 
-- **Q1 (owner):** reconciliation placement, D1. Recommend (a).
-- **Q2 (owner):** retire ledger/baseline measurement tests under D5. Recommend (a).
+None open. Q1 (D1) and Q2 (D5) were ruled by a judge under hold-my-beer (codex, gpt-6-astra, medium):
+https://github.com/C360Studio/semteams/pull/454#issuecomment-7600892602. Q1 chose D1(a) with the cleanup rules
+above; Q2 chose D5(a) with the guard wording above. That ruling is not proposal approval.

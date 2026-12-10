@@ -10,7 +10,7 @@
 - [ ] 2.2 `go.mod`/`go.sum` per #404 Contents (`semengine@v0.1.0-alpha.16`, `go 1.26.11`, `nats.go v1.56.0`, `nats-server/v2 v2.15.3`, `testcontainers-go v0.45.0`, `prometheus/client_golang v1.25.0`, `moby/moby/{api v1.57.0, client v0.6.3}`; S `go.mod:3,15-23`); `semstreams` removed; `task doctor` pins. Acceptance: `task tidy:check`.
 - [ ] 2.3 Rewire the 142 importing files and adapt every ledger symbol row, one concern per commit; `ExecutorRegistry` injection (manifest D2); `ProvWasDerivedFrom`, `PredicateRole`/`WithRole` (manifest D3.6); `pkg/lifecyclecleanup.RollbackFailedStart` with a non-nil closure. Acceptance: `go build ./...`, `task test:unit`.
 - [ ] 2.4 D2: lost delivery ownership reports `HealthDegraded`, `Healthy: false`, cause in `LastError` in loop, dispatch, model and tools (F `agentic-loop/component.go:527-531`). Acceptance: one test per processor; `task mutate:check` detection.
-- [ ] 2.5 D5: manifest generator and test resolve F by `go mod download -json` (`scripts/generate-semengine-port-manifest.go:543-567`); retire ledger and baseline measurement tests with a frozen-record header on their docs; add the no-SemStreams guard. Acceptance: guard mutation reports detection; `TestSemEnginePortManifest` passes.
+- [ ] 2.5 D5: manifest generator and test resolve F by `go mod download -json` (`scripts/generate-semengine-port-manifest.go:543-567`); retire ledger and baseline measurement tests with a frozen-record header on their docs; add the guard per design D5 (`go/parser` imports over every `.go` file including test and build-tagged ones, `go mod edit -json` for `go.mod`; provenance constants, comments and fixture strings allowed, no exemption list). Acceptance: `task mutate:check` with a real reintroduced import reports detection; the generator's `semstreamsModule` constant and manifest-test fixture strings pass the guard; `TestSemEnginePortManifest` passes.
 
 ## 3. Rule actions
 
@@ -21,8 +21,8 @@
 
 ## 4. Boot (D1)
 
-- [ ] 4.1 `rules.Start` after `ConfigureRulePackMutations` (`cmd/semteams/main.go:308`) on `service.ComponentsImplementing[*rule.Processor]`, `rules.Stop` on later boot failure and first in shutdown (`main.go:1002-1021`); delete `rule_config_service.go` and its tests. Edit `AGENTS.md` section 1 boot row and Product-Shell Wiring line, `.agents/rules-index.md`, ADR-029. Acceptance: `task ateam:doctor`; AGENTS.md under 24,000 bytes.
-- [ ] 4.2 Restart integration test: a stored disabled rule and a stored modified rule; with explicit synchronization prove no boot-set action fires before reconciliation; a refused stored rule fails boot before any component starts. Acceptance: `GOFLAGS=-tags=integration go test ./cmd/semteams/ -run <Name> -race`; mutation moving `rules.Start` after `StartAll` reports detection.
+- [ ] 4.1 `rules.Start` after `ConfigureRulePackMutations` (`cmd/semteams/main.go:308`) on `service.ComponentsImplementing[*rule.Processor]`, `rules.Stop` on later boot failure and first in shutdown (`main.go:1002-1021`), each under a fresh bounded cleanup context, with `StopAll` still attempted when `rules.Stop` fails and after a failed `StartAll` (judge ruling on PR #454, Q1); delete `rule_config_service.go` and its tests. Edit `AGENTS.md` section 1 boot row and Product-Shell Wiring line, `.agents/rules-index.md`, ADR-029. Acceptance: `task ateam:doctor`; AGENTS.md under 24,000 bytes.
+- [ ] 4.2 Restart integration test: a stored disabled rule and a stored modified rule; with explicit synchronization prove no boot-set action fires before reconciliation; a refused stored rule fails boot before any component starts; a unit test with a failing rule `Stop` proves `StopAll` is still called, also after a failed `StartAll`. Acceptance: `GOFLAGS=-tags=integration go test ./cmd/semteams/ -run <Name> -race`; mutation moving `rules.Start` after `StartAll` reports detection.
 
 ## 5. Configs and docs
 
