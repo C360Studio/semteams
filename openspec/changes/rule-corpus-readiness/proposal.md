@@ -12,30 +12,34 @@ Approving accepts the recommended option of each decision unless you name anothe
 
 - Every live rule names the organisation it watches in its own pattern, and a test reads that organisation from the
   product config, so the rules keep ignoring other organisations' records once the shared watch filter goes away.
-- Every rule action that can fire again for the same run or loop says how often it may fire, and a test fails when a
-  new one does not, so pause/resume and approval rounds keep working past the third round after the engine swap.
-- The five retry and clarification rules keep their three-round (two for one autoresearch rule) bound by stating it
-  on the action as well; the old rule-wide field stays until the engine swap removes it, so nothing changes today.
-- The agent rules file names the containment test that really exists; no new rule row is added, because the file
+- Every live rule action states how often it may fire, with the reason for each value in the pull request's audit
+  table, and a test fails when one does not, so pause/resume and approval rounds keep working past the third round
+  after the engine swap.
+- The five retry and clarification rules keep their bound (three, or two for one autoresearch rule) by stating it on
+  their existing action as well; the old rule-wide field stays until the engine swap removes it, so nothing changes
+  today.
+- The agent rules files name the containment tests that really exist; no new rule row is added, because `AGENTS.md`
   is 24 bytes under its size cap.
 
 ## Why
 
-SemEngine's rule engine (`processor/rule` at `v0.1.0-alpha.11`) refuses `entity_watch_buckets`, never resets its
-per-action firing cap (default 3 per action, rule and entity), and treats a rule-level `max_iterations` as a readable
-value, not a limit (`docs/migrations/semengine-port-ledger.md`, "Alpha.11 checkpoint", rows 2b, 2d, 3 and the
-firing-cap note). The swap (#404) should change engines, not rule semantics, so the corpus is made ready first, on
-the frozen pin, where every edit here is accepted and behaves as today.
+SemEngine's rule engine (`processor/rule` at `v0.1.0-alpha.16`, `fc5b464e`) refuses `entity_watch_buckets`, never
+resets its per-action firing cap (default 3 per action, rule and entity), and treats a rule-level `max_iterations` as
+a readable value, not a limit (`processor/rule/MIGRATION.md:13-59` at `fc5b464e`). The same findings were first
+verified at `alpha.11` (`docs/migrations/semengine-port-ledger.md`, "Alpha.11 checkpoint", rows 2b, 2d, 3 and the
+firing-cap note), kept here as historical evidence. The swap (#404) should change engines, not rule semantics, so the
+corpus is made ready first, on the frozen pin, where every edit here is accepted and behaves as today.
 
 ## What changes
 
 - 48 loaded entity rules: `entity.pattern` first segment `*` becomes the configured org (`c360`).
-- Loaded actions that can re-enter for one rule and one entity carry an explicit `max_iterations` (0 or a bound),
-  justified by a cap-audit table in the pull request.
-- Five rules with a rule-level `max_iterations` also state that bound on their action.
-- A contract test derives the org from `platform.org` and checks every loaded entity pattern; a contract test fails
-  when a loaded action lacks a recorded cap decision; each gets a paired mutation check.
-- `AGENTS.md` and `.agents/rules-index.md` name `TestResearchSpawnLoopBudgets` instead of `TestResearchContainment`.
+- All 62 loaded actions carry an explicit `max_iterations` (3 where the default stays right, 0 where the action must
+  keep firing, or an existing deliberate bound), justified by a cap-audit table in the pull request.
+- Five rules with a rule-level `max_iterations` also state that bound on their existing action.
+- Contract tests: the org comes from `platform.org` and every loaded entity pattern names it; every loaded action
+  sets `max_iterations`; the five action bounds equal their rule-level values. Each gets a paired mutation check.
+- `AGENTS.md` and `.agents/rules-index.md` point at `test/contract/research_loop_budget_test.go` and its tests
+  instead of `TestResearchContainment`.
 
 ## Non-goals
 
@@ -48,8 +52,7 @@ the frozen pin, where every edit here is accepted and behaves as today.
 ## Impact
 
 - `configs/rules/{research,autoresearch,coordinator,agent-run,ops}/*.json` (loaded files only), contract tests under
-  `test/contract/`, `openspec/specs/runtime-composition/spec.md` at archive, `AGENTS.md` (+5 bytes, 23,981),
-  `.agents/rules-index.md`.
+  `test/contract/`, `openspec/specs/runtime-composition/spec.md` at archive, `AGENTS.md`, `.agents/rules-index.md`.
 - No runtime behaviour change on the frozen pin; `main` stays green on its own.
 
 Closes #405; addresses #412.
