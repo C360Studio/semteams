@@ -1,0 +1,329 @@
+package agenticloop
+
+// graph_writer_ops_test.go — Phase 0a: Ops Agent query-readiness tests.
+//
+// These tests verify that the triples emitted by graph_writer contain
+// the data an ops agent needs to diagnose execution patterns. Each test
+// represents a specific query the ops agent must be able to answer.
+//
+// When semstreams adds new predicates (e.g., tool_status, error_category),
+// the corresponding "gap" tests below should be converted from skip→assert.
+
+import (
+	"testing"
+	"time"
+
+	"github.com/c360studio/semstreams/agentic"
+	"github.com/c360studio/semstreams/message"
+	"github.com/c360studio/semstreams/model"
+	agvocab "github.com/c360studio/semstreams/vocabulary/agentic"
+)
+
+const (
+	testOrg      = "acme"
+	testPlatform = "ops"
+)
+
+func testLoopEntityID(loopID string) string {
+	return agentic.LoopExecutionEntityID(testOrg, testPlatform, loopID)
+}
+
+func testModelEntityID(name string) string {
+	return agentic.ModelEndpointEntityID(testOrg, testPlatform, name)
+}
+
+// allTriplesFor filters triples by subject.
+func allTriplesFor(triples []message.Triple, subject string) []message.Triple {
+	var out []message.Triple
+	for _, t := range triples {
+		if t.Subject == subject {
+			out = append(out, t)
+		}
+	}
+	return out
+}
+
+// triplesWithPredicate filters triples by predicate.
+func triplesWithPredicate(triples []message.Triple, predicate string) []message.Triple {
+	var out []message.Triple
+	for _, t := range triples {
+		if t.Predicate == predicate {
+			out = append(out, t)
+		}
+	}
+	return out
+}
+
+// --- Ops Query: "What is the success rate for the researcher role?" ---
+
+func TestOpsQuery_LoopOutcomeByRole(t *testing.T) {
+	// Simulate 3 completed loops and 1 failed loop for the researcher role.
+	// The ops agent needs: LoopOutcome + LoopRole on every loop entity.
+	type loopRun struct {
+		loopID     string
+		outcome    string
+		role       string
+		iterations int
+	}
+
+	runs := []loopRun{
+		{"r1", "success", "researcher", 5},
+		{"r2", "success", "researcher", 3},
+		{"r3", "failed", "researcher", 10},
+		{"r4", "success", "architect", 2},
+	}
+
+	var allTriples []message.Triple
+	for _, r := range runs {
+		entityID := testLoopEntityID(r.loopID)
+		// gh#159: role is now spawn-stamped. Production reads filter
+		// the loop entity from KV which carries BOTH spawn-time and
+		// completion-time triples; simulate the same union here.
+		spawnTask := &agentic.TaskMessage{TaskID: "task-" + r.loopID, Role: r.role}
+		allTriples = append(allTriples, buildSpawnTriples(entityID, spawnTask, testOrg, testPlatform)...)
+		if r.outcome == "success" {
+			event := &agentic.LoopCompletedEvent{
+				LoopID:      r.loopID,
+				TaskID:      "task-" + r.loopID,
+				Outcome:     r.outcome,
+				Role:        r.role,
+				Iterations:  r.iterations,
+				CompletedAt: time.Now(),
+			}
+			allTriples = append(allTriples, buildLoopCompletionTriples(entityID, event, "", 0, false)...)
+		} else {
+			event := &agentic.LoopFailedEvent{
+				LoopID:     r.loopID,
+				TaskID:     "task-" + r.loopID,
+				Outcome:    r.outcome,
+				Role:       r.role,
+				Iterations: r.iterations,
+				FailedAt:   time.Now(),
+			}
+			allTriples = append(allTriples, buildLoopFailureTriples(entityID, event, "", 0, false)...)
+		}
+	}
+
+	// Simulate ops agent graph query: filter by role=researcher, count outcomes
+	var researcherSuccess, researcherFailed int
+	for _, r := range runs {
+		entityID := testLoopEntityID(r.loopID)
+		loopTriples := allTriplesFor(allTriples, entityID)
+
+		role := objectFor(loopTriples, agvocab.LoopRole)
+		if role != "researcher" {
+			continue
+		}
+
+		outcome := objectFor(loopTriples, agvocab.LoopOutcome)
+		switch outcome {
+		case "success":
+			researcherSuccess++
+		case "failed":
+			researcherFailed++
+		}
+	}
+
+	if researcherSuccess != 2 {
+		t.Errorf("researcher success count: got %d, want 2", researcherSuccess)
+	}
+	if researcherFailed != 1 {
+		t.Errorf("researcher failed count: got %d, want 1", researcherFailed)
+	}
+}
+
+// --- Ops Query: "Which tools were used and how often?" ---
+
+func TestOpsQuery_IterationDistribution(t *testing.T) {
+	type loopResult struct {
+		loopID     string
+		role       string
+		iterations int
+	}
+
+	results := []loopResult{
+		{"iter-1", "researcher", 3},
+		{"iter-2", "researcher", 7},
+		{"iter-3", "researcher", 5},
+		{"iter-4", "researcher", 25}, // hit max_iterations
+		{"iter-5", "architect", 2},
+	}
+
+	var allTriples []message.Triple
+	for _, r := range results {
+		entityID := testLoopEntityID(r.loopID)
+		// gh#159: role is now spawn-stamped; mirror production flow.
+		spawnTask := &agentic.TaskMessage{TaskID: "task-" + r.loopID, Role: r.role}
+		allTriples = append(allTriples, buildSpawnTriples(entityID, spawnTask, testOrg, testPlatform)...)
+		event := &agentic.LoopCompletedEvent{
+			LoopID:      r.loopID,
+			TaskID:      "task-" + r.loopID,
+			Outcome:     "success",
+			Role:        r.role,
+			Iterations:  r.iterations,
+			CompletedAt: time.Now(),
+		}
+		allTriples = append(allTriples, buildLoopCompletionTriples(entityID, event, "", 0, false)...)
+	}
+
+	// Ops agent query: iteration counts for researcher role
+	var researcherIterations []int
+	for _, r := range results {
+		entityID := testLoopEntityID(r.loopID)
+		loopTriples := allTriplesFor(allTriples, entityID)
+
+		role := objectFor(loopTriples, agvocab.LoopRole)
+		if role != "researcher" {
+			continue
+		}
+		iters, ok := objectFor(loopTriples, agvocab.LoopIterations).(int)
+		if !ok {
+			t.Errorf("LoopIterations not an int for %s", r.loopID)
+			continue
+		}
+		researcherIterations = append(researcherIterations, iters)
+	}
+
+	if len(researcherIterations) != 4 {
+		t.Fatalf("expected 4 researcher loops, got %d", len(researcherIterations))
+	}
+
+	// Verify the ops agent can compute: minIter=3, maxIter=25, avg=10
+	minIter, maxIter, sum := researcherIterations[0], researcherIterations[0], 0
+	for _, v := range researcherIterations {
+		if v < minIter {
+			minIter = v
+		}
+		if v > maxIter {
+			maxIter = v
+		}
+		sum += v
+	}
+	avg := sum / len(researcherIterations)
+
+	if minIter != 3 {
+		t.Errorf("min iterations: got %d, want 3", minIter)
+	}
+	if maxIter != 25 {
+		t.Errorf("max iterations: got %d, want 25", maxIter)
+	}
+	if avg != 10 {
+		t.Errorf("avg iterations: got %d, want 10", avg)
+	}
+}
+
+// --- Ops Query: "Which model endpoints are most cost-effective?" ---
+
+func TestOpsQuery_CostByModel(t *testing.T) {
+	reg := &model.Registry{
+		Endpoints: map[string]*model.EndpointConfig{
+			"claude-opus": {
+				Model:                  "claude-opus-4-5",
+				InputPricePer1MTokens:  15.0,
+				OutputPricePer1MTokens: 75.0,
+			},
+			"claude-haiku": {
+				Model:                  "claude-haiku-4-5",
+				InputPricePer1MTokens:  0.25,
+				OutputPricePer1MTokens: 1.25,
+			},
+		},
+	}
+
+	type loopData struct {
+		loopID    string
+		model     string
+		tokensIn  int
+		tokensOut int
+	}
+
+	loops := []loopData{
+		{"cost-1", "claude-opus", 10000, 5000},
+		{"cost-2", "claude-opus", 8000, 3000},
+		{"cost-3", "claude-haiku", 10000, 5000},
+		{"cost-4", "claude-haiku", 8000, 3000},
+	}
+
+	modelCosts := make(map[string]float64)
+	for _, l := range loops {
+		entityID := testLoopEntityID(l.loopID)
+		modelEntityID := testModelEntityID(l.model)
+		cost := computeCost(reg, l.model, l.tokensIn, l.tokensOut)
+
+		event := &agentic.LoopCompletedEvent{
+			LoopID:      l.loopID,
+			TaskID:      "task-" + l.loopID,
+			Outcome:     "success",
+			Role:        "researcher",
+			Model:       l.model,
+			Iterations:  5,
+			TokensIn:    l.tokensIn,
+			TokensOut:   l.tokensOut,
+			CompletedAt: time.Now(),
+		}
+
+		triples := buildLoopCompletionTriples(entityID, event, modelEntityID, cost, false)
+
+		modelUsed, _ := objectFor(triples, agvocab.LoopModelUsed).(string)
+		loopCost, _ := objectFor(triples, agvocab.LoopCostUSD).(float64)
+		modelCosts[modelUsed] += loopCost
+	}
+
+	opusID := testModelEntityID("claude-opus")
+	haikuID := testModelEntityID("claude-haiku")
+
+	if modelCosts[opusID] <= 0 {
+		t.Error("expected non-zero cost for claude-opus")
+	}
+	if modelCosts[haikuID] <= 0 {
+		t.Error("expected non-zero cost for claude-haiku")
+	}
+	if modelCosts[haikuID] >= modelCosts[opusID] {
+		t.Errorf("expected haiku cheaper than opus: haiku=%.6f, opus=%.6f",
+			modelCosts[haikuID], modelCosts[opusID])
+	}
+}
+
+// --- Ops Query: "Can I link trajectory steps back to the parent loop?" ---
+
+func TestOpsQuery_StepPredicatesRegistered(t *testing.T) {
+	// Verify the new predicates are accessible as constants (compile-time check).
+	// If these don't compile, the predicates weren't added to the vocabulary package.
+	facts := []string{
+		agvocab.StepType,
+		agvocab.StepIndex,
+		agvocab.StepLoop,
+		agvocab.StepTimestamp,
+		agvocab.StepDuration,
+		agvocab.StepToolName,
+		agvocab.StepModel,
+		agvocab.StepTokensIn,
+		agvocab.StepTokensOut,
+		agvocab.StepCapability,
+		agvocab.StepProvider,
+		agvocab.StepRetries,
+		agvocab.StepTokensEvicted,
+		agvocab.StepTokensSummarized,
+		agvocab.StepUtilization,
+		agvocab.StepToolStatus,
+		agvocab.StepErrorMessage,
+		agvocab.StepErrorCategory,
+		agvocab.LoopHasStep,
+	}
+
+	for _, p := range facts {
+		if p == "" {
+			t.Errorf("predicate constant is empty string — likely undefined")
+		}
+	}
+
+	// Verify string values follow the agent.step.* / agent.loop.* convention
+	for _, p := range facts[:18] { // step predicates
+		if len(p) < len("agent.step.") {
+			t.Errorf("step predicate %q too short", p)
+		}
+	}
+	if agvocab.LoopHasStep != "agent.loop.has-step" {
+		t.Errorf("LoopHasStep = %q, want agent.loop.has-step", agvocab.LoopHasStep)
+	}
+}
