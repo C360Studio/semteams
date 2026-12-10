@@ -45,14 +45,14 @@ The `SemEngine disposition` column of the generated crosswalk reflects the `v0.1
 ### Summary counts
 
 - Active repository `.go` import paths (excluding `scripts/`): **33** of **56** baseline paths (**23** pruned)
-- Distinct importing files: **57** non-test `.go`, **73** `_test.go`, **1** `scripts/*.go`
+- Distinct importing files: **57** non-test `.go`, **74** `_test.go`, **1** `scripts/*.go`
 - `scripts/` string-literal-only SemStreams paths: **2** (total string-matched paths across repo + `scripts/`: **35**)
 
 | Group | Baseline paths | Active paths | Pruned paths | Non-test file imports | `_test.go` file imports | `scripts/` imports |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1. SemEngine main | 20 | 20 | 0 | 94 | 147 | 2 |
+| 1. SemEngine main | 20 | 20 | 0 | 94 | 148 | 2 |
 | 2. SemEngine processor/rule (alpha.9) | 2 | 2 | 0 | 3 | 15 | 0 |
-| 3. SemTeams Milestone 2 absorb | 11 | 11 | 0 | 69 | 71 | 1 |
+| 3. SemTeams Milestone 2 absorb | 11 | 11 | 0 | 69 | 72 | 1 |
 | 4. Milestone 1 drop/decouple | 23 | 0 | 23 | 0 | 0 | 0 |
 
 ### 1. SemEngine main
@@ -77,7 +77,7 @@ The `SemEngine disposition` column of the generated crosswalk reflects the `v0.1
 | `processor/graph-query` | 1 | 1 | 0 | `adapt` | `semengine/processor/graph-query` | ADR-108, ADR-109, ADR-113, semengine#9 | M2 (#406, #407): rewire catalog; adopt MIGRATION.md 4-key QueryResponse envelope, kv_revision, and COMMUNITY_INDEX readiness behavior |
 | `service` | 5 | 8 | 0 | `adapt` | `semengine/service` | ADR-109, ADR-113, semengine#29, semengine#30, semengine#361 | M1 (#401, done): logging.go log-forwarder exclude_sources kept product-local without pkg/logging; M2 (#404, #407): absorb MilestoneService, pass signalCtx to StartAll, update NewBaseServiceWithOptions/MaybeStartPProf/ComponentManager |
 | `storage/objectstore` | 2 | 2 | 0 | `adapt` | `semengine/storage/objectstore` | ADR-063, ADR-108, ADR-112, ADR-113 | M2 (#407): rewire internal/runtimecatalog and cmd/semteams imports |
-| `types` | 21 | 34 | 0 | `adapt` | `semengine/types` | ADR-104 | M2 (#404, #407): rewire imports; ServiceConfigs named map type in Manager.ConfigureFromServices |
+| `types` | 21 | 35 | 0 | `adapt` | `semengine/types` | ADR-104 | M2 (#404, #407): rewire imports; ServiceConfigs named map type in Manager.ConfigureFromServices |
 | `vocabulary` | 1 | 2 | 0 | `adapt` | `semengine/vocabulary` | semengine#69, semengine#72, semengine#234 | M1 (#401, done): RegisterPredicate(meta) in cmd/semteams/vocab/vocab.go replaced with vocabulary.Register; M2 (#407): rewire imports to semengine/vocabulary |
 
 ### 2. SemEngine processor/rule (alpha.9)
@@ -101,7 +101,7 @@ The `SemEngine disposition` column of the generated crosswalk reflects the `v0.1
 | `processor/agentic-tools` | 16 | 7 | 0 | `unported (agentic cut)` | `internal/agentic/tools` | ADR-108, ADR-112, ADR-113, semengine#29, semengine#77 | M1 (#402, done): manifest + DI blueprint; M2 (#404, #287): absorb tools + ExecutorRegistry; inject via RegisterWithExecutorRegistry instead of Dependencies.ToolRegistry |
 | `processor/agentic-tools/executors` | 2 | 2 | 0 | `unported (agentic cut)` | `internal/agentic/tools/executors` | semengine#29 | M1 (#402, done): manifest + blueprint; M2 (#404): absorb builtin tool executors used by SemTeams |
 | `processor/agentic-tools/runner` | 2 | 2 | 0 | `unported (agentic cut)` | `internal/agentic/tools/runner` | semengine#8 (03B D4) | M1 (#402, done): manifest + blueprint; M2 (#404): absorb sandbox/command runner used by SemTeams tools |
-| `vocabulary/agentic` | 4 | 7 | 0 | `defer-exclude` | `internal/agentic/vocab` | semengine#8 (03B D4), semengine#234 | M1 (#401, done): cmd/semteams/main.go calls agvocab.Register() directly; M1 (#402, done): manifest + blueprint; M2 (#404): absorb to internal/agentic/vocab |
+| `vocabulary/agentic` | 4 | 8 | 0 | `defer-exclude` | `internal/agentic/vocab` | semengine#8 (03B D4), semengine#234 | M1 (#401, done): cmd/semteams/main.go calls agvocab.Register() directly; M1 (#402, done): manifest + blueprint; M2 (#404): absorb to internal/agentic/vocab |
 
 ### 4. Milestone 1 drop/decouple
 
