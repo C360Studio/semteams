@@ -115,7 +115,8 @@ func run() error {
 		return nil
 	}
 
-	// 4. Connect to NATS (required - semteams cannot operate without NATS)
+	// 4. Connect to NATS (required - semteams cannot operate without NATS).
+	// Reads the FILE configuration's nats.urls (docs/boot.md step 2).
 	ctx, cancelRuntime := context.WithCancel(context.Background())
 	defer cancelRuntime()
 	natsClient, err := connectToNATSWithSpinner(ctx, cfg)
@@ -124,12 +125,11 @@ func run() error {
 	}
 	defer natsClient.Close(ctx)
 
-	// 5. Ensure configured JetStream streams exist
-	if err := ensureStreamsWithSpinner(ctx, cfg, natsClient); err != nil {
-		return err
-	}
-
-	// 6. NOW create the full logger with NATS publisher (no nil, no mutation)
+	// 5. Create the full logger with NATS publisher (no nil, no mutation).
+	// Reads the FILE configuration (log-forwarder exclude_sources): the logger
+	// precedes the configuration manager (#407 D3). On a first boot the LOGS
+	// stream does not exist until composeRuntime creates streams, so records
+	// emitted while the configuration manager starts reach stdout only.
 	logger := setupLogger(cliCfg.LogLevel, cliCfg.LogFormat, natsClient, cfg)
 	slog.SetDefault(logger)
 
@@ -138,103 +138,15 @@ func run() error {
 		"commit", commit,
 		"build_date", buildDate)
 
-	// 7. Create remaining infrastructure
-	ruleManager, err := rulepkg.NewConfigManager(logger)
-	if err != nil {
-		return fmt.Errorf("create rule manager: %w", err)
-	}
-	metricsRegistry, platform, configManager, err := setupRemainingInfrastructure(ctx, cfg, natsClient, logger, ruleManager)
+	// 6-11b. Configuration manager, then every later step from the effective
+	// configuration (SemEngine docs/boot.md steps 3-8).
+	rt, err := composeRuntime(ctx, cfg, natsClient, logger, cliCfg.PersonaFragmentsPath, cliCfg.PersonaOverlayPath)
 	if err != nil {
 		return err
 	}
-	defer configManager.Stop(5 * time.Second)
-
-	// 8. Setup registries and manager
-	componentRegistry, manager, err := setupRegistriesAndManager(cfg)
-	if err != nil {
-		return err
-	}
-
-	// 9a. Build the shared payload registry (framework first-party builtins +
-	// SemTeams-local product payloads). Per beta.18 it is constructor-injected via
-	// component.Dependencies.PayloadRegistry, so it must exist before services are
-	// constructed. See buildPayloadRegistry for the full set + ADR references.
-	payloadReg, err := buildPayloadRegistry()
-	if err != nil {
-		return err
-	}
-
-	// Seed persona fragments before constructing the tool registry.
-	personaMgr := loadPersonaFragments(ctx, natsClient, cliCfg.PersonaFragmentsPath, cliCfg.PersonaOverlayPath)
-
-	// 9c. Wire the agent-run substrate: the shared Lifecycle harness Manager +
-	// agent-run workflow (ADR-053 Phase 1) + the MilestoneSubscriber (observe-
-	// only at beta.160 — terminal lifecycle mutations are product-rule work) +
-	// the graph runtime's typed mutation client. Runs BEFORE
-	// setupToolsAndPreprocessor because WireGraphRuntime returns the
-	// static projection MutationClient that executors.RegisterBuiltins threads
-	// into the builtin graph-writing tools — same order as upstream
-	// cmd/semstreams/main.go (ADR-029). beta.160 removed the ownership
-	// substrate (registries, heartbeaters, shutdown joins) wholesale; the
-	// mutation client carries no background goroutines, so there is nothing to
-	// defer here anymore.
-	substrate, err := wireAgentRunSubstrate(ctx, manager, natsClient, platform, logger)
-	if err != nil {
-		return err
-	}
-
-	// 9d–9g. Build + register tool executors, start the evidence preprocessor
-	// (ADR-036 §Phase 2), and start the chain-pause subscriber (ADR-037 v1).
-	// Extracted to keep run() under revive's function-length threshold while
-	// keeping the ordering invariant: tools before svcDeps, preprocessors after.
-	toolRegistry, chainPauseHTTP, err := setupToolsAndPreprocessor(ctx, cfg, natsClient, platform, componentRegistry, personaMgr, ruleManager, substrate.mutation, slog.Default())
-	if err != nil {
-		return err
-	}
-
-	// 9h. Product-shell slash commands. Registered before
-	// configureAndCreateServices so agentic-dispatch loads them during
-	// component construction. Commands are power-user shortcuts over the same
-	// governed graph actions the UI exposes; they do not introduce a separate
-	// execution plane.
-	if err := registerProductCommands(platform, slog.Default()); err != nil {
-		return err
-	}
-
-	// 10. Create service dependencies, plumbing the shared registries so
-	// every component constructed by the service manager sees the same
-	// tool + payload registry instances.
-	svcDeps := createServiceDependencies(natsClient, metricsRegistry, logger, platform, configManager, componentRegistry)
-	svcDeps.ToolRegistry = toolRegistry
-	svcDeps.PayloadRegistry = payloadReg
-	// The Lifecycle harness Manager was built in 9c (wireAgentRunSubstrate);
-	// thread it here so the rule processor factory installs it via
-	// SetLifecycleManager during configureAndCreateServices.
-	svcDeps.LifecycleManager = substrate.lifecycle
-
-	// 11. Configure and create services
-	if err := configureAndCreateServices(cfg, manager, svcDeps); err != nil {
-		return err
-	}
-
-	if err := registerRuleConfigService(manager, ruleManager, logger); err != nil {
-		return err
-	}
-
-	// 11b. Validate each rule pack's local projection-contract composition and
-	// inject the pack's contract-bound mutation client into the rule processor.
-	// Done HERE — after configureAndCreateServices constructs the rule processor
-	// (so the manager sees its ProjectionBinder) and BEFORE StartAll — never
-	// from the hot-reload path (repeated binding reaches the processor's
-	// one-time injection guard). beta.160: the bind is FAIL-CLOSED and a boot
-	// gate, matching upstream §11b (ADR-029) — every composition, overlap, and
-	// mutation-client injection error aborts boot. A silently-failed bind would
-	// boot green with the reconcile_predicates lane never injected, and every
-	// owned write (e.g. autoresearch/04c best-value upsert) would then fail at
-	// runtime.
-	if err := service.ConfigureRulePackMutations(manager); err != nil {
-		return fmt.Errorf("validate rule-pack composition: %w", err)
-	}
+	defer rt.configManager.Stop(5 * time.Second)
+	manager := rt.manager
+	chainPauseHTTP := rt.chainPauseHTTP
 
 	// 12. Register product HTTP middleware. Per beta.23: must run before
 	// StartAll, since the framework reads the chain at server boot. The
@@ -253,6 +165,160 @@ func run() error {
 	return runWithSignalHandling(ctx, manager, cliCfg.ShutdownTimeout)
 }
 
+// composedRuntime is what composeRuntime hands back to run(). effective,
+// platform and wiring are the values every post-Start step consumed; the boot
+// order test reads them.
+type composedRuntime struct {
+	configManager  *config.Manager
+	manager        *service.Manager
+	chainPauseHTTP *chainpause.HTTPHandler
+	effective      *config.Config
+	platform       types.PlatformMeta
+	wiring         effectiveWiring
+}
+
+// composeRuntime starts the configuration manager and composes every service
+// from the effective configuration it holds, in SemEngine's boot order
+// (docs/boot.md:21-37 at v0.1.0-alpha.16): Start, effective, streams,
+// registrations, tools, ConfigureFromServices(effective.Services) with the
+// platform from effective. cfg is the file configuration; only the
+// configuration manager's construction and arbitration read it here (#407).
+// On error the configuration manager, if started, is stopped.
+func composeRuntime(
+	ctx context.Context,
+	cfg *config.Config,
+	natsClient *natsclient.Client,
+	logger *slog.Logger,
+	personaRoot, personaOverlay string,
+) (_ *composedRuntime, err error) {
+	// 6. Rule manager; its key family registers before the configuration
+	// manager starts (ADR-029).
+	ruleManager, err := rulepkg.NewConfigManager(logger)
+	if err != nil {
+		return nil, fmt.Errorf("create rule manager: %w", err)
+	}
+
+	// 7. Configuration manager: constructed from, and arbitrated against, the
+	// FILE configuration. From here on only `effective` is read
+	// (docs/boot.md:37): it is the stored copy when the stored copy wins.
+	metricsRegistry, effective, configManager, err := setupRemainingInfrastructure(ctx, cfg, natsClient, logger, ruleManager)
+	if err != nil {
+		return nil, err
+	}
+	defer func() {
+		if err != nil {
+			_ = configManager.Stop(5 * time.Second)
+		}
+	}()
+	platform := extractPlatformMeta(effective)
+
+	// 8. Streams from the effective configuration (stored components' ports).
+	if err := ensureStreamsWithSpinner(ctx, effective, natsClient); err != nil {
+		return nil, err
+	}
+
+	// 8b. Defaults on the effective clone, in memory only: never written to the
+	// configuration bucket (#407 D2).
+	ensureServiceManagerConfig(effective)
+	ensureMetricsConfig(effective)
+
+	componentRegistry, manager, err := setupRegistriesAndManager()
+	if err != nil {
+		return nil, err
+	}
+
+	// 9a. Build the shared payload registry (framework first-party builtins +
+	// SemTeams-local product payloads). Per beta.18 it is constructor-injected via
+	// component.Dependencies.PayloadRegistry, so it must exist before services are
+	// constructed. See buildPayloadRegistry for the full set + ADR references.
+	payloadReg, err := buildPayloadRegistry()
+	if err != nil {
+		return nil, err
+	}
+
+	// Seed persona fragments before constructing the tool registry.
+	personaMgr := loadPersonaFragments(ctx, natsClient, personaRoot, personaOverlay)
+
+	// 9c. Wire the agent-run substrate: the shared Lifecycle harness Manager +
+	// agent-run workflow (ADR-053 Phase 1) + the MilestoneSubscriber (observe-
+	// only at beta.160 — terminal lifecycle mutations are product-rule work) +
+	// the graph runtime's typed mutation client. Runs BEFORE
+	// setupToolsAndPreprocessor because WireGraphRuntime returns the
+	// static projection MutationClient that executors.RegisterBuiltins threads
+	// into the builtin graph-writing tools — same order as upstream
+	// cmd/semstreams/main.go (ADR-029). beta.160 removed the ownership
+	// substrate (registries, heartbeaters, shutdown joins) wholesale; the
+	// mutation client carries no background goroutines, so there is nothing to
+	// defer here anymore.
+	substrate, err := wireAgentRunSubstrate(ctx, manager, natsClient, platform, logger)
+	if err != nil {
+		return nil, err
+	}
+
+	// 9d–9g. Build + register tool executors, start the evidence preprocessor
+	// (ADR-036 §Phase 2), and start the chain-pause subscriber (ADR-037 v1).
+	// Extracted to keep run() under revive's function-length threshold while
+	// keeping the ordering invariant: tools before svcDeps, preprocessors after.
+	wiring := effectiveWiringFrom(effective, logger)
+	toolRegistry, chainPauseHTTP, err := setupToolsAndPreprocessor(ctx, wiring, natsClient, platform, componentRegistry, personaMgr, ruleManager, substrate.mutation, slog.Default())
+	if err != nil {
+		return nil, err
+	}
+
+	// 9h. Product-shell slash commands. Registered before
+	// configureAndCreateServices so agentic-dispatch loads them during
+	// component construction. Commands are power-user shortcuts over the same
+	// governed graph actions the UI exposes; they do not introduce a separate
+	// execution plane.
+	if err := registerProductCommands(platform, slog.Default()); err != nil {
+		return nil, err
+	}
+
+	// 10. Create service dependencies, plumbing the shared registries so
+	// every component constructed by the service manager sees the same
+	// tool + payload registry instances.
+	svcDeps := createServiceDependencies(natsClient, metricsRegistry, logger, platform, configManager, componentRegistry)
+	svcDeps.ToolRegistry = toolRegistry
+	svcDeps.PayloadRegistry = payloadReg
+	// The Lifecycle harness Manager was built in 9c (wireAgentRunSubstrate);
+	// thread it here so the rule processor factory installs it via
+	// SetLifecycleManager during configureAndCreateServices.
+	svcDeps.LifecycleManager = substrate.lifecycle
+
+	// 11. Configure and create services
+	if err := configureAndCreateServices(effective, manager, svcDeps); err != nil {
+		return nil, err
+	}
+
+	if err := registerRuleConfigService(manager, ruleManager, logger); err != nil {
+		return nil, err
+	}
+
+	// 11b. Validate each rule pack's local projection-contract composition and
+	// inject the pack's contract-bound mutation client into the rule processor.
+	// Done HERE — after configureAndCreateServices constructs the rule processor
+	// (so the manager sees its ProjectionBinder) and BEFORE StartAll — never
+	// from the hot-reload path (repeated binding reaches the processor's
+	// one-time injection guard). beta.160: the bind is FAIL-CLOSED and a boot
+	// gate, matching upstream §11b (ADR-029) — every composition, overlap, and
+	// mutation-client injection error aborts boot. A silently-failed bind would
+	// boot green with the reconcile_predicates lane never injected, and every
+	// owned write (e.g. autoresearch/04c best-value upsert) would then fail at
+	// runtime.
+	if err := service.ConfigureRulePackMutations(manager); err != nil {
+		return nil, fmt.Errorf("validate rule-pack composition: %w", err)
+	}
+
+	return &composedRuntime{
+		configManager:  configManager,
+		manager:        manager,
+		chainPauseHTTP: chainPauseHTTP,
+		effective:      effective,
+		platform:       platform,
+		wiring:         wiring,
+	}, nil
+}
+
 // setupToolsAndPreprocessor groups the ordered tool-registry + evidence-
 // preprocessor + chain-pause subscriber wiring so run()'s statement count
 // stays under revive's function-length limit. Ordering within this function is
@@ -263,7 +329,7 @@ func run() error {
 // is wired into productMiddleware by run() so it is registered before StartAll.
 func setupToolsAndPreprocessor(
 	ctx context.Context,
-	cfg *config.Config,
+	wiring effectiveWiring,
 	natsClient *natsclient.Client,
 	platform types.PlatformMeta,
 	componentRegistry *component.Registry,
@@ -285,7 +351,7 @@ func setupToolsAndPreprocessor(
 	//     advertises minItems=1/maxItems=4 and enforces the 1..4 fan-out
 	//     ceiling pre-mutation before delegating to DecideExecutor.
 
-	restrictedDecideActions := extractRestrictedDecideActions(cfg, logger)
+	restrictedDecideActions := wiring.restrictedDecideActions
 	toolRegistry := agentictools.NewExecutorRegistry()
 	if err := executors.RegisterBuiltins(ctx, toolRegistry, executors.ToolDependencies{
 		NATSClient:              natsClient,
@@ -295,7 +361,7 @@ func setupToolsAndPreprocessor(
 		RuleManager:             ruleManager,
 		PersonaManager:          personaMgr,
 		ComponentRegistry:       componentRegistry,
-		LoopsBucket:             extractLoopsBucket(cfg),
+		LoopsBucket:             wiring.loopsBucket,
 		RestrictedDecideActions: restrictedDecideActions,
 		SkipBuiltins:            []string{"bash", "decide"},
 	}); err != nil {
@@ -309,7 +375,7 @@ func setupToolsAndPreprocessor(
 	// see ADR-029 + tools/README.md for discipline. The dev-via-spec-arc
 	// executors (emit_dev_via_spec_artifact, builder_decide,
 	// bootstrap_workspace) retired in the ADR-042 MVP-7 follow-up sweep.
-	if err := registerProductTools(toolRegistry, natsClient, platform, extractStorageBuckets(cfg), restrictedDecideActions, logger); err != nil {
+	if err := registerProductTools(toolRegistry, natsClient, platform, wiring.storageBuckets, restrictedDecideActions, logger); err != nil {
 		return nil, nil, fmt.Errorf("register product tools: %w", err)
 	}
 
@@ -317,7 +383,7 @@ func setupToolsAndPreprocessor(
 	// Subscribes to agent.failed.> and stamps §D5 audit triples when a
 	// managed-arc loop fails. Returns the HTTP handler for POST
 	// /teams-loop/chain-pause/decide — mounted in productMiddleware.
-	chainPauseHTTP, err := startChainPauseSubscriber(ctx, cfg, natsClient, platform, logger)
+	chainPauseHTTP, err := startChainPauseSubscriber(ctx, wiring.loopFailedSubject, natsClient, platform, logger)
 	if err != nil {
 		return nil, nil, fmt.Errorf("start chain-pause subscriber: %w", err)
 	}
@@ -330,7 +396,7 @@ func setupToolsAndPreprocessor(
 	// surface — the approve/reject decision reuses the existing dispatch
 	// POST /teams-dispatch/loops/{id}/approval (ADR-030); PR-2 will add the
 	// resume-marker half.
-	if err := startApprovalPauseSubscriber(ctx, cfg, natsClient, platform, logger); err != nil {
+	if err := startApprovalPauseSubscriber(ctx, wiring.approvalPendingSubject, wiring.approvalResponseSubject, natsClient, platform, logger); err != nil {
 		return nil, nil, fmt.Errorf("start approval-pause subscriber: %w", err)
 	}
 
@@ -354,14 +420,13 @@ func setupToolsAndPreprocessor(
 // TODO(adr-037-d3): When chain_failure_authority config field lands, validate
 // at config-load that only "operator" is accepted in v1. "coordinator" / "auto"
 // must reject with explicit migration message.
-func startChainPauseSubscriber(ctx context.Context, cfg *config.Config, natsClient *natsclient.Client, platform types.PlatformMeta, logger *slog.Logger) (*chainpause.HTTPHandler, error) {
+func startChainPauseSubscriber(ctx context.Context, loopFailedSubject string, natsClient *natsclient.Client, platform types.PlatformMeta, logger *slog.Logger) (*chainpause.HTTPHandler, error) {
 	triplePublisher := agentictools.NewNATSTriplePublisher(natsClient)
 	taskPublisher := chainpause.NewNATSTaskPublisher(natsClient)
 
-	// SUBSCRIBE-side (agent.failed wildcard): config-derived. REQUEST-
-	// side (graph.query.entity literal): constant — see startChainMilestoneSubscribers
-	// for the same rationale.
-	loopFailedSubject := portresolver.SubjectOrDefault(cfg, "teams-loop", "agent.failed", chainpause.DefaultLoopFailedSubject)
+	// SUBSCRIBE-side (agent.failed wildcard): config-derived (effectiveWiringFrom).
+	// REQUEST-side (graph.query.entity literal): constant — see
+	// startChainMilestoneSubscribers for the same rationale.
 	pauseDataReader := chainpause.NewNATSPauseDataReader(natsClient, chainpause.DefaultGraphQueryEntitySubject)
 
 	// ADR-038 PR B Phase 3: chainpause writes §D5 audit triples on the canonical
@@ -397,7 +462,7 @@ func startChainPauseSubscriber(ctx context.Context, cfg *config.Config, natsClie
 // REQUEST-side (graph.query.entity literal): constant — same rationale as
 // startChainPauseSubscriber. A run-less gated loop (front-door coordinator) resolves
 // no anchor and is a no-op.
-func startApprovalPauseSubscriber(ctx context.Context, cfg *config.Config, natsClient *natsclient.Client, platform types.PlatformMeta, logger *slog.Logger) error {
+func startApprovalPauseSubscriber(ctx context.Context, approvalPendingSubject, approvalResponseSubject string, natsClient *natsclient.Client, platform types.PlatformMeta, logger *slog.Logger) error {
 	approvalProjection, err := approvalpause.NewNATSProjection(natsClient, platform.Org, platform.Platform)
 	if err != nil {
 		return fmt.Errorf("approval projection: %w", err)
@@ -406,10 +471,9 @@ func startApprovalPauseSubscriber(ctx context.Context, cfg *config.Config, natsC
 
 	// PAUSE subject (agent.approval_pending, published by teams-loop) + RESUME
 	// subject (agent.approval_response, published by teams-dispatch's approval
-	// endpoint). Both config-derived via portresolver; REQUEST-side graph read uses
-	// the literal constant (same rationale as startChainPauseSubscriber).
-	approvalPendingSubject := portresolver.SubjectOrDefault(cfg, "teams-loop", "agent.approval_pending", approvalpause.DefaultApprovalPendingSubject)
-	approvalResponseSubject := portresolver.SubjectOrDefault(cfg, "teams-dispatch", "agent.approval_response", approvalpause.DefaultApprovalResponseSubject)
+	// endpoint). Both config-derived via portresolver (effectiveWiringFrom);
+	// REQUEST-side graph read uses the literal constant (same rationale as
+	// startChainPauseSubscriber).
 	pauser := approvalpause.NewPauser(entityReader, approvalProjection, platform.Org, platform.Platform)
 	sub := approvalpause.NewSubscriber(pauser, approvalPendingSubject, approvalResponseSubject, logger)
 	if err := sub.Start(ctx, natsClient); err != nil {
@@ -484,6 +548,29 @@ func loadPersonaFragments(ctx context.Context, natsClient *natsclient.Client, ro
 		}
 	}
 	return mgr
+}
+
+// effectiveWiring is every setting the tool and pause wiring reads from the
+// configuration. effectiveWiringFrom builds it once from the effective
+// configuration so no tool or subscriber reads the file copy (#407 D1).
+type effectiveWiring struct {
+	restrictedDecideActions []string
+	loopsBucket             string
+	storageBuckets          map[string]string
+	loopFailedSubject       string
+	approvalPendingSubject  string
+	approvalResponseSubject string
+}
+
+func effectiveWiringFrom(effective *config.Config, logger *slog.Logger) effectiveWiring {
+	return effectiveWiring{
+		restrictedDecideActions: extractRestrictedDecideActions(effective, logger),
+		loopsBucket:             extractLoopsBucket(effective),
+		storageBuckets:          extractStorageBuckets(effective),
+		loopFailedSubject:       portresolver.SubjectOrDefault(effective, "teams-loop", "agent.failed", chainpause.DefaultLoopFailedSubject),
+		approvalPendingSubject:  portresolver.SubjectOrDefault(effective, "teams-loop", "agent.approval_pending", approvalpause.DefaultApprovalPendingSubject),
+		approvalResponseSubject: portresolver.SubjectOrDefault(effective, "teams-dispatch", "agent.approval_response", approvalpause.DefaultApprovalResponseSubject),
+	}
 }
 
 // extractLoopsBucket resolves stateful tools against their declared authority
@@ -651,30 +738,31 @@ func ensureStreamsWithSpinner(ctx context.Context, cfg *config.Config, natsClien
 	return nil
 }
 
-// setupRemainingInfrastructure creates metrics, platform, and config manager.
+// setupRemainingInfrastructure creates metrics and starts the config manager,
+// returning the effective configuration it holds after Start (a deep copy:
+// the stored copy when it wins over the file, with the minted platform ID).
 func setupRemainingInfrastructure(
 	ctx context.Context,
 	cfg *config.Config,
 	natsClient *natsclient.Client,
 	logger *slog.Logger,
 	ruleManager *rulepkg.ConfigManager,
-) (*metric.MetricsRegistry, types.PlatformMeta, *config.Manager, error) {
+) (*metric.MetricsRegistry, *config.Config, *config.Manager, error) {
 	// Create metrics registry
 	metricsRegistry := metric.NewMetricsRegistry()
 
 	// Create and start config manager
 	configManager, err := config.NewConfigManager(cfg, natsClient, logger, config.WithKeyFamily(ruleManager.KeyFamily()))
 	if err != nil {
-		return nil, types.PlatformMeta{}, nil, fmt.Errorf("create config manager: %w", err)
+		return nil, nil, nil, fmt.Errorf("create config manager: %w", err)
 	}
 
 	if err := configManager.Start(ctx); err != nil {
-		return nil, types.PlatformMeta{}, nil, fmt.Errorf("start config manager: %w", err)
+		return nil, nil, nil, fmt.Errorf("start config manager: %w", err)
 	}
 
 	// Config.Start mints the durable platform suffix; all writers use that identity.
-	platform := extractPlatformMeta(configManager.GetConfig().Get())
-	return metricsRegistry, platform, configManager, nil
+	return metricsRegistry, configManager.GetConfig().Get(), configManager, nil
 }
 
 // createNATSClient creates a NATS client from config.
@@ -700,9 +788,10 @@ func extractPlatformMeta(cfg *config.Config) types.PlatformMeta {
 	}
 }
 
-// setupRegistriesAndManager creates registries and service manager.
+// setupRegistriesAndManager creates registries and service manager. It reads
+// no configuration; service defaults are applied by composeRuntime.
 // The product catalog selects factories implemented by frozen SemStreams.
-func setupRegistriesAndManager(cfg *config.Config) (*component.Registry, *service.Manager, error) {
+func setupRegistriesAndManager() (*component.Registry, *service.Manager, error) {
 	componentRegistry := component.NewRegistry()
 
 	if err := runtimecatalog.RegisterComponents(componentRegistry); err != nil {
@@ -718,8 +807,6 @@ func setupRegistriesAndManager(cfg *config.Config) (*component.Registry, *servic
 	}
 
 	manager := service.NewServiceManager(serviceRegistry)
-	ensureServiceManagerConfig(cfg)
-	ensureMetricsConfig(cfg)
 
 	return componentRegistry, manager, nil
 }

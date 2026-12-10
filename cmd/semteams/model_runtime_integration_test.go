@@ -73,7 +73,7 @@ func TestConfiguredModelRetryBoundary(t *testing.T) {
 			t.Cleanup(server.Close)
 
 			cfg := loadModelBoundaryConfig(t, tc.bootstrap, testNATS.URL, server.URL)
-			registry, _, err := setupRegistriesAndManager(cfg)
+			registry, _, err := setupRegistriesAndManager()
 			require.NoError(t, err)
 			payloads, err := buildPayloadRegistry()
 			require.NoError(t, err)

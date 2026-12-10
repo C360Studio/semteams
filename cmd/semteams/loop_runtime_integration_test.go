@@ -43,7 +43,7 @@ func TestConfiguredLoopFirstRequestBoundary(t *testing.T) {
 			t.Cleanup(cancel)
 			cfg := loadLoopBoundaryConfig(t, filepath.Join("../../configs", bootstrap), testNATS.URL)
 			declaredPlatform := cfg.Platform
-			registry, _, err := setupRegistriesAndManager(cfg)
+			registry, _, err := setupRegistriesAndManager()
 			require.NoError(t, err)
 			payloads, err := buildPayloadRegistry()
 			require.NoError(t, err)

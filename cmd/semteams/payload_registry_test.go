@@ -8,7 +8,6 @@ import (
 
 	"github.com/c360studio/semstreams/agentic"
 	"github.com/c360studio/semstreams/component"
-	"github.com/c360studio/semstreams/config"
 	"github.com/c360studio/semstreams/message"
 	"github.com/c360studio/semteams/cmd/semteams/devviaspec"
 	"github.com/c360studio/semteams/cmd/semteams/research"
@@ -18,8 +17,7 @@ import (
 
 // spec: openspec/specs/runtime-composition/spec.md#Requirement: Product-owned registration boundary
 func TestSetupRegistriesAndManagerRegistersProductCatalog(t *testing.T) {
-	cfg := &config.Config{}
-	componentRegistry, manager, err := setupRegistriesAndManager(cfg)
+	componentRegistry, manager, err := setupRegistriesAndManager()
 	if err != nil {
 		t.Fatalf("setupRegistriesAndManager: %v", err)
 	}
@@ -45,12 +43,6 @@ func TestSetupRegistriesAndManagerRegistersProductCatalog(t *testing.T) {
 		}
 	}
 
-	if !cfg.Services["service-manager"].Enabled {
-		t.Error("default service-manager config not enabled")
-	}
-	if !cfg.Services["metrics"].Enabled {
-		t.Error("default metrics config not enabled")
-	}
 }
 
 func TestProductionPayloadRegistryDecodesTypedUserResponse(t *testing.T) {
