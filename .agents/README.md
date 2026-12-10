@@ -15,14 +15,17 @@ contracts and [`.agents/review-policy.json`](review-policy.json). Each role's ca
 - Backend and pack work: `go-developer`, reviewed by `go-reviewer`.
 - `ui/` work: `svelte-developer`, reviewed by `svelte-reviewer`; a cross-stack change goes through both lanes.
 - Designs and inventories: `architect`; durable docs and OpenSpec task truth: `technical-writer`.
-- Read-only roles: `architect`, `go-reviewer`, `svelte-reviewer`. The other three write.
+- Read-only roles: `architect`, `go-reviewer`, `svelte-reviewer`. The other three write. One exception: an
+  `architect` the coordinator starts for a round-limit read commits only that change's `design.md`
+  ([architect contract](contracts/architect.md), *Round-limit read*).
 
 ATeam also supplies two optional roles that `ateam init` installs: the `coordinator`
 ([`.agents/contracts/coordinator.md`](contracts/coordinator.md), run by the `coordinate` skill) routes issues to
 developer runs and stops at every owner gate, and the `judge` ([`.agents/contracts/judge.md`](contracts/judge.md))
 makes one ruling for a coordinator only while `.agents/review-policy.json` sets `hold_my_beer` (on here: owner decision
 of 2026-12-04 on #412; protocol § 4 *Hold-my-beer*). They are carried as ATeam ships them, with no Claude or Codex
-adapter and no routing row below; their contracts default to ATeam ADR 0003's `frontier` tier and `high` effort. Owner decision of 2026-12-04 on
+adapter and no routing row below; at ATeam `v0.6.1` their contracts default to the `frontier` tier and `mid` effort: the
+coordinator runs at `mid`, and it starts each judge at `high` (protocol § 4 *Hold-my-beer*; D4 of `adopt-ateam-v061`). Owner decision of 2026-12-04 on
 [#412](https://github.com/C360Studio/semteams/issues/412#issuecomment-7412995277) (item 4: `/coordinate` runs the
 port) and D7 of `adopt-ateam-v0414`. SemStreams' explorer contract is not carried. Add a role only with a recorded
 owner decision.
@@ -128,7 +131,7 @@ cross-agent review). `CLAUDE.md` imports `AGENTS.md`, which points to `.agents/p
 Canonical skills live in `skills/`. Read the relevant `SKILL.md` fully; the adapters in `.claude/skills/` and
 `.gemini/commands/*.toml` add discovery metadata and argument handling, not another rule set. Repository protocol and
 role contracts remain authoritative. ATeam supplies the workflow skills (`pickup`, `handoff`, `preflight`, `ponytail`,
-`review-pr`, and the opt-in `design` skill for the `architect`); `preflight` carries SemTeams's gate selection.
+`review-pr`, `cleanup`, `coordinate`, `prepare`, and the opt-in `design` skill for the `architect`); `preflight` carries SemTeams's gate selection.
 
 SemTeams architecture and runtime-capability skills (`adopter_skills` in `ateam doctor`):
 
