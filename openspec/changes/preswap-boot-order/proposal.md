@@ -1,6 +1,7 @@
 # Boot from the effective configuration on the frozen pin
 
 Approved-by:
+Judged-by: codex (gpt-6-astra, high) sha256:feadf488d440
 
 Track: design. This change touches the boot path (`cmd/semteams/main.go`) and adds a spec Requirement to
 `runtime-composition`. It touches no gate file (`.agents/review-policy.json`, `.agents/hosts/`,
