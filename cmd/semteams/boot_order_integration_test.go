@@ -130,9 +130,12 @@ func bootOrderFileConfig(t *testing.T, natsURL string) *config.Config {
 	// The rule processor reads container rule paths (/app/configs/rules) at
 	// construction, so it runs with none; boot wiring reads none of its
 	// settings, but the rule manager starts on exactly one rule processor
-	// (SemEngine processor/rule/config_manager.go:115-135).
+	// (SemEngine processor/rule/config_manager.go:115-135). With no rule, the
+	// processor refuses an entity input (no rule has an entity pattern), so the
+	// pack drops it as a cron-only pack does.
 	cfg.Components["rule"] = editComponentConfig(t, cfg.Components["rule"], func(c map[string]any) {
 		c["rules_files"] = []any{}
+		cronOnlyPack(c)
 	})
 	cfg.Platform.ID = "boot-order"
 	cfg.NATS.URLs = []string{natsURL}
