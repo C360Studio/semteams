@@ -26,6 +26,11 @@ func TestStartDiscoverySubscriptionFailureIsTransientAndRestartable(t *testing.T
 		t.Fatal(err)
 	}
 	comp := newAtomicStartTestComponent(t, unconnected, "discovery-failure")
+	// The frozen test dropped the connection after the server was up, so the
+	// outcome ledger was acquired before discovery failed. An unconnected
+	// client fails the ledger first; stand the ledger in so the real
+	// SubscribeForRequests is the step that fails.
+	comp.acquireOutcomeStore = func(context.Context) (completedOutcomeStore, error) { return nil, nil }
 
 	err = comp.Start(t.Context())
 	if err == nil {

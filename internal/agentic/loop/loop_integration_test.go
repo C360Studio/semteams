@@ -92,7 +92,7 @@ func TestExistingIncompatibleTrajectoryBucketDisablesAuditAndDegradesHealth(t *t
 
 	health := lifecycle.Health()
 	require.False(t, health.Healthy)
-	require.Equal(t, "degraded", health.Status)
+	require.Equal(t, component.HealthDegraded, health.Status)
 	require.Contains(t, strings.ToLower(health.LastError), "wipe")
 	// Loop instance tokens are framework-minted canonical UUIDs (ADR-105, #1192);
 	// these tasks travel the production BaseMessage wire, which validates them.

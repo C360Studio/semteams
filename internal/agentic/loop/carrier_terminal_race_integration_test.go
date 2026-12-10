@@ -434,7 +434,13 @@ func heartbeatDisposition(m *loopDeliveryOwnerMsg) string {
 func requireLaneNotLatched(t *testing.T, lane *raceLane, port string) {
 	t.Helper()
 	require.Zero(t, lane.handles[port].drains.Load(), "the %s lane's consumer is not drained", port)
-	require.NotEqual(t, component.HealthDegraded, lane.c.Health().Status, "loop health is not latched")
+	// Frozen Health reported Status "delivery ownership lost" only for this
+	// latch; SemEngine's status word is also degraded by trajectory audit, which
+	// this rig leaves unprovisioned, so read the latch itself.
+	lane.c.mu.RLock()
+	latched := lane.c.deliveryFatalErr
+	lane.c.mu.RUnlock()
+	require.NoError(t, latched, "loop health is not latched")
 	require.NotContains(t, lane.logs.String(), "Loop delivery refused by latched lane")
 }
 
