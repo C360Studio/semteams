@@ -552,7 +552,7 @@ func (f loadedRuleFile) allActions() []map[string]any {
 // on_exit, while_true, on_recovery, on_deadline, cron actions) must reach
 // allActions, or an uncapped action there would pass unseen.
 //
-// spec: openspec/changes/rule-corpus-readiness/specs/runtime-composition/spec.md#Requirement: Engine-portable loaded rule corpus
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Engine-portable loaded rule corpus
 func TestLoadedRuleFileEnumeratesEveryActionList(t *testing.T) {
 	lists := []string{"on_enter", "on_exit", "while_true", "on_recovery", "on_deadline", "actions"}
 	for _, list := range lists {
@@ -571,7 +571,7 @@ func TestLoadedRuleFileEnumeratesEveryActionList(t *testing.T) {
 // and after the swap. The value and its reason come
 // from the cap audit on PR #450; this test only makes leaving it out fail.
 //
-// spec: openspec/changes/rule-corpus-readiness/specs/runtime-composition/spec.md#Requirement: Engine-portable loaded rule corpus
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Engine-portable loaded rule corpus
 func TestLoadedRuleActionsDeclareFiringCap(t *testing.T) {
 	paths := bootstrapLoadedRules(t)
 	require.NotEmpty(t, paths)
@@ -596,7 +596,7 @@ func TestLoadedRuleActionsDeclareFiringCap(t *testing.T) {
 // $state.max_iterations at SemEngine, so each bounded wired rule states the
 // same bound on its existing action. The rule-level field stays until #404.
 //
-// spec: openspec/changes/rule-corpus-readiness/specs/runtime-composition/spec.md#Requirement: Engine-portable loaded rule corpus
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Engine-portable loaded rule corpus
 func TestRuleLevelBoundsStatedOnAction(t *testing.T) {
 	// Literal policy, independent of the files: rule file → bound.
 	want := map[string]int{
@@ -630,7 +630,7 @@ func TestRuleLevelBoundsStatedOnAction(t *testing.T) {
 // forwarding actions lifts that: a fourth and fifth round on one run proceeds.
 // The control rule keeps an explicit 3 and still stops at 3.
 //
-// spec: openspec/changes/rule-corpus-readiness/specs/runtime-composition/spec.md#Requirement: Engine-portable loaded rule corpus
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Engine-portable loaded rule corpus
 func TestFrozenCapRoundsBeyondDefault(t *testing.T) {
 	const rounds = 5 // independent oracle: more rounds than the default cap of 3
 	cases := []struct {

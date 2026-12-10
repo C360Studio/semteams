@@ -355,7 +355,7 @@ var wiredPersonaDirs = []string{
 // Loop rules are selected by family without the org segment, which wired
 // rules pin (#405); comparing the whole pattern would skip them all.
 //
-// spec: openspec/changes/rule-corpus-readiness/specs/runtime-composition/spec.md#Requirement: Engine-portable loaded rule corpus
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Engine-portable loaded rule corpus
 func TestLoopFamilyRulesGateOnRole(t *testing.T) {
 	for _, path := range bootstrapLoadedRules(t) {
 		raw, err := os.ReadFile(path) //nolint:gosec // test-controlled config path
@@ -556,7 +556,7 @@ var unclassifiedRuleFamilies = map[string]string{
 // entity_watch_buckets, so after the swap the pattern alone keeps a rule off
 // other organisations' entities on a shared NATS.
 //
-// spec: openspec/changes/rule-corpus-readiness/specs/runtime-composition/spec.md#Requirement: Engine-portable loaded rule corpus
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Engine-portable loaded rule corpus
 func TestWiredRulesNarrowEntityPattern(t *testing.T) {
 	watchPatterns := ruleWatchPatterns(t)
 	org := configuredOrg(t)
