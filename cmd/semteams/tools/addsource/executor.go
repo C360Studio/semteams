@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/c360studio/semengine/natsclient"
 	"github.com/c360studio/semengine/pkg/errs"
+	"github.com/c360studio/semengine/pkg/retry"
 	"github.com/c360studio/semteams/internal/agentic"
 )
 
@@ -52,7 +52,7 @@ const defaultBranch = "main"
 // when upstream landed the Classified sibling in beta.93 (closes the
 // audit pass after bae5706).
 type NATSRequester interface {
-	RequestWithRetryClassified(ctx context.Context, subject string, data []byte, timeout time.Duration, retry natsclient.RetryConfig) ([]byte, error)
+	RequestWithRetryClassified(ctx context.Context, subject string, data []byte, timeout time.Duration, retry retry.Config) ([]byte, error)
 }
 
 // Config holds the per-deployment policy the executor needs:
@@ -180,7 +180,7 @@ func (e *RepoExecutor) Execute(ctx context.Context, call agentic.ToolCall) (agen
 		timeout = defaultRequestTimeout
 	}
 
-	respBytes, err := e.requester.RequestWithRetryClassified(ctx, subject, payload, timeout, natsclient.DefaultRetryConfig())
+	respBytes, err := e.requester.RequestWithRetryClassified(ctx, subject, payload, timeout, retry.DefaultConfig())
 	if err != nil {
 		// Classified handler errors (SemSource rejects with
 		// errs.Classified(errs.ErrorInvalid, ...) for malformed

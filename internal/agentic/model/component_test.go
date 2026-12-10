@@ -20,25 +20,6 @@ func newTestRegistry(endpoints map[string]*model.EndpointConfig) *model.Registry
 	}
 }
 
-func TestComponent_Meta(t *testing.T) {
-	comp := createTestComponent(t)
-
-	meta := comp.Meta()
-
-	if meta.Name != "agentic-model" {
-		t.Errorf("Meta().Name = %s, want agentic-model", meta.Name)
-	}
-	if meta.Type != "processor" {
-		t.Errorf("Meta().Type = %s, want processor", meta.Type)
-	}
-	if meta.Description == "" {
-		t.Error("Meta().Description should not be empty")
-	}
-	if meta.Version == "" {
-		t.Error("Meta().Version should not be empty")
-	}
-}
-
 func TestComponent_InputPorts(t *testing.T) {
 	comp := createTestComponent(t)
 

@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"log/slog"
 
-	"github.com/c360studio/semengine/component"
 	"github.com/c360studio/semengine/natsclient"
+	"github.com/c360studio/semengine/types"
 	agentictools "github.com/c360studio/semteams/internal/agentic/tools"
 )
 
@@ -13,7 +13,7 @@ import (
 // publishes triples via the graph.mutation.triple.append NATS surface (same
 // path rule actions use). A registry-level failure (duplicate name)
 // returns the error so RegisterBuiltins can surface it at boot.
-func registerDecide(tools *agentictools.ExecutorRegistry, natsClient *natsclient.Client, platform component.PlatformMeta, restrictedDecideActions []string, logger *slog.Logger) error {
+func registerDecide(tools *agentictools.ExecutorRegistry, natsClient *natsclient.Client, platform types.PlatformMeta, restrictedDecideActions []string, logger *slog.Logger) error {
 	publisher := agentictools.NewNATSTriplePublisher(natsClient)
 	executor := agentictools.NewDecideExecutor(publisher, platform, restrictedDecideActions)
 	if err := tools.RegisterTool(agentictools.DecideToolName, executor); err != nil {

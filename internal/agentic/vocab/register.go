@@ -106,7 +106,7 @@ func registerLessonPredicates() {
 	vocabulary.Register(LessonEvidence,
 		vocabulary.WithDescription("Supporting entity ID the lesson was derived from (>=1 at the writer); multi-valued"),
 		vocabulary.WithDataType(vocabulary.DataTypeString),
-		vocabulary.WithIRI(vocabulary.ProvWasDerivedFrom))
+		vocabulary.WithIRI(provWasDerivedFrom))
 
 	vocabulary.Register(LessonAppliesTo,
 		vocabulary.WithDescription("Deterministic scope key controlling brief injection; grammar id:{prefix}|tag:{token}; multi-valued"),
@@ -689,3 +689,7 @@ func registerIdentityPredicates() {
 		vocabulary.WithDescription("Agent's role in the system (e.g., architect, editor, reviewer)"),
 		vocabulary.WithDataType(vocabulary.DataTypeString))
 }
+
+// provWasDerivedFrom is W3C prov:wasDerivedFrom. SemEngine's vocabulary keeps
+// ProvNamespace but drops the ProvWasDerivedFrom constant (semengine#90).
+const provWasDerivedFrom = vocabulary.ProvNamespace + "wasDerivedFrom"

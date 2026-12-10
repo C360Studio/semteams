@@ -7,6 +7,7 @@ import (
 	"sync"
 
 	"github.com/c360studio/semengine/graph"
+	"github.com/c360studio/semengine/graph/kvcatalog"
 	"github.com/c360studio/semengine/natsclient"
 	agentictools "github.com/c360studio/semteams/internal/agentic/tools"
 )
@@ -45,7 +46,7 @@ func registerGraphQuery(_ context.Context, tools *agentictools.ExecutorRegistry,
 	return nil
 }
 
-// graphQueryKVAdapter bridges graph.CatalogReader to the KVGetter shape
+// graphQueryKVAdapter bridges kvcatalog.CatalogReader to the KVGetter shape
 // GraphQueryExecutor consumes, resolving the ENTITY_STATES bucket LAZILY at
 // execution time: bind must-exist through the catalog reader seam, cache the
 // reader on first success (mutex-guarded), and until then surface the seam's
@@ -55,20 +56,20 @@ type graphQueryKVAdapter struct {
 	natsClient *natsclient.Client
 
 	mu     sync.Mutex
-	reader graph.CatalogReader // cached after the first successful bind
+	reader kvcatalog.CatalogReader // cached after the first successful bind
 }
 
 // bind resolves the ENTITY_STATES reader, caching it on first success.
 // It NEVER creates the bucket: an absent bucket is the seam's classified
 // not-ready error (its owner, graph-ingest, has not provisioned it yet), and
 // the next execution simply retries the bind.
-func (a *graphQueryKVAdapter) bind(ctx context.Context) (graph.CatalogReader, error) {
+func (a *graphQueryKVAdapter) bind(ctx context.Context) (kvcatalog.CatalogReader, error) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	if a.reader != nil {
 		return a.reader, nil
 	}
-	reader, err := graph.OpenCatalogReader(ctx, a.natsClient, graph.BucketEntityStates)
+	reader, err := kvcatalog.OpenCatalogReader(ctx, a.natsClient, graph.BucketEntityStates)
 	if err != nil {
 		return nil, err
 	}
@@ -104,7 +105,7 @@ func (a *graphQueryKVAdapter) KeysByPattern(ctx context.Context, pattern string)
 	return listGraphQueryKeys(ctx, reader, pattern)
 }
 
-func listGraphQueryKeys(ctx context.Context, reader graph.CatalogReader, pattern string) ([]string, error) {
+func listGraphQueryKeys(ctx context.Context, reader kvcatalog.CatalogReader, pattern string) ([]string, error) {
 	ctx, cancel := context.WithTimeout(ctx, natsclient.DefaultKVOptions().Timeout)
 	defer cancel()
 
@@ -115,7 +116,7 @@ func listGraphQueryKeys(ctx context.Context, reader graph.CatalogReader, pattern
 	return keys, nil
 }
 
-func getGraphQueryEntry(ctx context.Context, reader graph.CatalogReader, key string) (KVEntry, error) {
+func getGraphQueryEntry(ctx context.Context, reader kvcatalog.CatalogReader, key string) (KVEntry, error) {
 	ctx, cancel := context.WithTimeout(ctx, natsclient.DefaultKVOptions().Timeout)
 	defer cancel()
 

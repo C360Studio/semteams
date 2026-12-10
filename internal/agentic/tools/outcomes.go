@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/c360studio/semengine/message"
+	"github.com/c360studio/semengine/natsclient"
 	"github.com/c360studio/semteams/internal/agentic"
 	"github.com/nats-io/nats.go"
 	"github.com/nats-io/nats.go/jetstream"
@@ -233,4 +234,31 @@ func isObservedOversize(err error) bool {
 	}
 	var apiErr *jetstream.APIError
 	return errors.As(err, &apiErr) && apiErr != nil && apiErr.ErrorCode == jetstream.ErrorCode(10054)
+}
+
+// BucketToolCallOutcomes is agentic-tools' immutable COMPLETED ledger for
+// result replay. Frozen SemStreams declared it in its graph KV catalog;
+// SemEngine's catalog does not carry agent-runtime buckets, so its owner
+// declares it here with the frozen policy (graph/kvcatalog.go owned()).
+const BucketToolCallOutcomes = "TOOL_CALL_OUTCOMES"
+
+// toolCallOutcomesSpec is the frozen catalog declaration of
+// BucketToolCallOutcomes.
+var toolCallOutcomesSpec = natsclient.BucketSpec{
+	Name:        BucketToolCallOutcomes,
+	Owner:       "agentic-tools",
+	Description: "Immutable completed tool-call outcomes for result replay",
+	Class:       natsclient.ClassOperational,
+	Retention:   natsclient.RetentionPolicy{Kind: natsclient.RetentionNoLifecycle},
+	Write:       natsclient.WriteOwnerOnly,
+	Posture:     natsclient.PostureOwnerCreates,
+	History:     1,
+	Replicas:    1,
+}
+
+// EnsureOutcomeBucket acquires BucketToolCallOutcomes through SemEngine's
+// owner seam: create-or-open, reconcile to the declared policy, verify, or
+// fail closed.
+func EnsureOutcomeBucket(ctx context.Context, client *natsclient.Client) (jetstream.KeyValue, error) {
+	return natsclient.EnsureFrameworkBucket(ctx, client, toolCallOutcomesSpec)
 }

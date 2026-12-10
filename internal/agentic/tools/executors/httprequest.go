@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/c360studio/semengine/component"
 	"github.com/c360studio/semengine/message"
+	"github.com/c360studio/semengine/types"
 	"github.com/c360studio/semteams/internal/agentic"
 	agentictools "github.com/c360studio/semteams/internal/agentic/tools"
 	agvocab "github.com/c360studio/semteams/internal/agentic/vocab"
@@ -42,7 +42,7 @@ type HTTPRequestExecutor struct {
 	timeout time.Duration
 
 	publisher agentictools.TriplePublisher
-	platform  component.PlatformMeta
+	platform  types.PlatformMeta
 	logger    *slog.Logger
 	now       func() time.Time
 }
@@ -64,7 +64,7 @@ func WithHTTPTriplePublisher(p agentictools.TriplePublisher) HTTPRequestOption {
 // WithHTTPPlatform supplies the platform identity used to build
 // observation entity IDs and resolve the calling loop's entity ID.
 // Required when publisher is non-nil; ignored otherwise.
-func WithHTTPPlatform(p component.PlatformMeta) HTTPRequestOption {
+func WithHTTPPlatform(p types.PlatformMeta) HTTPRequestOption {
 	return func(e *HTTPRequestExecutor) { e.platform = p }
 }
 

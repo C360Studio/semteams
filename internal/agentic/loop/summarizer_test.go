@@ -6,20 +6,19 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/c360studio/semstreams/graph/llm"
 	"github.com/c360studio/semteams/internal/agentic"
 	agenticloop "github.com/c360studio/semteams/internal/agentic/loop"
 )
 
-// mockLLMClient implements llm.Client for testing.
+// mockLLMClient implements agenticloop.SummaryClient for testing.
 type mockLLMClient struct {
-	response *llm.ChatResponse
+	response *agenticloop.SummaryResponse
 	err      error
 	// lastReq captures the most recent ChatRequest for assertion.
-	lastReq llm.ChatRequest
+	lastReq agenticloop.SummaryRequest
 }
 
-func (m *mockLLMClient) ChatCompletion(_ context.Context, req llm.ChatRequest) (*llm.ChatResponse, error) {
+func (m *mockLLMClient) ChatCompletion(_ context.Context, req agenticloop.SummaryRequest) (*agenticloop.SummaryResponse, error) {
 	m.lastReq = req
 	if m.err != nil {
 		return nil, m.err
@@ -37,7 +36,7 @@ func TestLLMSummarizer_Summarize(t *testing.T) {
 	}
 
 	client := &mockLLMClient{
-		response: &llm.ChatResponse{Content: "User asked about France capital; answer: Paris."},
+		response: &agenticloop.SummaryResponse{Content: "User asked about France capital; answer: Paris."},
 	}
 	summarizer := agenticloop.NewLLMSummarizer(client, nil)
 
@@ -95,7 +94,7 @@ func TestLLMSummarizer_Summarize_Error(t *testing.T) {
 func TestFormatMessagesForSummary_Roles(t *testing.T) {
 	// Access via the Summarize path — use a capturing mock to inspect UserPrompt.
 	client := &mockLLMClient{
-		response: &llm.ChatResponse{Content: "ok"},
+		response: &agenticloop.SummaryResponse{Content: "ok"},
 	}
 	summarizer := agenticloop.NewLLMSummarizer(client, nil)
 
@@ -123,7 +122,7 @@ func TestFormatMessagesForSummary_Roles(t *testing.T) {
 
 func TestFormatMessagesForSummary_ToolCalls(t *testing.T) {
 	client := &mockLLMClient{
-		response: &llm.ChatResponse{Content: "ok"},
+		response: &agenticloop.SummaryResponse{Content: "ok"},
 	}
 	summarizer := agenticloop.NewLLMSummarizer(client, nil)
 

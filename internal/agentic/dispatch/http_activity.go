@@ -61,9 +61,10 @@ func (c *Component) runActivityViewControl(
 ) {
 	defer close(done)
 	var view *graphview.View[activityRecord]
+	var running *runningActivityView
 	defer func() {
-		if view != nil {
-			view.Stop()
+		if running != nil {
+			running.stop()
 		}
 	}()
 	for {
@@ -72,27 +73,46 @@ func (c *Component) runActivityViewControl(
 			return
 		case command := <-commands:
 			if command.replace != nil && view == command.replace {
-				view.Stop()
-				view = nil
+				running.stop()
+				view, running = nil, nil
 			}
 			if view == nil {
 				opts := append([]graphview.Option{graphview.WithHooks(c.activityViewHooks())}, c.activityViewOpts...)
 				created, err := graphview.New[activityRecord](command.source, c.activityRecordDecoder(command.bucket), opts...)
-				if err == nil {
-					err = created.Start(runCtx)
-				}
 				if err != nil {
-					if created != nil {
-						created.Stop()
-					}
 					command.result <- activityViewResult{err: fmt.Errorf("%w: %w", errActivityViewStart, err)}
 					continue
 				}
-				view = created
+				// SemEngine's View runs until its context ends (Run replaces the
+				// frozen Start/Stop pair). A watch that cannot open fails the
+				// view closed, so readers see the failure on WaitCaughtUp.
+				view, running = created, startActivityView(runCtx, created)
 			}
 			command.result <- activityViewResult{view: view}
 		}
 	}
+}
+
+// runningActivityView is one view's Run goroutine and the cancel that ends it.
+type runningActivityView struct {
+	cancel context.CancelFunc
+	done   chan struct{}
+}
+
+func startActivityView(parent context.Context, view *graphview.View[activityRecord]) *runningActivityView {
+	ctx, cancel := context.WithCancel(parent)
+	running := &runningActivityView{cancel: cancel, done: make(chan struct{})}
+	go func() {
+		defer close(running.done)
+		_ = view.Run(ctx)
+	}()
+	return running
+}
+
+// stop ends the view's Run and waits for it to return.
+func (r *runningActivityView) stop() {
+	r.cancel()
+	<-r.done
 }
 
 // decodeActivityRecord validates canonical current-loop and completion records.
@@ -160,11 +180,6 @@ func (c *Component) activityViewHooks() graphview.Hooks {
 			c.metrics.recordActivityViewPoison()
 			if extra.OnPoison != nil {
 				extra.OnPoison(key, err)
-			}
-		},
-		OnTick: func(changed, subs int) {
-			if extra.OnTick != nil {
-				extra.OnTick(changed, subs)
 			}
 		},
 		OnSubscribers: func(n int) {

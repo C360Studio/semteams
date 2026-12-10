@@ -5,8 +5,8 @@ import (
 	"log/slog"
 	"os"
 
-	"github.com/c360studio/semengine/component"
 	"github.com/c360studio/semengine/natsclient"
+	"github.com/c360studio/semengine/types"
 	agentictools "github.com/c360studio/semteams/internal/agentic/tools"
 )
 
@@ -22,7 +22,7 @@ import (
 //
 // A registry-level failure (duplicate name) returns the error so
 // RegisterBuiltins can surface it at boot.
-func registerWebSearch(tools *agentictools.ExecutorRegistry, natsClient *natsclient.Client, platform component.PlatformMeta, logger *slog.Logger) error {
+func registerWebSearch(tools *agentictools.ExecutorRegistry, natsClient *natsclient.Client, platform types.PlatformMeta, logger *slog.Logger) error {
 	apiKey := os.Getenv("BRAVE_SEARCH_API_KEY")
 	if apiKey == "" {
 		stub := NewStubWebSearchExecutor()

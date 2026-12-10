@@ -20,6 +20,7 @@ import (
 	"github.com/c360studio/semengine/pkg/errs"
 	"github.com/c360studio/semengine/pkg/lifecyclecleanup"
 	"github.com/c360studio/semteams/internal/agentic"
+	"github.com/c360studio/semteams/internal/agentic/portmerge"
 	"github.com/c360studio/semteams/internal/agentic/deliverylane"
 	"github.com/nats-io/nats.go/jetstream"
 )
@@ -127,7 +128,7 @@ func resolveConfig(rawConfig json.RawMessage, method string) (Config, []componen
 	if config.Ports == nil {
 		config.Ports = defaults.Ports
 	}
-	mergedPorts, err := component.MergePortConfig(*defaults.Ports, *config.Ports)
+	mergedPorts, err := portmerge.MergePortConfig(*defaults.Ports, *config.Ports)
 	if err != nil {
 		return Config{}, nil, nil, errs.WrapInvalid(err, "Component", method, "merge port overrides")
 	}
@@ -407,7 +408,7 @@ func (c *Component) setupConsumer(ctx context.Context, port component.Port) erro
 	if c.consumeStream != nil {
 		consume = c.consumeStream
 	}
-	handle, err := consume(ctx, natsclient.PortConsumerContext{Component: c.Meta().Name, Port: port.Name, ComponentOwned: true}, cfg, func(msgCtx context.Context, msg jetstream.Msg) {
+	handle, err := consume(ctx, natsclient.PortConsumerContext{Component: "agentic-loop", Port: port.Name, ComponentOwned: true}, cfg, func(msgCtx context.Context, msg jetstream.Msg) {
 		result, admitted := deliverylane.Consume(msgCtx, msg, policy, admission)
 		if admitted && result.Err() != nil && !result.OwnerStopRequired() {
 			c.logger.Error("Model handler error", "error", result.Err())
@@ -1173,16 +1174,6 @@ func (c *Component) publishErrorResponseWithTokens(ctx context.Context, requestI
 
 // Discoverable interface implementation
 
-// Meta returns component metadata
-func (c *Component) Meta() component.Metadata {
-	return component.Metadata{
-		Name:        "agentic-model",
-		Type:        "processor",
-		Description: "OpenAI-compatible agentic model processor with tool calling support",
-		Version:     "0.1.0",
-	}
-}
-
 // InputPorts returns configured input port definitions
 func (c *Component) InputPorts() []component.Port {
 	return append([]component.Port(nil), c.inputPorts...)
@@ -1218,15 +1209,17 @@ func (c *Component) Health() component.HealthStatus {
 	}
 }
 
-// getStatus returns a status string
-func (c *Component) getStatus() string {
+// getStatus returns the health status word. Lost delivery ownership is
+// degraded (design D2): the component still runs, and Health carries the
+// cause in LastError.
+func (c *Component) getStatus() component.HealthState {
 	if c.deliveryFatalErr != nil {
-		return "delivery ownership lost"
+		return component.HealthDegraded
 	}
 	if c.running {
-		return "running"
+		return component.HealthRunning
 	}
-	return "stopped"
+	return component.HealthStopped
 }
 
 // DataFlow returns current data flow metrics

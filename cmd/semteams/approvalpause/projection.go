@@ -35,7 +35,7 @@ type approvalRequester interface {
 // NATSProjection records approval facts on an existing local run through the
 // canonical graph owner. It owns no store and never writes lifecycle predicates.
 type NATSProjection struct {
-	reader        graph.ExactEntityReader
+	reader        exactEntityReader
 	requester     approvalRequester
 	org, platform string
 }
@@ -46,9 +46,20 @@ func NewNATSProjection(client *natsclient.Client, org, platform string) (*NATSPr
 	if client == nil {
 		return nil, errors.New("approval projection requires NATS")
 	}
-	return newProjection(graph.NewExactEntityReader(client, projectionTimeout), client, org, platform)
+	reader, err := graph.NewExactEntityReader(client, projectionTimeout)
+	if err != nil {
+		return nil, fmt.Errorf("approval projection exact reader: %w", err)
+	}
+	return newProjection(reader, client, org, platform)
 }
-func newProjection(reader graph.ExactEntityReader, requester approvalRequester, org, platform string) (*NATSProjection, error) {
+
+// exactEntityReader is the exact authority read the projection needs;
+// *graph.ExactEntityReader satisfies it.
+type exactEntityReader interface {
+	ReadExactEntity(ctx context.Context, entityID string) (*graph.ExactEntity, error)
+}
+
+func newProjection(reader exactEntityReader, requester approvalRequester, org, platform string) (*NATSProjection, error) {
 	contract := projection.Contract{Name: "semteams-run-approval", MessageType: lifecycle.HarnessMessageType(), EntityPattern: org + "." + platform + ".chain.agent.execution.*", Groups: []projection.PredicateGroup{{Name: "approval", Mode: projection.ModeReconcile, Predicates: approvalPredicates()}}}
 	if err := contract.Validate(); err != nil {
 		return nil, fmt.Errorf("approval projection contract: %w", err)
@@ -121,7 +132,7 @@ func (p *NATSProjection) RecordApproval(ctx context.Context, runID, loopID, exec
 			}
 			return false, unknownProjection(err)
 		}
-		var response graph.ReconcilePredicatesResponse
+		var response graph.EntityMutationResponse
 		if err := json.Unmarshal(reply, &response); err != nil {
 			return false, unknownProjection(err)
 		}

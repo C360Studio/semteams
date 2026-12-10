@@ -16,8 +16,8 @@ import (
 	"github.com/c360studio/semengine/graph"
 	"github.com/c360studio/semengine/message"
 	"github.com/c360studio/semengine/natsclient"
-	"github.com/c360studio/semstreams/payloadbuiltins"
 	"github.com/c360studio/semteams/internal/agentic"
+	payloadbuiltins "github.com/c360studio/semteams/internal/payloadset/payloadsettest"
 	"github.com/nats-io/nats.go/jetstream"
 	"github.com/prometheus/client_golang/prometheus/testutil"
 	"github.com/stretchr/testify/assert"
@@ -43,7 +43,7 @@ func TestIntegrationPostEffectCreateFailureIsAmbiguousAndLeavesNoAuthority(t *te
 		natsclient.TestStreamConfig{Name: "AMBIGUOUS_CREATE", Subjects: []string{"tool.result.>"}},
 	))
 	ctx := t.Context()
-	bucket, err := graph.EnsureCatalogBucket(ctx, testClient.Client, graph.BucketToolCallOutcomes)
+	bucket, err := agentictools.EnsureOutcomeBucket(ctx, testClient.Client)
 	require.NoError(t, err)
 	executor := &countingExecutor{}
 	var logs bytes.Buffer
@@ -79,7 +79,7 @@ func TestIntegrationExecutorPanicCompletesWithCorrelatedInternalResult(t *testin
 		natsclient.TestStreamConfig{Name: "PANIC_RESULT", Subjects: []string{"tool.result.>"}},
 	))
 	ctx := t.Context()
-	bucket, err := graph.EnsureCatalogBucket(ctx, testClient.Client, graph.BucketToolCallOutcomes)
+	bucket, err := agentictools.EnsureOutcomeBucket(ctx, testClient.Client)
 	require.NoError(t, err)
 	componentUnderTest := &Component{
 		config: DefaultConfig(), registry: NewExecutorRegistry(), decoder: payloadbuiltins.NewTestDecoder(t),
@@ -113,7 +113,7 @@ func TestIntegrationExecutorPanicCompletesWithCorrelatedInternalResult(t *testin
 func TestIntegrationConcurrentReplicasConvergeOnOneCompletedOutcome(t *testing.T) {
 	testClient := natsclient.NewTestClient(t, natsclient.WithJetStream())
 	ctx := t.Context()
-	bucket, err := graph.EnsureCatalogBucket(ctx, testClient.Client, graph.BucketToolCallOutcomes)
+	bucket, err := agentictools.EnsureOutcomeBucket(ctx, testClient.Client)
 	require.NoError(t, err)
 	status, err := bucket.Status(ctx)
 	require.NoError(t, err)
@@ -325,7 +325,7 @@ func TestIntegrationResultPublishFailureRestartReplaysStoredOutcome(t *testing.T
 		t.Fatal("timed out waiting for real synchronous result publication failure")
 	}
 	require.Equal(t, int32(1), executor.calls.Load())
-	bucket, err := graph.EnsureCatalogBucket(ctx, testClient.Client, graph.BucketToolCallOutcomes)
+	bucket, err := agentictools.EnsureOutcomeBucket(ctx, testClient.Client)
 	require.NoError(t, err)
 	entry, err := bucket.Get(ctx, toolCallOutcomeKey(call.ExecutionID))
 	require.NoError(t, err, "COMPLETED must precede the failed result publication")
@@ -389,7 +389,7 @@ func TestIntegrationLowMaxPayloadStoresAndPublishesCompactAuthority(t *testing.T
 		}),
 	)
 	client := testClient.Client
-	bucket, err := graph.EnsureCatalogBucket(ctx, client, graph.BucketToolCallOutcomes)
+	bucket, err := agentictools.EnsureOutcomeBucket(ctx, client)
 	require.NoError(t, err)
 	component := &Component{
 		config: DefaultConfig(), logger: slog.Default(), outcomes: jetStreamCompletedOutcomeStore{bucket: bucket},

@@ -22,13 +22,13 @@ const natsExactReadTimeout = 5 * time.Second
 // Satisfies the LoopTripleReader interface required by ResolveRun and
 // MilestoneSubscriber.
 type NATSLoopTripleReader struct {
-	reader graph.ExactEntityReader
+	reader exactEntityReader
 }
 
 // NewNATSLoopTripleReader constructs a LoopTripleReader backed by the exact
 // graph authority operation.
 func NewNATSLoopTripleReader(client *natsclient.Client) *NATSLoopTripleReader {
-	return &NATSLoopTripleReader{reader: graph.NewExactEntityReader(client, natsExactReadTimeout)}
+	return &NATSLoopTripleReader{reader: newExactEntityReader(client, natsExactReadTimeout)}
 }
 
 // GetLoopRunID reads the agent.loop.run triple from the given loop entity ID.
@@ -78,4 +78,25 @@ func (r *NATSLoopTripleReader) getStringTriple(ctx context.Context, entityID, pr
 			"agentrun", "NATSLoopTripleReader", "read string triple")
 	}
 	return s, true, nil
+}
+
+// exactEntityReader is the exact authority read this package needs;
+// *graph.ExactEntityReader satisfies it. Frozen SemStreams exported it as the
+// graph.ExactEntityReader interface; SemEngine's is a concrete type.
+type exactEntityReader interface {
+	ReadExactEntity(ctx context.Context, entityID string) (*graph.ExactEntity, error)
+}
+
+// newExactEntityReader builds SemEngine's exact reader. It returns a nil
+// reader on a constructor refusal so the caller's own nil-reader check fails
+// every read closed.
+func newExactEntityReader(requester *natsclient.Client, timeout time.Duration) exactEntityReader {
+	if requester == nil {
+		return nil
+	}
+	reader, err := graph.NewExactEntityReader(requester, timeout)
+	if err != nil {
+		return nil
+	}
+	return reader
 }

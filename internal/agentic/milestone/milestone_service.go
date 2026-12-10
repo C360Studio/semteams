@@ -1,4 +1,4 @@
-package service
+package milestone
 
 import (
 	"context"
@@ -11,6 +11,7 @@ import (
 	"github.com/c360studio/semengine/natsclient"
 	semerrs "github.com/c360studio/semengine/pkg/errs"
 	"github.com/c360studio/semengine/pkg/lifecyclecleanup"
+	"github.com/c360studio/semengine/service"
 	"github.com/c360studio/semteams/internal/agentic/agentrun"
 )
 
@@ -43,7 +44,7 @@ type milestoneStarter interface {
 // Stop() additionally cancels consumption via the
 // captured stop func, so delivery halts regardless of ctx.
 type MilestoneService struct {
-	*BaseService
+	*service.BaseService
 	logger         *slog.Logger
 	subscriber     milestoneStarter
 	client         *natsclient.Client   // live NATS conn (Phase A), passed to subscriber.Start.
@@ -58,15 +59,15 @@ type MilestoneService struct {
 	stop           func(context.Context) error
 }
 
-// NewMilestoneService builds the MilestoneService over a pre-built subscriber.
+// NewService builds the MilestoneService over a pre-built subscriber.
 // The composition root constructs the subscriber (R2 — this wrapper never does)
 // and passes it plus the live NATS client and StartConfig.
-func NewMilestoneService(subscriber milestoneStarter, client *natsclient.Client, cfg agentrun.StartConfig, logger *slog.Logger) *MilestoneService {
+func NewService(subscriber milestoneStarter, client *natsclient.Client, cfg agentrun.StartConfig, logger *slog.Logger) *MilestoneService {
 	if logger == nil {
 		logger = slog.Default()
 	}
 	return &MilestoneService{
-		BaseService: NewBaseServiceWithOptions("milestone", nil, WithLogger(logger)),
+		BaseService: service.NewBaseServiceWithOptions("milestone", service.WithLogger(logger)),
 		logger:      logger,
 		subscriber:  subscriber,
 		client:      client,
@@ -234,4 +235,13 @@ func (s *MilestoneService) Stop(ctx context.Context) error {
 		}
 		return nil
 	}
+}
+
+// validateLifecycleContext refuses a nil lifecycle context (frozen SemStreams
+// service/base.go:30, unexported there).
+func validateLifecycleContext(ctx context.Context, owner, operation string) error {
+	if ctx == nil {
+		return semerrs.WrapInvalid(semerrs.ErrInvalidData, owner, operation, "nil context")
+	}
+	return nil
 }

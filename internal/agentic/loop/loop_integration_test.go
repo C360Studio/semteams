@@ -19,9 +19,9 @@ import (
 	"github.com/c360studio/semengine/component"
 	"github.com/c360studio/semengine/message"
 	"github.com/c360studio/semengine/natsclient"
-	"github.com/c360studio/semstreams/payloadbuiltins"
 	"github.com/c360studio/semteams/internal/agentic"
 	agenticloop "github.com/c360studio/semteams/internal/agentic/loop"
+	payloadbuiltins "github.com/c360studio/semteams/internal/payloadset/payloadsettest"
 	"github.com/google/uuid"
 )
 

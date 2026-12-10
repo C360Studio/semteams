@@ -3,6 +3,7 @@ package executors
 
 import (
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -243,7 +244,7 @@ func (e *GraphQueryExecutor) queryEntity(ctx context.Context, call agentic.ToolC
 			ErrorKind: agentic.ToolErrorNetwork,
 		}, errs.WrapTransient(err, "GraphQueryExecutor", "queryEntity", "get entity from KV")
 	}
-	if err := validateAuthoritativeEntity(entry.Value()); err != nil {
+	if err := validateAuthoritativeEntity(entityID, entry.Value()); err != nil {
 		return graphStateToolFailure(call.ID, err)
 	}
 
@@ -325,7 +326,7 @@ func (e *GraphQueryExecutor) queryEntities(ctx context.Context, call agentic.Too
 				ErrorKind: agentic.ToolErrorNetwork,
 			}, errs.WrapTransient(err, "GraphQueryExecutor", "queryEntities", "get entity from KV")
 		}
-		if validateErr := validateAuthoritativeEntity(entry.Value()); validateErr != nil {
+		if validateErr := validateAuthoritativeEntity(entityID, entry.Value()); validateErr != nil {
 			return graphStateToolFailure(call.ID, validateErr)
 		}
 		results[entityID] = json.RawMessage(entry.Value())
@@ -581,9 +582,8 @@ func describePredicate(predicate, kind string) predicatePresence {
 	presence.Registered = true
 	presence.Description = meta.Description
 	if kind == predicateKindRelationship {
-		role := string(meta.Role)
+		// SemEngine's PredicateMetadata carries no Role (manifest D3.6).
 		inverse := meta.InverseOf
-		presence.Role = &role
 		presence.InverseOf = &inverse
 	}
 	return presence
@@ -955,7 +955,7 @@ func (e *GraphQueryExecutor) readNeighborRecord(
 	}
 	raw := entry.Value()
 	var entity graph.EntityState
-	if err := graph.UnmarshalEntityState(raw, &entity); err != nil {
+	if err := graph.UnmarshalEntityState(id, raw, &entity); err != nil {
 		result, stateErr := graphStateToolFailure(call.ID, err)
 		return nil, nil, &entityReadFailure{result: result, err: stateErr}
 	}
@@ -972,13 +972,13 @@ func (w *neighborWalk) matchesFilter(id string) (bool, error) {
 	return semtypes.MatchEntityIDPattern(w.pattern, id)
 }
 
-func validateAuthoritativeEntity(data []byte) error {
+func validateAuthoritativeEntity(key string, data []byte) error {
 	var entity graph.EntityState
-	return graph.UnmarshalEntityState(data, &entity)
+	return graph.UnmarshalEntityState(key, data, &entity)
 }
 
-func decodeAuthoritativeEntityData(data []byte) (map[string]any, error) {
-	if err := validateAuthoritativeEntity(data); err != nil {
+func decodeAuthoritativeEntityData(key string, data []byte) (map[string]any, error) {
+	if err := validateAuthoritativeEntity(key, data); err != nil {
 		return nil, err
 	}
 	var entityData map[string]any
@@ -1038,7 +1038,7 @@ func (e *GraphQueryExecutor) readEntityState(
 		}
 	}
 	var entity graph.EntityState
-	if err := graph.UnmarshalEntityState(entry.Value(), &entity); err != nil {
+	if err := graph.UnmarshalEntityState(entityID, entry.Value(), &entity); err != nil {
 		result, stateErr := graphStateToolFailure(call.ID, err)
 		return nil, &entityReadFailure{result: result, err: stateErr}
 	}
@@ -1138,7 +1138,7 @@ func (e *GraphQueryExecutor) queryByType(ctx context.Context, call agentic.ToolC
 				ErrorKind: agentic.ToolErrorInvalidArgs,
 			}, nil
 		}
-		decoded, decodeErr := graph.DecodeCursor(cursor)
+		decoded, decodeErr := decodeCursor(cursor)
 		if decodeErr != nil {
 			return agentic.ToolResult{
 				CallID:    call.ID,
@@ -1267,7 +1267,7 @@ func (e *GraphQueryExecutor) queryByType(ctx context.Context, call agentic.ToolC
 	if hasMore {
 		// Opaque, and encoded by the graph package's own cursor codec so one
 		// format serves keyset continuation over ENTITY_STATES.
-		metadata[agentic.MetadataKeyNextCursor] = graph.EncodeCursor(page[len(page)-1])
+		metadata[agentic.MetadataKeyNextCursor] = encodeCursor(page[len(page)-1])
 		// too_large composes with the cursor rather than competing with it:
 		// the model is told both to narrow and that it may continue.
 		hint = agentic.HintTooLarge
@@ -1326,3 +1326,22 @@ type kvEntryAdapter struct {
 
 func (e *kvEntryAdapter) Value() []byte    { return e.entry.Value() }
 func (e *kvEntryAdapter) Revision() uint64 { return e.entry.Revision() }
+
+// encodeCursor encodes a raw key as an opaque, URL-safe cursor token (frozen
+// SemStreams graph.EncodeCursor; SemEngine keeps its cursor codec private).
+func encodeCursor(key string) string {
+	return base64.RawURLEncoding.EncodeToString([]byte(key))
+}
+
+// decodeCursor decodes a cursor token back to its raw key; the empty cursor
+// is the first page.
+func decodeCursor(cursor string) (string, error) {
+	if cursor == "" {
+		return "", nil
+	}
+	b, err := base64.RawURLEncoding.DecodeString(cursor)
+	if err != nil {
+		return "", err
+	}
+	return string(b), nil
+}

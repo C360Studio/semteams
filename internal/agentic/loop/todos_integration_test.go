@@ -9,15 +9,16 @@ import (
 	"time"
 
 	"github.com/c360studio/semengine/component"
+	"github.com/c360studio/semengine/types"
 	"github.com/c360studio/semengine/graph"
 	"github.com/c360studio/semengine/message"
 	"github.com/c360studio/semengine/natsclient"
 	graphingest "github.com/c360studio/semengine/processor/graph-ingest"
-	"github.com/c360studio/semstreams/payloadbuiltins"
-	"github.com/c360studio/semstreams/vocabulary/builtins"
 	"github.com/c360studio/semteams/internal/agentic"
 	agenticloop "github.com/c360studio/semteams/internal/agentic/loop"
 	agvocab "github.com/c360studio/semteams/internal/agentic/vocab"
+	builtins "github.com/c360studio/semteams/internal/agentic/vocab"
+	payloadbuiltins "github.com/c360studio/semteams/internal/payloadset/payloadsettest"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -80,7 +81,7 @@ func TestIntegration_TodoWriteReadRoundTrip(t *testing.T) {
 		// graph-ingest refuses an absent deployment authority (ADR-102 d5) and
 		// rejects any subject outside it, so the fixture pair must match the entity
 		// IDs this file uses.
-		Platform: component.PlatformMeta{Org: "acme", Platform: "ops"},
+		Platform: types.PlatformMeta{Org: "acme", Platform: "ops"},
 	})
 	require.NoError(t, err)
 	c := comp.(*graphingest.Component)
@@ -202,7 +203,7 @@ func TestIntegration_FreshLoopReturnsEmptyList(t *testing.T) {
 		// graph-ingest refuses an absent deployment authority (ADR-102 d5) and
 		// rejects any subject outside it, so the fixture pair must match the entity
 		// IDs this file uses.
-		Platform: component.PlatformMeta{Org: "acme", Platform: "ops"},
+		Platform: types.PlatformMeta{Org: "acme", Platform: "ops"},
 	})
 	require.NoError(t, err)
 	c := comp.(*graphingest.Component)

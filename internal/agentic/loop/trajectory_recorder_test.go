@@ -16,8 +16,8 @@ import (
 	"github.com/c360studio/semengine/message"
 	"github.com/c360studio/semengine/storage"
 	"github.com/c360studio/semengine/storage/storeregistry"
-	"github.com/c360studio/semstreams/payloadbuiltins"
 	"github.com/c360studio/semteams/internal/agentic"
+	payloadbuiltins "github.com/c360studio/semteams/internal/payloadset/payloadsettest"
 	"github.com/nats-io/nats.go/jetstream"
 )
 

@@ -16,25 +16,6 @@ import (
 	agentictools "github.com/c360studio/semteams/internal/agentic/tools"
 )
 
-func TestComponent_Meta(t *testing.T) {
-	comp := createTestComponent(t)
-
-	meta := comp.Meta()
-
-	if meta.Name != "agentic-tools" {
-		t.Errorf("Meta().Name = %s, want agentic-tools", meta.Name)
-	}
-	if meta.Type != "processor" {
-		t.Errorf("Meta().Type = %s, want processor", meta.Type)
-	}
-	if meta.Description == "" {
-		t.Error("Meta().Description should not be empty")
-	}
-	if meta.Version == "" {
-		t.Error("Meta().Version should not be empty")
-	}
-}
-
 func TestComponent_InputPorts(t *testing.T) {
 	comp := createTestComponent(t)
 

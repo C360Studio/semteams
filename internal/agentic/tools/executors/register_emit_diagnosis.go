@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"log/slog"
 
-	"github.com/c360studio/semengine/component"
 	"github.com/c360studio/semengine/natsclient"
+	"github.com/c360studio/semengine/types"
 	agentictools "github.com/c360studio/semteams/internal/agentic/tools"
 )
 
@@ -15,7 +15,7 @@ import (
 // and the decide tool use). A nil natsClient is a deployment choice (skip
 // silently); a registry-level failure (duplicate name) propagates so
 // RegisterBuiltins can surface it at boot.
-func registerEmitDiagnosis(tools *agentictools.ExecutorRegistry, natsClient *natsclient.Client, platform component.PlatformMeta, logger *slog.Logger) error {
+func registerEmitDiagnosis(tools *agentictools.ExecutorRegistry, natsClient *natsclient.Client, platform types.PlatformMeta, logger *slog.Logger) error {
 	if natsClient == nil {
 		logger.Warn("nats client not available; skipping emit_diagnosis registration")
 		return nil

@@ -2,6 +2,7 @@
 package agentictools
 
 import (
+	"github.com/c360studio/semteams/internal/agentic/metricreg"
 	"sync"
 
 	"github.com/c360studio/semengine/metric"
@@ -67,21 +68,21 @@ func getMetrics(registry *metric.MetricsRegistry) *toolsMetrics {
 	metricsOnce.Do(func() {
 		metrics = newToolsMetrics()
 		if registry != nil {
-			_ = registry.RegisterCounterVec("agentic-tools", "executions_total", metrics.executionsTotal)
-			_ = registry.RegisterHistogramVec("agentic-tools", "execution_duration_seconds", metrics.executionDuration)
-			_ = registry.RegisterCounterVec("agentic-tools", "errors_total", metrics.errorsTotal)
-			_ = registry.RegisterCounterVec("agentic-tools", "timeout_total", metrics.timeoutTotal)
-			_ = registry.RegisterCounterVec("agentic-tools", "filtered_total", metrics.filteredTotal)
-			_ = registry.RegisterCounterVec("agentic-tools", "rejections_total", metrics.rejectionsTotal)
-			_ = registry.RegisterCounterVec("agentic-tools", "retries_total", metrics.retriesTotal)
-			_ = registry.RegisterCounterVec("agentic-tools", "retries_exhausted_total", metrics.retriesExhausted)
-			_ = registry.RegisterGauge("agentic-tools", "registered", metrics.toolsRegistered)
-			_ = registry.RegisterCounterVec("agentic-tools", "outcome_total", metrics.outcomeTotal)
-			_ = registry.RegisterCounterVec("agentic-tools", "outcome_store_failures_total", metrics.outcomeStoreFailures)
-			_ = registry.RegisterCounter("agentic-tools", "outcome_collisions_total", metrics.outcomeCollisions)
-			_ = registry.RegisterCounterVec("agentic-tools", "result_publish_failures_total", metrics.resultPublishFailures)
-			_ = registry.RegisterCounterVec("agentic-tools", "ambiguous_redeliveries_total", metrics.ambiguousRedeliveries)
-			_ = registry.RegisterCounterVec("agentic-tools", "delivery_refusals_total", metrics.deliveryRefusals)
+			metrics.executionsTotal = metricreg.Keep(registry, "agentic-tools", "executions_total", metrics.executionsTotal)
+			metrics.executionDuration = metricreg.Keep(registry, "agentic-tools", "execution_duration_seconds", metrics.executionDuration)
+			metrics.errorsTotal = metricreg.Keep(registry, "agentic-tools", "errors_total", metrics.errorsTotal)
+			metrics.timeoutTotal = metricreg.Keep(registry, "agentic-tools", "timeout_total", metrics.timeoutTotal)
+			metrics.filteredTotal = metricreg.Keep(registry, "agentic-tools", "filtered_total", metrics.filteredTotal)
+			metrics.rejectionsTotal = metricreg.Keep(registry, "agentic-tools", "rejections_total", metrics.rejectionsTotal)
+			metrics.retriesTotal = metricreg.Keep(registry, "agentic-tools", "retries_total", metrics.retriesTotal)
+			metrics.retriesExhausted = metricreg.Keep(registry, "agentic-tools", "retries_exhausted_total", metrics.retriesExhausted)
+			metrics.toolsRegistered = metricreg.Keep(registry, "agentic-tools", "registered", metrics.toolsRegistered)
+			metrics.outcomeTotal = metricreg.Keep(registry, "agentic-tools", "outcome_total", metrics.outcomeTotal)
+			metrics.outcomeStoreFailures = metricreg.Keep(registry, "agentic-tools", "outcome_store_failures_total", metrics.outcomeStoreFailures)
+			metrics.outcomeCollisions = metricreg.Keep(registry, "agentic-tools", "outcome_collisions_total", metrics.outcomeCollisions)
+			metrics.resultPublishFailures = metricreg.Keep(registry, "agentic-tools", "result_publish_failures_total", metrics.resultPublishFailures)
+			metrics.ambiguousRedeliveries = metricreg.Keep(registry, "agentic-tools", "ambiguous_redeliveries_total", metrics.ambiguousRedeliveries)
+			metrics.deliveryRefusals = metricreg.Keep(registry, "agentic-tools", "delivery_refusals_total", metrics.deliveryRefusals)
 			return
 		}
 		for _, collector := range []prometheus.Collector{

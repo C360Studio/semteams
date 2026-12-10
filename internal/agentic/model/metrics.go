@@ -2,6 +2,7 @@
 package agenticmodel
 
 import (
+	"github.com/c360studio/semteams/internal/agentic/metricreg"
 	"sync"
 
 	"github.com/c360studio/semengine/metric"
@@ -162,20 +163,20 @@ func getMetrics(registry *metric.MetricsRegistry) *modelMetrics {
 
 		// Register metrics with the metrics registry if available
 		if registry != nil {
-			_ = registry.RegisterCounterVec("agentic-model", "requests_total", metrics.requestsTotal)
-			_ = registry.RegisterHistogramVec("agentic-model", "request_duration_seconds", metrics.requestDuration)
-			_ = registry.RegisterGaugeVec("agentic-model", "requests_in_flight", metrics.requestsInFlight)
-			_ = registry.RegisterCounterVec("agentic-model", "errors_total", metrics.errorsTotal)
-			_ = registry.RegisterHistogramVec("agentic-model", "tool_calls_returned", metrics.toolCallsReturned)
-			_ = registry.RegisterCounterVec("agentic-model", "tokens_total", metrics.tokensTotal)
-			_ = registry.RegisterCounterVec("agentic-model", "stream_chunks_total", metrics.streamChunksTotal)
-			_ = registry.RegisterHistogramVec("agentic-model", "stream_ttft_seconds", metrics.streamTTFT)
-			_ = registry.RegisterCounterVec("agentic-model", "rate_limit_hits_total", metrics.rateLimitHits)
-			_ = registry.RegisterCounterVec("agentic-model", "rate_limit_retries_total", metrics.rateLimitRetries)
-			_ = registry.RegisterCounterVec("agentic-model", "length_truncations_total", metrics.lengthTruncationsTotal)
-			_ = registry.RegisterGaugeVec("agentic-model", "endpoint_health_state", metrics.endpointHealthState)
-			_ = registry.RegisterHistogramVec("agentic-model", "request_bytes", metrics.requestBytes)
-			_ = registry.RegisterCounterVec("agentic-model", "delivery_refusals_total", metrics.deliveryRefusals)
+			metrics.requestsTotal = metricreg.Keep(registry, "agentic-model", "requests_total", metrics.requestsTotal)
+			metrics.requestDuration = metricreg.Keep(registry, "agentic-model", "request_duration_seconds", metrics.requestDuration)
+			metrics.requestsInFlight = metricreg.Keep(registry, "agentic-model", "requests_in_flight", metrics.requestsInFlight)
+			metrics.errorsTotal = metricreg.Keep(registry, "agentic-model", "errors_total", metrics.errorsTotal)
+			metrics.toolCallsReturned = metricreg.Keep(registry, "agentic-model", "tool_calls_returned", metrics.toolCallsReturned)
+			metrics.tokensTotal = metricreg.Keep(registry, "agentic-model", "tokens_total", metrics.tokensTotal)
+			metrics.streamChunksTotal = metricreg.Keep(registry, "agentic-model", "stream_chunks_total", metrics.streamChunksTotal)
+			metrics.streamTTFT = metricreg.Keep(registry, "agentic-model", "stream_ttft_seconds", metrics.streamTTFT)
+			metrics.rateLimitHits = metricreg.Keep(registry, "agentic-model", "rate_limit_hits_total", metrics.rateLimitHits)
+			metrics.rateLimitRetries = metricreg.Keep(registry, "agentic-model", "rate_limit_retries_total", metrics.rateLimitRetries)
+			metrics.lengthTruncationsTotal = metricreg.Keep(registry, "agentic-model", "length_truncations_total", metrics.lengthTruncationsTotal)
+			metrics.endpointHealthState = metricreg.Keep(registry, "agentic-model", "endpoint_health_state", metrics.endpointHealthState)
+			metrics.requestBytes = metricreg.Keep(registry, "agentic-model", "request_bytes", metrics.requestBytes)
+			metrics.deliveryRefusals = metricreg.Keep(registry, "agentic-model", "delivery_refusals_total", metrics.deliveryRefusals)
 		} else {
 			// Fallback to default prometheus registry for testing
 			_ = prometheus.DefaultRegisterer.Register(metrics.requestsTotal)

@@ -10,12 +10,13 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/c360studio/semengine/component"
+	"github.com/c360studio/semengine/types"
 	"github.com/c360studio/semengine/graph"
 	"github.com/c360studio/semengine/natsclient"
 	"github.com/c360studio/semengine/pkg/projection"
 	graphingest "github.com/c360studio/semengine/processor/graph-ingest"
-	"github.com/c360studio/semstreams/payloadbuiltins"
-	"github.com/c360studio/semstreams/vocabulary/builtins"
+	builtins "github.com/c360studio/semteams/internal/agentic/vocab"
+	payloadbuiltins "github.com/c360studio/semteams/internal/payloadset/payloadsettest"
 )
 
 func startGraphIngestForMutationTest(t *testing.T, client *natsclient.Client) *graphingest.Component {
@@ -28,7 +29,7 @@ func startGraphIngestForMutationTest(t *testing.T, client *natsclient.Client) *g
 		// graph-ingest refuses an absent deployment authority (ADR-102 d5) and
 		// rejects any subject outside it, so the fixture pair must match the entity
 		// IDs this file uses.
-		Platform: component.PlatformMeta{Org: "acme", Platform: "ops"},
+		Platform: types.PlatformMeta{Org: "acme", Platform: "ops"},
 	})
 	require.NoError(t, err)
 

@@ -7,7 +7,6 @@ import (
 
 	"github.com/c360studio/semengine/graph"
 	semtypes "github.com/c360studio/semengine/pkg/types"
-	gateddagexec "github.com/c360studio/semstreams/processor/gated-dag"
 	"github.com/c360studio/semteams/internal/agentic"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -91,8 +90,10 @@ func TestFrameworkPrefixesAndPatternsFollowCanonicalOrder(t *testing.T) {
 	require.NoError(t, semtypes.ValidateEntityIDPrefix(agentic.AgentLessonRecordPrefix("acme", "dep1")))
 	assert.True(t, strings.HasPrefix(agentic.AgentLessonEntityID("acme", "dep1", "x"), agentic.AgentLessonRecordPrefix("acme", "dep1")+"."))
 
-	assert.Equal(t, "*.*.gated-dag.agent.fanout.*", gateddagexec.FanOutEntityIDPattern)
-	matched, err := semtypes.MatchEntityIDPattern(gateddagexec.FanOutEntityIDPattern, "acme.dep1.gated-dag.agent.fanout.f1")
+	// Frozen SemStreams processor/gated-dag.FanOutEntityIDPattern; gated-dag
+	// is not composed in SemTeams, so the pattern is inlined.
+	const gatedDAGFanOutEntityIDPattern = "*.*.gated-dag.agent.fanout.*"
+	matched, err := semtypes.MatchEntityIDPattern(gatedDAGFanOutEntityIDPattern, "acme.dep1.gated-dag.agent.fanout.f1")
 	require.NoError(t, err)
 	assert.True(t, matched)
 

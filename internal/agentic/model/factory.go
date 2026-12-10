@@ -2,21 +2,22 @@ package agenticmodel
 
 import (
 	"github.com/c360studio/semengine/component"
+	"github.com/c360studio/semengine/types"
 )
 
 // RegistryInterface defines the minimal interface needed for registration
 type RegistryInterface interface {
-	RegisterWithConfig(component.RegistrationConfig) error
+	Register(component.Registration) error
 }
 
 // Register registers the agentic-model processor component with the given registry
 func Register(registry RegistryInterface) error {
-	return registry.RegisterWithConfig(component.RegistrationConfig{
+	return registry.Register(component.Registration{
 		Name:         "agentic-model",
 		Factory:      NewComponent,
 		Ports:        DeclarePorts,
 		Schema:       agenticModelSchema,
-		Type:         "processor",
+		Type:         types.ComponentTypeProcessor,
 		Protocol:     "openai",
 		Domain:       "semantic",
 		Description:  "OpenAI-compatible agentic model processor with tool calling support",

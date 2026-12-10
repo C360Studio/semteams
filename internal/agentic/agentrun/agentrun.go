@@ -610,17 +610,20 @@ func NewMilestoneSubscriberWithRunStateReader(
 // only callers are composition roots that hold a registry, so nil is a wiring
 // defect, and returning nil for it would publish exactly the silence this
 // method exists to remove. Registration itself is idempotent.
-func (s *MilestoneSubscriber) RegisterMetrics(r metric.MetricsRegistrar) error {
+func (s *MilestoneSubscriber) RegisterMetrics(r *metric.MetricsRegistry) error {
 	if r == nil {
 		return semerrs.WrapInvalid(errors.New("nil metrics registrar"),
 			"MilestoneSubscriber", "RegisterMetrics", "milestone decisions would never reach /metrics")
 	}
-	if err := r.RegisterCounterVec("agentrun", "milestone_decisions_total", s.decisions); err != nil {
+	decisions, err := metric.RegisterOrGet(r, "agentrun", "milestone_decisions_total", s.decisions)
+	if err != nil {
 		return fmt.Errorf("agentrun: register milestone decisions counter: %w", err)
 	}
-	if err := r.RegisterCounterVec("agentrun", "delivery_refusals_total", s.refusals); err != nil {
+	refusals, err := metric.RegisterOrGet(r, "agentrun", "delivery_refusals_total", s.refusals)
+	if err != nil {
 		return fmt.Errorf("agentrun: register milestone delivery refusals counter: %w", err)
 	}
+	s.decisions, s.refusals = decisions, refusals
 	return nil
 }
 

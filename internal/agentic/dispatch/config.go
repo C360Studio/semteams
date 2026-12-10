@@ -69,15 +69,13 @@ func loopsBucketFromPorts(ports *component.PortConfig) (string, error) {
 		if err != nil {
 			return "", fmt.Errorf("resolve port %q: %w", agentLoopsPortName, err)
 		}
-		facts, err := port.Facts()
-		if err != nil {
-			return "", fmt.Errorf("project port %q: %w", agentLoopsPortName, err)
-		}
-		bucket, ok := facts.KVReadBucket()
-		if !ok {
+		// SemEngine's PortFacts carries no KV read bucket accessor; the
+		// resolved kv-read config is the same declaration.
+		readPort, ok := port.Config.(component.KVReadPort)
+		if !ok || readPort.Bucket == "" {
 			return "", fmt.Errorf("port %q does not declare a KV read bucket", agentLoopsPortName)
 		}
-		return bucket, nil
+		return readPort.Bucket, nil
 	}
 	return "", fmt.Errorf("port %q not declared", agentLoopsPortName)
 }

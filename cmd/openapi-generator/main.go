@@ -144,7 +144,7 @@ func extractSchema(name string, registration *component.Registration) ComponentS
 		Required:    required,
 		Metadata: ComponentMetadata{
 			Name:     name,
-			Type:     registration.Type,
+			Type:     string(registration.Type),
 			Protocol: registration.Protocol,
 			Domain:   registration.Domain,
 			Version:  registration.Version,

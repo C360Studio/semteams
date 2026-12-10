@@ -136,7 +136,6 @@ func (e *commandEffect) attemptedUnconfirmed() bool {
 // direction this whitelist fails on purpose.
 func publishDefinitelyRejected(err error) bool {
 	for _, refusal := range []error{
-		natsclient.ErrCircuitOpen,
 		natsclient.ErrNotConnected,
 		nats.ErrInvalidConnection,
 		nats.ErrBadSubject,

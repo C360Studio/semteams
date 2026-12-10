@@ -12,6 +12,7 @@ import (
 	"github.com/c360studio/semengine/natsclient"
 	"github.com/c360studio/semengine/pkg/projection"
 	"github.com/c360studio/semengine/processor/rule"
+	"github.com/c360studio/semengine/types"
 	"github.com/c360studio/semteams/internal/agentic"
 	agentictools "github.com/c360studio/semteams/internal/agentic/tools"
 )
@@ -142,7 +143,7 @@ func TestRegisterWriteTodosRequiresProjectionClient(t *testing.T) {
 	t.Parallel()
 	registry := agentictools.NewExecutorRegistry()
 	if err := registerWriteTodos(
-		registry, nil, component.PlatformMeta{}, slog.Default(),
+		registry, nil, types.PlatformMeta{}, slog.Default(),
 	); err == nil {
 		t.Fatal("nil projection client must block write_todos registration")
 	}
@@ -157,7 +158,7 @@ func TestRegisterWriteTodosUsesProjectionCapability(t *testing.T) {
 	if err := registerWriteTodos(
 		registry,
 		noOpPredicateReconciler{},
-		component.PlatformMeta{Org: "acme", Platform: "test"},
+		types.PlatformMeta{Org: "acme", Platform: "test"},
 		slog.Default(),
 	); err != nil {
 		t.Fatalf("registerWriteTodos: %v", err)

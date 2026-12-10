@@ -2,6 +2,7 @@
 package agenticdispatch
 
 import (
+	"github.com/c360studio/semteams/internal/agentic/metricreg"
 	"sync"
 
 	"github.com/c360studio/semengine/metric"
@@ -256,28 +257,28 @@ func createAndRegisterMetrics(registry *metric.MetricsRegistry) *routerMetrics {
 
 	// Register metrics with the metrics registry if available
 	if registry != nil {
-		_ = registry.RegisterCounterVec("router", "messages_received_total", m.messagesReceived)
-		_ = registry.RegisterCounterVec("router", "commands_executed_total", m.commandsExecuted)
-		_ = registry.RegisterCounter("router", "tasks_submitted_total", m.tasksSubmitted)
-		_ = registry.RegisterHistogram("router", "routing_duration_seconds", m.routingDuration)
-		_ = registry.RegisterCounterVec("router", "completions_received_total", m.completionsReceived)
-		_ = registry.RegisterCounterVec("router", "terminal_settlement_total", m.terminalSettlements)
-		_ = registry.RegisterCounterVec("router", "delivery_refusals_total", m.deliveryRefusals)
-		_ = registry.RegisterCounterVec("router", "response_publish_failures_total", m.responsePublishFailures)
-		_ = registry.RegisterCounterVec("router", "http_requests_total", m.httpRequestsTotal)
-		_ = registry.RegisterHistogramVec("router", "http_request_duration_seconds", m.httpRequestDuration)
-		_ = registry.RegisterCounterVec("router", "loop_approvals_submitted_total", m.loopApprovalsSubmitted)
-		_ = registry.RegisterCounterVec("router", "loop_admission_refusals_total", m.loopAdmissionRefusals)
-		_ = registry.RegisterGauge("router", "sse_connections_active", m.sseConnectionsActive)
-		_ = registry.RegisterCounterVec("router", "sse_events_total", m.sseEventsTotal)
-		_ = registry.RegisterCounterVec("router", "sse_errors_total", m.sseErrorsTotal)
-		_ = registry.RegisterGauge("router", "activity_view_caught_up", m.activityViewCaughtUp)
-		_ = registry.RegisterGauge("router", "activity_view_applied_revision", m.activityViewAppliedRevision)
-		_ = registry.RegisterGauge("router", "activity_view_subscribers", m.activityViewSubscribers)
-		_ = registry.RegisterGauge("router", "activity_view_max_pending_keys", m.activityViewMaxPendingKeys)
-		_ = registry.RegisterCounter("router", "activity_view_poisoned_total", m.activityViewPoisonedTotal)
-		_ = registry.RegisterCounter("router", "activity_view_coalesced_drops_total", m.activityViewCoalescedDropsTotal)
-		_ = registry.RegisterCounter("router", "activity_view_watcher_lost_total", m.activityViewWatcherLostTotal)
+		m.messagesReceived = metricreg.Keep(registry, "router", "messages_received_total", m.messagesReceived)
+		m.commandsExecuted = metricreg.Keep(registry, "router", "commands_executed_total", m.commandsExecuted)
+		m.tasksSubmitted = metricreg.Keep(registry, "router", "tasks_submitted_total", m.tasksSubmitted)
+		m.routingDuration = metricreg.Keep(registry, "router", "routing_duration_seconds", m.routingDuration)
+		m.completionsReceived = metricreg.Keep(registry, "router", "completions_received_total", m.completionsReceived)
+		m.terminalSettlements = metricreg.Keep(registry, "router", "terminal_settlement_total", m.terminalSettlements)
+		m.deliveryRefusals = metricreg.Keep(registry, "router", "delivery_refusals_total", m.deliveryRefusals)
+		m.responsePublishFailures = metricreg.Keep(registry, "router", "response_publish_failures_total", m.responsePublishFailures)
+		m.httpRequestsTotal = metricreg.Keep(registry, "router", "http_requests_total", m.httpRequestsTotal)
+		m.httpRequestDuration = metricreg.Keep(registry, "router", "http_request_duration_seconds", m.httpRequestDuration)
+		m.loopApprovalsSubmitted = metricreg.Keep(registry, "router", "loop_approvals_submitted_total", m.loopApprovalsSubmitted)
+		m.loopAdmissionRefusals = metricreg.Keep(registry, "router", "loop_admission_refusals_total", m.loopAdmissionRefusals)
+		m.sseConnectionsActive = metricreg.Keep(registry, "router", "sse_connections_active", m.sseConnectionsActive)
+		m.sseEventsTotal = metricreg.Keep(registry, "router", "sse_events_total", m.sseEventsTotal)
+		m.sseErrorsTotal = metricreg.Keep(registry, "router", "sse_errors_total", m.sseErrorsTotal)
+		m.activityViewCaughtUp = metricreg.Keep(registry, "router", "activity_view_caught_up", m.activityViewCaughtUp)
+		m.activityViewAppliedRevision = metricreg.Keep(registry, "router", "activity_view_applied_revision", m.activityViewAppliedRevision)
+		m.activityViewSubscribers = metricreg.Keep(registry, "router", "activity_view_subscribers", m.activityViewSubscribers)
+		m.activityViewMaxPendingKeys = metricreg.Keep(registry, "router", "activity_view_max_pending_keys", m.activityViewMaxPendingKeys)
+		m.activityViewPoisonedTotal = metricreg.Keep(registry, "router", "activity_view_poisoned_total", m.activityViewPoisonedTotal)
+		m.activityViewCoalescedDropsTotal = metricreg.Keep(registry, "router", "activity_view_coalesced_drops_total", m.activityViewCoalescedDropsTotal)
+		m.activityViewWatcherLostTotal = metricreg.Keep(registry, "router", "activity_view_watcher_lost_total", m.activityViewWatcherLostTotal)
 	} else {
 		// Fallback to default prometheus registry for production
 		_ = prometheus.DefaultRegisterer.Register(m.messagesReceived)

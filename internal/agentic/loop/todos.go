@@ -53,13 +53,13 @@ type TodoReader interface {
 // values from the entity's triples. Treats "entity not found" as an
 // empty list (the loop has never written todos).
 type natsTodoReader struct {
-	reader graph.ExactEntityReader
+	reader exactEntityReader
 }
 
 // NewNATSTodoReader builds a TodoReader backed by the
 // graph.ingest.query.entity NATS surface.
 func NewNATSTodoReader(client *natsclient.Client) TodoReader {
-	return &natsTodoReader{reader: graph.NewExactEntityReader(client, readTodosTimeout)}
+	return &natsTodoReader{reader: newExactEntityReader(client, readTodosTimeout)}
 }
 
 func (r *natsTodoReader) ReadTodos(ctx context.Context, loopEntityID string) ([]TodoState, error) {
@@ -219,4 +219,25 @@ func todoStatusMarker(status string) string {
 		return "[ ]"
 	}
 	return "[?]"
+}
+
+// exactEntityReader is the exact authority read this package needs;
+// *graph.ExactEntityReader satisfies it. Frozen SemStreams exported it as the
+// graph.ExactEntityReader interface; SemEngine's is a concrete type.
+type exactEntityReader interface {
+	ReadExactEntity(ctx context.Context, entityID string) (*graph.ExactEntity, error)
+}
+
+// newExactEntityReader builds SemEngine's exact reader. It returns a nil
+// reader on a constructor refusal so the caller's own nil-reader check fails
+// every read closed.
+func newExactEntityReader(requester *natsclient.Client, timeout time.Duration) exactEntityReader {
+	if requester == nil {
+		return nil
+	}
+	reader, err := graph.NewExactEntityReader(requester, timeout)
+	if err != nil {
+		return nil
+	}
+	return reader
 }

@@ -21,6 +21,7 @@ import (
 	"github.com/c360studio/semengine/component"
 	"github.com/c360studio/semengine/natsclient"
 	"github.com/c360studio/semengine/pkg/projection"
+	"github.com/c360studio/semengine/types"
 	agentictools "github.com/c360studio/semteams/internal/agentic/tools"
 )
 
@@ -45,7 +46,7 @@ import (
 type ToolDependencies struct {
 	NATSClient     *natsclient.Client
 	MutationClient *projection.MutationClient
-	Platform       component.PlatformMeta
+	Platform       types.PlatformMeta
 	Logger         *slog.Logger
 	// The ADR-029 Pattern-B step numbers are historical: steps 2 and 4 were the
 	// flow and flow-template managers, removed with the authoring surface

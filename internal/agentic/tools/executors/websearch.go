@@ -12,8 +12,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/c360studio/semengine/component"
 	"github.com/c360studio/semengine/message"
+	"github.com/c360studio/semengine/types"
 	"github.com/c360studio/semteams/internal/agentic"
 	agentictools "github.com/c360studio/semteams/internal/agentic/tools"
 	agvocab "github.com/c360studio/semteams/internal/agentic/vocab"
@@ -51,7 +51,7 @@ type WebSearchExecutor struct {
 	// is fully disabled; the three companion fields default to package
 	// defaults so a partially-configured executor stays safe.
 	publisher agentictools.TriplePublisher
-	platform  component.PlatformMeta
+	platform  types.PlatformMeta
 	logger    *slog.Logger
 	now       func() time.Time
 }
@@ -71,7 +71,7 @@ func WithWebSearchTriplePublisher(p agentictools.TriplePublisher) WebSearchOptio
 // WithWebSearchPlatform supplies the platform identity used to build
 // observation entity IDs and resolve the calling loop's entity ID.
 // Required when publisher is non-nil; ignored otherwise.
-func WithWebSearchPlatform(p component.PlatformMeta) WebSearchOption {
+func WithWebSearchPlatform(p types.PlatformMeta) WebSearchOption {
 	return func(e *WebSearchExecutor) { e.platform = p }
 }
 

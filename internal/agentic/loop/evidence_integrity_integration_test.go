@@ -15,9 +15,9 @@ import (
 	"github.com/c360studio/semengine/message"
 	"github.com/c360studio/semengine/natsclient"
 	"github.com/c360studio/semengine/types"
-	"github.com/c360studio/semstreams/payloadbuiltins"
 	"github.com/c360studio/semteams/internal/agentic"
 	agvocab "github.com/c360studio/semteams/internal/agentic/vocab"
+	payloadbuiltins "github.com/c360studio/semteams/internal/payloadset/payloadsettest"
 	"github.com/nats-io/nats.go/jetstream"
 	"github.com/stretchr/testify/require"
 )
@@ -262,7 +262,7 @@ func TestStartWithoutUsableTrajectoryBucketMarksEveryLoop_Integration(t *testing
 
 	discoverable, err := NewComponent([]byte(`{}`), component.Dependencies{
 		NATSClient: tc.Client, PayloadRegistry: payloadbuiltins.NewTestRegistry(t),
-		Platform: component.PlatformMeta{Org: "acme", Platform: "ops"},
+		Platform: types.PlatformMeta{Org: "acme", Platform: "ops"},
 	})
 	require.NoError(t, err)
 	c := discoverable.(*Component)

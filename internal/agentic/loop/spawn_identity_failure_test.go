@@ -12,11 +12,12 @@ import (
 	"time"
 
 	"github.com/c360studio/semengine/component"
+	"github.com/c360studio/semengine/types"
 	"github.com/c360studio/semengine/graph"
 	"github.com/c360studio/semengine/natsclient"
 	"github.com/c360studio/semengine/pkg/errs"
-	"github.com/c360studio/semstreams/payloadbuiltins"
 	"github.com/c360studio/semteams/internal/agentic"
+	payloadbuiltins "github.com/c360studio/semteams/internal/payloadset/payloadsettest"
 	"github.com/nats-io/nats.go"
 	"github.com/nats-io/nats.go/jetstream"
 
@@ -228,7 +229,7 @@ func TestGraphStatePoisonFailsLoopWhileIntakeContinues(t *testing.T) {
 		t.Fatal(err)
 	}
 	discoverable, err := NewComponent(configJSON, component.Dependencies{
-		Platform:        component.PlatformMeta{Org: "acme", Platform: "ops"},
+		Platform:        types.PlatformMeta{Org: "acme", Platform: "ops"},
 		PayloadRegistry: payloadbuiltins.NewTestRegistry(t),
 	})
 	if err != nil {

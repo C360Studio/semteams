@@ -20,6 +20,7 @@ import (
 	"github.com/c360studio/semengine/component"
 	"github.com/c360studio/semengine/natsclient"
 	"github.com/c360studio/semengine/pkg/errs"
+	"github.com/c360studio/semengine/types"
 )
 
 const (
@@ -207,27 +208,17 @@ func resolveConfig(rawConfig json.RawMessage) (Config, []component.Port, string,
 
 // Register registers the trajectory-gateway factory.
 func Register(registry *component.Registry) error {
-	return registry.RegisterWithConfig(component.RegistrationConfig{
+	return registry.Register(component.Registration{
 		Name:        ComponentName,
 		Factory:     Create,
 		Ports:       DeclarePorts,
 		Schema:      schema,
-		Type:        "gateway",
+		Type:        types.ComponentTypeGateway,
 		Protocol:    "http",
 		Domain:      "agentic",
 		Description: "Product-served observed loop trajectory pages over agentic.query.trajectory",
 		Version:     "0.1.0",
 	})
-}
-
-// Meta implements component.Discoverable.
-func (c *Component) Meta() component.Metadata {
-	return component.Metadata{
-		Name:        ComponentName,
-		Type:        "gateway",
-		Description: "Observed loop trajectory route",
-		Version:     "0.1.0",
-	}
 }
 
 // InputPorts returns none: the component is HTTP-driven.
@@ -273,10 +264,10 @@ func (c *Component) Health() component.HealthStatus {
 	start, lastErr := c.startTime, c.lastErr
 	c.mu.RUnlock()
 	running := c.running.Load()
-	status := "stopped"
+	status := component.HealthStopped
 	var uptime time.Duration
 	if running {
-		status = "running"
+		status = component.HealthRunning
 		uptime = time.Since(start)
 	}
 	return component.HealthStatus{

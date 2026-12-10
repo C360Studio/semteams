@@ -16,12 +16,13 @@ import (
 	"time"
 
 	"github.com/c360studio/semengine/component"
-	"github.com/c360studio/semengine/graph"
 	"github.com/c360studio/semengine/message"
 	"github.com/c360studio/semengine/natsclient"
 	"github.com/c360studio/semengine/pkg/errs"
+	"github.com/c360studio/semengine/types"
 	"github.com/c360studio/semengine/pkg/lifecyclecleanup"
 	"github.com/c360studio/semteams/internal/agentic"
+	"github.com/c360studio/semteams/internal/agentic/portmerge"
 	"github.com/c360studio/semteams/internal/agentic/deliverylane"
 	"github.com/nats-io/nats.go/jetstream"
 )
@@ -48,11 +49,11 @@ type Component struct {
 	// component.Dependencies.ToolRegistry. Built and populated by
 	// main.go via executors.RegisterBuiltins. May be nil for tests
 	// that exercise the component in isolation.
-	shared        component.ToolRegistryReader
+	shared        agentic.ToolRegistryReader
 	decoder       *message.Decoder
 	natsClient    *natsclient.Client
 	logger        *slog.Logger
-	platform      component.PlatformMeta
+	platform      types.PlatformMeta
 	outcomes      completedOutcomeStore
 	publishStream func(context.Context, string, []byte, string) error
 
@@ -123,7 +124,7 @@ func resolveConfig(rawConfig json.RawMessage) (Config, []component.Port, []compo
 	if config.Ports == nil {
 		config.Ports = defaults.Ports
 	}
-	mergedPorts, err := component.MergePortConfig(*defaults.Ports, *config.Ports)
+	mergedPorts, err := portmerge.MergePortConfig(*defaults.Ports, *config.Ports)
 	if err != nil {
 		return Config{}, nil, nil, errs.WrapInvalid(err, "Component", "NewComponent", "merge port overrides")
 	}
@@ -154,6 +155,17 @@ func resolveConfig(rawConfig json.RawMessage) (Config, []component.Port, []compo
 
 // NewComponent creates a new agentic-tools processor component
 func NewComponent(rawConfig json.RawMessage, deps component.Dependencies) (component.Discoverable, error) {
+	return NewComponentWithExecutorRegistry(rawConfig, deps, nil)
+}
+
+// NewComponentWithExecutorRegistry creates the agentic-tools component
+// executing through the shared executor registry, the registry frozen
+// SemStreams took from Dependencies.ToolRegistry (manifest D2).
+func NewComponentWithExecutorRegistry(
+	rawConfig json.RawMessage,
+	deps component.Dependencies,
+	shared *ExecutorRegistry,
+) (component.Discoverable, error) {
 	config, inputs, outputs, err := resolveConfig(rawConfig)
 	if err != nil {
 		return nil, err
@@ -165,12 +177,16 @@ func NewComponent(rawConfig json.RawMessage, deps component.Dependencies) (compo
 		inputs:     inputs,
 		outputs:    outputs,
 		registry:   NewExecutorRegistry(),
-		shared:     deps.ToolRegistry,
 		decoder:    message.NewDecoder(deps.PayloadRegistry),
 		natsClient: deps.NATSClient,
 		logger:     deps.GetLogger(),
 		platform:   deps.Platform,
 		metrics:    getMetrics(deps.MetricsRegistry),
+	}
+	// A nil *ExecutorRegistry must stay a nil interface: the component treats
+	// a nil shared registry as "none wired".
+	if shared != nil {
+		comp.shared = shared
 	}
 	if deps.NATSClient != nil {
 		comp.publishStream = deps.NATSClient.PublishToStreamWithMsgID
@@ -249,7 +265,7 @@ func (c *Component) Start(ctx context.Context) (startErr error) {
 		c.outcomes, err = c.acquireOutcomeStore(runCtx)
 	} else {
 		var bucket jetstream.KeyValue
-		bucket, err = graph.EnsureCatalogBucket(runCtx, c.natsClient, graph.BucketToolCallOutcomes)
+		bucket, err = EnsureOutcomeBucket(runCtx, c.natsClient)
 		c.outcomes = jetStreamCompletedOutcomeStore{bucket: bucket}
 	}
 	if err != nil {
@@ -439,7 +455,7 @@ func (c *Component) setupConsumer(ctx context.Context, setup consumerSetup) erro
 	if c.consumeStream != nil {
 		consume = c.consumeStream
 	}
-	handle, err := consume(ctx, natsclient.PortConsumerContext{Component: c.Meta().Name, Port: setup.port.Name, ComponentOwned: true}, cfg, func(msgCtx context.Context, msg jetstream.Msg) {
+	handle, err := consume(ctx, natsclient.PortConsumerContext{Component: "agentic-loop", Port: setup.port.Name, ComponentOwned: true}, cfg, func(msgCtx context.Context, msg jetstream.Msg) {
 		result, admitted := deliverylane.Consume(msgCtx, msg, deliveryPolicy, admission)
 		if admitted && !result.OwnerStopRequired() && result.Err() != nil {
 			c.recordHandlerError(msgCtx, result.Err())
@@ -1388,16 +1404,6 @@ func (c *Component) handleToolListRequest(_ context.Context, _ []byte) ([]byte, 
 
 // Discoverable interface implementation
 
-// Meta returns component metadata
-func (c *Component) Meta() component.Metadata {
-	return component.Metadata{
-		Name:        "agentic-tools",
-		Type:        "processor",
-		Description: "Tool executor processor with filtering and timeout support",
-		Version:     "0.1.0",
-	}
-}
-
 // InputPorts returns configured input port definitions
 func (c *Component) InputPorts() []component.Port {
 	return append([]component.Port(nil), c.inputs...)
@@ -1433,15 +1439,17 @@ func (c *Component) Health() component.HealthStatus {
 	}
 }
 
-// getStatus returns a status string
-func (c *Component) getStatus() string {
+// getStatus returns the health status word. Lost delivery ownership is
+// degraded (design D2): the component still runs, and Health carries the
+// cause in LastError.
+func (c *Component) getStatus() component.HealthState {
 	if c.deliveryFatalErr != nil {
-		return "delivery ownership lost"
+		return component.HealthDegraded
 	}
 	if c.running {
-		return "running"
+		return component.HealthRunning
 	}
-	return "stopped"
+	return component.HealthStopped
 }
 
 // DataFlow returns current data flow metrics

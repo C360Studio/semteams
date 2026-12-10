@@ -153,7 +153,7 @@ type MessageHandler struct {
 	// the sole governance path.
 	governanceDispatcher GovernanceDispatcher
 	modelRegistry        model.RegistryReader
-	toolRegistry         component.ToolRegistryReader
+	toolRegistry         agentic.ToolRegistryReader
 	logger               *slog.Logger
 
 	// todoReader fetches the current write_todos list for a loop entity
@@ -517,7 +517,7 @@ func (h *MessageHandler) GovernanceDispatcher() GovernanceDispatcher {
 // SetToolRegistry installs the shared tool registry used by discoverTools.
 // Production wiring lives in component.go via deps.ToolRegistry; tests use
 // this to inject a per-test registry.
-func (h *MessageHandler) SetToolRegistry(r component.ToolRegistryReader) {
+func (h *MessageHandler) SetToolRegistry(r agentic.ToolRegistryReader) {
 	h.toolRegistry = r
 }
 

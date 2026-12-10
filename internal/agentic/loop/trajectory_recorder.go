@@ -69,6 +69,7 @@ type trajectoryFactBucket interface {
 	Create(context.Context, string, []byte, ...jetstream.KVCreateOpt) (uint64, error)
 	Get(context.Context, string) (jetstream.KeyValueEntry, error)
 	ListKeysFiltered(context.Context, ...string) (jetstream.KeyLister, error)
+	WatchFiltered(context.Context, []string, ...jetstream.WatchOpt) (jetstream.KeyWatcher, error)
 }
 
 type trajectoryObservation struct {

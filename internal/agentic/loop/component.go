@@ -16,14 +16,16 @@ import (
 	"github.com/c360studio/semengine/component"
 	"github.com/c360studio/semengine/graph"
 	"github.com/c360studio/semengine/message"
+	"github.com/c360studio/semengine/model"
 	"github.com/c360studio/semengine/natsclient"
 	"github.com/c360studio/semengine/pkg/errs"
 	"github.com/c360studio/semengine/pkg/lifecyclecleanup"
-	"github.com/c360studio/semstreams/graph/llm"
 	"github.com/c360studio/semteams/internal/agentic"
+	"github.com/c360studio/semteams/internal/agentic/portmerge"
 	"github.com/c360studio/semteams/internal/agentic/deliverylane"
 	"github.com/c360studio/semteams/internal/agentic/loop/internal/loopbucket"
 	"github.com/c360studio/semteams/internal/agentic/loop/prompt"
+	wire "github.com/c360studio/semteams/internal/agentic/modelwire"
 	"github.com/c360studio/semteams/internal/persona"
 	"github.com/nats-io/nats.go"
 	"github.com/nats-io/nats.go/jetstream"
@@ -305,7 +307,7 @@ func resolveConfig(rawConfig json.RawMessage) (Config, []component.Port, []compo
 	merged := *DefaultConfig().Ports
 	if config.Ports != nil {
 		var err error
-		merged, err = component.MergePortConfig(merged, *config.Ports)
+		merged, err = portmerge.MergePortConfig(merged, *config.Ports)
 		if err != nil {
 			return Config{}, nil, nil, errs.WrapInvalid(err, "agentic-loop", "NewComponent", "merge ports")
 		}
@@ -372,6 +374,17 @@ func loopBucketName(outputs []component.Port) (string, error) {
 
 // NewComponent creates a new agentic-loop component
 func NewComponent(rawConfig json.RawMessage, deps component.Dependencies) (component.Discoverable, error) {
+	return NewComponentWithToolRegistry(rawConfig, deps, nil)
+}
+
+// NewComponentWithToolRegistry creates the agentic-loop component reading
+// tool definitions from the shared registry (nil disables discovery), the
+// registry frozen SemStreams took from Dependencies.ToolRegistry.
+func NewComponentWithToolRegistry(
+	rawConfig json.RawMessage,
+	deps component.Dependencies,
+	toolRegistry agentic.ToolRegistryReader,
+) (component.Discoverable, error) {
 	config, inputPorts, outputPorts, err := resolveConfig(rawConfig)
 	if err != nil {
 		return nil, err
@@ -390,7 +403,7 @@ func NewComponent(rawConfig json.RawMessage, deps component.Dependencies) (compo
 	}
 	handler := NewMessageHandler(config, loopOpts...)
 	handler.modelRegistry = deps.ModelRegistry
-	handler.toolRegistry = deps.ToolRegistry
+	handler.toolRegistry = toolRegistry
 
 	// Subject-mode tool-call governance dispatcher (ADR-039). Always
 	// constructed — when Mode is "disabled" (the default) the
@@ -471,29 +484,29 @@ func createSummarizer(deps component.Dependencies, logger *slog.Logger) (Summari
 		apiKey = os.Getenv(ep.APIKeyEnv)
 	}
 
-	client, err := llm.NewOpenAIClient(llm.OpenAIConfig{
+	authHeader := ""
+	if apiKey != "" {
+		authHeader = "Bearer " + apiKey
+	}
+	wireClient, err := wire.NewClient(wire.ClientConfig{
 		BaseURL: ep.URL,
-		Model:   ep.Model,
-		APIKey:  apiKey,
-		Logger:  logger,
+		HTTPClient: model.NewHTTPClient(model.HTTPClientOptions{
+			Timeout:               60 * time.Second,
+			IdleConnTimeout:       ep.IdleConnTimeout,
+			ResponseHeaderTimeout: ep.ResponseHeaderTimeout,
+			DisableKeepAlives:     ep.DisableKeepAlives,
+			MaxIdleConnsPerHost:   10,
+		}),
+		AuthHeader: authHeader,
 	})
 	if err != nil {
 		logger.Warn("failed to create summarization LLM client", "error", err, "endpoint", endpointName)
 		return nil, ""
 	}
+	client := &wireSummaryClient{client: wireClient, model: ep.Model, reasoningEffort: ep.ReasoningEffort}
 
 	logger.Info("context compaction using LLM summarizer", "endpoint", endpointName, "model", ep.Model)
 	return NewLLMSummarizer(client, logger), endpointName
-}
-
-// Meta returns component metadata
-func (c *Component) Meta() component.Metadata {
-	return component.Metadata{
-		Name:        "agentic-loop",
-		Type:        "processor",
-		Description: "Orchestrates agentic loops with tool calls and trajectory tracking",
-		Version:     "1.0.0",
-	}
 }
 
 // InputPorts returns input port definitions
@@ -522,19 +535,21 @@ func (c *Component) Health() component.HealthStatus {
 		uptime = time.Since(c.startTime)
 	}
 
-	status := "stopped"
+	status := component.HealthStopped
 	if healthy {
-		status = "running"
+		status = component.HealthRunning
 	}
 	errorCount, lastError := c.trajectoryAuditHealth.snapshot()
 	if c.deliveryFatalErr != nil {
+		// Lost delivery ownership is degraded (design D2): the component still
+		// runs, and the cause is the error text.
 		healthy = false
-		status = "delivery ownership lost"
+		status = component.HealthDegraded
 		errorCount++
 		lastError = c.deliveryFatalErr.Error()
 	} else if healthy && (!c.trajectoryProviderAvailable() || errorCount > 0) {
 		healthy = false
-		status = "degraded"
+		status = component.HealthDegraded
 		if !c.trajectoryProviderAvailable() && lastError == "" {
 			lastError = boundedTrajectoryDiagnostic(fmt.Sprintf("trajectory evidence provider %q unavailable", c.config.TrajectoryEvidenceStorageInstance))
 		}
@@ -1236,7 +1251,7 @@ func (c *Component) setupConsumer(
 	if c.consumeStream != nil {
 		consume = c.consumeStream
 	}
-	handle, err := consume(setupCtx, consumerCtx, natsclient.PortConsumerContext{Component: c.Meta().Name, Port: port.Name, ComponentOwned: true}, cfg, handlerFn)
+	handle, err := consume(setupCtx, consumerCtx, natsclient.PortConsumerContext{Component: "agentic-loop", Port: port.Name, ComponentOwned: true}, cfg, handlerFn)
 	if err != nil {
 		return errs.Wrap(err, "agentic-loop", "setupConsumer", fmt.Sprintf("setup consumer for stream %s", streamName))
 	}
@@ -1874,7 +1889,7 @@ func (c *Component) terminateOversizedBirth(ctx context.Context, loopID, taskID 
 	}
 	c.recordTerminalObservation(ctx, loopID, agentic.TrajectoryStatusFailed, agentic.TrajectoryErrorUnknown,
 		trajectoryTerminalEvidence{Loop: held, Failure: failure})
-	stampCtx, cancel := natsclient.DetachContextWithTrace(ctx, 5*time.Second)
+	stampCtx, cancel := detachContextWithTrace(ctx, 5*time.Second)
 	// The helper logs and counts its own timeout; the stamp is best-effort here.
 	_ = c.stampLoopFailureWithBudget(stampCtx, loopID, failure)
 	cancel()
@@ -1990,7 +2005,7 @@ func normalizedRelatedLoops(metadata map[string]any) (map[string]any, bool, erro
 func (c *Component) handleSpawnIdentityFailure(ctx context.Context, loopID string, entity agentic.LoopEntity, err error) error {
 	reason := "spawn_identity_birth_failed"
 	if graph.IsStateContractError(err) {
-		err = graph.ClassifyStateContractError(err)
+		err = classifyStateContractError(err)
 		reason = graph.ErrorCodeGraphStateResetRequired
 		c.logger.Error("loop touched poisoned authoritative entity state; failing this loop (task intake continues)",
 			"loop_id", loopID,
@@ -2266,7 +2281,7 @@ func (c *Component) handleLoopFailure(ctx context.Context, loopID string, reason
 	// The terminal commit is finalization of a failure that already happened,
 	// so it runs under a bounded context detached from the delivery's: a
 	// cancelled delivery must not leave the terminal half-committed.
-	errorCtx, cancel := natsclient.DetachContextWithTrace(ctx, 5*time.Second)
+	errorCtx, cancel := detachContextWithTrace(ctx, 5*time.Second)
 	defer cancel()
 	established := c.commitTerminal(errorCtx, terminalOutcome{failed: failure},
 		HandlerResult{LoopID: loopID, PublishedMessages: failMsgs})

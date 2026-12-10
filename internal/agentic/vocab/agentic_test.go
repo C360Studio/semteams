@@ -204,7 +204,7 @@ func TestRegistration(t *testing.T) {
 		{agentic.AccountabilityActor, agentic.IriActor, false},
 		// agent.lesson.evidence is annotated with the PROV-O derivation IRI
 		// (ADR-080; annotation only, constant lives in vocabulary/standards.go).
-		{agentic.LessonEvidence, vocabulary.ProvWasDerivedFrom, false},
+		{agentic.LessonEvidence, provWasDerivedFromIRI, false},
 	}
 
 	for _, tt := range tests {
@@ -667,8 +667,12 @@ func TestLessonPredicatesRegistered(t *testing.T) {
 		t.Errorf("LessonEvidence.StandardIRI = %q, want %q (prov:wasDerivedFrom)",
 			evMeta.StandardIRI, "http://www.w3.org/ns/prov#wasDerivedFrom")
 	}
-	if evMeta.StandardIRI != vocabulary.ProvWasDerivedFrom {
-		t.Errorf("LessonEvidence.StandardIRI = %q, want vocabulary.ProvWasDerivedFrom %q",
-			evMeta.StandardIRI, vocabulary.ProvWasDerivedFrom)
+	if evMeta.StandardIRI != provWasDerivedFromIRI {
+		t.Errorf("LessonEvidence.StandardIRI = %q, want prov:wasDerivedFrom %q",
+			evMeta.StandardIRI, provWasDerivedFromIRI)
 	}
 }
+
+// provWasDerivedFromIRI is W3C prov:wasDerivedFrom, spelled out as an
+// independent oracle (SemEngine dropped vocabulary.ProvWasDerivedFrom).
+const provWasDerivedFromIRI = "http://www.w3.org/ns/prov#wasDerivedFrom"

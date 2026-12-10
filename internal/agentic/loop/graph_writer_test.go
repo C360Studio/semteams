@@ -13,7 +13,7 @@ import (
 	"github.com/c360studio/semengine/model"
 	"github.com/c360studio/semengine/pkg/errs"
 	"github.com/c360studio/semengine/types"
-	"github.com/c360studio/semstreams/internal/semantictest"
+	"github.com/c360studio/semengine/vocabulary"
 	"github.com/c360studio/semteams/internal/agentic"
 	agvocab "github.com/c360studio/semteams/internal/agentic/vocab"
 )
@@ -921,8 +921,8 @@ func TestBuildLineageTriples_StampsLineagePredicates(t *testing.T) {
 
 	facts := predicateSet(triples)
 	wantPredicates := []string{
-		semantictest.Predicate(t, "agent", "lineage", "researcher"),
-		semantictest.Predicate(t, "agent", "lineage", "planner"),
+		testPredicate(t, "agent", "lineage", "researcher"),
+		testPredicate(t, "agent", "lineage", "planner"),
 	}
 	for _, want := range wantPredicates {
 		if !facts[want] {
@@ -933,11 +933,11 @@ func TestBuildLineageTriples_StampsLineagePredicates(t *testing.T) {
 	// Object pairings — predicate→object must round-trip.
 	for _, tr := range triples {
 		switch tr.Predicate {
-		case semantictest.Predicate(t, "agent", "lineage", "researcher"):
+		case testPredicate(t, "agent", "lineage", "researcher"):
 			if tr.Object != "loop-research-abc" {
 				t.Errorf("researcher object = %v, want loop-research-abc", tr.Object)
 			}
-		case semantictest.Predicate(t, "agent", "lineage", "planner"):
+		case testPredicate(t, "agent", "lineage", "planner"):
 			if tr.Object != "loop-plan-xyz" {
 				t.Errorf("planner object = %v, want loop-plan-xyz", tr.Object)
 			}
@@ -1202,4 +1202,16 @@ func TestBuildLoopTerminalTriples_ConditionCarriesNoQualifier(t *testing.T) {
 			}
 		})
 	}
+}
+
+// testPredicate joins the three explicit semantic positions and returns the
+// value only when the canonical predicate authority accepts it (inlined from
+// frozen SemStreams internal/semantictest.Predicate).
+func testPredicate(t testing.TB, domain, category, property string) string {
+	t.Helper()
+	value := strings.Join([]string{domain, category, property}, ".")
+	if _, err := vocabulary.ParsePredicate(value); err != nil {
+		t.Fatalf("invalid canonical predicate fixture %q: %v", value, err)
+	}
+	return value
 }

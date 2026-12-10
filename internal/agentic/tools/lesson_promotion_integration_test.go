@@ -15,10 +15,10 @@ import (
 	"github.com/c360studio/semengine/message"
 	"github.com/c360studio/semengine/pkg/projection"
 	"github.com/c360studio/semengine/types"
-	"github.com/c360studio/semstreams/vocabulary/builtins"
 	"github.com/c360studio/semteams/internal/agentic"
 	agentictools "github.com/c360studio/semteams/internal/agentic/tools"
 	agvocab "github.com/c360studio/semteams/internal/agentic/vocab"
+	builtins "github.com/c360studio/semteams/internal/agentic/vocab"
 )
 
 var lessonBirthPredicates = []string{

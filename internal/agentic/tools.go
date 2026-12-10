@@ -440,23 +440,43 @@ const LineageTripleNamespace = "agent.lineage"
 // not Triple.Source or caller-controlled task metadata.
 const LineageTripleProducer = "agentic-loop-lineage"
 
-var lineageTripleAuthority = mustLineageTripleAuthority()
+// lineageTripleNamespace is the parsed LineageTripleNamespace delegation.
+// SemEngine's vocabulary dropped the frozen PredicateAuthority type, so the
+// one delegation SemTeams uses is applied here with the same rules.
+var lineageTripleNamespace = mustLineageTripleNamespace()
 
-func mustLineageTripleAuthority() *vocabulary.PredicateAuthority {
-	authority, err := vocabulary.NewPredicateAuthority(vocabulary.NamespaceDelegation{
-		Producer:  LineageTripleProducer,
-		Namespace: LineageTripleNamespace,
-	})
+func mustLineageTripleNamespace() vocabulary.PredicateNamespace {
+	namespace, err := vocabulary.ParsePredicateNamespace(LineageTripleNamespace)
 	if err != nil {
 		panic(fmt.Sprintf("configure lineage predicate authority: %v", err))
 	}
-	return authority
+	return namespace
 }
 
 // AuthorizeLineageTriplePredicate applies the fixed lineage namespace policy
-// for a producer supplied by a trusted framework boundary.
+// for a producer supplied by a trusted framework boundary. A predicate
+// declared in the vocabulary registry is allowed for any producer; an
+// undeclared one only for LineageTripleProducer inside agent.lineage.
 func AuthorizeLineageTriplePredicate(producer, predicate string) error {
-	return lineageTripleAuthority.Authorize(producer, predicate)
+	parts, err := vocabulary.ParsePredicate(predicate)
+	if err != nil {
+		return err
+	}
+	if vocabulary.GetPredicateMetadata(predicate) != nil {
+		return nil
+	}
+	producer = strings.TrimSpace(producer)
+	if producer == "" {
+		return fmt.Errorf("predicate %q is not registered and anonymous producers cannot use delegated namespaces", predicate)
+	}
+	if producer != LineageTripleProducer {
+		return fmt.Errorf("predicate %q is not registered and producer %q has no namespace delegation", predicate, producer)
+	}
+	if parts.Domain != lineageTripleNamespace.Domain ||
+		(lineageTripleNamespace.Category != "" && parts.Category != lineageTripleNamespace.Category) {
+		return fmt.Errorf("predicate %q is not registered and producer %q has no matching namespace delegation", predicate, producer)
+	}
+	return nil
 }
 
 // LineageTriplePredicate returns the canonical predicate for a

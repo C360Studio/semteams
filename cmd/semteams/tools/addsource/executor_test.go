@@ -17,17 +17,17 @@ import (
 // fakeRequester records the most recent RequestWithRetryClassified call
 // and returns a canned response. Each test sets respBytes / respErr; the
 // fake never blocks, so happy-path tests don't need timeouts. Capturing
-// the retry config lets us assert defaults match natsclient.DefaultRetryConfig().
+// the retry config lets us assert defaults match retry.DefaultConfig().
 type fakeRequester struct {
 	gotSubject string
 	gotPayload []byte
 	gotTimeout time.Duration
-	gotRetry   natsclient.RetryConfig
+	gotRetry   retry.Config
 	respBytes  []byte
 	respErr    error
 }
 
-func (f *fakeRequester) RequestWithRetryClassified(_ context.Context, subject string, data []byte, timeout time.Duration, retry natsclient.RetryConfig) ([]byte, error) {
+func (f *fakeRequester) RequestWithRetryClassified(_ context.Context, subject string, data []byte, timeout time.Duration, retry retry.Config) ([]byte, error) {
 	f.gotSubject = subject
 	f.gotPayload = data
 	f.gotTimeout = timeout

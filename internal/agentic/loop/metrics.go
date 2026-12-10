@@ -2,6 +2,7 @@
 package agenticloop
 
 import (
+	"github.com/c360studio/semteams/internal/agentic/metricreg"
 	"sync"
 
 	"github.com/c360studio/semengine/metric"
@@ -301,35 +302,35 @@ func getMetrics(registry *metric.MetricsRegistry) *loopMetrics {
 
 		// Register metrics with the metrics registry if available
 		if registry != nil {
-			_ = registry.RegisterCounter("agentic-loop", "loops_created_total", metrics.loopsCreated)
-			_ = registry.RegisterCounter("agentic-loop", "loops_completed_total", metrics.loopsCompleted)
-			_ = registry.RegisterCounterVec("agentic-loop", "loops_failed_total", metrics.loopsFailed)
-			_ = registry.RegisterGauge("agentic-loop", "active_loops", metrics.activeLoops)
-			_ = registry.RegisterCounter("agentic-loop", "iterations_total", metrics.iterationsTotal)
-			_ = registry.RegisterHistogram("agentic-loop", "iterations_per_loop", metrics.iterationsPerLoop)
-			_ = registry.RegisterHistogramVec("agentic-loop", "duration_seconds", metrics.loopDuration)
-			_ = registry.RegisterCounterVec("agentic-loop", "trajectory_steps_total", metrics.trajectorySteps)
-			_ = registry.RegisterCounterVec("agentic-loop", "trajectory_audit_failures_total", metrics.trajectoryAuditFailures)
-			_ = registry.RegisterCounterVec("agentic-loop", "tool_calls_dispatched_total", metrics.toolCallsDispatched)
-			_ = registry.RegisterCounterVec("agentic-loop", "tool_results_received_total", metrics.toolResultsReceived)
-			_ = registry.RegisterCounterVec("agentic-loop", "tool_results_dropped_total", metrics.toolResultsDropped)
-			_ = registry.RegisterCounterVec("agentic-loop", "model_responses_dropped_total", metrics.modelResponsesDropped)
-			_ = registry.RegisterCounterVec("agentic-loop", "signals_dropped_total", metrics.signalsDropped)
-			_ = registry.RegisterCounterVec("agentic-loop", "recovery_degradations_total", metrics.recoveryDegradations)
-			_ = registry.RegisterHistogram("agentic-loop", "request_tokens_in", metrics.requestTokensIn)
-			_ = registry.RegisterHistogram("agentic-loop", "request_tokens_out", metrics.requestTokensOut)
-			_ = registry.RegisterCounter("agentic-loop", "tool_results_truncated_total", metrics.toolResultsTruncated)
-			_ = registry.RegisterGauge("agentic-loop", "context_utilization", metrics.contextUtilization)
-			_ = registry.RegisterCounter("agentic-loop", "context_compactions_total", metrics.contextCompactionsTotal)
-			_ = registry.RegisterHistogram("agentic-loop", "context_compaction_tokens_saved", metrics.contextCompactionTokensSaved)
-			_ = registry.RegisterGauge("agentic-loop", "context_compacted_region_tokens", metrics.contextCompactedRegionTokens)
-			_ = registry.RegisterCounterVec("agentic-loop", "graph_write_publish_timeout_total", metrics.graphWritePublishTimeouts)
-			_ = registry.RegisterCounterVec("agentic-loop", "task_intake_rejections_total", metrics.taskIntakeRejections)
-			_ = registry.RegisterCounterVec("agentic-loop", "delivery_refusals_total", metrics.deliveryRefusals)
-			_ = registry.RegisterHistogramVec("agentic-loop", "tool_call_governance_verdict_duration_seconds", metrics.governanceVerdictDuration)
-			_ = registry.RegisterCounterVec("agentic-loop", "tool_call_governance_verdict_total", metrics.governanceVerdictTotal)
-			_ = registry.RegisterCounterVec("agentic-loop", "tool_call_governance_subscribe_before_publish_failures_total", metrics.governanceSubscribeBeforePublishFailures)
-			_ = registry.RegisterCounterVec("agentic-loop", "lesson_injection_total", metrics.lessonInjection)
+			metrics.loopsCreated = metricreg.Keep(registry, "agentic-loop", "loops_created_total", metrics.loopsCreated)
+			metrics.loopsCompleted = metricreg.Keep(registry, "agentic-loop", "loops_completed_total", metrics.loopsCompleted)
+			metrics.loopsFailed = metricreg.Keep(registry, "agentic-loop", "loops_failed_total", metrics.loopsFailed)
+			metrics.activeLoops = metricreg.Keep(registry, "agentic-loop", "active_loops", metrics.activeLoops)
+			metrics.iterationsTotal = metricreg.Keep(registry, "agentic-loop", "iterations_total", metrics.iterationsTotal)
+			metrics.iterationsPerLoop = metricreg.Keep(registry, "agentic-loop", "iterations_per_loop", metrics.iterationsPerLoop)
+			metrics.loopDuration = metricreg.Keep(registry, "agentic-loop", "duration_seconds", metrics.loopDuration)
+			metrics.trajectorySteps = metricreg.Keep(registry, "agentic-loop", "trajectory_steps_total", metrics.trajectorySteps)
+			metrics.trajectoryAuditFailures = metricreg.Keep(registry, "agentic-loop", "trajectory_audit_failures_total", metrics.trajectoryAuditFailures)
+			metrics.toolCallsDispatched = metricreg.Keep(registry, "agentic-loop", "tool_calls_dispatched_total", metrics.toolCallsDispatched)
+			metrics.toolResultsReceived = metricreg.Keep(registry, "agentic-loop", "tool_results_received_total", metrics.toolResultsReceived)
+			metrics.toolResultsDropped = metricreg.Keep(registry, "agentic-loop", "tool_results_dropped_total", metrics.toolResultsDropped)
+			metrics.modelResponsesDropped = metricreg.Keep(registry, "agentic-loop", "model_responses_dropped_total", metrics.modelResponsesDropped)
+			metrics.signalsDropped = metricreg.Keep(registry, "agentic-loop", "signals_dropped_total", metrics.signalsDropped)
+			metrics.recoveryDegradations = metricreg.Keep(registry, "agentic-loop", "recovery_degradations_total", metrics.recoveryDegradations)
+			metrics.requestTokensIn = metricreg.Keep(registry, "agentic-loop", "request_tokens_in", metrics.requestTokensIn)
+			metrics.requestTokensOut = metricreg.Keep(registry, "agentic-loop", "request_tokens_out", metrics.requestTokensOut)
+			metrics.toolResultsTruncated = metricreg.Keep(registry, "agentic-loop", "tool_results_truncated_total", metrics.toolResultsTruncated)
+			metrics.contextUtilization = metricreg.Keep(registry, "agentic-loop", "context_utilization", metrics.contextUtilization)
+			metrics.contextCompactionsTotal = metricreg.Keep(registry, "agentic-loop", "context_compactions_total", metrics.contextCompactionsTotal)
+			metrics.contextCompactionTokensSaved = metricreg.Keep(registry, "agentic-loop", "context_compaction_tokens_saved", metrics.contextCompactionTokensSaved)
+			metrics.contextCompactedRegionTokens = metricreg.Keep(registry, "agentic-loop", "context_compacted_region_tokens", metrics.contextCompactedRegionTokens)
+			metrics.graphWritePublishTimeouts = metricreg.Keep(registry, "agentic-loop", "graph_write_publish_timeout_total", metrics.graphWritePublishTimeouts)
+			metrics.taskIntakeRejections = metricreg.Keep(registry, "agentic-loop", "task_intake_rejections_total", metrics.taskIntakeRejections)
+			metrics.deliveryRefusals = metricreg.Keep(registry, "agentic-loop", "delivery_refusals_total", metrics.deliveryRefusals)
+			metrics.governanceVerdictDuration = metricreg.Keep(registry, "agentic-loop", "tool_call_governance_verdict_duration_seconds", metrics.governanceVerdictDuration)
+			metrics.governanceVerdictTotal = metricreg.Keep(registry, "agentic-loop", "tool_call_governance_verdict_total", metrics.governanceVerdictTotal)
+			metrics.governanceSubscribeBeforePublishFailures = metricreg.Keep(registry, "agentic-loop", "tool_call_governance_subscribe_before_publish_failures_total", metrics.governanceSubscribeBeforePublishFailures)
+			metrics.lessonInjection = metricreg.Keep(registry, "agentic-loop", "lesson_injection_total", metrics.lessonInjection)
 		} else {
 			// Fallback to default prometheus registry for testing
 			_ = prometheus.DefaultRegisterer.Register(metrics.loopsCreated)

@@ -18,6 +18,7 @@ import (
 	"github.com/c360studio/semengine/pkg/graphview"
 	"github.com/c360studio/semengine/pkg/lifecyclecleanup"
 	"github.com/c360studio/semteams/internal/agentic"
+	"github.com/c360studio/semteams/internal/agentic/portmerge"
 	"github.com/c360studio/semteams/internal/agentic/deliverylane"
 	"github.com/google/uuid"
 	"github.com/nats-io/nats.go/jetstream"
@@ -42,7 +43,7 @@ func (c *Component) scopeTaskTools(task *agentic.TaskMessage) {
 	if c.config.DefaultTools == nil {
 		return
 	}
-	resolved := resolveDefaultTools(c.deps.ToolRegistry, c.config.DefaultTools, c.logger)
+	resolved := resolveDefaultTools(c.toolRegistry, c.config.DefaultTools, c.logger)
 	if resolved == nil {
 		resolved = []agentic.ToolDefinition{}
 	}
@@ -57,7 +58,7 @@ func (c *Component) scopeTaskTools(task *agentic.TaskMessage) {
 //
 // nil registry returns nil (default_tools resolution disabled —
 // matches deployments without agentic-tools wired in).
-func resolveDefaultTools(reg component.ToolRegistryReader, names []string, logger *slog.Logger) []agentic.ToolDefinition {
+func resolveDefaultTools(reg agentic.ToolRegistryReader, names []string, logger *slog.Logger) []agentic.ToolDefinition {
 	if len(names) == 0 || reg == nil {
 		return nil
 	}
@@ -85,6 +86,7 @@ func resolveDefaultTools(reg component.ToolRegistryReader, names []string, logge
 type Component struct {
 	config        Config
 	deps          component.Dependencies
+	toolRegistry  agentic.ToolRegistryReader
 	decoder       *message.Decoder
 	natsClient    *natsclient.Client
 	taskEvidence  retainedTaskEvidenceReader
@@ -175,6 +177,18 @@ type subscriptionInputBindings struct {
 
 // NewComponent creates a new router component
 func NewComponent(rawConfig json.RawMessage, deps component.Dependencies) (component.Discoverable, error) {
+	return NewComponentWithToolRegistry(rawConfig, deps, nil)
+}
+
+// NewComponentWithToolRegistry creates the agentic-dispatch component
+// resolving default_tools against the shared tool registry (nil disables
+// resolution), the registry frozen SemStreams took from
+// Dependencies.ToolRegistry.
+func NewComponentWithToolRegistry(
+	rawConfig json.RawMessage,
+	deps component.Dependencies,
+	toolRegistry agentic.ToolRegistryReader,
+) (component.Discoverable, error) {
 	config, inputPorts, outputPorts, err := resolveConfig(rawConfig)
 	if err != nil {
 		return nil, err
@@ -189,6 +203,7 @@ func NewComponent(rawConfig json.RawMessage, deps component.Dependencies) (compo
 	comp := &Component{
 		config:        config,
 		deps:          deps,
+		toolRegistry:  toolRegistry,
 		decoder:       message.NewDecoder(deps.PayloadRegistry),
 		natsClient:    deps.NATSClient,
 		logger:        logger,
@@ -256,7 +271,7 @@ func resolveConfig(rawConfig json.RawMessage) (Config, []component.Port, []compo
 	merged := *DefaultConfig().Ports
 	if config.Ports != nil {
 		var err error
-		merged, err = component.MergePortConfig(merged, *config.Ports)
+		merged, err = portmerge.MergePortConfig(merged, *config.Ports)
 		if err != nil {
 			return Config{}, nil, nil, errs.WrapInvalid(err, "Component", "NewComponent", "merge ports")
 		}
@@ -279,16 +294,6 @@ func resolveConfig(rawConfig json.RawMessage) (Config, []component.Port, []compo
 		outputPorts = append(outputPorts, port)
 	}
 	return config, inputPorts, outputPorts, nil
-}
-
-// Meta returns component metadata
-func (c *Component) Meta() component.Metadata {
-	return component.Metadata{
-		Name:        "router",
-		Type:        "processor",
-		Description: "Routes user messages to agentic loops with command parsing and permissions",
-		Version:     "1.0.0",
-	}
 }
 
 // InputPorts returns input port definitions
@@ -317,7 +322,7 @@ func (c *Component) Health() component.HealthStatus {
 		uptime = time.Since(c.startTime)
 	}
 
-	status := "stopped"
+	status := component.HealthStopped
 	lastError := ""
 	errorCount := 0
 	for _, fatal := range []error{c.agentCompleteFatal, c.agentFailedFatal, c.deliveryFatalErr} {
@@ -331,16 +336,13 @@ func (c *Component) Health() component.HealthStatus {
 		}
 		errorCount++
 	}
-	// The narrower status is used only when it is the whole truth: a terminal
-	// lane loss on its own names itself, but once a non-terminal lane has also
-	// lost ownership the general status is the honest one.
+	// Lost delivery ownership on any lane is degraded (design D2): the
+	// component still runs, and LastError names every lost lane's cause.
 	switch {
-	case c.started && c.deliveryFatalErr != nil:
-		status = "delivery ownership lost"
 	case c.started && errorCount > 0:
-		status = "terminal delivery ownership lost"
+		status = component.HealthDegraded
 	case healthy:
-		status = "running"
+		status = component.HealthRunning
 	}
 
 	return component.HealthStatus{
@@ -568,7 +570,7 @@ func (c *Component) setupSubscriptions(ctx context.Context) error {
 	userMessageAdmission := deliverylane.NewAdmission(c.recordDeliveryOwnerFatal, func(subject string) {
 		c.recordDeliveryRefused(bindings.userMessage.portName, subject)
 	})
-	handle, err := c.consumeStreamHandle(ctx, natsclient.PortConsumerContext{Component: c.Meta().Name, Port: bindings.userMessage.portName}, userMsgCfg, func(msgCtx context.Context, msg jetstream.Msg) {
+	handle, err := c.consumeStreamHandle(ctx, natsclient.PortConsumerContext{Component: "agentic-loop", Port: bindings.userMessage.portName}, userMsgCfg, func(msgCtx context.Context, msg jetstream.Msg) {
 		result, admitted := deliverylane.Settle(msgCtx, msg, natsclient.ImmediateDeliveryRetry(),
 			userMessageAdmission, "dispatch", c.handleUserMessage)
 		// Guarded on admitted: a refused delivery returns the zero result,
@@ -610,7 +612,7 @@ func (c *Component) setupSubscriptions(ctx context.Context) error {
 	agentCompleteAdmission := deliverylane.NewAdmission(c.recordAgentCompleteFatal, func(subject string) {
 		c.recordDeliveryRefused(bindings.agentComplete.portName, subject)
 	})
-	handle, err = c.consumeStreamHandle(ctx, natsclient.PortConsumerContext{Component: c.Meta().Name, Port: bindings.agentComplete.portName}, agentCompleteCfg, func(msgCtx context.Context, msg jetstream.Msg) {
+	handle, err = c.consumeStreamHandle(ctx, natsclient.PortConsumerContext{Component: "agentic-loop", Port: bindings.agentComplete.portName}, agentCompleteCfg, func(msgCtx context.Context, msg jetstream.Msg) {
 		result, admitted := deliverylane.Consume(msgCtx, msg, agentCompletePolicy, agentCompleteAdmission)
 		if admitted && !result.OwnerStopRequired() {
 			c.observeTerminalDelivery(result.Err())
@@ -651,7 +653,7 @@ func (c *Component) setupSubscriptions(ctx context.Context) error {
 	agentFailedAdmission := deliverylane.NewAdmission(c.recordAgentFailedFatal, func(subject string) {
 		c.recordDeliveryRefused(bindings.agentFailed.portName, subject)
 	})
-	handle, err = c.consumeStreamHandle(ctx, natsclient.PortConsumerContext{Component: c.Meta().Name, Port: bindings.agentFailed.portName}, agentFailedCfg, func(msgCtx context.Context, msg jetstream.Msg) {
+	handle, err = c.consumeStreamHandle(ctx, natsclient.PortConsumerContext{Component: "agentic-loop", Port: bindings.agentFailed.portName}, agentFailedCfg, func(msgCtx context.Context, msg jetstream.Msg) {
 		result, admitted := deliverylane.Consume(msgCtx, msg, agentFailedPolicy, agentFailedAdmission)
 		if admitted && !result.OwnerStopRequired() {
 			c.observeTerminalDelivery(result.Err())

@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/c360studio/semengine/component"
+	"github.com/c360studio/semengine/types"
 	"github.com/c360studio/semengine/natsclient"
 	"github.com/c360studio/semteams/internal/agentic"
 	"github.com/c360studio/semteams/internal/agentic/deliverylane"
@@ -39,7 +40,7 @@ func TestTaskNamingADifferentLoopThanItsTaskIDQuarantines(t *testing.T) {
 		// Lineage preflight builds a prospective loop-execution entity ID from
 		// the platform meta, so a component without one terminates every
 		// lineage task before the identity comparison this test is about.
-		c.deps.Platform = component.PlatformMeta{Org: "acme", Platform: "ops"}
+		c.deps.Platform = types.PlatformMeta{Org: "acme", Platform: "ops"}
 		// The loop this TaskID is already running under.
 		_, err := h.loopManager.CreateLoopWithID(loopA, taskID, "researcher", "model", 5)
 		require.NoError(t, err)

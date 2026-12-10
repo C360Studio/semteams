@@ -17,8 +17,8 @@ import (
 	"time"
 
 	"github.com/c360studio/semengine/natsclient"
-	"github.com/docker/docker/api/types/container"
-	"github.com/docker/go-connections/nat"
+	"github.com/moby/moby/api/types/container"
+	"github.com/moby/moby/api/types/network"
 	"github.com/nats-io/nats.go"
 	"github.com/nats-io/nats.go/jetstream"
 	"github.com/testcontainers/testcontainers-go"
@@ -217,8 +217,8 @@ func startContainerWithRetry(ctx context.Context, image string, cfg brokerOption
 				Cmd:          cmd,
 				WaitingFor:   wait.ForLog(readyLog),
 				HostConfigModifier: func(hc *container.HostConfig) {
-					hc.PortBindings = nat.PortMap{
-						nat.Port(clientPort): []nat.PortBinding{{HostPort: hostPort}},
+					hc.PortBindings = network.PortMap{
+						network.MustParsePort(clientPort): []network.PortBinding{{HostPort: hostPort}},
 					}
 				},
 			},
@@ -252,7 +252,7 @@ func resolveBrokerURL(ctx context.Context, c testcontainers.Container) (string, 
 	if err != nil {
 		return "", fmt.Errorf("resolve container host: %w", err)
 	}
-	mapped, err := c.MappedPort(ctx, nat.Port(clientPort))
+	mapped, err := c.MappedPort(ctx, clientPort)
 	if err != nil {
 		return "", fmt.Errorf("resolve mapped port %s: %w", clientPort, err)
 	}
@@ -301,7 +301,6 @@ func connectNATSClient(ctx context.Context, url string) (*natsclient.Client, err
 		url,
 		natsclient.WithTimeout(clientTimeout),
 		natsclient.WithMaxReconnects(0),
-		natsclient.WithHealthInterval(0),
 	)
 	if err != nil {
 		return nil, fmt.Errorf("create natsclient: %w", err)

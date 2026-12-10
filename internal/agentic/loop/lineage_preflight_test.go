@@ -9,10 +9,11 @@ import (
 	"time"
 
 	"github.com/c360studio/semengine/component"
+	"github.com/c360studio/semengine/types"
 	"github.com/c360studio/semengine/message"
 	"github.com/c360studio/semengine/pkg/errs"
-	"github.com/c360studio/semstreams/payloadbuiltins"
 	"github.com/c360studio/semteams/internal/agentic"
+	payloadbuiltins "github.com/c360studio/semteams/internal/payloadset/payloadsettest"
 	"github.com/google/uuid"
 	"github.com/prometheus/client_golang/prometheus/testutil"
 )
@@ -135,7 +136,7 @@ func TestInvalidDecodedLineageTerminatesOnceAndHasNoBusinessSideEffects(t *testi
 		t.Fatal(err)
 	}
 	discoverable, err := NewComponent(configJSON, component.Dependencies{
-		Platform:        component.PlatformMeta{Org: "acme", Platform: "ops"},
+		Platform:        types.PlatformMeta{Org: "acme", Platform: "ops"},
 		PayloadRegistry: payloadbuiltins.NewTestRegistry(t),
 	})
 	if err != nil {
@@ -203,7 +204,7 @@ func TestTransientLineageWriteNAKsThenResumesPendingSpawnOnRedelivery(t *testing
 		t.Fatal(err)
 	}
 	discoverable, err := NewComponent(configJSON, component.Dependencies{
-		Platform:        component.PlatformMeta{Org: "acme", Platform: "ops"},
+		Platform:        types.PlatformMeta{Org: "acme", Platform: "ops"},
 		PayloadRegistry: payloadbuiltins.NewTestRegistry(t),
 	})
 	if err != nil {
@@ -276,7 +277,7 @@ func newLineagePreflightComponent() *Component {
 	return &Component{
 		handler: NewMessageHandler(DefaultConfig()),
 		deps: component.Dependencies{
-			Platform: component.PlatformMeta{Org: "acme", Platform: "ops"},
+			Platform: types.PlatformMeta{Org: "acme", Platform: "ops"},
 		},
 	}
 }

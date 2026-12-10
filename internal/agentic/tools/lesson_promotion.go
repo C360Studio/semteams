@@ -43,8 +43,15 @@ const (
 // is what makes a promotion HONEST, so the validated path routes through here.
 type LessonCurator struct {
 	writer projection.PredicateReconciler
-	reader projection.AuthoritativeReader
+	reader AuthoritativeReader
 	logger *slog.Logger
+}
+
+// AuthoritativeReader reads entity bytes and their same-entry KV revision.
+// *projection.MutationClient satisfies it. Frozen SemStreams named it
+// projection.AuthoritativeReader; SemEngine does not export the interface.
+type AuthoritativeReader interface {
+	ReadAuthoritative(context.Context, string) (*graph.ExactEntity, error)
 }
 
 // LessonProjectionContract returns an independent snapshot of the canonical
@@ -55,7 +62,7 @@ func LessonProjectionContract() projection.Contract { return agentic.LessonContr
 // NewLessonCurator builds a curator over explicitly supplied write and read
 // capabilities for tests and specialized composition. A nil logger uses
 // slog.Default().
-func NewLessonCurator(writer projection.PredicateReconciler, reader projection.AuthoritativeReader, logger *slog.Logger) *LessonCurator {
+func NewLessonCurator(writer projection.PredicateReconciler, reader AuthoritativeReader, logger *slog.Logger) *LessonCurator {
 	if logger == nil {
 		logger = slog.Default()
 	}

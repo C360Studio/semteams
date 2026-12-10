@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/c360studio/semengine/component"
 	"github.com/c360studio/semengine/message"
+	"github.com/c360studio/semengine/types"
 	"github.com/c360studio/semteams/internal/agentic"
 	agvocab "github.com/c360studio/semteams/internal/agentic/vocab"
 )
@@ -54,8 +54,8 @@ func fixedClock(t time.Time) func() time.Time {
 	return func() time.Time { return t }
 }
 
-func testPlatform() component.PlatformMeta {
-	return component.PlatformMeta{Org: "acme", Platform: "ops"}
+func testPlatform() types.PlatformMeta {
+	return types.PlatformMeta{Org: "acme", Platform: "ops"}
 }
 
 // TestWebSearchExecutor_NilPublisher_NoEmission confirms the executor

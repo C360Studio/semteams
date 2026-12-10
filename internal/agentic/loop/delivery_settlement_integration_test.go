@@ -9,11 +9,12 @@ import (
 	"time"
 
 	"github.com/c360studio/semengine/component"
+	"github.com/c360studio/semengine/types"
 	gtypes "github.com/c360studio/semengine/graph"
 	"github.com/c360studio/semengine/message"
 	"github.com/c360studio/semengine/natsclient"
-	"github.com/c360studio/semstreams/payloadbuiltins"
 	"github.com/c360studio/semteams/internal/agentic"
+	payloadbuiltins "github.com/c360studio/semteams/internal/payloadset/payloadsettest"
 	"github.com/nats-io/nats.go"
 	"github.com/nats-io/nats.go/jetstream"
 	"github.com/stretchr/testify/require"
@@ -47,7 +48,7 @@ func TestIntegrationApprovalRejectionJoinsCancelledGraphRequestBeforeQuarantine(
 
 	discoverable, err := NewComponent([]byte(`{}`), component.Dependencies{
 		NATSClient: testClient.Client, PayloadRegistry: payloadbuiltins.NewTestRegistry(t),
-		Platform: component.PlatformMeta{Org: "acme", Platform: "ops"},
+		Platform: types.PlatformMeta{Org: "acme", Platform: "ops"},
 	})
 	require.NoError(t, err)
 	c := discoverable.(*Component)

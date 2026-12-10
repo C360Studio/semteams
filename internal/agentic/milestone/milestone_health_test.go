@@ -1,4 +1,4 @@
-package service
+package milestone
 
 import (
 	"context"
@@ -98,7 +98,7 @@ func awaitFirstHealthObservation(t *testing.T, svc *MilestoneService) func() {
 func TestMilestoneServiceHealthReportsDeliveryFatal(t *testing.T) {
 	t.Run("owned lanes stay healthy", func(t *testing.T) {
 		starter := &latchedStarter{}
-		svc := NewMilestoneService(starter, nil, agentrun.StartConfig{StreamName: agentrun.AgentStreamName}, nil)
+		svc := NewService(starter, nil, agentrun.StartConfig{StreamName: agentrun.AgentStreamName}, nil)
 		awaitHealthObserved := awaitFirstHealthObservation(t, svc)
 		require.NoError(t, svc.Start(context.Background()))
 		t.Cleanup(func() { _ = svc.Stop(context.Background()) })
@@ -115,7 +115,7 @@ func TestMilestoneServiceHealthReportsDeliveryFatal(t *testing.T) {
 	t.Run("a latched lane reports unhealthy with its cause", func(t *testing.T) {
 		cause := errors.New("delivery metadata unavailable")
 		starter := &latchedStarter{}
-		svc := NewMilestoneService(starter, nil, agentrun.StartConfig{StreamName: agentrun.AgentStreamName}, nil)
+		svc := NewService(starter, nil, agentrun.StartConfig{StreamName: agentrun.AgentStreamName}, nil)
 		awaitHealthObserved := awaitFirstHealthObservation(t, svc)
 		require.NoError(t, svc.Start(context.Background()))
 		t.Cleanup(func() { _ = svc.Stop(context.Background()) })
@@ -143,7 +143,7 @@ func TestMilestoneServiceHealthReportsDeliveryFatal(t *testing.T) {
 // loudly instead.
 func TestMilestoneServiceHealthReadsTheProductionSubscriber(t *testing.T) {
 	subscriber := agentrun.NewMilestoneSubscriber(nil, nil, "acme", "ops", nil)
-	svc := NewMilestoneService(subscriber, nil, agentrun.StartConfig{StreamName: agentrun.AgentStreamName}, nil)
+	svc := NewService(subscriber, nil, agentrun.StartConfig{StreamName: agentrun.AgentStreamName}, nil)
 
 	_, ok := svc.subscriber.(deliveryFatalReporter)
 	require.True(t, ok, "*agentrun.MilestoneSubscriber no longer reports DeliveryFatal to Health()")

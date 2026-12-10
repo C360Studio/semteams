@@ -26,9 +26,9 @@ import (
 	"github.com/c360studio/semengine/natsclient"
 	graphingest "github.com/c360studio/semengine/processor/graph-ingest"
 	"github.com/c360studio/semengine/types"
-	"github.com/c360studio/semstreams/payloadbuiltins"
 	"github.com/c360studio/semteams/internal/agentic"
 	agentictools "github.com/c360studio/semteams/internal/agentic/tools"
+	payloadbuiltins "github.com/c360studio/semteams/internal/payloadset/payloadsettest"
 )
 
 // lessonTestClient stands up a per-test NATS client with KV (for ENTITY_STATES)
@@ -58,7 +58,7 @@ func startGraphIngestForLessons(t *testing.T, natsClient *natsclient.Client) {
 		// graph-ingest refuses an absent deployment authority (ADR-102 d5) and
 		// rejects any subject outside it, so the fixture pair must match the entity
 		// IDs this file uses.
-		Platform: component.PlatformMeta{Org: "acme", Platform: "ops"},
+		Platform: types.PlatformMeta{Org: "acme", Platform: "ops"},
 	})
 	require.NoError(t, err)
 

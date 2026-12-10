@@ -8,9 +8,9 @@ import (
 
 	"github.com/c360studio/semengine/component"
 	"github.com/c360studio/semengine/message"
-	"github.com/c360studio/semstreams/payloadbuiltins"
 	"github.com/c360studio/semteams/internal/agentic"
 	agentictools "github.com/c360studio/semteams/internal/agentic/tools"
+	payloadbuiltins "github.com/c360studio/semteams/internal/payloadset/payloadsettest"
 )
 
 // globalRejectText is the pre-existing global-allowlist rejection message.

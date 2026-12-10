@@ -6,7 +6,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/c360studio/semstreams/graph/llm"
 	"github.com/c360studio/semteams/internal/agentic"
 	agenticloop "github.com/c360studio/semteams/internal/agentic/loop"
 )
@@ -209,7 +208,7 @@ func TestCompactor_Compact_ModelFieldSet_WithLLMSummarizer(t *testing.T) {
 // TestNewLLMSummarizer_NilLogger verifies that a nil logger is replaced with slog.Default().
 func TestNewLLMSummarizer_NilLogger(t *testing.T) {
 	client := &mockLLMClient{
-		response: &llm.ChatResponse{Content: "summary"},
+		response: &agenticloop.SummaryResponse{Content: "summary"},
 	}
 	// Should not panic
 	summarizer := agenticloop.NewLLMSummarizer(client, nil)

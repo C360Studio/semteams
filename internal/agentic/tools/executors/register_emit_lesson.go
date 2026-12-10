@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"log/slog"
 
-	"github.com/c360studio/semengine/component"
 	"github.com/c360studio/semengine/natsclient"
+	"github.com/c360studio/semengine/types"
 	agentictools "github.com/c360studio/semteams/internal/agentic/tools"
 )
 
@@ -16,7 +16,7 @@ import (
 // NATS surface — the same birth path emit_diagnosis uses. A nil natsClient is a
 // deployment choice (skip silently); a registry-level failure (duplicate name)
 // propagates so RegisterBuiltins can surface it at boot.
-func registerEmitLesson(tools *agentictools.ExecutorRegistry, natsClient *natsclient.Client, platform component.PlatformMeta, logger *slog.Logger) error {
+func registerEmitLesson(tools *agentictools.ExecutorRegistry, natsClient *natsclient.Client, platform types.PlatformMeta, logger *slog.Logger) error {
 	if natsClient == nil {
 		logger.Warn("nats client not available; skipping emit_lesson registration")
 		return nil

@@ -1,4 +1,4 @@
-package service
+package milestone
 
 import (
 	"context"
@@ -138,7 +138,7 @@ func TestMilestoneServiceStopWaitsForStartFinalizationOutsideLocks(t *testing.T)
 		releaseStart: make(chan struct{}),
 		stopCalled:   make(chan struct{}),
 	}
-	svc := NewMilestoneService(f, nil, agentrun.StartConfig{StreamName: agentrun.AgentStreamName}, nil)
+	svc := NewService(f, nil, agentrun.StartConfig{StreamName: agentrun.AgentStreamName}, nil)
 	startResult := make(chan error, 1)
 	go func() { startResult <- svc.Start(t.Context()) }()
 	<-f.startEntered
@@ -161,7 +161,7 @@ func TestMilestoneServiceStopWaitsForStartFinalizationOutsideLocks(t *testing.T)
 }
 
 func newTestMilestoneService(f *fakeStarter) *MilestoneService {
-	return NewMilestoneService(f, nil, agentrun.StartConfig{StreamName: agentrun.AgentStreamName}, nil)
+	return NewService(f, nil, agentrun.StartConfig{StreamName: agentrun.AgentStreamName}, nil)
 }
 
 // TestMilestoneService_Start_RunsAndStops covers the happy path AND the gh#246

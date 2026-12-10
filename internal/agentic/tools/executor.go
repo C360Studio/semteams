@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/c360studio/semengine/component"
 	"github.com/c360studio/semengine/pkg/errs"
 	"github.com/c360studio/semteams/internal/agentic"
 )
@@ -27,11 +26,11 @@ type ExecutorRegistry struct {
 }
 
 // Compile-time assertion that *ExecutorRegistry satisfies the
-// component.ToolRegistryReader interface. The component package's
+// agentic.ToolRegistryReader interface. The component package's
 // Dependencies struct holds the registry as that interface; any future
 // drift in either side's signature breaks here at compile time rather
 // than at first nil-shared deployment.
-var _ component.ToolRegistryReader = (*ExecutorRegistry)(nil)
+var _ agentic.ToolRegistryReader = (*ExecutorRegistry)(nil)
 
 // NewExecutorRegistry creates a new empty executor registry
 func NewExecutorRegistry() *ExecutorRegistry {

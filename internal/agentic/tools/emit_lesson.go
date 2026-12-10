@@ -150,7 +150,7 @@ func defaultLessonRejectionRecorder(reason string) {
 // status reads already use the sole embedded exact-read adapter.
 type natsLessonStore struct {
 	client *graphmutation.Client
-	reader graph.ExactEntityReader
+	reader exactEntityReader
 }
 
 const lessonQueryTimeout = 5 * time.Second
@@ -159,7 +159,7 @@ const lessonQueryTimeout = 5 * time.Second
 // mutation/query NATS surfaces. Wire this into the emit_lesson executor.
 func NewNATSLessonStore(client *natsclient.Client) LessonStore {
 	wire, _ := graphmutation.NewClient(client, lessonQueryTimeout)
-	return &natsLessonStore{client: wire, reader: graph.NewExactEntityReader(client, lessonQueryTimeout)}
+	return &natsLessonStore{client: wire, reader: newExactEntityReader(client, lessonQueryTimeout)}
 }
 
 func (s *natsLessonStore) CreateLesson(ctx context.Context, entityID string, msgType message.Type, triples []message.Triple) (bool, error) {
@@ -766,4 +766,25 @@ func readStringArray(raw map[string]any, field string) ([]string, error) {
 		out = append(out, s)
 	}
 	return out, nil
+}
+
+// exactEntityReader is the exact authority read this package needs;
+// *graph.ExactEntityReader satisfies it. Frozen SemStreams exported it as the
+// graph.ExactEntityReader interface; SemEngine's is a concrete type.
+type exactEntityReader interface {
+	ReadExactEntity(ctx context.Context, entityID string) (*graph.ExactEntity, error)
+}
+
+// newExactEntityReader builds SemEngine's exact reader. It returns a nil
+// reader on a constructor refusal so the caller's own nil-reader check fails
+// every read closed.
+func newExactEntityReader(requester *natsclient.Client, timeout time.Duration) exactEntityReader {
+	if requester == nil {
+		return nil
+	}
+	reader, err := graph.NewExactEntityReader(requester, timeout)
+	if err != nil {
+		return nil
+	}
+	return reader
 }

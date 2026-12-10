@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"log/slog"
 
-	"github.com/c360studio/semengine/component"
 	"github.com/c360studio/semengine/natsclient"
+	"github.com/c360studio/semengine/types"
 	agentictools "github.com/c360studio/semteams/internal/agentic/tools"
 )
 
@@ -19,7 +19,7 @@ import (
 //
 // A registry-level failure (duplicate name) returns the error so
 // RegisterBuiltins surfaces it at boot.
-func registerScratchpad(reg *agentictools.ExecutorRegistry, natsClient *natsclient.Client, platform component.PlatformMeta, logger *slog.Logger) error {
+func registerScratchpad(reg *agentictools.ExecutorRegistry, natsClient *natsclient.Client, platform types.PlatformMeta, logger *slog.Logger) error {
 	publisher := agentictools.NewNATSTriplePublisher(natsClient)
 	executor := agentictools.NewScratchpadExecutor(publisher, platform)
 	executor.SetLogger(logger)

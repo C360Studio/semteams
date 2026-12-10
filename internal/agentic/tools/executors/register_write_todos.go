@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"log/slog"
 
-	"github.com/c360studio/semengine/component"
 	"github.com/c360studio/semengine/pkg/projection"
+	"github.com/c360studio/semengine/types"
 	agentictools "github.com/c360studio/semteams/internal/agentic/tools"
 )
 
@@ -20,7 +20,7 @@ var errWriteTodosMutationClientRequired = errors.New(
 // (per ADR-036 §First Instance — opacity is per-loop, not per-role);
 // persona authors opt out via tool allowlists for tiny-model
 // deployments.
-func registerWriteTodos(reg *agentictools.ExecutorRegistry, client projection.PredicateReconciler, platform component.PlatformMeta, logger *slog.Logger) error {
+func registerWriteTodos(reg *agentictools.ExecutorRegistry, client projection.PredicateReconciler, platform types.PlatformMeta, logger *slog.Logger) error {
 	if client == nil {
 		return errWriteTodosMutationClientRequired
 	}

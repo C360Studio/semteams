@@ -6,8 +6,8 @@ import (
 	"log/slog"
 	"strings"
 
-	"github.com/c360studio/semstreams/graph/llm"
 	"github.com/c360studio/semteams/internal/agentic"
+	wire "github.com/c360studio/semteams/internal/agentic/modelwire"
 )
 
 // Summarizer abstracts the LLM call for context compaction.
@@ -17,14 +17,33 @@ type Summarizer interface {
 	Summarize(ctx context.Context, messages []agentic.ChatMessage, maxTokens int) (string, error)
 }
 
-// LLMSummarizer implements Summarizer using a graph/llm.Client.
+// SummaryRequest is one single-turn summarization call. It replaces frozen
+// SemStreams graph/llm.ChatRequest, which SemEngine does not ship.
+type SummaryRequest struct {
+	SystemPrompt string
+	UserPrompt   string
+	MaxTokens    int
+	Temperature  *float64
+}
+
+// SummaryResponse carries the generated summary text.
+type SummaryResponse struct {
+	Content string
+}
+
+// SummaryClient is the model call LLMSummarizer needs.
+type SummaryClient interface {
+	ChatCompletion(ctx context.Context, req SummaryRequest) (*SummaryResponse, error)
+}
+
+// LLMSummarizer implements Summarizer using a SummaryClient.
 type LLMSummarizer struct {
-	client llm.Client
+	client SummaryClient
 	logger *slog.Logger
 }
 
 // NewLLMSummarizer creates a summarizer backed by an LLM client.
-func NewLLMSummarizer(client llm.Client, logger *slog.Logger) *LLMSummarizer {
+func NewLLMSummarizer(client SummaryClient, logger *slog.Logger) *LLMSummarizer {
 	if logger == nil {
 		logger = slog.Default()
 	}
@@ -41,7 +60,7 @@ func (s *LLMSummarizer) Summarize(ctx context.Context, messages []agentic.ChatMe
 	userPrompt := formatMessagesForSummary(messages)
 
 	temp := 0.3
-	resp, err := s.client.ChatCompletion(ctx, llm.ChatRequest{
+	resp, err := s.client.ChatCompletion(ctx, SummaryRequest{
 		SystemPrompt: summarizationSystemPrompt,
 		UserPrompt:   userPrompt,
 		MaxTokens:    maxTokens,
@@ -67,4 +86,52 @@ func formatMessagesForSummary(messages []agentic.ChatMessage) string {
 		}
 	}
 	return b.String()
+}
+
+// wireSummaryClient adapts the OpenAI-compatible modelwire client to
+// SummaryClient. It makes one attempt per call: a failed summarization is
+// returned to the compactor, which owns the fallback.
+type wireSummaryClient struct {
+	client          *wire.Client
+	model           string
+	reasoningEffort string
+}
+
+// ChatCompletion sends a system and a user message and returns the first
+// choice's text content.
+func (w *wireSummaryClient) ChatCompletion(ctx context.Context, req SummaryRequest) (*SummaryResponse, error) {
+	var msgs []wire.Message
+	if req.SystemPrompt != "" {
+		var m wire.Message
+		m.Role = "system"
+		if err := m.SetContentString(req.SystemPrompt); err != nil {
+			return nil, err
+		}
+		msgs = append(msgs, m)
+	}
+	var user wire.Message
+	user.Role = "user"
+	if err := user.SetContentString(req.UserPrompt); err != nil {
+		return nil, err
+	}
+	msgs = append(msgs, user)
+
+	resp, err := w.client.ChatCompletion(ctx, &wire.ChatCompletionRequest{
+		Model:           w.model,
+		Messages:        msgs,
+		MaxTokens:       req.MaxTokens,
+		Temperature:     req.Temperature,
+		ReasoningEffort: w.reasoningEffort,
+	})
+	if err != nil {
+		return nil, err
+	}
+	if len(resp.Choices) == 0 || resp.Choices[0].Message == nil {
+		return nil, fmt.Errorf("summarization response has no message choice")
+	}
+	content, ok := resp.Choices[0].Message.ContentString()
+	if !ok {
+		return nil, fmt.Errorf("summarization response content is not text")
+	}
+	return &SummaryResponse{Content: content}, nil
 }
