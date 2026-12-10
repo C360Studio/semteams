@@ -184,43 +184,14 @@ func TestSliceF2LocalFormerNameUsesExistingPrecedence(t *testing.T) {
 	}
 }
 
-func TestSliceF2RetainedGraphAccessSurfacesRemain(t *testing.T) {
-	t.Skip("phase B: task 2.5 replaces this (#404)") // measures the SemStreams repository layout
-	repoRoot := sliceF2RepoRoot(t)
-	cases := []struct {
-		directory string
-		names     []string
-	}{
-		{filepath.Join(repoRoot, "gateway", "graph-gateway"), []string{"Component", "CreateGraphGateway"}},
-		{filepath.Join(repoRoot, "processor", "graph-query"), []string{"Component", "CreateGraphQuery"}},
-		{filepath.Join(repoRoot, "processor", "research-graph-classify"), []string{"Component", "NewProcessor"}},
-		{filepath.Join(repoRoot, "processor", "research-graph-execute"), []string{"Component", "NewProcessor"}},
-		{filepath.Join(repoRoot, "pkg", "fusion", "fusionnats"), []string{"Client", "New"}},
-		{filepath.Join(repoRoot, "graph"), []string{"ExactEntityReader", "NewExactEntityReader"}},
-		{filepath.Join(repoRoot, "pkg", "projection"), []string{"MutationClient", "NewMutationClient"}},
-		{filepath.Join(repoRoot, "graph", "query"), []string{"Classifier", "NewKeywordClassifier", "SearchOptions"}},
-		{filepath.Join(repoRoot, "frameworkcapabilities", "graphresearch"), []string{"ResearchGraphToolName", "ResearchGraphExecutor", "NewResearchGraphExecutor"}},
-		{filepath.Join(repoRoot, "processor", "agentic-tools", "executors"), []string{"GraphQueryExecutor", "NewGraphQueryExecutor"}},
-	}
-	for _, test := range cases {
-		declarations := sliceF2TopLevelDecls(t, test.directory)
-		for _, name := range test.names {
-			if _, ok := declarations[name]; !ok {
-				t.Errorf("retained graph access declaration %s is absent from %s", name, test.directory)
-			}
-		}
-	}
-
-	gatewaySource, err := os.ReadFile(filepath.Join(repoRoot, "gateway", "graph-gateway", "component.go"))
-	if err != nil {
-		t.Fatalf("read graph gateway: %v", err)
-	}
-	for _, field := range []string{"graphSummary", "searchGraph"} {
-		if !strings.Contains(string(gatewaySource), `"`+field+`"`) {
-			t.Errorf("retained GraphQL field %q is absent", field)
-		}
-	}
-
+// TestSliceF2RetainedDirectQueryTools keeps the one retained surface that
+// lives in this repository after the absorption: the direct graph query tools.
+// The frozen test also walked SemStreams's own tree (graph-gateway,
+// research-graph processors, fusion, projection); those directories are not
+// part of SemTeams, and SemEngine owns the gateway and query substrate (#404).
+//
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+func TestSliceF2RetainedDirectQueryTools(t *testing.T) {
 	directNames := make([]string, 0, 5)
 	for _, definition := range NewGraphQueryExecutor(nil).ListTools() {
 		directNames = append(directNames, definition.Name)
@@ -250,15 +221,6 @@ func sliceF2ToolsDir(t *testing.T) string {
 		t.Fatal("locate Slice F2 contract test")
 	}
 	return filepath.Clean(filepath.Join(filepath.Dir(filename), ".."))
-}
-
-func sliceF2RepoRoot(t *testing.T) string {
-	t.Helper()
-	_, filename, _, ok := runtime.Caller(0)
-	if !ok {
-		t.Fatal("locate Slice F2 contract test")
-	}
-	return filepath.Clean(filepath.Join(filepath.Dir(filename), "..", "..", ".."))
 }
 
 func sliceF2TopLevelDecls(t *testing.T, directory string) map[string]token.Position {
