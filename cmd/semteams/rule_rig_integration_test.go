@@ -139,6 +139,13 @@ func (r *ruleRig) restart() {
 	require.NoError(r.t, err)
 	const key = "rule.semteams"
 	before, err := status.Get(r.ctx, key)
+	if errors.Is(err, jetstream.ErrKeyNotFound) {
+		// A pack with no entity input (cron rules only) publishes no
+		// readiness and has no replay to wait for: StartAll started its timer.
+		r.stop()
+		r.boot()
+		return
+	}
 	require.NoError(r.t, err)
 	r.stop()
 	r.boot()

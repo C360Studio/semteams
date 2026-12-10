@@ -156,30 +156,3 @@ func TestResearchLoopBudgetTerminalBoundary(t *testing.T) {
 		})
 	}
 }
-
-// TestScheduledCronInflightAndCooldownContainment verifies the two cron
-// containment guards required by ADR-060 §7 / #272:
-//  1. CronScheduler's per-rule inflight CAS guard skips overlapping ticks
-//     while an earlier fire is still executing (no stacked runs).
-//  2. A cron rule's Cooldown suppresses subsequent ticks within the cooldown
-//     window and persists last_fired_at in the RULE_SCHEDULES KV bucket.
-//
-// spec: openspec/specs/research-containment/spec.md#Requirement: Scheduled cron inflight, cooldown, and Pattern-B kill-switch containment
-func TestScheduledCronInflightAndCooldownContainment(t *testing.T) {
-	// Drove the frozen rule.CronScheduler, which SemEngine does not export;
-	// SemEngine's cron admission and cooldown are its own (processor/rule/cron.go).
-	t.Skip("phase B: task 2.5 replaces this (#404)")
-}
-
-// TestScheduledCronPatternBKillSwitch verifies that disabling a scheduled
-// cron rule via Pattern-B rule.ConfigManager.SaveRule (Enabled: false)
-// hot-reloads into the running rule.Processor without process restart,
-// deregisters future cron ticks while allowing in-flight work triggered by an
-// earlier tick to complete undisturbed.
-//
-// spec: openspec/specs/research-containment/spec.md#Requirement: Scheduled cron inflight, cooldown, and Pattern-B kill-switch containment
-func TestScheduledCronPatternBKillSwitch(t *testing.T) {
-	// Drove the deleted rule-config service over frozen rule.HotReloadTarget;
-	// task 4.2's stored-rule restart test replaces it.
-	t.Skip("phase B: task 2.5 replaces this (#404)")
-}
