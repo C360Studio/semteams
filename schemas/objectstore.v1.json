@@ -3,7 +3,7 @@
   "$id": "objectstore.v1.json",
   "type": "object",
   "title": "objectstore Configuration",
-  "description": "NATS ObjectStore component for immutable message storage",
+  "description": "Stores message bodies in a NATS ObjectStore bucket and publishes their references",
   "properties": {
     "bucket_name": {
       "type": "string",

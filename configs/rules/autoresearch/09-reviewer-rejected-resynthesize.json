@@ -22,7 +22,6 @@
     }
   ],
   "logic": "and",
-  "max_iterations": 2,
   "on_enter": [
     {
       "type": "publish_agent",

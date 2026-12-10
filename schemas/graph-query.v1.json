@@ -3,24 +3,39 @@
   "$id": "graph-query.v1.json",
   "type": "object",
   "title": "graph-query Configuration",
-  "description": "Query coordinator for graph subsystem",
+  "description": "Graph query processor: answers the graph.query.* verbs",
   "properties": {
-    "max_depth": {
-      "type": "string",
-      "description": "Maximum traversal depth for path search queries"
+    "embedding_enabled": {
+      "type": "boolean",
+      "description": "Whether graph-embedding runs; when false semantic and similar are refused not_enabled",
+      "default": false,
+      "category": "basic"
     },
     "ports": {
-      "type": "object",
-      "description": "Port configuration for input and output connections"
-    },
-    "query_timeout": {
       "type": "string",
-      "description": "Timeout for query operations (e.g., '5s', '10s')"
+      "description": "The one required graph_queries input",
+      "category": "basic"
+    },
+    "query_timeout_ms": {
+      "type": "number",
+      "description": "Deadline on the reply to each downstream request in milliseconds; a blocked write can outlast it (ADR-112)",
+      "default": 15000,
+      "category": "basic"
+    },
+    "spatial_enabled": {
+      "type": "boolean",
+      "description": "Whether the spatial index runs; when false spatial is refused not_enabled",
+      "default": false,
+      "category": "basic"
+    },
+    "temporal_enabled": {
+      "type": "boolean",
+      "description": "Whether the temporal index runs; when false temporal is refused not_enabled",
+      "default": false,
+      "category": "basic"
     }
   },
-  "required": [
-    "ports"
-  ],
+  "required": [],
   "x-component-metadata": {
     "name": "graph-query",
     "type": "processor",

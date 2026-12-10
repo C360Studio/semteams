@@ -186,14 +186,14 @@ export interface paths {
         };
         /**
          * Get recent message entries
-         * @description Returns the most recent logged messages from the circular buffer
+         * @description Returns the most recent logged messages from the circular buffer, newest first
          */
         get: {
             parameters: {
                 query?: {
                     /** @description Maximum number of entries to return (default: 100, max: 10000) */
                     limit?: number;
-                    /** @description Filter by NATS subject pattern */
+                    /** @description NATS subject pattern ('*' one token, '>' the remaining tokens); the filter applies before the limit, and a pattern NATS cannot parse matches nothing */
                     subject?: string;
                 };
                 header?: never;
@@ -263,71 +263,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/graphql": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Execute GraphQL query
-         * @description Execute GraphQL queries against the knowledge graph. The GraphQL schema is available via introspection query.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            /** @description GraphQL query with optional variables */
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["GraphQLRequest"];
-                };
-            };
-            responses: {
-                /** @description GraphQL response with data or errors */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": Record<string, never>;
-                    };
-                };
-                /** @description Invalid GraphQL query */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description Method not allowed (only POST supported) */
-                405: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description Query timeout */
-                504: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/health": {
         parameters: {
             query?: never;
@@ -367,229 +302,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/inference/anomalies/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get anomaly by ID
-         * @description Returns details of a specific structural anomaly
-         */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Anomaly ID */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Anomaly details */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["StructuralAnomaly"];
-                    };
-                };
-                /** @description Anomaly not found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description Internal server error */
-                500: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/inference/anomalies/{id}/review": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Submit review decision
-         * @description Submit a human review decision (approve or reject) for a structural anomaly
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Anomaly ID */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            /** @description Review decision with optional notes and overrides */
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["ReviewRequest"];
-                };
-            };
-            responses: {
-                /** @description Updated anomaly after review */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["StructuralAnomaly"];
-                    };
-                };
-                /** @description Invalid request (bad decision or missing target entity) */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description Anomaly not found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description Anomaly not in reviewable state */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description Internal server error */
-                500: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/inference/anomalies/pending": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List pending anomalies
-         * @description Returns structural anomalies awaiting human review
-         */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description List of pending anomalies */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["StructuralAnomaly"][];
-                    };
-                };
-                /** @description Internal server error */
-                500: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/inference/stats": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get inference statistics
-         * @description Returns statistics about detected anomalies and their review status
-         */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Inference statistics */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["StatsResponse"];
-                    };
-                };
-                /** @description Internal server error */
-                500: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/kv/{bucket}": {
         parameters: {
             query?: never;
@@ -599,12 +311,12 @@ export interface paths {
         };
         /**
          * Query KV bucket
-         * @description Query NATS KV bucket entries (development/test only)
+         * @description Reads the entries of an existing NATS KV bucket, keys in sorted order; never creates the bucket
          */
         get: {
             parameters: {
                 query?: {
-                    /** @description Key pattern to match (e.g., 'entity.*') */
+                    /** @description Key glob: '*' alone, or one '*' as prefix, suffix, both ends or in the middle (e.g., 'entity*'). Default: '*' (all keys) */
                     pattern?: string;
                     /** @description Maximum number of entries to return (default: 100, max: 1000) */
                     limit?: number;
@@ -629,8 +341,8 @@ export interface paths {
                         "application/json": Record<string, never>;
                     };
                 };
-                /** @description KV query disabled in production */
-                403: {
+                /** @description Invalid bucket name */
+                400: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -638,6 +350,13 @@ export interface paths {
                 };
                 /** @description Bucket not found */
                 404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bucket lookup, key listing or key read failed */
+                500: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -662,12 +381,12 @@ export interface paths {
         };
         /**
          * Watch KV bucket changes
-         * @description Stream KV bucket changes via Server-Sent Events (SSE). Supports pattern filtering and SSE reconnection with event IDs.
+         * @description Streams a bucket's current values, then its changes, as Server-Sent Events. A client that falls behind gets an 'error' event and the stream ends.
          */
         get: {
             parameters: {
                 query?: {
-                    /** @description Key pattern to watch (e.g., 'entity.*'). Default: '*' (all keys) */
+                    /** @description NATS KV key filter (e.g., 'entity.*' or 'entity.>'). Default: '*' (all keys) */
                     pattern?: string;
                 };
                 header?: never;
@@ -679,7 +398,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description SSE stream of KV changes. Events: 'connected' (initial), 'kv_change' (updates), 'error' (failures) */
+                /** @description SSE stream of KV changes. Events: 'connected' (initial), 'kv_change' (values and updates), 'error' (failures) */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -695,6 +414,20 @@ export interface paths {
                 };
                 /** @description Bucket not found */
                 404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bucket lookup failed */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The logger is stopping or stopped */
+                503: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -959,45 +692,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/mcp": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * MCP endpoint
-         * @description Model Context Protocol endpoint for AI tool integration. Enables LLMs to interact with the knowledge graph.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description MCP response */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": Record<string, never>;
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/message": {
         parameters: {
             query?: never;
@@ -1199,7 +893,7 @@ export interface paths {
         };
         /**
          * Get monitored subjects
-         * @description Returns list of NATS subjects being monitored
+         * @description Returns the NATS subjects the logger is subscribed to
          */
         get: {
             parameters: {
@@ -1238,7 +932,7 @@ export interface paths {
         };
         /**
          * Get entries by trace ID
-         * @description Returns all message entries for a specific W3C trace ID, ordered chronologically
+         * @description Returns the entries still held for a W3C trace ID, oldest first
          */
         get: {
             parameters: {
@@ -1575,12 +1269,6 @@ export interface components {
                 type: string;
             }[];
         };
-        GraphQLRequest: {
-            query: string;
-            variables?: {
-                [key: string]: unknown;
-            };
-        };
         HTTPMessageRequest: {
             channel_id?: string;
             channel_type?: string;
@@ -1741,64 +1429,6 @@ export interface components {
                 suggestions: string[];
                 type: string;
             }[];
-        };
-        ReviewRequest: {
-            decision: string;
-            notes?: string;
-            override_predicate?: string;
-            reviewed_by?: string;
-            target_entity?: string;
-        };
-        StatsResponse: {
-            applied: number;
-            human_approved: number;
-            human_rejected: number;
-            human_review: number;
-            llm_approved: number;
-            llm_rejected: number;
-            pending_review: number;
-            total_detected: number;
-        };
-        StructuralAnomaly: {
-            confidence: number;
-            /** Format: date-time */
-            detected_at: string;
-            entity_a: string;
-            entity_a_context?: string;
-            entity_b?: string;
-            entity_b_context?: string;
-            evidence: {
-                actual_distance?: number;
-                chain_path?: string[];
-                community_id?: string;
-                core_level?: number;
-                current_core_level?: number;
-                distance_lower_bound?: number;
-                distance_upper_bound?: number;
-                expected_max_hops?: number;
-                expected_peer_count?: number;
-                lost_connections?: number;
-                peer_connectivity?: number;
-                peer_count?: number;
-                predicate?: string;
-                previous_core_level?: number;
-                similarity?: number;
-                structural_distance?: number;
-            };
-            id: string;
-            llm_reasoning?: string;
-            review_notes?: string;
-            reviewed_at?: string | null;
-            reviewed_by?: string;
-            status: string;
-            suggestion?: {
-                confidence: number;
-                from_entity: string;
-                predicate: string;
-                reasoning: string;
-                to_entity: string;
-            } | null;
-            type: string;
         };
         /**
          * agentic-dispatch Configuration
@@ -2029,27 +1659,16 @@ export interface components {
         };
         /**
          * graph-gateway Configuration
-         * @description Graph operations HTTP gateway
+         * @description Read-only GraphQL gateway over the graph.query.* verbs
          */
         "graph-gateway.v1": {
-            /** @description HTTP server bind address (only used when standalone_server is true) */
-            bind_address?: string;
-            /** @description Enable inference API for anomaly review */
-            enable_inference_api?: boolean;
-            /** @description Enable GraphQL playground */
-            enable_playground?: boolean;
-            /** @description GraphQL endpoint path */
-            graphql_path?: string;
-            /** @description MCP endpoint path */
-            mcp_path?: string;
-            /** @description Port configuration */
+            /** @description The one required graph_queries output */
             ports?: string;
-            /** @description GRAPH_STATUS producer keys to expose on the read-only readiness surface (empty disables it) */
-            readiness_keys?: string[];
-            /** @description Path for the read-only readiness surface */
-            readiness_path?: string;
-            /** @description Create a standalone HTTP server (for tests/development). When false ServiceManager provides HTTP serving */
-            standalone_server?: boolean;
+            /**
+             * @description Deadline on each graph.query request in milliseconds; past it the answer is HTTP 504
+             * @default 60000
+             */
+            query_timeout_ms: number;
         };
         /**
          * graph-ingest Configuration
@@ -2061,8 +1680,6 @@ export interface components {
              * @default false
              */
             enable_hierarchy: boolean;
-            /** @description Enable sibling edges between same-type entities (default true when hierarchy enabled) */
-            enable_type_siblings?: boolean;
             /**
              * @description Keyed-concurrent ingest lane count (same entity ID → one lane → ordered; 1 = serial)
              * @default 8
@@ -2073,19 +1690,35 @@ export interface components {
         };
         /**
          * graph-query Configuration
-         * @description Query coordinator for graph subsystem
+         * @description Graph query processor: answers the graph.query.* verbs
          */
         "graph-query.v1": {
-            /** @description Maximum traversal depth for path search queries */
-            max_depth?: string;
-            /** @description Port configuration for input and output connections */
-            ports: Record<string, never>;
-            /** @description Timeout for query operations (e.g., '5s', '10s') */
-            query_timeout?: string;
+            /**
+             * @description Whether graph-embedding runs; when false semantic and similar are refused not_enabled
+             * @default false
+             */
+            embedding_enabled: boolean;
+            /** @description The one required graph_queries input */
+            ports?: string;
+            /**
+             * @description Deadline on the reply to each downstream request in milliseconds; a blocked write can outlast it (ADR-112)
+             * @default 15000
+             */
+            query_timeout_ms: number;
+            /**
+             * @description Whether the spatial index runs; when false spatial is refused not_enabled
+             * @default false
+             */
+            spatial_enabled: boolean;
+            /**
+             * @description Whether the temporal index runs; when false temporal is refused not_enabled
+             * @default false
+             */
+            temporal_enabled: boolean;
         };
         /**
          * objectstore Configuration
-         * @description NATS ObjectStore component for immutable message storage
+         * @description Stores message bodies in a NATS ObjectStore bucket and publishes their references
          */
         "objectstore.v1": {
             /**
@@ -2098,578 +1731,34 @@ export interface components {
         };
         /**
          * rule-processor Configuration
-         * @description Rule execution processor
+         * @description Rule processor: loads and checks a rule pack
          */
         "rule-processor.v1": {
             /**
-             * @description Minimum time between repeated alerts (e.g. '2m')
-             * @default 2m
-             */
-            alert_cooldown_period: string;
-            /**
-             * @description Time window for message buffering (e.g. '10m')
-             * @default 10m
-             */
-            buffer_window_size: string;
-            /**
-             * @description Debounce delay in milliseconds for rule evaluation (0=disabled)
+             * @description Entity input only: fold an entity's live writes within this many milliseconds into one evaluation of its current state (0 evaluates each write)
              * @default 0
              */
             debounce_delay_ms: number;
             /**
-             * @description Enable graph entity creation from rules; every rule processor requires an explicit pack_id
+             * @description Let rule actions write triples to the graph
              * @default false
              */
             enable_graph_integration: boolean;
-            /** @description ENTITY_STATES watch patterns for the rule processor's typed EntityState evaluator. */
-            entity_watch_buckets?: {
-                /** @description Exact six-position entity ID patterns. */
-                ENTITY_STATES?: string[];
-            };
-            /** @description Inline rule definitions (alternative to files) */
+            /** @description Rule objects written in the configuration */
             inline_rules?: {
-                /** @description actions */
-                actions?: {
-                    /** @description action_allowlist */
-                    action_allowlist?: string[];
-                    /** @description bucket */
-                    bucket?: string;
-                    /** @description filesystem_policy */
-                    filesystem_policy?: string;
-                    /** @description for_each */
-                    for_each?: string;
-                    /** @description for_each_var */
-                    for_each_var?: string;
-                    /** @description id */
-                    id?: string;
-                    /** @description key */
-                    key?: string;
-                    /** @description Iteration budget for the SPAWNED LOOP (agentic-loop's per-iteration cap on the agent this action spawns) — distinct from the action-level firing cap 'max_iterations' above, which bounds how many times this action itself fires. Supports variable substitution (literal or $entity.triple.* reference); must resolve to a positive integer or the action fails. */
-                    loop_max_iterations?: string;
-                    /** @description max_iterations */
-                    max_iterations?: number;
-                    /** @description merge */
-                    merge?: boolean;
-                    /** @description model */
-                    model?: string;
-                    /** @description object */
-                    object?: string;
-                    /** @description payload */
-                    payload?: Record<string, never>;
-                    /** @description phase */
-                    phase?: string;
-                    /** @description predicate */
-                    predicate?: string;
-                    /** @description projection_contract */
-                    projection_contract?: string;
-                    /** @description projection_group */
-                    projection_group?: string;
-                    /** @description prompt */
-                    prompt?: string;
-                    /** @description properties */
-                    properties?: Record<string, never>;
-                    /** @description reason */
-                    reason?: string;
-                    /** @description related_loops */
-                    related_loops?: Record<string, never>;
-                    /** @description response_format */
-                    response_format?: {
-                        /** @description name */
-                        name?: string;
-                        /** @description schema */
-                        schema?: Record<string, never>;
-                        /** @description strict */
-                        strict?: boolean;
-                        /** @description type */
-                        type?: string;
-                    };
-                    /** @description role */
-                    role?: string;
-                    /** @description run_scope */
-                    run_scope?: string;
-                    /** @description scratch_paths */
-                    scratch_paths?: string[];
-                    /** @description set */
-                    set?: Record<string, never>;
-                    /** @description subject */
-                    subject?: string;
-                    /** @description tool_choice */
-                    tool_choice?: {
-                        /** @description function_name */
-                        function_name?: string;
-                        /** @description mode */
-                        mode?: string;
-                    };
-                    /** @description tools */
-                    tools?: string[];
-                    /** @description ttl */
-                    ttl?: string;
-                    /** @description type */
-                    type?: string;
-                    /** @description when */
-                    when?: {
-                        /** @description field */
-                        field?: string;
-                        /** @description from */
-                        from?: string;
-                        /** @description operator */
-                        operator?: string;
-                        /** @description required */
-                        required?: boolean;
-                        /** @description value */
-                        value?: string;
-                    }[];
-                    /** @description workflow */
-                    workflow?: string;
-                    /** @description workflow_slug */
-                    workflow_slug?: string;
-                    /** @description workflow_step */
-                    workflow_step?: string;
-                }[];
-                /** @description conditions */
-                conditions?: {
-                    /** @description field */
-                    field?: string;
-                    /** @description from */
-                    from?: string;
-                    /** @description operator */
-                    operator?: string;
-                    /** @description required */
-                    required?: boolean;
-                    /** @description value */
-                    value?: string;
-                }[];
-                /** @description cooldown */
-                cooldown?: string;
-                /** @description description */
-                description?: string;
-                /** @description enabled */
-                enabled?: boolean;
-                /** @description entity */
+                /** @description The entities the rule runs on; leave it out for a rule on messages. */
                 entity?: {
                     /** @description Exact six-position entity ID pattern; each position is a canonical literal segment or *. */
-                    pattern: string;
-                    /** @description Typed state buckets consumed by this EntityState evaluator; only ENTITY_STATES is supported. */
-                    watch_buckets?: "ENTITY_STATES"[];
+                    pattern?: string;
                 };
-                /** @description fire_every_n_events */
-                fire_every_n_events?: number;
-                /** @description id */
-                id?: string;
-                /** @description logic */
-                logic?: string;
-                /** @description max_iterations */
-                max_iterations?: number;
-                /** @description metadata */
-                metadata?: Record<string, never>;
-                /** @description name */
-                name?: string;
-                /** @description on_enter */
-                on_enter?: {
-                    /** @description action_allowlist */
-                    action_allowlist?: string[];
-                    /** @description bucket */
-                    bucket?: string;
-                    /** @description filesystem_policy */
-                    filesystem_policy?: string;
-                    /** @description for_each */
-                    for_each?: string;
-                    /** @description for_each_var */
-                    for_each_var?: string;
-                    /** @description id */
-                    id?: string;
-                    /** @description key */
-                    key?: string;
-                    /** @description Iteration budget for the SPAWNED LOOP (agentic-loop's per-iteration cap on the agent this action spawns) — distinct from the action-level firing cap 'max_iterations' above, which bounds how many times this action itself fires. Supports variable substitution (literal or $entity.triple.* reference); must resolve to a positive integer or the action fails. */
-                    loop_max_iterations?: string;
-                    /** @description max_iterations */
-                    max_iterations?: number;
-                    /** @description merge */
-                    merge?: boolean;
-                    /** @description model */
-                    model?: string;
-                    /** @description object */
-                    object?: string;
-                    /** @description payload */
-                    payload?: Record<string, never>;
-                    /** @description phase */
-                    phase?: string;
-                    /** @description predicate */
-                    predicate?: string;
-                    /** @description projection_contract */
-                    projection_contract?: string;
-                    /** @description projection_group */
-                    projection_group?: string;
-                    /** @description prompt */
-                    prompt?: string;
-                    /** @description properties */
-                    properties?: Record<string, never>;
-                    /** @description reason */
-                    reason?: string;
-                    /** @description related_loops */
-                    related_loops?: Record<string, never>;
-                    /** @description response_format */
-                    response_format?: {
-                        /** @description name */
-                        name?: string;
-                        /** @description schema */
-                        schema?: Record<string, never>;
-                        /** @description strict */
-                        strict?: boolean;
-                        /** @description type */
-                        type?: string;
-                    };
-                    /** @description role */
-                    role?: string;
-                    /** @description run_scope */
-                    run_scope?: string;
-                    /** @description scratch_paths */
-                    scratch_paths?: string[];
-                    /** @description set */
-                    set?: Record<string, never>;
-                    /** @description subject */
-                    subject?: string;
-                    /** @description tool_choice */
-                    tool_choice?: {
-                        /** @description function_name */
-                        function_name?: string;
-                        /** @description mode */
-                        mode?: string;
-                    };
-                    /** @description tools */
-                    tools?: string[];
-                    /** @description ttl */
-                    ttl?: string;
-                    /** @description type */
-                    type?: string;
-                    /** @description when */
-                    when?: {
-                        /** @description field */
-                        field?: string;
-                        /** @description from */
-                        from?: string;
-                        /** @description operator */
-                        operator?: string;
-                        /** @description required */
-                        required?: boolean;
-                        /** @description value */
-                        value?: string;
-                    }[];
-                    /** @description workflow */
-                    workflow?: string;
-                    /** @description workflow_slug */
-                    workflow_slug?: string;
-                    /** @description workflow_step */
-                    workflow_step?: string;
-                }[];
-                /** @description on_exit */
-                on_exit?: {
-                    /** @description action_allowlist */
-                    action_allowlist?: string[];
-                    /** @description bucket */
-                    bucket?: string;
-                    /** @description filesystem_policy */
-                    filesystem_policy?: string;
-                    /** @description for_each */
-                    for_each?: string;
-                    /** @description for_each_var */
-                    for_each_var?: string;
-                    /** @description id */
-                    id?: string;
-                    /** @description key */
-                    key?: string;
-                    /** @description Iteration budget for the SPAWNED LOOP (agentic-loop's per-iteration cap on the agent this action spawns) — distinct from the action-level firing cap 'max_iterations' above, which bounds how many times this action itself fires. Supports variable substitution (literal or $entity.triple.* reference); must resolve to a positive integer or the action fails. */
-                    loop_max_iterations?: string;
-                    /** @description max_iterations */
-                    max_iterations?: number;
-                    /** @description merge */
-                    merge?: boolean;
-                    /** @description model */
-                    model?: string;
-                    /** @description object */
-                    object?: string;
-                    /** @description payload */
-                    payload?: Record<string, never>;
-                    /** @description phase */
-                    phase?: string;
-                    /** @description predicate */
-                    predicate?: string;
-                    /** @description projection_contract */
-                    projection_contract?: string;
-                    /** @description projection_group */
-                    projection_group?: string;
-                    /** @description prompt */
-                    prompt?: string;
-                    /** @description properties */
-                    properties?: Record<string, never>;
-                    /** @description reason */
-                    reason?: string;
-                    /** @description related_loops */
-                    related_loops?: Record<string, never>;
-                    /** @description response_format */
-                    response_format?: {
-                        /** @description name */
-                        name?: string;
-                        /** @description schema */
-                        schema?: Record<string, never>;
-                        /** @description strict */
-                        strict?: boolean;
-                        /** @description type */
-                        type?: string;
-                    };
-                    /** @description role */
-                    role?: string;
-                    /** @description run_scope */
-                    run_scope?: string;
-                    /** @description scratch_paths */
-                    scratch_paths?: string[];
-                    /** @description set */
-                    set?: Record<string, never>;
-                    /** @description subject */
-                    subject?: string;
-                    /** @description tool_choice */
-                    tool_choice?: {
-                        /** @description function_name */
-                        function_name?: string;
-                        /** @description mode */
-                        mode?: string;
-                    };
-                    /** @description tools */
-                    tools?: string[];
-                    /** @description ttl */
-                    ttl?: string;
-                    /** @description type */
-                    type?: string;
-                    /** @description when */
-                    when?: {
-                        /** @description field */
-                        field?: string;
-                        /** @description from */
-                        from?: string;
-                        /** @description operator */
-                        operator?: string;
-                        /** @description required */
-                        required?: boolean;
-                        /** @description value */
-                        value?: string;
-                    }[];
-                    /** @description workflow */
-                    workflow?: string;
-                    /** @description workflow_slug */
-                    workflow_slug?: string;
-                    /** @description workflow_step */
-                    workflow_step?: string;
-                }[];
-                /** @description on_recovery */
-                on_recovery?: {
-                    /** @description action_allowlist */
-                    action_allowlist?: string[];
-                    /** @description bucket */
-                    bucket?: string;
-                    /** @description filesystem_policy */
-                    filesystem_policy?: string;
-                    /** @description for_each */
-                    for_each?: string;
-                    /** @description for_each_var */
-                    for_each_var?: string;
-                    /** @description id */
-                    id?: string;
-                    /** @description key */
-                    key?: string;
-                    /** @description Iteration budget for the SPAWNED LOOP (agentic-loop's per-iteration cap on the agent this action spawns) — distinct from the action-level firing cap 'max_iterations' above, which bounds how many times this action itself fires. Supports variable substitution (literal or $entity.triple.* reference); must resolve to a positive integer or the action fails. */
-                    loop_max_iterations?: string;
-                    /** @description max_iterations */
-                    max_iterations?: number;
-                    /** @description merge */
-                    merge?: boolean;
-                    /** @description model */
-                    model?: string;
-                    /** @description object */
-                    object?: string;
-                    /** @description payload */
-                    payload?: Record<string, never>;
-                    /** @description phase */
-                    phase?: string;
-                    /** @description predicate */
-                    predicate?: string;
-                    /** @description projection_contract */
-                    projection_contract?: string;
-                    /** @description projection_group */
-                    projection_group?: string;
-                    /** @description prompt */
-                    prompt?: string;
-                    /** @description properties */
-                    properties?: Record<string, never>;
-                    /** @description reason */
-                    reason?: string;
-                    /** @description related_loops */
-                    related_loops?: Record<string, never>;
-                    /** @description response_format */
-                    response_format?: {
-                        /** @description name */
-                        name?: string;
-                        /** @description schema */
-                        schema?: Record<string, never>;
-                        /** @description strict */
-                        strict?: boolean;
-                        /** @description type */
-                        type?: string;
-                    };
-                    /** @description role */
-                    role?: string;
-                    /** @description run_scope */
-                    run_scope?: string;
-                    /** @description scratch_paths */
-                    scratch_paths?: string[];
-                    /** @description set */
-                    set?: Record<string, never>;
-                    /** @description subject */
-                    subject?: string;
-                    /** @description tool_choice */
-                    tool_choice?: {
-                        /** @description function_name */
-                        function_name?: string;
-                        /** @description mode */
-                        mode?: string;
-                    };
-                    /** @description tools */
-                    tools?: string[];
-                    /** @description ttl */
-                    ttl?: string;
-                    /** @description type */
-                    type?: string;
-                    /** @description when */
-                    when?: {
-                        /** @description field */
-                        field?: string;
-                        /** @description from */
-                        from?: string;
-                        /** @description operator */
-                        operator?: string;
-                        /** @description required */
-                        required?: boolean;
-                        /** @description value */
-                        value?: string;
-                    }[];
-                    /** @description workflow */
-                    workflow?: string;
-                    /** @description workflow_slug */
-                    workflow_slug?: string;
-                    /** @description workflow_step */
-                    workflow_step?: string;
-                }[];
-                /** @description related_patterns */
-                related_patterns?: string[];
-                /** @description rerun_on_recovery */
-                rerun_on_recovery?: boolean;
-                /** @description schedule */
-                schedule?: string;
-                /** @description type */
-                type?: string;
-                /** @description while_true */
-                while_true?: {
-                    /** @description action_allowlist */
-                    action_allowlist?: string[];
-                    /** @description bucket */
-                    bucket?: string;
-                    /** @description filesystem_policy */
-                    filesystem_policy?: string;
-                    /** @description for_each */
-                    for_each?: string;
-                    /** @description for_each_var */
-                    for_each_var?: string;
-                    /** @description id */
-                    id?: string;
-                    /** @description key */
-                    key?: string;
-                    /** @description Iteration budget for the SPAWNED LOOP (agentic-loop's per-iteration cap on the agent this action spawns) — distinct from the action-level firing cap 'max_iterations' above, which bounds how many times this action itself fires. Supports variable substitution (literal or $entity.triple.* reference); must resolve to a positive integer or the action fails. */
-                    loop_max_iterations?: string;
-                    /** @description max_iterations */
-                    max_iterations?: number;
-                    /** @description merge */
-                    merge?: boolean;
-                    /** @description model */
-                    model?: string;
-                    /** @description object */
-                    object?: string;
-                    /** @description payload */
-                    payload?: Record<string, never>;
-                    /** @description phase */
-                    phase?: string;
-                    /** @description predicate */
-                    predicate?: string;
-                    /** @description projection_contract */
-                    projection_contract?: string;
-                    /** @description projection_group */
-                    projection_group?: string;
-                    /** @description prompt */
-                    prompt?: string;
-                    /** @description properties */
-                    properties?: Record<string, never>;
-                    /** @description reason */
-                    reason?: string;
-                    /** @description related_loops */
-                    related_loops?: Record<string, never>;
-                    /** @description response_format */
-                    response_format?: {
-                        /** @description name */
-                        name?: string;
-                        /** @description schema */
-                        schema?: Record<string, never>;
-                        /** @description strict */
-                        strict?: boolean;
-                        /** @description type */
-                        type?: string;
-                    };
-                    /** @description role */
-                    role?: string;
-                    /** @description run_scope */
-                    run_scope?: string;
-                    /** @description scratch_paths */
-                    scratch_paths?: string[];
-                    /** @description set */
-                    set?: Record<string, never>;
-                    /** @description subject */
-                    subject?: string;
-                    /** @description tool_choice */
-                    tool_choice?: {
-                        /** @description function_name */
-                        function_name?: string;
-                        /** @description mode */
-                        mode?: string;
-                    };
-                    /** @description tools */
-                    tools?: string[];
-                    /** @description ttl */
-                    ttl?: string;
-                    /** @description type */
-                    type?: string;
-                    /** @description when */
-                    when?: {
-                        /** @description field */
-                        field?: string;
-                        /** @description from */
-                        from?: string;
-                        /** @description operator */
-                        operator?: string;
-                        /** @description required */
-                        required?: boolean;
-                        /** @description value */
-                        value?: string;
-                    }[];
-                    /** @description workflow */
-                    workflow?: string;
-                    /** @description workflow_slug */
-                    workflow_slug?: string;
-                    /** @description workflow_step */
-                    workflow_step?: string;
-                }[];
             }[];
-            /** @description Required stable rule-pack projection and graph-event producer identity */
+            /** @description Most deliveries each jetstream input holds at once (redeliveries included); omit for twice the input's max_ack_pending (taken as 1000 when that is omitted) */
+            max_live_deliveries?: number;
+            /** @description Required stable rule-pack identity; one NATS KV token of letters digits and _ = - */
             pack_id: string;
-            /** @description Port configuration for ENTITY_STATES and message inputs plus action outputs */
+            /** @description Input ports: nats or jetstream inputs whose messages every enabled message rule reads and at most one kv-watch of every ENTITY_STATES key with no history for the entity rules; output ports for rule actions */
             ports?: string;
-            /** @description Optional explicit local projection contract; omit to derive minimal reconcile groups and statically provable entity scope from initial actions. Birth predicates indexing profile and message type are explicit-only */
+            /** @description Optional explicit local projection contract; omit to derive minimal reconcile groups and statically provable entity scope from the rules' actions. Birth predicates indexing profile and message type are explicit-only */
             projection_contracts?: {
                 /** @description birth_predicates */
                 birth_predicates?: string[];
@@ -2698,22 +1787,18 @@ export interface components {
                 /** @description name */
                 name?: string;
             }[];
+            /** @description Paths to JSON rule files; each holds one rule object or an array of rules */
+            rules_files?: string[];
             /**
-             * @description Dynamic rule definitions (rules.{rule_id} pattern)
-             * @default {}
+             * @description Entity input only: how many times Start looks for ENTITY_STATES before it fails
+             * @default 30
              */
-            rules: Record<string, never>;
+            startup_attempts: number;
             /**
-             * @description Paths to JSON rule definition files
-             * @default [
-             *       "[]"
-             *     ]
+             * @description Entity input only: milliseconds between Start's looks for ENTITY_STATES
+             * @default 500
              */
-            rules_files: string[];
-            /** @description Max attempts to wait for ENTITY_STATES at startup */
-            startup_attempts?: number;
-            /** @description Interval between startup attempts in milliseconds */
-            startup_interval_ms?: number;
+            startup_interval_ms: number;
         };
         /**
          * trajectory-gateway Configuration
