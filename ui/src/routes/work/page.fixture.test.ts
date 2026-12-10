@@ -63,50 +63,46 @@ function serve(input: Parameters<typeof fetch>[0]): Promise<Response> | Response
   if (url.pathname === "/api/work/portfolio") return portfolioRoute.GET({} as never);
   if (url.pathname === "/api/work/items") return itemsRoute.GET({ url } as never);
   if (url.pathname === "/graph/triples") return backend(new URL(raw, "http://backend.test"));
-  if (url.pathname === "/graphql") {
+  if (url.pathname === `/trajectory-gateway/trajectories/${encodeURIComponent(LOOP_ID)}`) {
     return new Response(
       JSON.stringify({
-        data: {
-          trajectory: {
-            schema_version: "v1",
-            loop_id: LOOP_ID,
-            coverage: "observed",
-            terminal_observed: true,
-            observed_totals: {
-              facts: 2,
-              tokens_in: 120,
-              tokens_out: 80,
-              elapsed_ms: 450,
-              message_count: 1,
-              tool_count: 0,
-              url_count: 0,
-              model_requests: 1,
-              model_completions: 1,
-              tool_requests: 0,
-              tool_completions: 0,
-              context_compactions: 0,
-              terminal_observations: 1,
-              requested_observations: 0,
-              completed_observations: 2,
-              failed_observations: 0,
-              cancelled_observations: 0,
-            },
-            facts: [
-              {
-                kind: "model.completed",
-                status: "completed",
-                capability_preview: "coordinator",
-                model_preview: "mock-llm",
-                elapsed_ms: 400,
-              },
-              {
-                kind: "loop.terminal",
-                status: "completed",
-                elapsed_ms: 450,
-              },
-            ],
-          },
+        schema_version: "v1",
+        loop_id: LOOP_ID,
+        coverage: "observed",
+        terminal_observed: true,
+        observed_totals: {
+          facts: 2,
+          tokens_in: 120,
+          tokens_out: 80,
+          elapsed_ms: 450,
+          message_count: 1,
+          tool_count: 0,
+          url_count: 0,
+          model_requests: 1,
+          model_completions: 1,
+          tool_requests: 0,
+          tool_completions: 0,
+          context_compactions: 0,
+          terminal_observations: 1,
+          requested_observations: 0,
+          completed_observations: 2,
+          failed_observations: 0,
+          cancelled_observations: 0,
         },
+        facts: [
+          {
+            kind: "model.completed",
+            status: "completed",
+            capability_preview: "coordinator",
+            model_preview: "mock-llm",
+            elapsed_ms: 400,
+          },
+          {
+            kind: "loop.terminal",
+            status: "completed",
+            elapsed_ms: 450,
+          },
+        ],
       }),
       { status: 200, headers: { "Content-Type": "application/json" } },
     );

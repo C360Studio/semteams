@@ -13,8 +13,8 @@ vi.mock("$lib/services/agentApi", () => ({
 import TrajectoryViewer from "./TrajectoryViewer.svelte";
 
 // ---------------------------------------------------------------------------
-// Test data factory — the beta.160 GraphQL trajectory(loopId) fact-log
-// shape. See ui/src/lib/types/agent.ts for the full field contract.
+// Test data factory — the agentic.TrajectoryPage fact-log shape the
+// trajectory-gateway route answers (#406). See ui/src/lib/types/agent.ts for the full field contract.
 // ---------------------------------------------------------------------------
 
 function makeTrajectory(

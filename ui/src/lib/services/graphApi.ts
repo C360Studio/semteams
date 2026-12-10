@@ -1,24 +1,52 @@
 // GraphQL API client
 // Handles GraphQL queries for knowledge graph operations
 
-import type {
-  BackendEntity,
-  ClassificationMeta,
-  GlobalSearchResult,
-  PathSearchResult,
-} from "$lib/types/graph";
+import type { BackendEntity, PathSearchResult } from "$lib/types/graph";
 
 const GRAPHQL_ENDPOINT = "/graphql";
 
+interface GraphQLErrorEntry {
+  message: string;
+  path?: string[];
+  extensions?: { class?: unknown; code?: unknown };
+}
+
+/**
+ * A failed graph query. `errorClass` and `code` come from
+ * `errors[0].extensions.class` / `.code`, which both the frozen gateway
+ * (`gateway/graph-gateway/component.go:1492-1502` at the SemStreams pin) and
+ * SemEngine's (`gateway/graph-gateway/component.go:193-202` at alpha.16) set
+ * from the responder's classified error. Classify failures by these (and the
+ * HTTP status), never by words in `message`: SemEngine replaces resolver
+ * text with `request to <subject> failed`.
+ */
 export class GraphApiError extends Error {
+  public readonly errorClass?: string;
+  public readonly code?: string;
+
   constructor(
     message: string,
     public statusCode: number,
     public details?: unknown,
+    classification?: { errorClass?: string; code?: string },
   ) {
     super(message);
     this.name = "GraphApiError";
+    this.errorClass = classification?.errorClass;
+    this.code = classification?.code;
   }
+}
+
+/**
+ * True when a graph query failed by running out of time: HTTP 504 (both
+ * gateways answer a query past their deadline with 504 "request timeout"),
+ * or an error whose class is `timeout` or whose code names a timeout or
+ * deadline.
+ */
+export function isGraphTimeout(error: GraphApiError): boolean {
+  if (error.statusCode === 504) return true;
+  if (error.errorClass === "timeout") return true;
+  return /timeout|deadline/i.test(error.code ?? "");
 }
 
 interface GraphQLRequest {
@@ -28,11 +56,19 @@ interface GraphQLRequest {
 
 interface GraphQLResponse<T> {
   data?: T;
-  errors?: Array<{
-    message: string;
-    path?: string[];
-  }>;
+  errors?: GraphQLErrorEntry[];
   extensions?: Record<string, unknown>;
+}
+
+function classificationOf(entry: GraphQLErrorEntry | undefined): {
+  errorClass?: string;
+  code?: string;
+} {
+  const ext = entry?.extensions;
+  return {
+    errorClass: typeof ext?.class === "string" ? ext.class : undefined,
+    code: typeof ext?.code === "string" ? ext.code : undefined,
+  };
 }
 
 async function executeQuery<T>(
@@ -63,9 +99,19 @@ async function executeQuery<T>(
   }
 
   if (!response.ok) {
+    // Both gateways answer a GraphQL error body on 4xx/5xx; keep its
+    // message and classification when it decodes.
+    const body: GraphQLResponse<T> | undefined = await response
+      .json()
+      .catch(() => undefined);
+    const first = Array.isArray(body?.errors) ? body.errors[0] : undefined;
     throw new GraphApiError(
-      `${operationName} failed: ${response.statusText}`,
+      typeof first?.message === "string" && first.message !== ""
+        ? first.message
+        : `${operationName} failed: ${response.statusText}`,
       response.status,
+      body?.errors ? { errors: body.errors } : undefined,
+      classificationOf(first),
     );
   }
 
@@ -81,9 +127,12 @@ async function executeQuery<T>(
   }
 
   if (data.errors && data.errors.length > 0) {
-    throw new GraphApiError(data.errors[0].message, 200, {
-      errors: data.errors,
-    });
+    throw new GraphApiError(
+      data.errors[0].message,
+      200,
+      { errors: data.errors },
+      classificationOf(data.errors[0]),
+    );
   }
 
   if (!data.data) {
@@ -93,117 +142,67 @@ async function executeQuery<T>(
   return data.data;
 }
 
-interface QueryResultWithExtensions<T> {
-  data: T;
-  extensions?: Record<string, unknown>;
-}
-
-async function executeQueryWithExtensions<T>(
-  query: string,
-  variables: Record<string, unknown>,
-  operationName: string,
-  signal?: AbortSignal,
-): Promise<QueryResultWithExtensions<T>> {
-  const request: GraphQLRequest = {
-    query,
-    variables,
-  };
-
-  let response: Response;
-  try {
-    response = await fetch(GRAPHQL_ENDPOINT, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(request),
-      ...(signal !== undefined ? { signal } : {}),
-    });
-  } catch (error) {
-    // AbortError must propagate as-is — do not wrap in GraphApiError
-    if (error instanceof DOMException && error.name === "AbortError") {
-      throw error;
-    }
-    throw new GraphApiError(
-      `Network error during ${operationName}: ${error instanceof Error ? error.message : "Unknown error"}`,
-      0,
-      { originalError: error },
-    );
-  }
-
-  if (!response.ok) {
-    throw new GraphApiError(
-      `${operationName} failed: ${response.statusText}`,
-      response.status,
-    );
-  }
-
-  let parsed: GraphQLResponse<T>;
-  try {
-    parsed = await response.json();
-  } catch (error) {
-    throw new GraphApiError(
-      `Invalid JSON response from ${operationName}`,
-      500,
-      { originalError: error },
-    );
-  }
-
-  if (parsed.errors && parsed.errors.length > 0) {
-    throw new GraphApiError(parsed.errors[0].message, 200, {
-      errors: parsed.errors,
-    });
-  }
-
-  if (!parsed.data) {
-    throw new GraphApiError(`No data in ${operationName} response`, 500);
-  }
-
-  return { data: parsed.data, extensions: parsed.extensions };
-}
-
 export const graphApi = {
   /**
-   * Execute pathSearch query to find entities and edges within a depth.
+   * Execute pathSearch to find entities reachable from `startEntity` and
+   * the path steps that reach them. Sends only what SemEngine's
+   * `schema.graphql` declares: `direction` (required there; "outgoing" is
+   * the frozen graph-query default, `processor/graph-query/pathrag.go:122-125`,
+   * so results do not change), `predicates` only when set, and selects
+   * `entities { id depth }`, `paths { from predicate to }`, `truncated`.
+   * `depth` is absent on the frozen pin until #404.
    */
   async pathSearch(
     startEntity: string,
-    maxDepth: number = 3,
-    maxNodes: number = 100,
+    options: {
+      direction?: "outgoing" | "incoming" | "both";
+      maxDepth?: number;
+      maxNodes?: number;
+      predicates?: string[];
+    } = {},
   ): Promise<PathSearchResult> {
     const query = `
-      query PathSearch($startEntity: String!, $maxDepth: Int!, $maxNodes: Int!) {
-        pathSearch(startEntity: $startEntity, maxDepth: $maxDepth, maxNodes: $maxNodes) {
+      query PathSearch($startEntity: String!, $direction: String!, $maxDepth: Int!, $maxNodes: Int, $predicates: [String]) {
+        pathSearch(startEntity: $startEntity, direction: $direction, maxDepth: $maxDepth, maxNodes: $maxNodes, predicates: $predicates) {
           entities {
             id
-            triples {
-              subject
-              predicate
-              object
-            }
+            depth
           }
-          edges {
-            subject
+          paths {
+            from
             predicate
-            object
+            to
           }
+          truncated
         }
       }
     `;
 
-    const variables = {
+    const variables: Record<string, unknown> = {
       startEntity,
-      maxDepth,
-      maxNodes,
+      direction: options.direction ?? "outgoing",
+      maxDepth: options.maxDepth ?? 3,
+      maxNodes: options.maxNodes ?? 100,
     };
+    if (options.predicates && options.predicates.length > 0) {
+      variables.predicates = options.predicates;
+    }
 
-    const data = await executeQuery<{ pathSearch: PathSearchResult }>(
+    const data = await executeQuery<{ pathSearch: PathSearchResult | null }>(
       query,
       variables,
       "pathSearch",
     );
 
-    return data.pathSearch;
+    if (!data.pathSearch) {
+      throw new GraphApiError("No pathSearch data in response", 500);
+    }
+
+    return {
+      entities: data.pathSearch.entities ?? [],
+      paths: data.pathSearch.paths ?? [],
+      truncated: data.pathSearch.truncated ?? false,
+    };
   },
 
   /**
@@ -277,99 +276,5 @@ export const graphApi = {
     }>(query, variables, "getEntitiesByPrefix");
 
     return data.entitiesByPrefix.entities ?? [];
-  },
-
-  /**
-   * Execute globalSearch NLQ query.
-   * Uses alpha.17+ schema with properly typed fields and classification extensions.
-   */
-  async globalSearch(
-    query: string,
-    level?: number,
-    maxCommunities?: number,
-    signal?: AbortSignal,
-  ): Promise<GlobalSearchResult> {
-    const gqlQuery = `
-      query GlobalSearch($query: String!, $level: Int, $maxCommunities: Int) {
-        globalSearch(query: $query, level: $level, maxCommunities: $maxCommunities) {
-          entities {
-            id
-            triples {
-              subject
-              predicate
-              object
-            }
-          }
-          community_summaries {
-            communityId
-            text
-            keywords
-          }
-          relationships {
-            from
-            to
-            predicate
-          }
-          count
-          duration_ms
-        }
-      }
-    `;
-
-    const variables: Record<string, unknown> = { query };
-    if (level !== undefined) {
-      variables.level = level;
-    }
-    if (maxCommunities !== undefined) {
-      variables.maxCommunities = maxCommunities;
-    }
-
-    interface GlobalSearchGqlResponse {
-      globalSearch: {
-        entities: BackendEntity[];
-        community_summaries: Array<{
-          communityId: string;
-          text: string;
-          keywords: string[];
-        }>;
-        relationships: Array<{
-          from: string;
-          to: string;
-          predicate: string;
-        }>;
-        count: number;
-        duration_ms: number;
-      };
-    }
-
-    const { data, extensions } =
-      await executeQueryWithExtensions<GlobalSearchGqlResponse>(
-        gqlQuery,
-        variables,
-        "globalSearch",
-        signal,
-      );
-
-    const gs = data.globalSearch;
-
-    // Extract classification metadata from GraphQL extensions (alpha.17+)
-    let classification: ClassificationMeta | undefined;
-    if (extensions?.classification) {
-      const c = extensions.classification as Record<string, unknown>;
-      classification = {
-        tier: (c.tier as number) ?? 0,
-        confidence: (c.confidence as number) ?? 0,
-        intent: (c.intent as string) ?? "",
-      };
-    }
-
-    return {
-      entities: gs.entities ?? [],
-      communitySummaries: gs.community_summaries ?? [],
-      relationships: gs.relationships ?? [],
-      count: gs.count ?? 0,
-      durationMs: gs.duration_ms ?? 0,
-      classification,
-    };
   },
 };

@@ -4,23 +4,18 @@ import userEvent from "@testing-library/user-event";
 import DataView from "./DataView.svelte";
 import type { PathSearchResult } from "$lib/types/graph";
 import { GraphApiError } from "$lib/services/graphApi";
+import { graphStore } from "$lib/stores/graphStore.svelte";
 
-// Mock the graphApi module
-vi.mock("$lib/services/graphApi", () => {
+// Mock only the graphApi object: GraphApiError and isGraphTimeout stay real
+// so error classification is exercised as shipped.
+vi.mock("$lib/services/graphApi", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("$lib/services/graphApi")>();
   return {
+    ...actual,
     graphApi: {
       pathSearch: vi.fn(),
       getEntitiesByPrefix: vi.fn(),
-    },
-    GraphApiError: class GraphApiError extends Error {
-      constructor(
-        message: string,
-        public statusCode: number,
-        public details?: unknown,
-      ) {
-        super(message);
-        this.name = "GraphApiError";
-      }
+      getEntity: vi.fn(),
     },
   };
 });
@@ -30,6 +25,7 @@ import { graphApi } from "$lib/services/graphApi";
 
 describe("DataView GraphQL Integration", () => {
   const mockPathSearchFn = graphApi.pathSearch as ReturnType<typeof vi.fn>;
+  const mockGetEntityFn = graphApi.getEntity as ReturnType<typeof vi.fn>;
   const mockGetEntitiesByPrefixFn = graphApi.getEntitiesByPrefix as ReturnType<
     typeof vi.fn
   >;
@@ -68,21 +64,37 @@ describe("DataView GraphQL Integration", () => {
     },
   ];
 
-  // PathSearchResult for expansion tests (pathSearch still used for expansion)
-  const _createMockPathSearchResult = (): PathSearchResult => ({
-    entities: createMockEntities(),
-    edges: [
-      {
-        subject: "c360.ops.gcs.robotics.drone.001",
-        predicate: "fleet.membership.current",
-        object: "c360.ops.gcs.robotics.fleet.west-coast",
-      },
+  // pathSearch answers IDs and path steps only (SemEngine PathSearchResult).
+  const createMockPathSearchResult = (): PathSearchResult => ({
+    entities: [
+      { id: "c360.ops.gcs.robotics.drone.001", depth: 0 },
+      { id: "c360.ops.gcs.robotics.fleet.west-coast", depth: 1 },
+      { id: "c360.ops.gcs.robotics.drone.002", depth: 1 },
     ],
+    paths: [
+      [
+        {
+          from: "c360.ops.gcs.robotics.drone.001",
+          predicate: "fleet.membership.current",
+          to: "c360.ops.gcs.robotics.fleet.west-coast",
+        },
+      ],
+      [
+        {
+          from: "c360.ops.gcs.robotics.drone.001",
+          predicate: "fleet.wingman.current",
+          to: "c360.ops.gcs.robotics.drone.002",
+        },
+      ],
+    ],
+    truncated: false,
   });
 
   beforeEach(() => {
-    mockPathSearchFn.mockClear();
+    mockPathSearchFn.mockReset();
     mockGetEntitiesByPrefixFn.mockClear();
+    mockGetEntityFn.mockReset();
+    graphStore.clearEntities();
   });
 
   afterEach(() => {
@@ -208,6 +220,7 @@ describe("DataView GraphQL Integration", () => {
   });
 
   describe("Error handling - Timeout errors", () => {
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
     it("should display timeout error message for 504 status", async () => {
       const timeoutError = new GraphApiError("Gateway Timeout", 504);
       mockGetEntitiesByPrefixFn.mockRejectedValue(timeoutError);
@@ -219,10 +232,15 @@ describe("DataView GraphQL Integration", () => {
       });
     });
 
-    it("should display timeout error when error message includes 'timeout'", async () => {
+    // spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+    it("should display timeout error for class timeout whatever the message says", async () => {
+      // SemEngine replaces resolver text with `request to <subject> failed`;
+      // the classification, not the message, says it timed out.
       const timeoutError = new GraphApiError(
-        "Request timeout after 30 seconds",
-        500,
+        "request to graph.query.entity failed",
+        200,
+        undefined,
+        { errorClass: "timeout" },
       );
       mockGetEntitiesByPrefixFn.mockRejectedValue(timeoutError);
 
@@ -233,18 +251,24 @@ describe("DataView GraphQL Integration", () => {
       });
     });
 
-    it("should display timeout error when error message includes 'Timeout' (case insensitive)", async () => {
-      const timeoutError = new GraphApiError(
-        "Connection Timeout occurred",
-        408,
+    // spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+    it("should not report a timeout from the word in the message alone", async () => {
+      const notTimeout = new GraphApiError(
+        "Request timeout after 30 seconds",
+        500,
+        undefined,
+        { errorClass: "transient" },
       );
-      mockGetEntitiesByPrefixFn.mockRejectedValue(timeoutError);
+      mockGetEntitiesByPrefixFn.mockRejectedValue(notTimeout);
 
       render(DataView, { props: { flowId: "test-flow-123" } });
 
       await waitFor(() => {
-        expect(screen.getByText("Query timed out")).toBeInTheDocument();
+        expect(
+          screen.getByText("Request timeout after 30 seconds"),
+        ).toBeInTheDocument();
       });
+      expect(screen.queryByText("Query timed out")).not.toBeInTheDocument();
     });
   });
 
@@ -486,7 +510,8 @@ describe("DataView GraphQL Integration", () => {
   });
 
   describe("Entity expansion (handleEntityExpand)", () => {
-    it("should call pathSearch with entity ID when entity is expanded", async () => {
+    // spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+    it("should call pathSearch outgoing at depth 1 with up to 20 nodes", async () => {
       mockGetEntitiesByPrefixFn.mockResolvedValue(createMockEntities());
 
       const { component } = render(DataView, {
@@ -497,37 +522,23 @@ describe("DataView GraphQL Integration", () => {
         expect(mockGetEntitiesByPrefixFn).toHaveBeenCalledWith("", 200);
       });
 
-      // Mock pathSearch for entity expansion
       mockPathSearchFn.mockResolvedValueOnce({
-        entities: [
-          {
-            id: "c360.ops.gcs.robotics.drone.001",
-            triples: [
-              {
-                subject: "c360.ops.gcs.robotics.drone.001",
-                predicate: "expanded.property",
-                object: "new data",
-              },
-            ],
-          },
-        ],
-        edges: [],
+        entities: [],
+        paths: [],
+        truncated: false,
       });
 
-      // Simulate entity expand by calling the component's handler directly
-      // This tests that the integration logic is correctly set up
-      await component.handleEntityExpand("c360.ops.gcs.robotics.drone.001");
+      await component.handleEntityExpand("c360.ops.gcs.robotics.fleet.alpha");
 
-      await waitFor(() => {
-        expect(mockPathSearchFn).toHaveBeenCalledWith(
-          "c360.ops.gcs.robotics.drone.001",
-          1,
-          20,
-        );
-      });
+      expect(mockPathSearchFn).toHaveBeenCalledWith(
+        "c360.ops.gcs.robotics.fleet.alpha",
+        { maxDepth: 1, maxNodes: 20 },
+      );
+      expect(mockGetEntityFn).not.toHaveBeenCalled();
     });
 
-    it("should use correct depth and limit for entity expansion", async () => {
+    // spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+    it("fetches only new neighbours, keeps loaded details, and shows a neighbour's details on selection", async () => {
       mockGetEntitiesByPrefixFn.mockResolvedValue(createMockEntities());
 
       const { component } = render(DataView, {
@@ -535,23 +546,83 @@ describe("DataView GraphQL Integration", () => {
       });
 
       await waitFor(() => {
-        expect(mockGetEntitiesByPrefixFn).toHaveBeenCalledTimes(1);
+        expect(graphStore.entities.size).toBe(2);
       });
 
-      mockPathSearchFn.mockResolvedValueOnce({
-        entities: [],
-        edges: [],
-      });
+      mockPathSearchFn.mockResolvedValueOnce(createMockPathSearchResult());
+      mockGetEntityFn.mockImplementation(async (id: string) => ({
+        id,
+        triples: [
+          { subject: id, predicate: "vehicle.callsign", object: "Wingman Two" },
+        ],
+      }));
 
-      await component.handleEntityExpand("c360.ops.gcs.robotics.fleet.alpha");
+      await component.handleEntityExpand("c360.ops.gcs.robotics.drone.001");
+
+      // drone.001 (start) and fleet.west-coast were loaded by the prefix
+      // scan: only drone.002 is new, so only it is fetched.
+      expect(mockGetEntityFn).toHaveBeenCalledTimes(1);
+      expect(mockGetEntityFn).toHaveBeenCalledWith(
+        "c360.ops.gcs.robotics.drone.002",
+      );
+
+      // The already-loaded start entity keeps its properties and gains the
+      // path relationships.
+      const start = graphStore.entities.get("c360.ops.gcs.robotics.drone.001")!;
+      expect(start.properties.map((p) => p.object)).toEqual(["drone", "active"]);
+      expect(start.outgoing.map((r) => r.targetId).sort()).toEqual([
+        "c360.ops.gcs.robotics.drone.002",
+        "c360.ops.gcs.robotics.fleet.west-coast",
+      ]);
+      const fleet = graphStore.entities.get(
+        "c360.ops.gcs.robotics.fleet.west-coast",
+      )!;
+      expect(fleet.properties.map((p) => p.object)).toEqual([
+        "West Coast Fleet",
+        "US-West",
+      ]);
+      expect(fleet.incoming.map((r) => r.sourceId)).toEqual([
+        "c360.ops.gcs.robotics.drone.001",
+      ]);
+
+      // Selecting the fetched neighbour shows its details.
+      graphStore.selectEntity("c360.ops.gcs.robotics.drone.002");
+      const panel = await screen.findByTestId("graph-detail-panel");
+      expect(panel).toHaveTextContent("Wingman Two");
+      expect(graphStore.isExpanded("c360.ops.gcs.robotics.drone.001")).toBe(
+        true,
+      );
+    });
+
+    // spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+    it("shows a neighbour ID-only when its detail fetch fails", async () => {
+      mockGetEntitiesByPrefixFn.mockResolvedValue(createMockEntities());
+
+      const { component } = render(DataView, {
+        props: { flowId: "test-flow-123" },
+      });
 
       await waitFor(() => {
-        expect(mockPathSearchFn).toHaveBeenCalledWith(
-          "c360.ops.gcs.robotics.fleet.alpha",
-          1,
-          20,
-        );
+        expect(graphStore.entities.size).toBe(2);
       });
+
+      mockPathSearchFn.mockResolvedValueOnce(createMockPathSearchResult());
+      mockGetEntityFn.mockRejectedValue(
+        new GraphApiError("Entity c360.ops.gcs.robotics.drone.002 not found", 404),
+      );
+
+      await component.handleEntityExpand("c360.ops.gcs.robotics.drone.001");
+
+      const neighbour = graphStore.entities.get(
+        "c360.ops.gcs.robotics.drone.002",
+      )!;
+      expect(neighbour.properties).toEqual([]);
+      expect(neighbour.incoming.map((r) => r.sourceId)).toEqual([
+        "c360.ops.gcs.robotics.drone.001",
+      ]);
+      expect(
+        graphStore.entities.get("c360.ops.gcs.robotics.drone.001")!.properties,
+      ).toHaveLength(2);
     });
 
     it("should handle error during entity expansion gracefully", async () => {
@@ -626,12 +697,14 @@ describe("DataView GraphQL Integration", () => {
         expectedMessage: "Query timed out",
       },
       {
-        error: new GraphApiError("Request timeout", 408),
+        error: new GraphApiError("request to graph.query.prefix failed", 200, undefined, {
+          code: "deadline_exceeded",
+        }),
         expectedMessage: "Query timed out",
       },
       {
         error: new GraphApiError("Query execution timeout", 200),
-        expectedMessage: "Query timed out",
+        expectedMessage: "Query execution timeout",
       },
       {
         error: new GraphApiError("Bad Request", 400),
@@ -647,6 +720,7 @@ describe("DataView GraphQL Integration", () => {
       },
     ];
 
+    // spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
     it.each(errorCases)(
       "should display correct message for $error.statusCode: $expectedMessage",
       async ({ error, expectedMessage }) => {

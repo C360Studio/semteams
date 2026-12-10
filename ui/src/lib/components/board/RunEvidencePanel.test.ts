@@ -11,8 +11,8 @@ import {
 import type { LoopTrajectory, TrajectoryFact } from "$lib/types/agent";
 
 // beta.160: the trajectory wire shape moved from a `steps[]` array to an
-// immutable `facts[]` fact log (GraphQL trajectory(loopId) on
-// graph-gateway) — see ui/src/lib/types/agent.ts.
+// immutable `facts[]` fact log (now served by the trajectory-gateway
+// route, #406) — see ui/src/lib/types/agent.ts.
 function makeTrajectory(
   overrides: Partial<LoopTrajectory> = {},
 ): LoopTrajectory {

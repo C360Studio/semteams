@@ -746,6 +746,7 @@ components:
                         - $ref: ../schemas/graph-query.v1.json
                         - $ref: ../schemas/objectstore.v1.json
                         - $ref: ../schemas/rule-processor.v1.json
+                        - $ref: ../schemas/trajectory-gateway.v1.json
                 type:
                     description: Component type (input/processor/output/storage)
                     type: string

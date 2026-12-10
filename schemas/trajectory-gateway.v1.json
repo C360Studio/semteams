@@ -1,0 +1,27 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "trajectory-gateway.v1.json",
+  "type": "object",
+  "title": "trajectory-gateway Configuration",
+  "description": "Product-served observed loop trajectory pages over agentic.query.trajectory",
+  "properties": {
+    "ports": {
+      "type": "string",
+      "description": "Port configuration. One nats-request output named agentic_queries with one concrete subject; agentic.query.trajectory is supplied when omitted",
+      "category": "basic"
+    },
+    "query_timeout": {
+      "type": "number",
+      "description": "Trajectory query timeout in nanoseconds (default 60s)",
+      "category": "basic"
+    }
+  },
+  "required": [],
+  "x-component-metadata": {
+    "name": "trajectory-gateway",
+    "type": "gateway",
+    "protocol": "http",
+    "domain": "agentic",
+    "version": "0.1.0"
+  }
+}

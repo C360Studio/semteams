@@ -29,8 +29,8 @@ func TestSetupRegistriesAndManagerRegistersProductCatalog(t *testing.T) {
 	}
 
 	got := componentRegistry.ListFactories()
-	if len(got) != 9 {
-		t.Fatalf("registered factory count = %d, want 9", len(got))
+	if len(got) != 10 {
+		t.Fatalf("registered factory count = %d, want 10", len(got))
 	}
 
 	wantRegistry := component.NewRegistry()

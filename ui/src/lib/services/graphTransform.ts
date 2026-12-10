@@ -2,7 +2,7 @@
 // Converts backend GraphQL responses to frontend graph structures
 
 import type {
-  GlobalSearchResult,
+  BackendEntity,
   GraphEntity,
   GraphRelationship,
   PathSearchResult,
@@ -14,34 +14,31 @@ import {
   parseEntityId,
 } from "$lib/types/graph";
 
+function newGraphEntity(id: string): GraphEntity {
+  return {
+    id,
+    idParts: parseEntityId(id),
+    properties: [],
+    outgoing: [],
+    incoming: [],
+  };
+}
+
 /**
- * Transform backend PathSearchResult to array of GraphEntity.
- * Handles both triples (properties and relationships) and edges (bidirectional relationships).
+ * Transform backend entities (from `entity` or `entitiesByPrefix`) to
+ * GraphEntity array. A triple whose object is a 6-part entity ID becomes an
+ * outgoing relationship; any other object becomes a property.
  */
-export function transformPathSearchResult(
-  result: PathSearchResult,
+export function transformBackendEntities(
+  backendEntities: BackendEntity[],
 ): GraphEntity[] {
-  // Create a map to build entities
   const entityMap = new Map<string, GraphEntity>();
 
-  // Initialize entities from backend entities
-  for (const backendEntity of result.entities) {
-    const entity: GraphEntity = {
-      id: backendEntity.id,
-      idParts: parseEntityId(backendEntity.id),
-      properties: [],
-      outgoing: [],
-      incoming: [],
-    };
+  for (const backendEntity of backendEntities) {
+    const entity = newGraphEntity(backendEntity.id);
     entityMap.set(backendEntity.id, entity);
-  }
 
-  // Process triples to extract properties and relationships
-  for (const backendEntity of result.entities) {
-    const entity = entityMap.get(backendEntity.id);
-    if (!entity) continue;
-
-    for (const triple of backendEntity.triples) {
+    for (const triple of backendEntity.triples ?? []) {
       if (isEntityReference(triple.object)) {
         // This is a relationship (object is an entity ID)
         const relationship: GraphRelationship = {
@@ -71,139 +68,52 @@ export function transformPathSearchResult(
     }
   }
 
-  // Process edges to create bidirectional relationships
-  for (const edge of result.edges) {
-    const sourceEntity = entityMap.get(edge.subject);
-    const targetEntity = entityMap.get(edge.object);
-
-    const relationship: GraphRelationship = {
-      id: createRelationshipId(edge.subject, edge.predicate, edge.object),
-      sourceId: edge.subject,
-      targetId: edge.object,
-      predicate: edge.predicate,
-      confidence: 1.0, // Default confidence
-      timestamp: Date.now(), // Default timestamp
-    };
-
-    // Add outgoing relationship to source entity
-    if (sourceEntity) {
-      sourceEntity.outgoing.push(relationship);
-    }
-
-    // Add incoming relationship to target entity
-    if (targetEntity) {
-      targetEntity.incoming.push(relationship);
-    }
-  }
-
-  // Convert map to array
   return Array.from(entityMap.values());
 }
 
 /**
- * Transform a GlobalSearchResult (NLQ response) to an array of GraphEntity.
- *
- * Triple processing mirrors transformPathSearchResult:
- * - Object is a 6-part entity reference → outgoing relationship
- * - Otherwise → property
- *
- * Explicit SearchRelationship entries are processed after triples.
- * Duplicates (same relationship ID) are deduplicated.
+ * Transform a pathSearch result to GraphEntity array. pathSearch answers
+ * entity IDs and path steps only (SemEngine `schema.graphql`: `PathEntity
+ * { id depth }`, `paths: [[Edge { from predicate to }]]`), so the entities
+ * returned here carry no properties: they are ID-only placeholders whose
+ * relationships come from the path steps. A step shared by several paths
+ * yields one relationship (outgoing on `from`, incoming on `to`). Callers
+ * that need details fetch them with `graphApi.getEntity` and must not
+ * upsert these placeholders over entities already loaded.
  */
-export function transformGlobalSearchResult(
-  result: GlobalSearchResult,
+export function transformPathSearchResult(
+  result: PathSearchResult,
 ): GraphEntity[] {
   const entityMap = new Map<string, GraphEntity>();
-
-  // Initialise entities
-  for (const backendEntity of result.entities) {
-    const entity: GraphEntity = {
-      id: backendEntity.id,
-      idParts: parseEntityId(backendEntity.id),
-      properties: [],
-      outgoing: [],
-      incoming: [],
-    };
-    entityMap.set(backendEntity.id, entity);
-  }
-
-  // Track relationship IDs per entity to deduplicate
-  const outgoingIds = new Map<string, Set<string>>();
-  const incomingIds = new Map<string, Set<string>>();
-
-  for (const id of entityMap.keys()) {
-    outgoingIds.set(id, new Set<string>());
-    incomingIds.set(id, new Set<string>());
-  }
-
-  // Process triples for each entity
-  for (const backendEntity of result.entities) {
-    const entity = entityMap.get(backendEntity.id);
-    if (!entity) continue;
-
-    for (const triple of backendEntity.triples) {
-      if (isEntityReference(triple.object)) {
-        const relId = createRelationshipId(
-          triple.subject,
-          triple.predicate,
-          triple.object,
-        );
-        const seen = outgoingIds.get(entity.id)!;
-        if (!seen.has(relId)) {
-          seen.add(relId);
-          const relationship: GraphRelationship = {
-            id: relId,
-            sourceId: triple.subject,
-            targetId: triple.object,
-            predicate: triple.predicate,
-            confidence: 1.0,
-            timestamp: Date.now(),
-          };
-          entity.outgoing.push(relationship);
-        }
-      } else {
-        const property: TripleProperty = {
-          predicate: triple.predicate,
-          object: triple.object,
-          confidence: 1.0,
-          source: "unknown",
-          timestamp: Date.now(),
-        };
-        entity.properties.push(property);
-      }
+  const ensure = (id: string): GraphEntity => {
+    let entity = entityMap.get(id);
+    if (!entity) {
+      entity = newGraphEntity(id);
+      entityMap.set(id, entity);
     }
+    return entity;
+  };
+
+  for (const pathEntity of result.entities ?? []) {
+    ensure(pathEntity.id);
   }
 
-  // Process explicit relationships
-  for (const rel of result.relationships) {
-    const relId = createRelationshipId(rel.from, rel.predicate, rel.to);
-    const relationship: GraphRelationship = {
-      id: relId,
-      sourceId: rel.from,
-      targetId: rel.to,
-      predicate: rel.predicate,
-      confidence: 1.0,
-      timestamp: Date.now(),
-    };
-
-    // Add outgoing to source entity if present and not already there
-    const sourceEntity = entityMap.get(rel.from);
-    if (sourceEntity) {
-      const seen = outgoingIds.get(rel.from)!;
-      if (!seen.has(relId)) {
-        seen.add(relId);
-        sourceEntity.outgoing.push(relationship);
-      }
-    }
-
-    // Add incoming to target entity if present and not already there
-    const targetEntity = entityMap.get(rel.to);
-    if (targetEntity) {
-      const seen = incomingIds.get(rel.to)!;
-      if (!seen.has(relId)) {
-        seen.add(relId);
-        targetEntity.incoming.push(relationship);
-      }
+  const seen = new Set<string>();
+  for (const path of result.paths ?? []) {
+    for (const step of path ?? []) {
+      const id = createRelationshipId(step.from, step.predicate, step.to);
+      if (seen.has(id)) continue;
+      seen.add(id);
+      const relationship: GraphRelationship = {
+        id,
+        sourceId: step.from,
+        targetId: step.to,
+        predicate: step.predicate,
+        confidence: 1.0, // Default confidence
+        timestamp: Date.now(), // Default timestamp
+      };
+      ensure(step.from).outgoing.push(relationship);
+      ensure(step.to).incoming.push(relationship);
     }
   }
 

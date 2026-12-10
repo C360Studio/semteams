@@ -1,7 +1,7 @@
 <script lang="ts">
   // Story view for a task — plain-language narrative of what the AI
-  // did. Sources from the GraphQL `trajectory(loopId)` field (semstreams
-  // beta.160), which returns an immutable, privacy-bounded fact log
+  // did. Sources from the trajectory-gateway route
+  // (`GET /trajectory-gateway/trajectories/{loopId}`, #406), which returns an immutable, privacy-bounded fact log
   // (facts[]) — kind, causal position, status, timing, token counts, and
   // short previews (model/tool/provider name). It carries NO response
   // text, tool arguments, or tool results (see agentApi.ts and

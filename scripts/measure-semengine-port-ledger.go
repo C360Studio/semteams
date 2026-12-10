@@ -249,9 +249,9 @@ var ledgerCatalog = []catalogEntry{
 		Subpath:              "gateway/graph-gateway",
 		Group:                groupSemTeamsAbsorb,
 		SemEngineDisposition: "adapt (re-admitted; trajectory refused)",
-		PostPortHome:         "semengine/gateway/graph-gateway + internal/gateway/graphgateway (trajectory handler only)",
+		PostPortHome:         "semengine/gateway/graph-gateway + internal/gateway/trajectory (trajectory-gateway page check only)",
 		UpstreamRefs:         "semengine#567 (closed 2026-11-11), gateway/graph-gateway/MIGRATION.md",
-		ConsumerAction:       "M2 (#406): consume semengine/gateway/graph-gateway for entity/entitiesByPrefix/pathSearch (new pathSearch arguments, query_timeout_ms only); answer trajectory in a SemTeams component with RegisterHTTPHandlers; drop globalSearch/mcp/inference/graph_index_queries",
+		ConsumerAction:       "#406: trajectory served by SemTeams trajectory-gateway (GET /trajectory-gateway/trajectories/{loopId}) and UI graph queries narrowed to SemEngine schema shapes on the frozen pin; #404: consume semengine/gateway/graph-gateway for entity/entitiesByPrefix/entitiesByPredicate/pathSearch and drop graph_index_queries/agentic_queries/graphql_path/mcp_path/enable_playground/query_timeout",
 	},
 	{
 		Subpath:              "persona",

@@ -4,6 +4,7 @@ import { test, expect } from "@playwright/test";
 // bootstrap with request_sandbox added to approval_required. Production keeps
 // its existing policy. Each action gets a fresh stack/fixture cursor.
 const action = process.env.APPROVAL_BOUNDARY_ACTION ?? "approve";
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Product-served trajectory route
 test(`pending sandbox request: ${action} preserves execution and identity boundaries`, async ({ page, request }) => {
   test.setTimeout(60_000);
   await page.goto("/");
@@ -40,7 +41,7 @@ test(`pending sandbox request: ${action} preserves execution and identity bounda
   }, { timeout: 20_000 }).toBe(action === "cancel" ? "cancelled" : "complete");
   await expect(page.getByTestId("pending-approval-section")).toHaveCount(0);
   await expect.poll(async () => {
-    const response = await request.post("/graphql", { data: { query: "query($loopId: String!) { trajectory(loopId: $loopId) { terminal_observed } }", variables: { loopId: id } } });
-    return (await response.json()).data?.trajectory?.terminal_observed;
+    const response = await request.get(`/trajectory-gateway/trajectories/${encodeURIComponent(id)}`);
+    return response.ok() ? (await response.json()).terminal_observed : false;
   }).toBe(true);
 });

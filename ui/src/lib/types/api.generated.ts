@@ -1478,7 +1478,7 @@ export interface components {
             /** @description Technical protocol (udp, tcp, etc.) */
             protocol?: string;
             /** @description Component configuration schema */
-            schema?: components["schemas"]["agentic-dispatch.v1"] | components["schemas"]["agentic-loop.v1"] | components["schemas"]["agentic-model.v1"] | components["schemas"]["agentic-tools.v1"] | components["schemas"]["graph-gateway.v1"] | components["schemas"]["graph-ingest.v1"] | components["schemas"]["graph-query.v1"] | components["schemas"]["objectstore.v1"] | components["schemas"]["rule-processor.v1"];
+            schema?: components["schemas"]["agentic-dispatch.v1"] | components["schemas"]["agentic-loop.v1"] | components["schemas"]["agentic-model.v1"] | components["schemas"]["agentic-tools.v1"] | components["schemas"]["graph-gateway.v1"] | components["schemas"]["graph-ingest.v1"] | components["schemas"]["graph-query.v1"] | components["schemas"]["objectstore.v1"] | components["schemas"]["rule-processor.v1"] | components["schemas"]["trajectory-gateway.v1"];
             /** @description Component type (input/processor/output/storage) */
             type: string;
             /** @description Component version */
@@ -2714,6 +2714,16 @@ export interface components {
             startup_attempts?: number;
             /** @description Interval between startup attempts in milliseconds */
             startup_interval_ms?: number;
+        };
+        /**
+         * trajectory-gateway Configuration
+         * @description Product-served observed loop trajectory pages over agentic.query.trajectory
+         */
+        "trajectory-gateway.v1": {
+            /** @description Port configuration. One nats-request output named agentic_queries with one concrete subject; agentic.query.trajectory is supplied when omitted */
+            ports?: string;
+            /** @description Trajectory query timeout in nanoseconds (default 60s) */
+            query_timeout?: number;
         };
     };
     responses: never;
