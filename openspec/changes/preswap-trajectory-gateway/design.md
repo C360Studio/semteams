@@ -18,6 +18,8 @@ Frozen pin `8b99efe9`:
 | Unknown loop: classified `invalid`, message `trajectory not found: ...`; storage down: `transient` | `processor/agentic-loop/component.go:3551-3563` |
 | Frozen gateway's strict page check (unknown fields, trailer, metadata, required keys) | `gateway/graph-gateway/component.go:2092-2120` |
 | `pathSearch` direction defaults to `outgoing`; response `entities { id type score }`, `paths`, `truncated`, no `depth`, no triples | `processor/graph-query/pathrag.go:18-38,122-125` |
+| Gateway requires exactly three query output ports, checked before creation | `gateway/graph-gateway/component.go:172-175,371-382,403-430` |
+| An empty `mcp_path` defaults to `/mcp`, which is always mounted | `gateway/graph-gateway/component.go:127-129,995` |
 | Gateway forwards backend JSON verbatim (no selection filtering) | `ui/src/lib/services/agentApi.ts:31-38` |
 
 SemTeams: `graph-gateway` registered from the frozen package (`internal/runtimecatalog/components.go:12,42`) and
@@ -58,16 +60,23 @@ manifest donor destination moves here. (b) Serve the route from a `cmd/semteams`
 but outside the component lifecycle and the swap's catalog. Framework-alignment class: agent runtime (ADR-061,
 trajectories); no new stream, bucket or payload type.
 
-**D4 — Graph gateway trim timing.** (a, recommended) Drop `graph_index_queries`, `agentic_queries`, `mcp_path` and
-`enable_playground` now; `graphql_path` / `query_timeout` go in #404 (only the frozen gateway reads them). After this
-change the frozen gateway can no longer answer `trajectory`, which nothing calls. (b) Leave config for #404: the swap
-then also carries a behavioural config change.
+**D4 — Graph gateway config timing.** (a, recommended) Move every product trajectory caller to the D1 route now and
+leave `graph-gateway` config unchanged. The frozen gateway refuses to start without its three query ports (Context),
+and dropping `mcp_path` would not remove `/mcp` (the default restores it), so no key removal buys anything before the
+swap. #404 removes `graph_index_queries`, `agentic_queries`, `graphql_path`, `mcp_path`, `enable_playground` and
+`query_timeout` together when it imports SemEngine's gateway. Until then the frozen gateway may still answer its legacy
+operations; no product caller uses its `trajectory`. (b) Drop the two ports now: both flows fail at boot. (c) Wrap or
+fork the frozen gateway to accept one port: a mechanism that exists only to delete config one PR early.
 
 **D5 — `pathSearch` shape.** (a, recommended) Send `direction: "outgoing"` (the frozen default, so results do not
 change) and `predicates` only when set; select `entities { id depth }`, `paths { from predicate to }`, `truncated`.
-Expansion builds neighbour edges from `paths`; neighbours enter the store as id-only nodes whose triples load through
-`entity(id)` on selection (task 3.3 verifies that path, else loads them on expand, at most `maxNodes` calls). `depth`
-is absent on the frozen pin and is read as optional until #404. (b) Keep `triples` / `edges`: refused at the swap.
+`depth` is absent on the frozen pin and read as optional until #404. Selection does not fetch details today
+(`DataView.svelte:132-134`, `graphStore.svelte.ts:185-187`), so the existing expansion flow (`DataView.svelte:144`)
+builds relationships from path steps and fetches each neighbour not already in the store through the existing
+`graphApi.getEntity` (`graphApi.ts:212`), at most `maxNodes` calls. `upsertEntities` replaces entries
+(`graphStore.svelte.ts:123-126`), so expansion never upserts an id-only entity over one already loaded, including
+the start entity. (b) Keep `triples` / `edges`: refused at the swap. (c) Fetch details on selection: a second loading
+lifecycle in the store and detail panel for no user-visible gain.
 
 **D6 — Graph error classification.** (a, recommended) `GraphApiError` carries `errors[0].extensions.class` and
 `.code` (frozen gateway sends both, `semstreams gateway/graph-gateway/component.go:1498-1502`); `DataView` detects
@@ -79,19 +88,23 @@ with `request to <subject> failed`.
 Go: `httptest` + `internal/natstest` responder; the oracle is the page bytes the fake responder sent. Cases: page
 verbatim; query params forwarded; empty `loopId` and non-integer `limit` → 400 with no NATS request; `invalid` → 400
 keeping the message; `transient` → 503; unknown field, trailer, bad metadata → 502. `task mutate:check` on the
-strict-decode and class mapping. UI: Vitest for `agentApi` (URL, empty page on marker), `graphApi.pathSearch`
-variables and selection, error class propagation; Playwright journeys green.
+strict-decode and class mapping. UI: Vitest for `agentApi` (URL; the HTTP 400 error body decoded before the
+marker check gives an empty page), `graphApi.pathSearch` variables and selection, expansion then selection of a
+neighbour (details shown) with an already-loaded start entity kept, error class and HTTP 504 paths; Playwright green.
 
 ## Risks / Trade-offs
 
 - A second HTTP prefix to proxy: both Caddyfiles gain `handle /trajectory-gateway/*`; a missed proxy shows as an
   empty-timeline error, caught by `task-story-trace` and `chain-drill-in` journeys.
 - Graph explorer loses entity `type` and `score` from path results (not shown today) and on the frozen pin has no
-  `depth` until #404.
+  `depth` until #404. Expansion makes up to `maxNodes` (20) `entity` requests where it made one.
+- Until #404 the frozen gateway still serves `trajectory`, `globalSearch` and `/mcp` to any direct caller; the product
+  sends none of them.
 
 ## Migration Plan
 
-One PR on `main`, green on the frozen pin. #404 swaps the gateway import and drops `graphql_path` / `query_timeout`.
+One PR on `main`, green on the frozen pin. #404 swaps the gateway import and removes the two obsolete ports and the
+refused keys (D4).
 
 ## Open Questions
 

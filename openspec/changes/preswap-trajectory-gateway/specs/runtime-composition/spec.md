@@ -26,16 +26,17 @@ injection, substrate seams, and the graph-gateway / trajectory-route split befor
 
 - **GIVEN** SemEngine `gateway/graph-gateway` at the pinned tag serving `entity`, `entitiesByPrefix`, `entitiesByPredicate` and `pathSearch` and refusing `trajectory` (owner ruling on `semengine#567`)
 - **WHEN** the `#406` contract is specified
-- **THEN** graph queries go to the component named `"graph-gateway"` on `POST /graph-gateway/graphql`, configured with only the `graph_queries` (`graph.query.*`) output, and the UI sends only operations, arguments and selections that SemEngine's `schema.graphql` declares (`pathSearch` with `direction`, `entities { id depth }` and `paths { from predicate to }`)
-- **AND** `trajectory` is served by the SemTeams `trajectory-gateway` component in `internal/gateway/trajectory`, sourced from the frozen `gateway/graph-gateway` donor unit for its page validation only
-- **AND** `graph_index_queries`, `agentic_queries`, `globalSearch`, `/mcp` (`mcp_path`), `enable_playground`, `/inference/*` and `GRAPH_STATUS` readiness watchers are absent from SemTeams' gateway configuration and UI callers, and UI graph errors are classified by `errors[].extensions.class` and `.code`
+- **THEN** product UI graph queries go to the component named `"graph-gateway"` on `POST /graph-gateway/graphql` and send only operations, arguments and selections that SemEngine's `schema.graphql` declares (`pathSearch` with `direction`, `entities { id depth }` and `paths { from predicate to }`), and UI graph errors are classified by `errors[].extensions.class` and `.code`
+- **AND** every product trajectory caller uses the SemTeams `trajectory-gateway` component in `internal/gateway/trajectory`, sourced from the frozen `gateway/graph-gateway` donor unit for its page validation only, and no product caller uses `globalSearch`
+- **AND** until `#404` replaces the frozen gateway import, `graph-gateway` keeps the three query output ports the frozen gateway requires (`graph_queries`, `graph_index_queries`, `agentic_queries`) and its config keys, and may still serve its legacy operations to direct callers
+- **AND** after `#404`, `graph-gateway` is configured with only `graph_queries` (`graph.query.*`) and none of `graphql_path`, `mcp_path`, `enable_playground` or `query_timeout`, and serves no `trajectory`
 
 ## ADDED Requirements
 
 ### Requirement: Product-served trajectory route
 
-SemTeams SHALL serve observed loop trajectory pages from its own `trajectory-gateway` component, not the graph
-gateway. `GET /<instance>/trajectories/{loopId}` with optional `limit` and `cursor` SHALL send one
+SemTeams SHALL serve observed loop trajectory pages from its own `trajectory-gateway` component, and product
+callers SHALL use it rather than any graph gateway trajectory operation. `GET /<instance>/trajectories/{loopId}` with optional `limit` and `cursor` SHALL send one
 `agentic.query.trajectory` request with those values and answer the responder's `TrajectoryPage` only after strict
 validation. A failure SHALL keep the responder's error class and message and never answer a page.
 
