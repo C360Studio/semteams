@@ -19,5 +19,5 @@
 ## 4. Docs and verification
 
 - [x] 4.1 `.agents/rules-index.md:30` points the containment row to `test/contract/research_loop_budget_test.go` (`TestResearchSpawnLoopBudgets`, `TestResearchPlannerFanOutSchemasAndEnforcement`); `AGENTS.md:129` names `TestResearchSpawnLoopBudgets` (D4). Acceptance: `wc -c < AGENTS.md` below 24,000; `task ateam:doctor`.
-- [ ] 4.2 `task validate` green on a clean tree at the review head. Acceptance: result quoted in the `Review request` comment.
+- [x] 4.2 `task validate` green on a clean tree at the review head. Acceptance: result quoted in the `Review request` comment.
 - [ ] 4.3 Archive the change (`openspec archive rule-corpus-readiness`) after `Verdict: APPROVE`, in one documents-only commit that moves test citations to `openspec/specs/runtime-composition/spec.md`.
