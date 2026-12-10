@@ -5,11 +5,11 @@
 SemTeams is an always-on program manager for a configurable portfolio. Its first target MVP is a read-only,
 evidence-backed Program Pulse; current research and autoresearch packs demonstrate the agent foundation.
 
-Today SemTeams composes a frozen SemStreams runtime through its product shell, Svelte UI, category rule packs,
+Today SemTeams composes SemEngine's substrate and its own absorbed agent runtime through its product shell, Svelte UI, category rule packs,
 persona corpus, product tools and journeys. ADR-061 assigns the target agent runtime to SemTeams and the shared
 substrate and generic durability to SemEngine, with SemDev absorbed as a separately qualified development pack.
 Human participation should become less exhausting through observable work, inspectable evidence and explicit
-controls. This direction does not claim that extraction, pack activation or the future UI is implemented.
+controls. This direction does not claim that pack activation or the future UI is implemented.
 
 ## Product Boundary
 
@@ -21,8 +21,9 @@ controls. This direction does not claim that extraction, pack activation or the 
 - **SemTeams product and packs:** `cmd/semteams/` wiring, bootstrap/category rules, personas, domain tools, Svelte UI,
   program semantics and journeys. Development preserves issue → OpenSpec → implementation → verification → PR,
   harness-owned outcomes and clean-room verification on the shared runtime.
-- All processor implementations currently remain in frozen SemStreams. `internal/runtimecatalog` makes registration
-  explicit without narrowing the frozen surface or activating packs. Reuse existing primitives. New tools, action
+- Substrate processors (graph, rule, gateways) come from SemEngine; the agent-runtime processors live in
+  `internal/agentic/`, copied from frozen SemStreams `8b99efe9` (MIT, `internal/agentic/LICENSE`). `internal/runtimecatalog`
+  makes registration explicit without activating packs. Reuse existing primitives. New tools, action
   shapes, payloads, buckets or streams require the framework-alignment review in `CLAUDE.md` and an ADR or upstream
   contract discussion. Do not create a competing generic durability journal or workflow engine.
 - Cross-repository contracts are shared boundaries. Record the durable reason in an ADR and the current behavioral
@@ -30,11 +31,11 @@ controls. This direction does not claim that extraction, pack activation or the 
 
 ## Current Product State
 
-- The Go module is pinned to SemStreams `v1.0.0-beta.162.0.20260930150212-8b99efe9c66a` at SHA
-  `8b99efe9c66a4faa4fa509f9f62cc6bad8392128`. The qualified migration from beta.160 landed in PR #281.
-  Fresh isolated NATS 2.14.4 and graph state are required; retained-state conversion is not implemented.
-  No production storage wipe is authorized. See `docs/migrations/semstreams-8b99efe/README.md` for retained evidence
-  and limitations: 24 active mock browser passes, five explicit skips, and the qualified autoresearch delivery repair.
+- The Go module is pinned to SemEngine `v0.1.0-alpha.16` at SHA `fc5b464e9a921702b0ab50a9589830023b2132f5` (#404,
+  PR #454); SemStreams is no longer a dependency, and `TestNoSemStreamsImports` fails on any reintroduced import.
+  Fresh storage is required (`docker compose down -v`); retained-state conversion is not implemented. The frozen
+  SemStreams `8b99efe9` pin and its evidence stay as records in `docs/migrations/semstreams-8b99efe/` and
+  `docs/migrations/semengine-port-manifest/`.
 - The live product-facing categories are `research` and `autoresearch`. `coordinator`, `agent-run`, and `ops` are
   support packs in the bootstrap.
 - `create-change`, `proof-readiness`, `dev-from-task`, and `dev-via-test` remain on disk but are unwired under ADR-058.

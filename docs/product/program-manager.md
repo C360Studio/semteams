@@ -215,8 +215,8 @@ institutional knowledge flows back out only as SOP releases.
 
 ## Release posture
 
-The current compatibility baseline is frozen SemStreams `8b99efe9c66a4faa4fa509f9f62cc6bad8392128`. Agent-runtime
-extraction and SemEngine adoption proceed through independently qualified changes. Dependency dates do not override
+The current compatibility baseline is SemEngine `v0.1.0-alpha.16` (#404); frozen SemStreams
+`8b99efe9c66a4faa4fa509f9f62cc6bad8392128` is the prior baseline and the source of the absorbed agent runtime. Dependency dates do not override
 consumer-contract, recovery, state or product qualification gates; the former rolling-beta posture no longer defines
 this migration.
 
