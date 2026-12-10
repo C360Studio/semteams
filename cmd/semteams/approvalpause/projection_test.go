@@ -9,11 +9,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/c360studio/semstreams/graph"
-	"github.com/c360studio/semstreams/message"
-	"github.com/c360studio/semstreams/pkg/errs"
-	"github.com/c360studio/semstreams/pkg/lifecycle"
-	"github.com/c360studio/semstreams/pkg/projection"
+	"github.com/c360studio/semengine/graph"
+	"github.com/c360studio/semengine/message"
+	"github.com/c360studio/semengine/pkg/errs"
+	"github.com/c360studio/semengine/pkg/lifecycle"
+	"github.com/c360studio/semengine/pkg/projection"
 	"github.com/c360studio/semteams/cmd/semteams/vocab"
 	"github.com/nats-io/nats.go"
 )

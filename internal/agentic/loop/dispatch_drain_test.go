@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/c360studio/semstreams/agentic"
+	"github.com/c360studio/semteams/internal/agentic"
 )
 
 // requestOnSubject decodes the single agent.request a handler result published.

@@ -6,7 +6,7 @@ import (
 
 	"github.com/prometheus/client_golang/prometheus/testutil"
 
-	"github.com/c360studio/semstreams/agentic"
+	"github.com/c360studio/semteams/internal/agentic"
 )
 
 // TestEmitLessonExecutor_RejectionCounterReasons proves each of the four

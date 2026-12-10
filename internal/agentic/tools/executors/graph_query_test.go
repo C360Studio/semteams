@@ -6,8 +6,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/graph"
+	"github.com/c360studio/semengine/graph"
+	"github.com/c360studio/semteams/internal/agentic"
 )
 
 // mockKVGetter implements KVGetter for testing

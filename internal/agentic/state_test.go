@@ -9,7 +9,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/c360studio/semstreams/agentic"
+	"github.com/c360studio/semteams/internal/agentic"
 )
 
 func TestLoopState_String(t *testing.T) {

@@ -9,13 +9,13 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/c360studio/semstreams/agentic"
+	"github.com/c360studio/semengine/message"
+	"github.com/c360studio/semengine/model"
+	"github.com/c360studio/semengine/pkg/errs"
+	"github.com/c360studio/semengine/types"
 	"github.com/c360studio/semstreams/internal/semantictest"
-	"github.com/c360studio/semstreams/message"
-	"github.com/c360studio/semstreams/model"
-	"github.com/c360studio/semstreams/pkg/errs"
-	"github.com/c360studio/semstreams/types"
-	agvocab "github.com/c360studio/semstreams/vocabulary/agentic"
+	"github.com/c360studio/semteams/internal/agentic"
+	agvocab "github.com/c360studio/semteams/internal/agentic/vocab"
 )
 
 // predicateSet collects the predicates from a slice of triples for easy membership testing.

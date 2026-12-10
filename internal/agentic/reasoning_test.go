@@ -6,7 +6,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/c360studio/semstreams/agentic"
+	"github.com/c360studio/semteams/internal/agentic"
 )
 
 // TestReasoningRecord_JSONRoundTrip pins that every field on

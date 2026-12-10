@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"log/slog"
 
-	"github.com/c360studio/semstreams/component"
-	"github.com/c360studio/semstreams/natsclient"
-	agentictools "github.com/c360studio/semstreams/processor/agentic-tools"
+	"github.com/c360studio/semengine/component"
+	"github.com/c360studio/semengine/natsclient"
+	agentictools "github.com/c360studio/semteams/internal/agentic/tools"
 )
 
 // registerEmitLesson wires the ops agent's emit_lesson tool (ADR-080), the

@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/component"
-	"github.com/c360studio/semstreams/pkg/errs"
+	"github.com/c360studio/semengine/component"
+	"github.com/c360studio/semengine/pkg/errs"
+	"github.com/c360studio/semteams/internal/agentic"
 )
 
 // ToolExecutor defines the interface for tool executors. Execute

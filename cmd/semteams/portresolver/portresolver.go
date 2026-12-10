@@ -33,8 +33,8 @@ package portresolver
 import (
 	"encoding/json"
 
-	"github.com/c360studio/semstreams/component"
-	"github.com/c360studio/semstreams/config"
+	"github.com/c360studio/semengine/component"
+	"github.com/c360studio/semengine/config"
 )
 
 // Subject extracts the NATS subject for a named port on a named

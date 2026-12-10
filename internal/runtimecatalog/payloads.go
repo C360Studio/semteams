@@ -4,12 +4,12 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/graph/inference"
-	"github.com/c360studio/semstreams/message"
-	"github.com/c360studio/semstreams/payloadregistry"
-	"github.com/c360studio/semstreams/pkg/lifecycle"
-	"github.com/c360studio/semstreams/storage/objectstore"
+	"github.com/c360studio/semengine/graph/inference"
+	"github.com/c360studio/semengine/message"
+	"github.com/c360studio/semengine/payloadregistry"
+	"github.com/c360studio/semengine/pkg/lifecycle"
+	"github.com/c360studio/semengine/storage/objectstore"
+	"github.com/c360studio/semteams/internal/agentic"
 )
 
 // RegisterPayloads registers the five framework payload owners required by

@@ -5,10 +5,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/graph"
-	semtypes "github.com/c360studio/semstreams/pkg/types"
+	"github.com/c360studio/semengine/graph"
+	semtypes "github.com/c360studio/semengine/pkg/types"
 	gateddagexec "github.com/c360studio/semstreams/processor/gated-dag"
+	"github.com/c360studio/semteams/internal/agentic"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

@@ -12,11 +12,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/component"
-	"github.com/c360studio/semstreams/message"
-	agentictools "github.com/c360studio/semstreams/processor/agentic-tools"
-	agvocab "github.com/c360studio/semstreams/vocabulary/agentic"
+	"github.com/c360studio/semengine/component"
+	"github.com/c360studio/semengine/message"
+	"github.com/c360studio/semteams/internal/agentic"
+	agentictools "github.com/c360studio/semteams/internal/agentic/tools"
+	agvocab "github.com/c360studio/semteams/internal/agentic/vocab"
 )
 
 const (

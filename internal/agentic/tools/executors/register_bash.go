@@ -5,7 +5,7 @@ import (
 	"log/slog"
 	"os"
 
-	agentictools "github.com/c360studio/semstreams/processor/agentic-tools"
+	agentictools "github.com/c360studio/semteams/internal/agentic/tools"
 )
 
 // registerBash registers the bash executor on the supplied registry.

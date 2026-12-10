@@ -22,7 +22,7 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/c360studio/semstreams/pkg/errs"
+	"github.com/c360studio/semengine/pkg/errs"
 )
 
 var (

@@ -8,10 +8,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/natsclient"
-	"github.com/c360studio/semstreams/pkg/errs"
-	"github.com/c360studio/semstreams/processor/agentic-loop/internal/looprequest"
+	"github.com/c360studio/semengine/natsclient"
+	"github.com/c360studio/semengine/pkg/errs"
+	"github.com/c360studio/semteams/internal/agentic"
+	"github.com/c360studio/semteams/internal/agentic/loop/internal/looprequest"
 	"github.com/prometheus/client_golang/prometheus/testutil"
 	"github.com/stretchr/testify/require"
 )

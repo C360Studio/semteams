@@ -9,10 +9,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/c360studio/semstreams/agentic/agentrun"
-	"github.com/c360studio/semstreams/graph"
-	"github.com/c360studio/semstreams/natsclient"
-	"github.com/c360studio/semstreams/pkg/lifecycle"
+	"github.com/c360studio/semengine/graph"
+	"github.com/c360studio/semengine/natsclient"
+	"github.com/c360studio/semengine/pkg/lifecycle"
+	"github.com/c360studio/semteams/internal/agentic/agentrun"
 )
 
 // TestIntegration_MilestoneLanesDeclareFiniteMaxDeliver is invariant I6, read

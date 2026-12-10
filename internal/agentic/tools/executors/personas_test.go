@@ -8,8 +8,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/persona"
+	"github.com/c360studio/semteams/internal/agentic"
+	"github.com/c360studio/semteams/internal/persona"
 )
 
 // mockPersonaManager is an in-memory PersonaManager for tests.

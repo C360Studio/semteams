@@ -11,11 +11,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/component"
-	"github.com/c360studio/semstreams/message"
-	"github.com/c360studio/semstreams/pkg/errs"
-	"github.com/c360studio/semstreams/service"
+	"github.com/c360studio/semengine/component"
+	"github.com/c360studio/semengine/message"
+	"github.com/c360studio/semengine/pkg/errs"
+	"github.com/c360studio/semengine/service"
+	"github.com/c360studio/semteams/internal/agentic"
 	"github.com/google/uuid"
 	"github.com/nats-io/nats.go/jetstream"
 )

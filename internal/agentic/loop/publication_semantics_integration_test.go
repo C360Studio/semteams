@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/c360studio/semstreams/natsclient"
-	"github.com/c360studio/semstreams/processor/agentic-loop/internal/looprequest"
+	"github.com/c360studio/semengine/natsclient"
+	"github.com/c360studio/semteams/internal/agentic/loop/internal/looprequest"
 	"github.com/nats-io/nats.go/jetstream"
 	"github.com/stretchr/testify/require"
 )

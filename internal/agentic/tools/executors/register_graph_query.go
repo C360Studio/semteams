@@ -6,9 +6,9 @@ import (
 	"log/slog"
 	"sync"
 
-	"github.com/c360studio/semstreams/graph"
-	"github.com/c360studio/semstreams/natsclient"
-	agentictools "github.com/c360studio/semstreams/processor/agentic-tools"
+	"github.com/c360studio/semengine/graph"
+	"github.com/c360studio/semengine/natsclient"
+	agentictools "github.com/c360studio/semteams/internal/agentic/tools"
 )
 
 // registerGraphQuery wires GraphQueryExecutor against ENTITY_STATES.

@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/c360studio/semstreams/agentic"
+	"github.com/c360studio/semteams/internal/agentic"
 )
 
 // setUpAwaitingLoop creates a loop, drives it into LoopStateAwaitingApproval

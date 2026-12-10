@@ -12,8 +12,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	rulepkg "github.com/c360studio/semstreams/processor/rule"
-	"github.com/c360studio/semstreams/service"
+	rulepkg "github.com/c360studio/semengine/processor/rule"
+	"github.com/c360studio/semengine/service"
 	"github.com/c360studio/semteams/internal/natstest"
 )
 

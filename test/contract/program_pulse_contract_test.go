@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/processor/rule"
-	"github.com/c360studio/semstreams/types"
+	"github.com/c360studio/semengine/processor/rule"
+	"github.com/c360studio/semengine/types"
+	"github.com/c360studio/semteams/internal/agentic"
 
 	"github.com/c360studio/semteams/cmd/semteams/portfolio"
 	"github.com/c360studio/semteams/cmd/semteams/research"

@@ -10,8 +10,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/c360studio/semstreams/internal/deliverylane"
-	"github.com/c360studio/semstreams/pkg/lifecycle"
+	"github.com/c360studio/semengine/pkg/lifecycle"
+	"github.com/c360studio/semteams/internal/agentic/deliverylane"
 )
 
 // laneHandle is a jetstream.ConsumeContext that counts the drains it receives

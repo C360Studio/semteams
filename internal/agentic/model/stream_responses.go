@@ -7,8 +7,8 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/model/wire/responses"
+	"github.com/c360studio/semteams/internal/agentic"
+	"github.com/c360studio/semteams/internal/agentic/modelwire/responses"
 )
 
 // streamResponses handles the Responses-native streaming path.

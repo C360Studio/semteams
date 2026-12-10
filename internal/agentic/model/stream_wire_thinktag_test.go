@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/c360studio/semstreams/model/wire"
+	"github.com/c360studio/semteams/internal/agentic/modelwire"
 )
 
 // driveWire feeds each delta through wireStreamAccumulator.processChunk

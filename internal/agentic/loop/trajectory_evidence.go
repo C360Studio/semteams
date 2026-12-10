@@ -6,9 +6,9 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/message"
-	"github.com/c360studio/semstreams/storage"
+	"github.com/c360studio/semengine/message"
+	"github.com/c360studio/semengine/storage"
+	"github.com/c360studio/semteams/internal/agentic"
 )
 
 type trajectoryEvidenceCapture struct {

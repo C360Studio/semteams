@@ -7,11 +7,11 @@ import (
 	"fmt"
 	"log/slog"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/component"
-	"github.com/c360studio/semstreams/internal/agentterminal"
-	"github.com/c360studio/semstreams/internal/looptoken"
-	"github.com/c360studio/semstreams/message"
+	"github.com/c360studio/semengine/component"
+	"github.com/c360studio/semengine/message"
+	"github.com/c360studio/semteams/internal/agentic"
+	"github.com/c360studio/semteams/internal/agentic/agentterminal"
+	"github.com/c360studio/semteams/internal/agentic/looptoken"
 	"github.com/nats-io/nats.go/jetstream"
 )
 

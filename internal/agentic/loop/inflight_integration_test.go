@@ -13,11 +13,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/component"
-	"github.com/c360studio/semstreams/natsclient"
+	"github.com/c360studio/semengine/component"
+	"github.com/c360studio/semengine/natsclient"
 	"github.com/c360studio/semstreams/payloadbuiltins"
-	agenticloop "github.com/c360studio/semstreams/processor/agentic-loop"
+	"github.com/c360studio/semteams/internal/agentic"
+	agenticloop "github.com/c360studio/semteams/internal/agentic/loop"
 	"github.com/google/uuid"
 )
 

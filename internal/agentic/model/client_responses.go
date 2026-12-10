@@ -7,9 +7,9 @@ import (
 	"log/slog"
 	"net/http"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/model/wire"
-	"github.com/c360studio/semstreams/model/wire/responses"
+	"github.com/c360studio/semteams/internal/agentic"
+	"github.com/c360studio/semteams/internal/agentic/modelwire"
+	"github.com/c360studio/semteams/internal/agentic/modelwire/responses"
 )
 
 // useResponsesBackend reports whether this endpoint is configured for

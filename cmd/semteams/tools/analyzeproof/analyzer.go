@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/c360studio/semstreams/message"
+	"github.com/c360studio/semengine/message"
 )
 
 const (

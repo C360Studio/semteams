@@ -1,6 +1,6 @@
 package emitchange
 
-import "github.com/c360studio/semstreams/agentic"
+import "github.com/c360studio/semteams/internal/agentic"
 
 // ListTools returns the LLM-facing schema. Required fields encode the ADR-057
 // §D3/§D6 discipline structurally so a non-compliant change cannot be emitted:

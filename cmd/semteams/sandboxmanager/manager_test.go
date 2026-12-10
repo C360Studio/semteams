@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/c360studio/semstreams/message"
+	"github.com/c360studio/semengine/message"
 )
 
 type fakeRunner struct {

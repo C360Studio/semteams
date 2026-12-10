@@ -10,8 +10,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/processor/agentic-loop/prompt"
+	"github.com/c360studio/semteams/internal/agentic"
+	"github.com/c360studio/semteams/internal/agentic/loop/prompt"
 )
 
 // stubPersonaSource lets a handler test inject persona overrides without

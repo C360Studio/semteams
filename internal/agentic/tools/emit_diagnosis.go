@@ -9,9 +9,9 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/pkg/errs"
-	"github.com/c360studio/semstreams/types"
+	"github.com/c360studio/semengine/pkg/errs"
+	"github.com/c360studio/semengine/types"
+	"github.com/c360studio/semteams/internal/agentic"
 )
 
 // EmitDiagnosisToolName is the name agents use to invoke the ops agent's

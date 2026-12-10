@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/c360studio/semstreams/config"
-	"github.com/c360studio/semstreams/types"
+	"github.com/c360studio/semengine/config"
+	"github.com/c360studio/semengine/types"
 )
 
 func TestStatefulToolsUseDeclaredLoopAuthorityBucket(t *testing.T) {

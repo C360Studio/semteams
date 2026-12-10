@@ -7,10 +7,10 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/graph"
-	"github.com/c360studio/semstreams/message"
-	agvocab "github.com/c360studio/semstreams/vocabulary/agentic"
+	"github.com/c360studio/semengine/graph"
+	"github.com/c360studio/semengine/message"
+	"github.com/c360studio/semteams/internal/agentic"
+	agvocab "github.com/c360studio/semteams/internal/agentic/vocab"
 )
 
 const replayLoopID = "00000000-0000-4000-8000-000000000101"

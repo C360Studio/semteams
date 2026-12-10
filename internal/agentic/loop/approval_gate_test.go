@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/c360studio/semstreams/agentic"
-	agenticloop "github.com/c360studio/semstreams/processor/agentic-loop"
+	"github.com/c360studio/semteams/internal/agentic"
+	agenticloop "github.com/c360studio/semteams/internal/agentic/loop"
 )
 
 // TestHandleToolResult_ApprovalGated verifies that when a tool result

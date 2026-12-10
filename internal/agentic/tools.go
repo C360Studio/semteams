@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/c360studio/semstreams/message"
-	"github.com/c360studio/semstreams/vocabulary"
+	"github.com/c360studio/semengine/message"
+	"github.com/c360studio/semengine/vocabulary"
 )
 
 // ErrToolNotFound is the sentinel returned by tool registries when a

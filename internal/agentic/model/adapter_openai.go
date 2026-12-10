@@ -1,6 +1,6 @@
 package agenticmodel
 
-import "github.com/c360studio/semstreams/model/wire"
+import "github.com/c360studio/semteams/internal/agentic/modelwire"
 
 // OpenAIAdapter handles OpenAI-specific features.
 // OpenAI's endpoint is the reference implementation — most fields behave

@@ -19,13 +19,13 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/component"
-	"github.com/c360studio/semstreams/message"
-	"github.com/c360studio/semstreams/model"
-	"github.com/c360studio/semstreams/natsclient"
+	"github.com/c360studio/semengine/component"
+	"github.com/c360studio/semengine/message"
+	"github.com/c360studio/semengine/model"
+	"github.com/c360studio/semengine/natsclient"
 	"github.com/c360studio/semstreams/payloadbuiltins"
-	agenticmodel "github.com/c360studio/semstreams/processor/agentic-model"
+	"github.com/c360studio/semteams/internal/agentic"
+	agenticmodel "github.com/c360studio/semteams/internal/agentic/model"
 )
 
 var (

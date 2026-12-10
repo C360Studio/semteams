@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/c360studio/semstreams/model/wire"
+	"github.com/c360studio/semteams/internal/agentic/modelwire"
 	openai "github.com/sashabaranov/go-openai"
 )
 

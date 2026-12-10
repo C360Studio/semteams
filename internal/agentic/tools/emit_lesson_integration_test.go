@@ -20,15 +20,15 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/component"
-	gtypes "github.com/c360studio/semstreams/graph"
-	"github.com/c360studio/semstreams/message"
-	"github.com/c360studio/semstreams/natsclient"
+	"github.com/c360studio/semengine/component"
+	gtypes "github.com/c360studio/semengine/graph"
+	"github.com/c360studio/semengine/message"
+	"github.com/c360studio/semengine/natsclient"
+	graphingest "github.com/c360studio/semengine/processor/graph-ingest"
+	"github.com/c360studio/semengine/types"
 	"github.com/c360studio/semstreams/payloadbuiltins"
-	agentictools "github.com/c360studio/semstreams/processor/agentic-tools"
-	graphingest "github.com/c360studio/semstreams/processor/graph-ingest"
-	"github.com/c360studio/semstreams/types"
+	"github.com/c360studio/semteams/internal/agentic"
+	agentictools "github.com/c360studio/semteams/internal/agentic/tools"
 )
 
 // lessonTestClient stands up a per-test NATS client with KV (for ENTITY_STATES)

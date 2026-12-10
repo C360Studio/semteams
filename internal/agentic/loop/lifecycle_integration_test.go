@@ -7,9 +7,9 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/c360studio/semstreams/component"
-	"github.com/c360studio/semstreams/pkg/errs"
-	agenticloop "github.com/c360studio/semstreams/processor/agentic-loop"
+	"github.com/c360studio/semengine/component"
+	"github.com/c360studio/semengine/pkg/errs"
+	agenticloop "github.com/c360studio/semteams/internal/agentic/loop"
 )
 
 // createTestComponentForLifecycle creates a test instance for lifecycle testing.

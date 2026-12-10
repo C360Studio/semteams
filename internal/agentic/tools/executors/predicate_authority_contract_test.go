@@ -7,10 +7,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/natsclient"
-	"github.com/c360studio/semstreams/pkg/projection"
-	agentictools "github.com/c360studio/semstreams/processor/agentic-tools"
+	"github.com/c360studio/semengine/natsclient"
+	"github.com/c360studio/semengine/pkg/projection"
+	"github.com/c360studio/semteams/internal/agentic"
+	agentictools "github.com/c360studio/semteams/internal/agentic/tools"
 )
 
 // predicateBearingParams are input-schema property names that would hand a

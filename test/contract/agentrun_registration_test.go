@@ -11,8 +11,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/c360studio/semstreams/agentic/agentrun"
-	"github.com/c360studio/semstreams/pkg/lifecycle"
+	"github.com/c360studio/semengine/pkg/lifecycle"
+	"github.com/c360studio/semteams/internal/agentic/agentrun"
 )
 
 // ADR-053 adoption Phase 1 wiring contract (docs/adr/053-adoption-plan.md).

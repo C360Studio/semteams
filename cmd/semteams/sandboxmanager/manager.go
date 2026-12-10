@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	agentictools "github.com/c360studio/semstreams/processor/agentic-tools"
+	agentictools "github.com/c360studio/semteams/internal/agentic/tools"
 )
 
 // Runner is the narrow seam between Manager and the realization

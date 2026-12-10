@@ -13,14 +13,14 @@ import (
 	"sync"
 	"time"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/component"
-	"github.com/c360studio/semstreams/internal/deliverylane"
-	"github.com/c360studio/semstreams/internal/lifecyclecleanup"
-	"github.com/c360studio/semstreams/message"
-	"github.com/c360studio/semstreams/model"
-	"github.com/c360studio/semstreams/natsclient"
-	"github.com/c360studio/semstreams/pkg/errs"
+	"github.com/c360studio/semengine/component"
+	"github.com/c360studio/semengine/message"
+	"github.com/c360studio/semengine/model"
+	"github.com/c360studio/semengine/natsclient"
+	"github.com/c360studio/semengine/pkg/errs"
+	"github.com/c360studio/semengine/pkg/lifecyclecleanup"
+	"github.com/c360studio/semteams/internal/agentic"
+	"github.com/c360studio/semteams/internal/agentic/deliverylane"
 	"github.com/nats-io/nats.go/jetstream"
 )
 

@@ -4,9 +4,9 @@ import (
 	"context"
 	"testing"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/model"
-	agenticmodel "github.com/c360studio/semstreams/processor/agentic-model"
+	"github.com/c360studio/semengine/model"
+	"github.com/c360studio/semteams/internal/agentic"
+	agenticmodel "github.com/c360studio/semteams/internal/agentic/model"
 )
 
 // TestBuildChatRequest_ToolStrict_True_PropagatesToWire verifies that

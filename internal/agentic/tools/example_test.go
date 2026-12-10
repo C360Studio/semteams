@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/c360studio/semstreams/agentic"
-	agentictools "github.com/c360studio/semstreams/processor/agentic-tools"
+	"github.com/c360studio/semteams/internal/agentic"
+	agentictools "github.com/c360studio/semteams/internal/agentic/tools"
 )
 
 // myExecutor is a minimal tool implementation used in the example.

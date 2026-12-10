@@ -1,7 +1,7 @@
 package agenticmodel
 
 import (
-	"github.com/c360studio/semstreams/component"
+	"github.com/c360studio/semengine/component"
 )
 
 // RegistryInterface defines the minimal interface needed for registration

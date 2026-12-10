@@ -3,7 +3,7 @@ package agenticloop
 import (
 	"testing"
 
-	"github.com/c360studio/semstreams/model"
+	"github.com/c360studio/semengine/model"
 )
 
 // capabilityRegistry builds a registry whose capability "developer" prefers a

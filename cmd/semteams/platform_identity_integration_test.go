@@ -8,10 +8,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/config"
-	rulepkg "github.com/c360studio/semstreams/processor/rule"
-	"github.com/c360studio/semstreams/types"
+	"github.com/c360studio/semengine/config"
+	rulepkg "github.com/c360studio/semengine/processor/rule"
+	"github.com/c360studio/semengine/types"
+	"github.com/c360studio/semteams/internal/agentic"
 	"github.com/c360studio/semteams/internal/natstest"
 	"github.com/stretchr/testify/require"
 )

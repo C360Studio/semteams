@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"log/slog"
 
-	"github.com/c360studio/semstreams/pkg/errs"
-	rulepkg "github.com/c360studio/semstreams/processor/rule"
-	"github.com/c360studio/semstreams/service"
+	"github.com/c360studio/semengine/pkg/errs"
+	rulepkg "github.com/c360studio/semengine/processor/rule"
+	"github.com/c360studio/semengine/service"
 )
 
 // ruleConfigServiceName is the rule ConfigManager's name among the framework

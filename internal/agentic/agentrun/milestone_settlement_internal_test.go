@@ -17,14 +17,14 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/graph"
-	"github.com/c360studio/semstreams/internal/deliverylane"
-	"github.com/c360studio/semstreams/message"
-	"github.com/c360studio/semstreams/natsclient"
-	semerrs "github.com/c360studio/semstreams/pkg/errs"
-	"github.com/c360studio/semstreams/pkg/lifecycle"
-	agvocab "github.com/c360studio/semstreams/vocabulary/agentic"
+	"github.com/c360studio/semengine/graph"
+	"github.com/c360studio/semengine/message"
+	"github.com/c360studio/semengine/natsclient"
+	semerrs "github.com/c360studio/semengine/pkg/errs"
+	"github.com/c360studio/semengine/pkg/lifecycle"
+	"github.com/c360studio/semteams/internal/agentic"
+	"github.com/c360studio/semteams/internal/agentic/deliverylane"
+	agvocab "github.com/c360studio/semteams/internal/agentic/vocab"
 )
 
 // These tests drive the exact closure Start hands to the lane: the same

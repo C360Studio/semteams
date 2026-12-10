@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/vocabulary"
+	"github.com/c360studio/semengine/vocabulary"
+	"github.com/c360studio/semteams/internal/agentic"
 )
 
 func TestToolDefinition_JSONRoundTrip(t *testing.T) {

@@ -7,7 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/c360studio/semstreams/processor/agentic-loop/prompt"
+	"github.com/c360studio/semteams/internal/agentic/loop/prompt"
 )
 
 // TestPersona_ToFragment covers the field-by-field mapping from the

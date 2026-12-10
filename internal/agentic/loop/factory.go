@@ -1,7 +1,7 @@
 package agenticloop
 
 import (
-	"github.com/c360studio/semstreams/component"
+	"github.com/c360studio/semengine/component"
 )
 
 // Register registers the agentic-loop component factory with the registry

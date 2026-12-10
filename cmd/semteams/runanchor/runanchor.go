@@ -13,7 +13,7 @@ package runanchor
 import (
 	"fmt"
 
-	"github.com/c360studio/semstreams/agentic"
+	"github.com/c360studio/semteams/internal/agentic"
 )
 
 // ChainEntityRoleKey is the related_loops key a spawn rule sets to the chain

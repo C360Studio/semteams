@@ -6,12 +6,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/component"
-	"github.com/c360studio/semstreams/message"
+	"github.com/c360studio/semengine/component"
+	"github.com/c360studio/semengine/message"
 	"github.com/c360studio/semteams/cmd/semteams/devviaspec"
 	"github.com/c360studio/semteams/cmd/semteams/research"
 	"github.com/c360studio/semteams/cmd/semteams/semsource"
+	"github.com/c360studio/semteams/internal/agentic"
 	"github.com/c360studio/semteams/internal/runtimecatalog"
 )
 

@@ -4,9 +4,9 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/pkg/errs"
-	agenticloop "github.com/c360studio/semstreams/processor/agentic-loop"
+	"github.com/c360studio/semengine/pkg/errs"
+	"github.com/c360studio/semteams/internal/agentic"
+	agenticloop "github.com/c360studio/semteams/internal/agentic/loop"
 )
 
 func TestLoopManager_CreateLoop(t *testing.T) {

@@ -3,11 +3,11 @@ package approvalpause
 import (
 	"context"
 	"errors"
-	agvocab "github.com/c360studio/semstreams/vocabulary/agentic"
+	agvocab "github.com/c360studio/semteams/internal/agentic/vocab"
 	"testing"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/message"
+	"github.com/c360studio/semengine/message"
+	"github.com/c360studio/semteams/internal/agentic"
 )
 
 const (

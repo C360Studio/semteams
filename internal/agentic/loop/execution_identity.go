@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/c360studio/semstreams/agentic"
+	"github.com/c360studio/semteams/internal/agentic"
 )
 
 const toolExecutionIdentityVersion = "v1"

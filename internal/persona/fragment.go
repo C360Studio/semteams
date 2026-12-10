@@ -3,7 +3,7 @@ package persona
 import (
 	"context"
 
-	"github.com/c360studio/semstreams/processor/agentic-loop/prompt"
+	"github.com/c360studio/semteams/internal/agentic/loop/prompt"
 )
 
 // ToFragment converts a stored Persona into a prompt.Fragment.

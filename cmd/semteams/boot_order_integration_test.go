@@ -10,10 +10,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/c360studio/semstreams/config"
-	"github.com/c360studio/semstreams/types"
-	agvocab "github.com/c360studio/semstreams/vocabulary/agentic"
+	"github.com/c360studio/semengine/config"
+	"github.com/c360studio/semengine/types"
 	"github.com/c360studio/semteams/cmd/semteams/vocab"
+	agvocab "github.com/c360studio/semteams/internal/agentic/vocab"
 	"github.com/c360studio/semteams/internal/natstest"
 	"github.com/nats-io/nats.go/jetstream"
 	"github.com/stretchr/testify/require"

@@ -3,8 +3,8 @@ package agenticdispatch
 import (
 	"context"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/natsclient"
+	"github.com/c360studio/semengine/natsclient"
+	"github.com/c360studio/semteams/internal/agentic"
 )
 
 // MetadataKeyTraceID is the TaskMessage.Metadata key under which the

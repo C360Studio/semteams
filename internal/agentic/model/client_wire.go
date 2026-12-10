@@ -9,8 +9,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/model/wire"
+	"github.com/c360studio/semteams/internal/agentic"
+	"github.com/c360studio/semteams/internal/agentic/modelwire"
 )
 
 // useWireBackend reports whether this endpoint is configured for the

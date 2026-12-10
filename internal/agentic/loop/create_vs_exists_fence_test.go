@@ -10,10 +10,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/message"
-	"github.com/c360studio/semstreams/pkg/errs"
-	"github.com/c360studio/semstreams/processor/agentic-loop/prompt"
+	"github.com/c360studio/semengine/message"
+	"github.com/c360studio/semengine/pkg/errs"
+	"github.com/c360studio/semteams/internal/agentic"
+	"github.com/c360studio/semteams/internal/agentic/loop/prompt"
 )
 
 // Internal, deliberately: I7 is a claim about the three per-loop maps

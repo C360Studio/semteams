@@ -6,11 +6,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/component"
-	"github.com/c360studio/semstreams/message"
+	"github.com/c360studio/semengine/component"
+	"github.com/c360studio/semengine/message"
 	"github.com/c360studio/semstreams/payloadbuiltins"
-	agentictools "github.com/c360studio/semstreams/processor/agentic-tools"
+	"github.com/c360studio/semteams/internal/agentic"
+	agentictools "github.com/c360studio/semteams/internal/agentic/tools"
 )
 
 // globalRejectText is the pre-existing global-allowlist rejection message.

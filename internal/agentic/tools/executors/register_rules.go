@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"log/slog"
 
-	agentictools "github.com/c360studio/semstreams/processor/agentic-tools"
+	agentictools "github.com/c360studio/semteams/internal/agentic/tools"
 )
 
 // registerRules wires the RuleExecutor so any agent role scoped to rule

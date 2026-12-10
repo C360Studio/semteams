@@ -3,7 +3,7 @@ package agenticmodel
 import (
 	"encoding/json"
 
-	"github.com/c360studio/semstreams/model/wire"
+	"github.com/c360studio/semteams/internal/agentic/modelwire"
 )
 
 // GeminiAdapter normalizes payloads for Google's Gemini OpenAI-compatible endpoint.

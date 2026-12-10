@@ -10,11 +10,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/internal/looptoken"
-	"github.com/c360studio/semstreams/model"
-	"github.com/c360studio/semstreams/pkg/errs"
-	"github.com/c360studio/semstreams/processor/agentic-loop/internal/looprequest"
+	"github.com/c360studio/semengine/model"
+	"github.com/c360studio/semengine/pkg/errs"
+	"github.com/c360studio/semteams/internal/agentic"
+	"github.com/c360studio/semteams/internal/agentic/loop/internal/looprequest"
+	"github.com/c360studio/semteams/internal/agentic/looptoken"
 	"github.com/google/uuid"
 )
 

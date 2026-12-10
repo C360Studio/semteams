@@ -8,8 +8,8 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/c360studio/semstreams/component"
-	agentictools "github.com/c360studio/semstreams/processor/agentic-tools"
+	"github.com/c360studio/semengine/component"
+	agentictools "github.com/c360studio/semteams/internal/agentic/tools"
 )
 
 func TestConfig_JSONSerialization(t *testing.T) {

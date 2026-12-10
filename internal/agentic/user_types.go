@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/c360studio/semstreams/internal/looptoken"
-	"github.com/c360studio/semstreams/message"
-	"github.com/c360studio/semstreams/pkg/types"
+	"github.com/c360studio/semengine/message"
+	"github.com/c360studio/semengine/pkg/types"
+	"github.com/c360studio/semteams/internal/agentic/looptoken"
 )
 
 // Signal type constants for user control signals.

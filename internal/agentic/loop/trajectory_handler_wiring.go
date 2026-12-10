@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/c360studio/semstreams/agentic"
+	"github.com/c360studio/semteams/internal/agentic"
 )
 
 const trajectoryAuditBatchBudget = 250 * time.Millisecond

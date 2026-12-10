@@ -7,7 +7,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/c360studio/semstreams/pkg/errs"
+	"github.com/c360studio/semengine/pkg/errs"
 )
 
 // InFlightQuerySubjectPrefix is the root of the in-flight request/reply subject.

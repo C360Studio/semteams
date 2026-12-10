@@ -8,10 +8,10 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/c360studio/semstreams/graph"
-	"github.com/c360studio/semstreams/natsclient"
-	semerrs "github.com/c360studio/semstreams/pkg/errs"
-	agvocab "github.com/c360studio/semstreams/vocabulary/agentic"
+	"github.com/c360studio/semengine/graph"
+	"github.com/c360studio/semengine/natsclient"
+	semerrs "github.com/c360studio/semengine/pkg/errs"
+	agvocab "github.com/c360studio/semteams/internal/agentic/vocab"
 )
 
 const natsExactReadTimeout = 5 * time.Second

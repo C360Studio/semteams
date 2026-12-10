@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	agenticloop "github.com/c360studio/semstreams/processor/agentic-loop"
+	agenticloop "github.com/c360studio/semteams/internal/agentic/loop"
 )
 
 func TestContextConfig_Validate(t *testing.T) {

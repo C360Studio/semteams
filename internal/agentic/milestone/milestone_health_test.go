@@ -13,9 +13,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/c360studio/semstreams/agentic/agentrun"
-	"github.com/c360studio/semstreams/health"
-	"github.com/c360studio/semstreams/natsclient"
+	"github.com/c360studio/semengine/health"
+	"github.com/c360studio/semengine/natsclient"
+	"github.com/c360studio/semteams/internal/agentic/agentrun"
 )
 
 // latchedStarter is a milestoneStarter that also reports a latched delivery

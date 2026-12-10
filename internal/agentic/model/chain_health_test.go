@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/component"
-	"github.com/c360studio/semstreams/model"
+	"github.com/c360studio/semengine/component"
+	"github.com/c360studio/semengine/model"
+	"github.com/c360studio/semteams/internal/agentic"
 )
 
 // healthChainTestRegistry returns a registry shaped for chain-skipping

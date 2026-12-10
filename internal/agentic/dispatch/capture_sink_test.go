@@ -3,7 +3,7 @@ package agenticdispatch
 import (
 	"sync"
 
-	"github.com/c360studio/semstreams/agentic"
+	"github.com/c360studio/semteams/internal/agentic"
 )
 
 // captureSink collects every UserResponse the component tries to send. Handlers

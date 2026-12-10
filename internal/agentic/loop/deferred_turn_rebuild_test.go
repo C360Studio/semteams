@@ -8,10 +8,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/config"
-	"github.com/c360studio/semstreams/processor/agentic-loop/internal/looprequest"
-	"github.com/c360studio/semstreams/processor/agentic-loop/prompt"
+	"github.com/c360studio/semengine/config"
+	"github.com/c360studio/semteams/internal/agentic"
+	"github.com/c360studio/semteams/internal/agentic/loop/internal/looprequest"
+	"github.com/c360studio/semteams/internal/agentic/loop/prompt"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

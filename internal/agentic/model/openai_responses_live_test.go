@@ -14,10 +14,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/model"
-	"github.com/c360studio/semstreams/model/wire/responses"
-	agenticmodel "github.com/c360studio/semstreams/processor/agentic-model"
+	"github.com/c360studio/semengine/model"
+	"github.com/c360studio/semteams/internal/agentic"
+	agenticmodel "github.com/c360studio/semteams/internal/agentic/model"
+	"github.com/c360studio/semteams/internal/agentic/modelwire/responses"
 )
 
 // ADR-051 live_llm parity test against OpenAI's /v1/responses

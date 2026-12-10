@@ -10,11 +10,11 @@ import (
 	"os"
 	"testing"
 
-	"github.com/c360studio/semstreams/graph"
-	"github.com/c360studio/semstreams/message"
-	"github.com/c360studio/semstreams/pkg/lifecycle"
-	rulepkg "github.com/c360studio/semstreams/processor/rule"
-	"github.com/c360studio/semstreams/processor/rule/expression"
+	"github.com/c360studio/semengine/graph"
+	"github.com/c360studio/semengine/message"
+	"github.com/c360studio/semengine/pkg/lifecycle"
+	rulepkg "github.com/c360studio/semengine/processor/rule"
+	"github.com/c360studio/semengine/processor/rule/expression"
 )
 
 // This harness runs the checked-in rules through the frozen framework's actual

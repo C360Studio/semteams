@@ -1,6 +1,6 @@
 package agenticmodel
 
-import "github.com/c360studio/semstreams/model/wire"
+import "github.com/c360studio/semteams/internal/agentic/modelwire"
 
 // GenericAdapter applies cross-provider safe normalizations that are either
 // required by multiple providers or harmless for all known providers.

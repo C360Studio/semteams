@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/c360studio/semstreams/config"
-	"github.com/c360studio/semstreams/natsclient"
+	"github.com/c360studio/semengine/config"
+	"github.com/c360studio/semengine/natsclient"
 )
 
 func TestBannerUsesSemTeamsIdentity(t *testing.T) {

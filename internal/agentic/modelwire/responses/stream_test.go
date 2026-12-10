@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/c360studio/semstreams/model/wire/responses"
+	"github.com/c360studio/semteams/internal/agentic/modelwire/responses"
 )
 
 // TestEvent_RoundTrip pins that the Event struct decodes the

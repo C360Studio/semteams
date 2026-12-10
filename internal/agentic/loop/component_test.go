@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/c360studio/semstreams/component"
-	"github.com/c360studio/semstreams/internal/graphmutation"
-	agenticloop "github.com/c360studio/semstreams/processor/agentic-loop"
+	"github.com/c360studio/semengine/component"
+	"github.com/c360studio/semteams/internal/agentic/graphmutation"
+	agenticloop "github.com/c360studio/semteams/internal/agentic/loop"
 )
 
 func TestComponentRejectsRetiredTrajectoryConfiguration(t *testing.T) {

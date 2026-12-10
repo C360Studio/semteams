@@ -3,9 +3,9 @@ package agenticloop_test
 import (
 	"testing"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/model"
-	agenticloop "github.com/c360studio/semstreams/processor/agentic-loop"
+	"github.com/c360studio/semengine/model"
+	"github.com/c360studio/semteams/internal/agentic"
+	agenticloop "github.com/c360studio/semteams/internal/agentic/loop"
 )
 
 func TestContextManager_Utilization(t *testing.T) {

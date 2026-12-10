@@ -28,8 +28,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/processor/agentic-tools/runner"
+	"github.com/c360studio/semteams/internal/agentic"
+	"github.com/c360studio/semteams/internal/agentic/tools/runner"
 )
 
 const (

@@ -7,7 +7,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/c360studio/semstreams/agentic"
+	"github.com/c360studio/semteams/internal/agentic"
 )
 
 // ToolCallRecord captures a tool call and its result for auditing

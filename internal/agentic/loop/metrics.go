@@ -4,8 +4,8 @@ package agenticloop
 import (
 	"sync"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/metric"
+	"github.com/c360studio/semengine/metric"
+	"github.com/c360studio/semteams/internal/agentic"
 	"github.com/prometheus/client_golang/prometheus"
 )
 

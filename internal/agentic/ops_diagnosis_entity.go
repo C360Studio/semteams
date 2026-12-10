@@ -7,8 +7,8 @@ import (
 	"math"
 	"time"
 
-	"github.com/c360studio/semstreams/message"
-	agvocab "github.com/c360studio/semstreams/vocabulary/agentic"
+	"github.com/c360studio/semengine/message"
+	agvocab "github.com/c360studio/semteams/internal/agentic/vocab"
 )
 
 // CategoryOpsDiagnosis is the message category for the ops-diagnosis-finding

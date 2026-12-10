@@ -10,13 +10,13 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/graph"
-	"github.com/c360studio/semstreams/message"
-	agenticloop "github.com/c360studio/semstreams/processor/agentic-loop"
-	agentictools "github.com/c360studio/semstreams/processor/agentic-tools"
-	"github.com/c360studio/semstreams/types"
-	agvocab "github.com/c360studio/semstreams/vocabulary/agentic"
+	"github.com/c360studio/semengine/graph"
+	"github.com/c360studio/semengine/message"
+	"github.com/c360studio/semengine/types"
+	"github.com/c360studio/semteams/internal/agentic"
+	agenticloop "github.com/c360studio/semteams/internal/agentic/loop"
+	agentictools "github.com/c360studio/semteams/internal/agentic/tools"
+	agvocab "github.com/c360studio/semteams/internal/agentic/vocab"
 )
 
 func TestIntegration_WriteTodosExecutorReconcilesCompleteGroup(t *testing.T) {

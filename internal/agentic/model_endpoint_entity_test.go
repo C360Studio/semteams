@@ -3,7 +3,7 @@ package agentic_test
 import (
 	"testing"
 
-	"github.com/c360studio/semstreams/agentic"
+	"github.com/c360studio/semteams/internal/agentic"
 )
 
 // --- ModelEndpointMessageType (gh#390 typed-origin envelope) ---

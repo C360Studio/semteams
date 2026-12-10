@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/c360studio/semstreams/message"
-	semtypes "github.com/c360studio/semstreams/pkg/types"
-	agvocab "github.com/c360studio/semstreams/vocabulary/agentic"
+	"github.com/c360studio/semengine/message"
+	semtypes "github.com/c360studio/semengine/pkg/types"
+	agvocab "github.com/c360studio/semteams/internal/agentic/vocab"
 )
 
 // webObservationInstanceLen is the number of sha256 hex characters used

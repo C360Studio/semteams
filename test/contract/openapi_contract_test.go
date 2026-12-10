@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/c360studio/semstreams/component"
+	"github.com/c360studio/semengine/component"
 	"github.com/c360studio/semteams/internal/runtimecatalog"
 	"gopkg.in/yaml.v3"
 )

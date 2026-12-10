@@ -14,10 +14,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/c360studio/semstreams/agentic/agentrun"
-	"github.com/c360studio/semstreams/vocabulary"
-	agvocab "github.com/c360studio/semstreams/vocabulary/agentic"
+	"github.com/c360studio/semengine/vocabulary"
 	"github.com/c360studio/semteams/cmd/semteams/vocab"
+	"github.com/c360studio/semteams/internal/agentic/agentrun"
+	agvocab "github.com/c360studio/semteams/internal/agentic/vocab"
 )
 
 // Canonical predicate contract audit (upstream ADR-074, enforced fail-closed

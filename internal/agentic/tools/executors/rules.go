@@ -7,9 +7,9 @@ import (
 	"regexp"
 	"sort"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/processor/rule"
-	"github.com/c360studio/semstreams/vocabulary"
+	"github.com/c360studio/semengine/processor/rule"
+	"github.com/c360studio/semengine/vocabulary"
+	"github.com/c360studio/semteams/internal/agentic"
 )
 
 // validRuleID matches kebab-case identifiers: lowercase alphanumeric with hyphens.

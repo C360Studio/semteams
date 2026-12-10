@@ -6,10 +6,10 @@ import (
 	"fmt"
 	"log/slog"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/component"
-	"github.com/c360studio/semstreams/pkg/errs"
-	"github.com/c360studio/semstreams/service"
+	"github.com/c360studio/semengine/component"
+	"github.com/c360studio/semengine/pkg/errs"
+	"github.com/c360studio/semengine/service"
+	"github.com/c360studio/semteams/internal/agentic"
 )
 
 // ComponentCatalogToolName is the tool name agents use to invoke list_components.

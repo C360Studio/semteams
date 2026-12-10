@@ -3,8 +3,8 @@ package agenticmodel_test
 import (
 	"testing"
 
-	"github.com/c360studio/semstreams/model/wire"
-	agenticmodel "github.com/c360studio/semstreams/processor/agentic-model"
+	agenticmodel "github.com/c360studio/semteams/internal/agentic/model"
+	"github.com/c360studio/semteams/internal/agentic/modelwire"
 )
 
 // contentOf returns the message's string content, or "" if not a string.

@@ -6,11 +6,11 @@ import (
 	"fmt"
 	"log/slog"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/component"
-	"github.com/c360studio/semstreams/composition"
-	"github.com/c360studio/semstreams/config"
-	"github.com/c360studio/semstreams/pkg/errs"
+	"github.com/c360studio/semengine/component"
+	"github.com/c360studio/semengine/composition"
+	"github.com/c360studio/semengine/config"
+	"github.com/c360studio/semengine/pkg/errs"
+	"github.com/c360studio/semteams/internal/agentic"
 )
 
 // Composition tool names. Both are read-only, need no NATS client, and carry

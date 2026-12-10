@@ -9,9 +9,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/message"
-	"github.com/c360studio/semstreams/storage/storeregistry"
+	"github.com/c360studio/semengine/message"
+	"github.com/c360studio/semengine/storage/storeregistry"
+	"github.com/c360studio/semteams/internal/agentic"
 	"github.com/google/uuid"
 	"github.com/nats-io/nats.go/jetstream"
 )

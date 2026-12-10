@@ -8,8 +8,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/message"
+	"github.com/c360studio/semengine/message"
+	"github.com/c360studio/semteams/internal/agentic"
 )
 
 // Class is the closed semantic terminal set.

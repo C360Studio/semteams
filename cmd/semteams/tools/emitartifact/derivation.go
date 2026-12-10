@@ -13,10 +13,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/natsclient"
-	"github.com/c360studio/semstreams/types"
-	agvocab "github.com/c360studio/semstreams/vocabulary/agentic"
+	"github.com/c360studio/semengine/natsclient"
+	"github.com/c360studio/semengine/types"
+	"github.com/c360studio/semteams/internal/agentic"
+	agvocab "github.com/c360studio/semteams/internal/agentic/vocab"
 	"github.com/nats-io/nats.go/jetstream"
 
 	"github.com/c360studio/semteams/cmd/semteams/chain"

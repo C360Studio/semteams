@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/c360studio/semstreams/config"
-	"github.com/c360studio/semstreams/model"
+	"github.com/c360studio/semengine/config"
+	"github.com/c360studio/semengine/model"
 )
 
 var pricingDateRe = regexp.MustCompile(`\b20\d{2}-\d{2}-\d{2}\b`)

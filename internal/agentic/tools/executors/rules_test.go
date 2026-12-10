@@ -4,9 +4,9 @@ import (
 	"context"
 	"testing"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/processor/rule"
-	"github.com/c360studio/semstreams/vocabulary"
+	"github.com/c360studio/semengine/processor/rule"
+	"github.com/c360studio/semengine/vocabulary"
+	"github.com/c360studio/semteams/internal/agentic"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

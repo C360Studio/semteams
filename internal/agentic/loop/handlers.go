@@ -10,14 +10,14 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/component"
-	"github.com/c360studio/semstreams/message"
-	"github.com/c360studio/semstreams/model"
-	"github.com/c360studio/semstreams/pkg/errs"
-	"github.com/c360studio/semstreams/processor/agentic-loop/lessonmatch"
-	"github.com/c360studio/semstreams/processor/agentic-loop/prompt"
-	"github.com/c360studio/semstreams/types"
+	"github.com/c360studio/semengine/component"
+	"github.com/c360studio/semengine/message"
+	"github.com/c360studio/semengine/model"
+	"github.com/c360studio/semengine/pkg/errs"
+	"github.com/c360studio/semengine/types"
+	"github.com/c360studio/semteams/internal/agentic"
+	"github.com/c360studio/semteams/internal/agentic/loop/lessonmatch"
+	"github.com/c360studio/semteams/internal/agentic/loop/prompt"
 )
 
 // ErrMaxIterationsReached is the typed sentinel returned by

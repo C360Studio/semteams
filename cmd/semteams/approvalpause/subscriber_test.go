@@ -3,12 +3,12 @@ package approvalpause
 import (
 	"context"
 	"encoding/json"
-	agvocab "github.com/c360studio/semstreams/vocabulary/agentic"
+	agvocab "github.com/c360studio/semteams/internal/agentic/vocab"
 	"testing"
 	"time"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/message"
+	"github.com/c360studio/semengine/message"
+	"github.com/c360studio/semteams/internal/agentic"
 )
 
 // envelopeFor wraps a payload in the BaseMessage shape the subscriber decodes.

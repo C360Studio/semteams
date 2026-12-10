@@ -5,10 +5,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/component"
-	"github.com/c360studio/semstreams/internal/graphmutation"
-	"github.com/c360studio/semstreams/pkg/errs"
+	"github.com/c360studio/semengine/component"
+	"github.com/c360studio/semengine/pkg/errs"
+	"github.com/c360studio/semteams/internal/agentic"
+	"github.com/c360studio/semteams/internal/agentic/graphmutation"
 )
 
 // DefaultContextLimit is the fallback context window size when the model is unknown.

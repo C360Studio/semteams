@@ -6,8 +6,8 @@ import (
 	"log/slog"
 	"strings"
 
-	"github.com/c360studio/semstreams/agentic"
 	"github.com/c360studio/semstreams/graph/llm"
+	"github.com/c360studio/semteams/internal/agentic"
 )
 
 // Summarizer abstracts the LLM call for context compaction.

@@ -23,7 +23,7 @@ import (
 	"context"
 	"errors"
 
-	"github.com/c360studio/semstreams/natsclient"
+	"github.com/c360studio/semengine/natsclient"
 )
 
 // errRemoveWireRetired names the beta.160 contract gap explicitly so a

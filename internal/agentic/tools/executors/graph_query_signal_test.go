@@ -13,11 +13,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/graph"
-	"github.com/c360studio/semstreams/message"
-	semtypes "github.com/c360studio/semstreams/pkg/types"
-	"github.com/c360studio/semstreams/vocabulary"
+	"github.com/c360studio/semengine/graph"
+	"github.com/c360studio/semengine/message"
+	semtypes "github.com/c360studio/semengine/pkg/types"
+	"github.com/c360studio/semengine/vocabulary"
+	"github.com/c360studio/semteams/internal/agentic"
 )
 
 // The fixtures below are built through graph.MarshalEntityState — the same

@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/model"
-	"github.com/c360studio/semstreams/model/wire/responses"
+	"github.com/c360studio/semengine/model"
+	"github.com/c360studio/semteams/internal/agentic"
+	"github.com/c360studio/semteams/internal/agentic/modelwire/responses"
 )
 
 // newResponsesTestClient builds a minimal Client with a Responses

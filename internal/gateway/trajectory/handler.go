@@ -9,8 +9,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/pkg/errs"
+	"github.com/c360studio/semengine/pkg/errs"
+	"github.com/c360studio/semteams/internal/agentic"
 )
 
 // Error classes written in the response body. They are the responder's

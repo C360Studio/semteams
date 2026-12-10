@@ -3,8 +3,8 @@ package agenticloop
 import (
 	"testing"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/types"
+	"github.com/c360studio/semengine/types"
+	"github.com/c360studio/semteams/internal/agentic"
 )
 
 // TestDispatchToolCall_StampsAgentRole is the production-wire proof for

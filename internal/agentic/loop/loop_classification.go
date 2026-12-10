@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"log/slog"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/pkg/errs"
-	"github.com/c360studio/semstreams/processor/agentic-loop/internal/looprequest"
+	"github.com/c360studio/semengine/pkg/errs"
+	"github.com/c360studio/semteams/internal/agentic"
+	"github.com/c360studio/semteams/internal/agentic/loop/internal/looprequest"
 )
 
 // requestOrder orders one redelivered input against the request its loop

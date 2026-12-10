@@ -6,9 +6,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/c360studio/semstreams/message"
-	"github.com/c360studio/semstreams/pkg/projection/contract"
-	agvocab "github.com/c360studio/semstreams/vocabulary/agentic"
+	"github.com/c360studio/semengine/message"
+	"github.com/c360studio/semengine/pkg/projection/contract"
+	agvocab "github.com/c360studio/semteams/internal/agentic/vocab"
 )
 
 const (

@@ -8,10 +8,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/c360studio/semstreams/graph"
-	"github.com/c360studio/semstreams/natsclient"
-	"github.com/c360studio/semstreams/processor/agentic-loop/lessonmatch"
-	agvocab "github.com/c360studio/semstreams/vocabulary/agentic"
+	"github.com/c360studio/semengine/graph"
+	"github.com/c360studio/semengine/natsclient"
+	"github.com/c360studio/semteams/internal/agentic/loop/lessonmatch"
+	agvocab "github.com/c360studio/semteams/internal/agentic/vocab"
 )
 
 // queryPrefixSubject is the NATS subject for prefix entity listing from

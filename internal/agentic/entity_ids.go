@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/c360studio/semstreams/message"
-	semtypes "github.com/c360studio/semstreams/pkg/types"
+	"github.com/c360studio/semengine/message"
+	semtypes "github.com/c360studio/semengine/pkg/types"
 )
 
 // ModelEndpointEntityID constructs a 6-part entity ID for a model registry endpoint.

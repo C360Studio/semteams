@@ -7,11 +7,11 @@ import (
 	"log/slog"
 	"sync"
 
-	"github.com/c360studio/semstreams/agentic/agentrun"
-	"github.com/c360studio/semstreams/health"
-	"github.com/c360studio/semstreams/internal/lifecyclecleanup"
-	"github.com/c360studio/semstreams/natsclient"
-	semerrs "github.com/c360studio/semstreams/pkg/errs"
+	"github.com/c360studio/semengine/health"
+	"github.com/c360studio/semengine/natsclient"
+	semerrs "github.com/c360studio/semengine/pkg/errs"
+	"github.com/c360studio/semengine/pkg/lifecyclecleanup"
+	"github.com/c360studio/semteams/internal/agentic/agentrun"
 )
 
 // milestoneStarter is the subscriber seam MilestoneService drives. The production

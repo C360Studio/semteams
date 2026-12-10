@@ -10,10 +10,10 @@ import (
 
 	"github.com/prometheus/client_golang/prometheus/testutil"
 
-	"github.com/c360studio/semstreams/graph"
-	"github.com/c360studio/semstreams/message"
-	"github.com/c360studio/semstreams/processor/agentic-loop/lessonmatch"
-	agvocab "github.com/c360studio/semstreams/vocabulary/agentic"
+	"github.com/c360studio/semengine/graph"
+	"github.com/c360studio/semengine/message"
+	"github.com/c360studio/semteams/internal/agentic/loop/lessonmatch"
+	agvocab "github.com/c360studio/semteams/internal/agentic/vocab"
 )
 
 // fakeLessonReader is the minimal in-process LessonReader for handler-level

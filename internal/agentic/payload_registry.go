@@ -4,9 +4,9 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/c360studio/semstreams/payloadregistry"
-	"github.com/c360studio/semstreams/pkg/projection/contract"
-	"github.com/c360studio/semstreams/vocabulary"
+	"github.com/c360studio/semengine/payloadregistry"
+	"github.com/c360studio/semengine/pkg/projection/contract"
+	"github.com/c360studio/semengine/vocabulary"
 )
 
 // RegisterPayloads registers all agentic payload types with the

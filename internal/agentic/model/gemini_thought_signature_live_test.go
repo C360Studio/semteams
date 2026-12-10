@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/model"
-	agenticmodel "github.com/c360studio/semstreams/processor/agentic-model"
+	"github.com/c360studio/semengine/model"
+	"github.com/c360studio/semteams/internal/agentic"
+	agenticmodel "github.com/c360studio/semteams/internal/agentic/model"
 )
 
 // ADR-037 chunk 8 live_llm smoke against Gemini 3.x preview.

@@ -1,6 +1,6 @@
 package responses
 
-import "github.com/c360studio/semstreams/model/wire"
+import "github.com/c360studio/semteams/internal/agentic/modelwire"
 
 // APIError is the decoded non-2xx error from a Responses call.
 // Re-exported from model/wire — the envelope shape is identical to

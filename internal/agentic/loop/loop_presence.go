@@ -4,7 +4,7 @@ import (
 	"context"
 	"strings"
 
-	"github.com/c360studio/semstreams/internal/looptoken"
+	"github.com/c360studio/semteams/internal/agentic/looptoken"
 )
 
 // loopPresence answers one question, asked at six call sites in different

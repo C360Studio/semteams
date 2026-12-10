@@ -12,8 +12,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/c360studio/semstreams/component"
-	"github.com/c360studio/semstreams/service"
+	"github.com/c360studio/semengine/component"
+	"github.com/c360studio/semengine/service"
 	"github.com/c360studio/semteams/internal/runtimecatalog"
 )
 

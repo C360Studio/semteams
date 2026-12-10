@@ -1,6 +1,6 @@
 package agenticmodel
 
-import "github.com/c360studio/semstreams/model/wire"
+import "github.com/c360studio/semteams/internal/agentic/modelwire"
 
 // ProviderAdapter normalizes request/response payloads for a specific
 // LLM provider's OpenAI-compatible endpoint. Adapters handle quirks

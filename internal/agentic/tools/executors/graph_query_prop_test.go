@@ -10,8 +10,8 @@ import (
 
 	"pgregory.net/rapid"
 
-	"github.com/c360studio/semstreams/agentic"
-	semtypes "github.com/c360studio/semstreams/pkg/types"
+	semtypes "github.com/c360studio/semengine/pkg/types"
+	"github.com/c360studio/semteams/internal/agentic"
 )
 
 // Properties over the two invariants the delta states as universals rather

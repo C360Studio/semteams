@@ -3,7 +3,7 @@ package agenticloop
 import (
 	"testing"
 
-	"github.com/c360studio/semstreams/component"
+	"github.com/c360studio/semengine/component"
 )
 
 // TestHandlers_OutputSubjects_DefaultsMatchPriorHardcode verifies that the

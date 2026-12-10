@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/internal/agentterminal"
-	"github.com/c360studio/semstreams/internal/looptoken"
-	"github.com/c360studio/semstreams/message"
+	"github.com/c360studio/semengine/message"
+	"github.com/c360studio/semteams/internal/agentic"
+	"github.com/c360studio/semteams/internal/agentic/agentterminal"
+	"github.com/c360studio/semteams/internal/agentic/looptoken"
 )
 
 // Loop is the canonical wire contract for both the /loops and /activity endpoints.

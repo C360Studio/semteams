@@ -3,7 +3,7 @@ package executors
 import (
 	"context"
 
-	"github.com/c360studio/semstreams/natsclient"
+	"github.com/c360studio/semengine/natsclient"
 )
 
 // lazyLoopsKV binds AGENT_LOOPS must-exist at each read operation. Registration

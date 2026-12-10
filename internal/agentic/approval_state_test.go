@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/c360studio/semstreams/agentic"
+	"github.com/c360studio/semteams/internal/agentic"
 )
 
 func TestLoopEntity_BeginAwaitingApproval(t *testing.T) {

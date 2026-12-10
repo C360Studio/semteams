@@ -5,10 +5,10 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/component"
-	"github.com/c360studio/semstreams/model"
-	"github.com/c360studio/semstreams/payloadregistry"
+	"github.com/c360studio/semengine/component"
+	"github.com/c360studio/semengine/model"
+	"github.com/c360studio/semengine/payloadregistry"
+	"github.com/c360studio/semteams/internal/agentic"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

@@ -3,8 +3,8 @@ package agentictools
 import (
 	"fmt"
 
-	"github.com/c360studio/semstreams/component"
-	"github.com/c360studio/semstreams/pkg/errs"
+	"github.com/c360studio/semengine/component"
+	"github.com/c360studio/semengine/pkg/errs"
 )
 
 // RegistryInterface defines the minimal interface needed for registration

@@ -1,8 +1,8 @@
 package agenticmodel
 
 import (
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/model/wire/responses"
+	"github.com/c360studio/semteams/internal/agentic"
+	"github.com/c360studio/semteams/internal/agentic/modelwire/responses"
 )
 
 // ResponsesAdapter is the parallel of ProviderAdapter for the

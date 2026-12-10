@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/c360studio/semstreams/message"
+	"github.com/c360studio/semengine/message"
 )
 
 // LoopCreatedEvent is published when a new agentic loop is created.

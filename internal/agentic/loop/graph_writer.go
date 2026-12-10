@@ -8,15 +8,15 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/c360studio/semstreams/agentic"
-	gtypes "github.com/c360studio/semstreams/graph"
-	"github.com/c360studio/semstreams/internal/graphmutation"
-	"github.com/c360studio/semstreams/message"
-	"github.com/c360studio/semstreams/model"
-	"github.com/c360studio/semstreams/natsclient"
-	"github.com/c360studio/semstreams/pkg/errs"
-	"github.com/c360studio/semstreams/types"
-	agvocab "github.com/c360studio/semstreams/vocabulary/agentic"
+	gtypes "github.com/c360studio/semengine/graph"
+	"github.com/c360studio/semengine/message"
+	"github.com/c360studio/semengine/model"
+	"github.com/c360studio/semengine/natsclient"
+	"github.com/c360studio/semengine/pkg/errs"
+	"github.com/c360studio/semengine/types"
+	"github.com/c360studio/semteams/internal/agentic"
+	"github.com/c360studio/semteams/internal/agentic/graphmutation"
+	agvocab "github.com/c360studio/semteams/internal/agentic/vocab"
 )
 
 const (

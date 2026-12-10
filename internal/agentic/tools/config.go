@@ -4,10 +4,10 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/c360studio/semstreams/component"
-	"github.com/c360studio/semstreams/graph"
-	"github.com/c360studio/semstreams/internal/graphmutation"
-	"github.com/c360studio/semstreams/pkg/errs"
+	"github.com/c360studio/semengine/component"
+	"github.com/c360studio/semengine/graph"
+	"github.com/c360studio/semengine/pkg/errs"
+	"github.com/c360studio/semteams/internal/agentic/graphmutation"
 )
 
 // Config holds configuration for agentic-tools processor component

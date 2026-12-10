@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/c360studio/semstreams/agentic"
-	agenticloop "github.com/c360studio/semstreams/processor/agentic-loop"
-	agentictools "github.com/c360studio/semstreams/processor/agentic-tools"
+	"github.com/c360studio/semteams/internal/agentic"
+	agenticloop "github.com/c360studio/semteams/internal/agentic/loop"
+	agentictools "github.com/c360studio/semteams/internal/agentic/tools"
 )
 
 // testToolExecutor is a mock tool executor for testing tool injection

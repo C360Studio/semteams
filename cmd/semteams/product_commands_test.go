@@ -3,8 +3,8 @@ package main
 import (
 	"testing"
 
-	agenticdispatch "github.com/c360studio/semstreams/processor/agentic-dispatch"
-	"github.com/c360studio/semstreams/types"
+	"github.com/c360studio/semengine/types"
+	agenticdispatch "github.com/c360studio/semteams/internal/agentic/dispatch"
 )
 
 // Every public team token — live AND parked — must be a registered hint

@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	agenticmodel "github.com/c360studio/semstreams/processor/agentic-model"
+	agenticmodel "github.com/c360studio/semteams/internal/agentic/model"
 )
 
 func TestNewEndpointThrottle_ZeroLimits(t *testing.T) {

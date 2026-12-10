@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/c360studio/semstreams/config"
-	"github.com/c360studio/semstreams/types"
+	"github.com/c360studio/semengine/config"
+	"github.com/c360studio/semengine/types"
 )
 
 type publishedLogMessage struct {

@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/c360studio/semstreams/model/wire"
-	"github.com/c360studio/semstreams/model/wire/responses"
+	"github.com/c360studio/semteams/internal/agentic/modelwire"
+	"github.com/c360studio/semteams/internal/agentic/modelwire/responses"
 )
 
 // TestClient_Responses_SuccessfulCall asserts the happy path:

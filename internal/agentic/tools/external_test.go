@@ -5,8 +5,8 @@ import (
 	"sort"
 	"testing"
 
-	"github.com/c360studio/semstreams/agentic"
-	agentictools "github.com/c360studio/semstreams/processor/agentic-tools"
+	"github.com/c360studio/semteams/internal/agentic"
+	agentictools "github.com/c360studio/semteams/internal/agentic/tools"
 )
 
 // projectedCanonicalFields are the agentic.ToolDefinition fields that the

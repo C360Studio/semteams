@@ -4,9 +4,9 @@ import (
 	"os"
 	"testing"
 
-	"github.com/c360studio/semstreams/component"
-	"github.com/c360studio/semstreams/composition"
-	"github.com/c360studio/semstreams/config"
+	"github.com/c360studio/semengine/component"
+	"github.com/c360studio/semengine/composition"
+	"github.com/c360studio/semengine/config"
 	"github.com/c360studio/semteams/internal/runtimecatalog"
 )
 

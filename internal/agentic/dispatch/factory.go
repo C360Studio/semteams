@@ -3,7 +3,7 @@ package agenticdispatch
 import (
 	"reflect"
 
-	"github.com/c360studio/semstreams/component"
+	"github.com/c360studio/semengine/component"
 )
 
 // schema is the configuration schema for agentic-dispatch, generated from Config struct tags

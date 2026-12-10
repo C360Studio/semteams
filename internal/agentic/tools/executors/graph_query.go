@@ -9,11 +9,11 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/graph"
-	"github.com/c360studio/semstreams/pkg/errs"
-	semtypes "github.com/c360studio/semstreams/pkg/types"
-	"github.com/c360studio/semstreams/vocabulary"
+	"github.com/c360studio/semengine/graph"
+	"github.com/c360studio/semengine/pkg/errs"
+	semtypes "github.com/c360studio/semengine/pkg/types"
+	"github.com/c360studio/semengine/vocabulary"
+	"github.com/c360studio/semteams/internal/agentic"
 )
 
 // KVGetter defines the minimal interface needed to query entities from a KV store.

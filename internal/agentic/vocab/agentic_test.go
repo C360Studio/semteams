@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/c360studio/semstreams/vocabulary"
-	"github.com/c360studio/semstreams/vocabulary/agentic"
+	"github.com/c360studio/semengine/vocabulary"
+	"github.com/c360studio/semteams/internal/agentic/vocab"
 )
 
 func TestPredicateFormat(t *testing.T) {

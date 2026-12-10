@@ -10,9 +10,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/metric"
-	semerrs "github.com/c360studio/semstreams/pkg/errs"
+	"github.com/c360studio/semengine/metric"
+	semerrs "github.com/c360studio/semengine/pkg/errs"
+	"github.com/c360studio/semteams/internal/agentic"
 )
 
 // milestoneDecisionSeries reads the decisions counter back out of the registry

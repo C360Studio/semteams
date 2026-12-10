@@ -3,8 +3,8 @@ package agentictools
 import (
 	"testing"
 
-	"github.com/c360studio/semstreams/component"
-	"github.com/c360studio/semstreams/graph"
+	"github.com/c360studio/semengine/component"
+	"github.com/c360studio/semengine/graph"
 )
 
 func TestDefaultConfigDeclaresExactKVReads(t *testing.T) {

@@ -10,10 +10,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/message"
+	"github.com/c360studio/semengine/message"
+	"github.com/c360studio/semengine/pkg/graphview"
 	"github.com/c360studio/semstreams/payloadbuiltins"
-	"github.com/c360studio/semstreams/pkg/graphview"
+	"github.com/c360studio/semteams/internal/agentic"
 	"github.com/nats-io/nats.go/jetstream"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

@@ -5,8 +5,8 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/persona"
+	"github.com/c360studio/semteams/internal/agentic"
+	"github.com/c360studio/semteams/internal/persona"
 )
 
 // PersonaManager is the subset of persona.Manager that PersonaExecutor

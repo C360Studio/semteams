@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/c360studio/semstreams/model/wire/responses"
+	"github.com/c360studio/semteams/internal/agentic/modelwire/responses"
 )
 
 // TestRequest_JSONRoundTrip pins that a fully-populated Request

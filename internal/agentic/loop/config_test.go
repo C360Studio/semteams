@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/c360studio/semstreams/component"
-	agenticloop "github.com/c360studio/semstreams/processor/agentic-loop"
+	"github.com/c360studio/semengine/component"
+	agenticloop "github.com/c360studio/semteams/internal/agentic/loop"
 )
 
 func TestConfig_JSONSerialization(t *testing.T) {

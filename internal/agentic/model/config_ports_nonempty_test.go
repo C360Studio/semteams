@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/c360studio/semstreams/component"
-	"github.com/c360studio/semstreams/model"
-	agenticmodel "github.com/c360studio/semstreams/processor/agentic-model"
+	"github.com/c360studio/semengine/component"
+	"github.com/c360studio/semengine/model"
+	agenticmodel "github.com/c360studio/semteams/internal/agentic/model"
 )
 
 func TestModelConstructorsMergeCanonicalPortOverridesIntoDefaults(t *testing.T) {

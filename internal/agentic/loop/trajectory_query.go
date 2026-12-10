@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/c360studio/semstreams/agentic"
+	"github.com/c360studio/semteams/internal/agentic"
 )
 
 func maximumVisibleAttemptOrdinal(ctx context.Context, bucket trajectoryFactBucket, loopID string) (uint64, error) {

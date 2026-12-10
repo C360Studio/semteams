@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"log/slog"
 
-	"github.com/c360studio/semstreams/natsclient"
-	agentictools "github.com/c360studio/semstreams/processor/agentic-tools"
+	"github.com/c360studio/semengine/natsclient"
+	agentictools "github.com/c360studio/semteams/internal/agentic/tools"
 )
 
 // registerReadLoopResult registers the read_loop_result tool without opening

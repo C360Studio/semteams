@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/c360studio/semstreams/component"
-	"github.com/c360studio/semstreams/composition"
-	"github.com/c360studio/semstreams/service"
+	"github.com/c360studio/semengine/component"
+	"github.com/c360studio/semengine/composition"
+	"github.com/c360studio/semengine/service"
 	"github.com/c360studio/semteams/internal/runtimecatalog"
 	"github.com/xeipuuv/gojsonschema"
 	"gopkg.in/yaml.v3"

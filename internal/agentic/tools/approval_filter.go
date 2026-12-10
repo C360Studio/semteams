@@ -3,7 +3,7 @@ package agentictools
 import (
 	"fmt"
 
-	"github.com/c360studio/semstreams/agentic"
+	"github.com/c360studio/semteams/internal/agentic"
 )
 
 // ApprovalRequiredPrefix is an alias for agentic.ApprovalRequiredPrefix

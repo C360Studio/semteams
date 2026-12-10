@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/storage/storeregistry"
+	"github.com/c360studio/semengine/storage/storeregistry"
+	"github.com/c360studio/semteams/internal/agentic"
 	"github.com/nats-io/nats.go/jetstream"
 	"github.com/prometheus/client_golang/prometheus/testutil"
 )

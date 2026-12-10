@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/c360studio/semstreams/agentic"
+	"github.com/c360studio/semteams/internal/agentic"
 )
 
 // TestToolResult_ResultHint_JSONRoundTrip locks the wire shape of the

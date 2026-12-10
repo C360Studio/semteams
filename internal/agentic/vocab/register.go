@@ -1,6 +1,6 @@
 package agentic
 
-import "github.com/c360studio/semstreams/vocabulary"
+import "github.com/c360studio/semengine/vocabulary"
 
 // Register registers all agentic predicates with the vocabulary registry,
 // including IRI mappings to W3C S-Agent-Comm ontology for standards compliance.

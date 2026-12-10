@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"log/slog"
 
-	"github.com/c360studio/semstreams/component"
-	"github.com/c360studio/semstreams/pkg/projection"
-	agentictools "github.com/c360studio/semstreams/processor/agentic-tools"
+	"github.com/c360studio/semengine/component"
+	"github.com/c360studio/semengine/pkg/projection"
+	agentictools "github.com/c360studio/semteams/internal/agentic/tools"
 )
 
 var errWriteTodosMutationClientRequired = errors.New(

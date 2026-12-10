@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/c360studio/semstreams/agentic"
-	agvocab "github.com/c360studio/semstreams/vocabulary/agentic"
+	"github.com/c360studio/semteams/internal/agentic"
+	agvocab "github.com/c360studio/semteams/internal/agentic/vocab"
 )
 
 // pauserSource tags every triple this package writes, mirroring chainpause's

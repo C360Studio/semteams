@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"log/slog"
 
-	agentictools "github.com/c360studio/semstreams/processor/agentic-tools"
+	agentictools "github.com/c360studio/semteams/internal/agentic/tools"
 )
 
 // registerPersonas wires PersonaExecutor. PersonaExecutor exposes its tool

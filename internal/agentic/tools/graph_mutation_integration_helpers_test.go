@@ -9,12 +9,12 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/c360studio/semstreams/component"
-	"github.com/c360studio/semstreams/graph"
-	"github.com/c360studio/semstreams/natsclient"
+	"github.com/c360studio/semengine/component"
+	"github.com/c360studio/semengine/graph"
+	"github.com/c360studio/semengine/natsclient"
+	"github.com/c360studio/semengine/pkg/projection"
+	graphingest "github.com/c360studio/semengine/processor/graph-ingest"
 	"github.com/c360studio/semstreams/payloadbuiltins"
-	"github.com/c360studio/semstreams/pkg/projection"
-	graphingest "github.com/c360studio/semstreams/processor/graph-ingest"
 	"github.com/c360studio/semstreams/vocabulary/builtins"
 )
 
