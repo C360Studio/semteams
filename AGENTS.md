@@ -9,17 +9,17 @@ live in [`.agents/README.md`](.agents/README.md); the full shared work protocol 
 ## What this is for
 
 SemTeams is an **always-on program manager for a configurable portfolio** ([`docs/product/program-manager.md`](docs/product/program-manager.md)).
-The current runtime composes agentic, graph, rule and I/O components from the frozen
-[SemStreams](https://github.com/c360studio/semstreams) dependency (`v1.0.0-beta.162.0.20260930150212-8b99efe9c66a`,
-`8b99efe9c66a4faa4fa509f9f62cc6bad8392128`). SemTeams owns product wiring (`cmd/semteams/`), category packs
+The runtime composes graph, rule and I/O components from [SemEngine](https://github.com/c360studio/semengine)
+`v0.1.0-alpha.16` (`fc5b464e9a921702b0ab50a9589830023b2132f5`) and its agent runtime absorbed from frozen SemStreams
+`8b99efe9` (MIT, `internal/agentic/`). SemTeams owns product wiring (`cmd/semteams/`), category packs
 (`configs/`), shared personas, product tools, Svelte 5 / SvelteKit 2 UI (`ui/`), and documentation.
 
 [ADR-061](docs/adr/061-agent-runtime-ownership-and-observable-work.md) records the approved ownership boundary:
 SemEngine owns the shared substrate (graph, transport, mutation, rule engine, lifecycle/projection, generic durability
 including [SemEngine #24](https://github.com/C360Studio/semengine/issues/24)); SemTeams owns the agent runtime (loop,
 dispatch, model/tool orchestration, context, approval/governance, trajectories, agent rule extensions) and absorbs
-SemDev as a separately qualified development pack. Extraction, SemEngine adoption, and dev-pack activation are future
-changes that preserve existing recovery.
+SemDev as a separately qualified development pack. Dev-pack activation is a future change that preserves existing
+recovery.
 
 Deterministic structural portfolio visibility lives on `/work` (`#309`), while the read-only, evidence-backed **Program
 Pulse** (`#267`, `#268`) runs as an operator profile (`/pulse` and opt-in cron `10-scheduled-program-pulse.json`) of
@@ -47,8 +47,8 @@ coordinator `decide(action=<category>)` ([ADR-042](docs/adr/042-coordinator-inst
 - **Product-Shell Wiring ([ADR-029](docs/adr/029-product-shell-wiring.md)):** `cmd/semteams/main.go` orders
   `runtimecatalog.RegisterComponents` (Pattern C) → `persona.NewManager` +
   `LoadFromDirectory` (Pattern B) → `rule.NewConfigManager` + `config.WithKeyFamily` (Pattern B, before config startup)
-  → `registerRuleConfigService` (starts after components in `StartAll`, stops before them; initial rule reconciliation
-  inside readiness barrier) → `agentic.LoopExecutionContract()` / `LessonContract()` (Pattern C) →
+  → `rules.Start` after `ConfigureRulePackMutations`, before `StartAll` (stored rules apply first; `rules.Stop` first
+  at shutdown, `StopAll` still attempted) → `agentic.LoopExecutionContract()` / `LessonContract()` (Pattern C) →
   `payloadregistry.New` + `runtimecatalog.RegisterPayloads` (Pattern A) → `agentictools.NewExecutorRegistry` +
   `executors.RegisterBuiltins` (Pattern A+B) → `chainpause.Subscriber` and `approvalpause.Subscriber` (reading
   effective platform ID after config starts; `StopAll` uses a fresh bounded shutdown context).
@@ -111,7 +111,7 @@ Short names in "Where": `arch`, `go-dev`, `go-rev`, `svelte-dev`, `svelte-rev`, 
 | Gate | Rule | Where |
 | --- | --- | --- |
 | `verify+review` | `cmd/semteams/` independently wires Pattern-A/B/C primitives per ADR-029; no imports from `cmd/semstreams/` | `go-dev`, `go-rev`; ADR-029 |
-| `verify+review` | Rule key family registers before config startup; rule-config service starts after components in `StartAll` and stops before them; initial rule reconciliation runs inside the readiness barrier; `StopAll` uses a fresh bounded shutdown context | `go-dev`, `go-rev`; ADR-029; `cmd/semteams/main.go` |
+| `verify+review` | Rule key family registers before config startup; `rules.Start` runs after `ConfigureRulePackMutations`, before `StartAll`; `rules.Stop` runs first and `StopAll` is still attempted, each on a fresh bounded context | `go-dev`, `go-rev`; ADR-029; `cmd/semteams/main.go` |
 | `review` | Canonical IDs are 6 parts (`org.platform.system.domain.type.instance`); never reconstruct the platform segment from configured base alone — read effective platform ID after config starts | `go-dev`, `go-rev`; ADR-029 |
 | `verify+review` | `internal/runtimecatalog` explicitly registers the frozen component and payload surface; importing a package registers nothing, and `task schema:generate` keeps `schemas/` and `specs/openapi.v3.yaml` drift-free | `go-dev`, `go-rev`; `task validate` |
 | `review` | Before adding a tool in `cmd/semteams/tools/`, rule action shape, local payload type, KV bucket, or stream, complete a framework-alignment review (`cmd/semteams/tools/README.md`) and classify as substrate (SemEngine), agent runtime (SemTeams), or pack | `arch`, `go-dev`, `go-rev`; ADR-061 |
