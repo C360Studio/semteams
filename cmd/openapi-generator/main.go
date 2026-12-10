@@ -62,6 +62,9 @@ func main() {
 	// Note: Workflow definition schema generation removed - old workflow processor deprecated
 
 	// Get all registered service OpenAPI specs
+	if err := registerServiceSpecs(); err != nil {
+		log.Fatalf("%v", err)
+	}
 	serviceSpecs := service.GetAllOpenAPISpecs()
 	log.Printf("Found %d service OpenAPI specs", len(serviceSpecs))
 
@@ -319,4 +322,15 @@ func pruneStaleSchemas(outDir string, factories map[string]*component.Registrati
 	}
 	sort.Strings(pruned)
 	return pruned, nil
+}
+
+// registerServiceSpecs registers the framework services' OpenAPI
+// specifications as the product's boot does: SemEngine registers them in
+// service.RegisterAll (service/register.go:19-37), not at package init as
+// frozen SemStreams did.
+func registerServiceSpecs() error {
+	if err := service.RegisterAll(service.NewServiceRegistry()); err != nil {
+		return fmt.Errorf("register service OpenAPI specs: %w", err)
+	}
+	return nil
 }

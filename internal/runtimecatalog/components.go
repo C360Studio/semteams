@@ -74,7 +74,7 @@ func RegisterComponents(registry *component.Registry, wiring Wiring) error {
 		{"agentic-loop", func(reg *component.Registry) error { return agenticloop.RegisterWithToolRegistry(reg, tools) }},
 		{"agentic-model", func(reg *component.Registry) error { return agenticmodel.Register(reg) }},
 		{"agentic-tools", func(reg *component.Registry) error {
-			return agentictools.RegisterWithExecutorRegistry(reg, wiring.Tools)
+			return agentictools.RegisterWithToolRegistry(reg, tools)
 		}},
 		{"agentic-dispatch", func(reg *component.Registry) error {
 			return agenticdispatch.RegisterWithToolRegistry(reg, tools)

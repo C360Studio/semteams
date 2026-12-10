@@ -172,7 +172,10 @@ func unknownProjection(err error) error {
 }
 
 func refusedProjection(err error) error {
-	failure := &projection.MutationError{Operation: projection.MutationOperationReconcile, Kind: projection.MutationUnavailable, Commit: projection.CommitNotCommitted, Class: errs.Classify(err), Err: err}
+	// An unclassified refusal stays Transient, as frozen errs.Classify
+	// defaulted it; SemEngine's errs.Classify would call it Fatal
+	// (pkg/errs/errs.go:218-238). A classified one takes its class below.
+	failure := &projection.MutationError{Operation: projection.MutationOperationReconcile, Kind: projection.MutationUnavailable, Commit: projection.CommitNotCommitted, Class: errs.ErrorTransient, Err: err}
 	var classified *errs.ClassifiedError
 	if errors.As(err, &classified) {
 		failure.Class, failure.Code = classified.Class, classified.Code

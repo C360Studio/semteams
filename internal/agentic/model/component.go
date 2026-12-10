@@ -20,8 +20,8 @@ import (
 	"github.com/c360studio/semengine/pkg/errs"
 	"github.com/c360studio/semengine/pkg/lifecyclecleanup"
 	"github.com/c360studio/semteams/internal/agentic"
-	"github.com/c360studio/semteams/internal/agentic/portmerge"
 	"github.com/c360studio/semteams/internal/agentic/deliverylane"
+	"github.com/c360studio/semteams/internal/agentic/portmerge"
 	"github.com/nats-io/nats.go/jetstream"
 )
 

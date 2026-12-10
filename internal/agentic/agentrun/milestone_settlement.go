@@ -185,13 +185,19 @@ func classifyResolutionFailure(err error) (natsclient.DeliveryDecision, string) 
 	case errors.Is(err, errUnexpectedRunType):
 		return natsclient.DeliveryDecisionTerminate, reasonResolutionType
 	}
-	switch semerrs.Classify(err) {
-	case semerrs.ErrorInvalid:
-		return natsclient.DeliveryDecisionTerminate, reasonResolutionInvalid
-	case semerrs.ErrorFatal:
+	// The strict class predicates, in frozen errs.Classify's order, not
+	// SemEngine's errs.Classify: SemEngine classifies an error nobody
+	// classified as Fatal (pkg/errs/errs.go:218-238), which would quarantine
+	// and latch the lane on every unclassifiable resolution failure.
+	switch {
+	case semerrs.IsTransient(err):
+		return natsclient.DeliveryDecisionRetry, reasonResolutionTransient
+	case semerrs.IsFatal(err):
 		return natsclient.DeliveryDecisionQuarantine, reasonResolutionFatal
+	case semerrs.IsInvalid(err):
+		return natsclient.DeliveryDecisionTerminate, reasonResolutionInvalid
 	default:
-		// Unknown resolves to Transient (errs.Classify's default): a bounded
+		// Unknown resolves to Transient, as on the frozen pin: a bounded
 		// Retry, so an unreadable graph costs at most the lane's MaxDeliver
 		// attempts and then a counted exhaustion, never a silent drop.
 		return natsclient.DeliveryDecisionRetry, reasonResolutionTransient

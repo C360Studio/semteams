@@ -19,11 +19,11 @@ import (
 	"github.com/c360studio/semengine/message"
 	"github.com/c360studio/semengine/natsclient"
 	"github.com/c360studio/semengine/pkg/errs"
-	"github.com/c360studio/semengine/types"
 	"github.com/c360studio/semengine/pkg/lifecyclecleanup"
+	"github.com/c360studio/semengine/types"
 	"github.com/c360studio/semteams/internal/agentic"
-	"github.com/c360studio/semteams/internal/agentic/portmerge"
 	"github.com/c360studio/semteams/internal/agentic/deliverylane"
+	"github.com/c360studio/semteams/internal/agentic/portmerge"
 	"github.com/nats-io/nats.go/jetstream"
 )
 
@@ -155,16 +155,16 @@ func resolveConfig(rawConfig json.RawMessage) (Config, []component.Port, []compo
 
 // NewComponent creates a new agentic-tools processor component
 func NewComponent(rawConfig json.RawMessage, deps component.Dependencies) (component.Discoverable, error) {
-	return NewComponentWithExecutorRegistry(rawConfig, deps, nil)
+	return NewComponentWithToolRegistry(rawConfig, deps, nil)
 }
 
-// NewComponentWithExecutorRegistry creates the agentic-tools component
-// executing through the shared executor registry, the registry frozen
-// SemStreams took from Dependencies.ToolRegistry (manifest D2).
-func NewComponentWithExecutorRegistry(
+// NewComponentWithToolRegistry creates the agentic-tools component executing
+// through the shared tool registry, the registry frozen SemStreams took from
+// Dependencies.ToolRegistry (manifest D2). Nil wires none.
+func NewComponentWithToolRegistry(
 	rawConfig json.RawMessage,
 	deps component.Dependencies,
-	shared *ExecutorRegistry,
+	shared agentic.ToolRegistryReader,
 ) (component.Discoverable, error) {
 	config, inputs, outputs, err := resolveConfig(rawConfig)
 	if err != nil {
@@ -182,11 +182,7 @@ func NewComponentWithExecutorRegistry(
 		logger:     deps.GetLogger(),
 		platform:   deps.Platform,
 		metrics:    getMetrics(deps.MetricsRegistry),
-	}
-	// A nil *ExecutorRegistry must stay a nil interface: the component treats
-	// a nil shared registry as "none wired".
-	if shared != nil {
-		comp.shared = shared
+		shared:     shared,
 	}
 	if deps.NATSClient != nil {
 		comp.publishStream = deps.NATSClient.PublishToStreamWithMsgID
