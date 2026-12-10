@@ -2,7 +2,7 @@
 
 ## Context
 
-SemEngine (`docs/boot.md` at `v0.1.0-alpha.16`, `C360Studio/semengine@82e3f2ae`): steps 3-8 are config manager
+SemEngine (`docs/boot.md` at `v0.1.0-alpha.16`, `C360Studio/semengine@fc5b464e`): steps 3-8 are config manager
 `Start`, `effective := mgr.GetConfig().Get()`, `EnsureStreams(ctx, effective)`, registrations,
 `ConfigureFromServices(effective.Services, deps)` with `deps.Platform` from `effective` (`:21-35`); "use the effective
 configuration for every step from 4 on" (`:37`); `max_pending: 536870912` for warm restarts (`:61-73`); file services
@@ -27,8 +27,10 @@ platform ID through `Mutate` (`config/manager.go:1285-1293`), so after `Start` t
 are different objects. On a later boot with equal or older file version, `syncFromKV` resets `Services` and replaces
 it with the stored `services.*` keys (`config/manager.go:1315-1331`) and applies `components.*` (`:651-700`).
 `planStreams` reads `cfg.Streams` and every component's ports (`config/stream_bounds.go:241-263`). So today a stored
-service or component edit is ignored by `ConfigureFromServices` and `EnsureStreams`, and the in-place default edit at
-`:721` reaches the manager's copy only on a first boot, when no `Mutate` has run yet.
+service or component edit is ignored by `ConfigureFromServices` and `EnsureStreams`. `Start` establishes identity
+before the first-boot push (`config/manager.go:346`) and the mint path applies it through `Mutate` (`:1124,1285`), so
+after `Start`, defaults added to the original file object (`main.go:721`) do not update the manager's effective copy,
+on either first or subsequent boots.
 
 ## Goals / Non-Goals
 
@@ -56,22 +58,27 @@ state the operator owns and adds a boot-time write; forecloses telling operator 
 `EnsureStreams(effective)`, so records emitted during `Start` fail their async `PublishToStream`, whose error is
 discarded (`logging.go:148-152`); stdout keeps them. A stored `exclude_sources` edit applies only to the file's value.
 (b) Give `Start` a stdout-only logger and build the NATS logger from `effective` after streams: no lost records and
-stored filters apply, but diverges from the issue and from `docs/boot.md`, where the logger precedes step 3.
+stored filters apply; records emitted before the NATS logger exists stay stdout-only either way. Diverges from the issue and from `docs/boot.md`, where the logger precedes step 3.
 
-**D4. `max_pending`.** (a, recommended) Not now; add it in #404 with the whole-bucket followers it protects
-(`docs/boot.md:61-73`). The frozen pin is not promised to need it; dev and E2E stores are small
-(`ui/docker-compose.dev.yml:24-27`, `ui/docker-compose.agentic-e2e.yml:27-30`). Comment on #404 so the swap carries it.
+**D4. `max_pending`.** (a, recommended) Defer the server setting to #404, where SemEngine alpha.16 explicitly
+requires it (`docs/boot.md:61-73`). Frozen SemStreams already has whole-bucket readers (`ENTITY_STATES` `WatchAll` in
+`processor/graph-index/component.go:970-974` and `processor/graph-embedding/component.go:1416-1421`); this proposal
+does not establish whether its deployed configurations exceed the current pending limit. No large-store
+warm-restart qualification is claimed here. Comment on #404 so the swap carries it.
 (b) Add `--max_pending 536870912` to both compose NATS commands now: harmless, but untested here and outside scope.
 
 ## Test (task 2.2)
 
-Integration test (`//go:build integration`, `internal/natstest`): boot 1 runs the extracted post-`Start` steps over
-file A. Then a stored service entry and a stored component whose port declares a bounded stream absent from A are
-written to the bucket (`PutComponentToKV`, `services.*` key) at A's version. Boot 2 over the same server and file A
-must (i) hand `ConfigureFromServices` a service map equal to the stored map plus the two defaults, and (ii) leave the
-stored component's stream present. Oracle: the values the test itself wrote, not `GetConfig()`. Wrong behaviour it
-catches: any step passing `cfg`. Mutation: `task mutate:check` with `EnsureStreams(ctx, cfg)` and with
-`cfg.Services` each reports `detection`.
+Integration test (`//go:build integration`, `internal/natstest`). Exercise the production boot wiring with
+deliberately different stored/file services and relevant component settings (`restricted_decide_actions`, loops and
+content bucket names, pause port subjects on `teams-loop` / `teams-dispatch`); assert the service map, the
+stored-component stream, the effective tool/pause settings and platform, and the absence of newly persisted defaults
+(no `services.service-manager` / `services.metrics` key written by boot). Prove the regression fails on the old
+wiring, and that a stale tool/pause argument is detected as well as stale stream/service arguments. A test-only
+reconstruction of the order is insufficient: the test calls the production steps through the existing helpers,
+adding at most one small production seam (a function from `effective` to the post-`Start` wiring) if needed. Oracle:
+the values the test seeded, not `GetConfig()`. Mutation: `task mutate:check` with `cfg` passed to `EnsureStreams`,
+to `configureAndCreateServices`, and to `setupToolsAndPreprocessor` each reports `detection`.
 
 ## Risks / Trade-offs
 

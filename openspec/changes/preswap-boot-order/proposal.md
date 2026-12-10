@@ -19,8 +19,9 @@ Approving accepts the recommended option of each decision unless you name anothe
 - The log forwarder keeps starting before the configuration manager and reads its filter from the file. On a
   first boot, log lines written while the configuration manager starts reach the console but not the NATS log
   stream, because that stream is created a step later; later boots are unaffected.
-- The larger NATS buffer SemEngine asks for on warm restarts is added with the engine swap, not now: today's
-  engine has none of the whole-bucket readers it protects against.
+- The larger NATS buffer SemEngine asks for on warm restarts is added with the engine swap, where SemEngine
+  requires it. Today's engine already has readers that replay a whole bucket at boot; whether any deployment
+  outgrows the current limit is not established here, and no large-store warm restart is claimed.
 
 ## Why
 
@@ -36,8 +37,9 @@ reorder now, with calls the frozen pin already has, keeps the swap (#404) from a
 - `run()` order: load, validate, connect, logger, rule manager, config manager `Start`, `effective`,
   `EnsureStreams(effective)`, defaults applied to `effective`, registrations, tools and pause subscribers from
   `effective`, `ConfigureFromServices(effective.Services, deps)` with `Platform` from `effective`.
-- An integration test boots twice over one NATS server with a stored configuration that differs from the file and
-  proves the stored streams and services are what boot uses, with a paired mutation check.
+- An integration test runs the production boot wiring over a stored configuration that differs from the file and
+  proves the stored services, streams, tool/pause settings and platform are what boot uses and that no default is
+  persisted, with mutation checks for each stale argument.
 - The design records the `max_pending` decision.
 
 ## Non-goals
@@ -51,6 +53,8 @@ reorder now, with calls the frozen pin already has, keeps the swap (#404) from a
 
 - `cmd/semteams/main.go`, one new integration test under `cmd/semteams/`, and
   `openspec/specs/runtime-composition/spec.md` at archive.
-- First boot behaves as today; a later boot whose stored configuration differs from the file now runs the stored one.
+- First boot runs the same services and streams as today, except that NATS copies of log lines written while the
+  configuration manager starts are lost (stdout keeps them); a later boot whose stored configuration differs from the
+  file now runs the stored one.
 
 Closes #407; addresses #412.

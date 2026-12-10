@@ -7,7 +7,7 @@
 ## 2. Boot order (D1, D2, D3)
 
 - [ ] 2.1 Reorder `run()` (`cmd/semteams/main.go:116-216`): connect, logger, rule manager, config manager `Start`, `effective := configManager.GetConfig().Get()`, `EnsureStreams(ctx, effective)`, `ensureServiceManagerConfig(effective)` / `ensureMetricsConfig(effective)` (moved out of `setupRegistriesAndManager`, `:721-722`), `setupToolsAndPreprocessor(..., effective, ...)`, `configureAndCreateServices(effective, ...)`; `platform` from `effective`. Keep `config.WithKeyFamily` before `Start` (`:666`). Comment each step with the configuration it reads. Acceptance: `grep -n 'cfg' cmd/semteams/main.go` shows `cfg` only in load, validate, connect, logger and `NewConfigManager`; `task lint`.
-- [ ] 2.2 Integration test per `design.md` § Test, citing the new `runtime-composition` Requirement. Acceptance: `GOFLAGS=-tags=integration go test ./cmd/semteams/ -run <TestName> -race`; `task mutate:check` for the `EnsureStreams(ctx, cfg)` and `cfg.Services` mutants each reports `detection`.
+- [ ] 2.2 Integration test per `design.md` § Test, citing the new `runtime-composition` Requirement. Acceptance: `GOFLAGS=-tags=integration go test ./cmd/semteams/ -run <TestName> -race`; `task mutate:check` with `cfg` passed to `EnsureStreams`, `configureAndCreateServices` and `setupToolsAndPreprocessor` each reports `detection`.
 
 ## 3. Records and verification
 
