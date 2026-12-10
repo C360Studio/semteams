@@ -17,9 +17,11 @@
   `loopEntityPattern` (`:470`, literal) or `agentrun.EntityIDPattern` (`:472`, upstream `*.*.chain...`), and its
   watch-reachability helper (`:633`) deliberately tests intersection because rule patterns left org as `*`.
   `runAnchorPattern` (`test/contract/governed_skg_reconcile_test.go:106`) compares against the same literal.
-- Frozen engine: an action's `max_iterations` is a per rule+entity **match-cycle** cap, nil → 3, 0 → unlimited
-  (semstreams `processor/rule/actions.go:323-344`, `action_id.go:17,121-125` at `8b99efe9`), so an explicit 3 is
-  the frozen default and an explicit 0 is accepted. A rule-level `max_iterations` is a real per-entity cap today:
+- Frozen engine: an action's `max_iterations` resolves nil → 3, 0 → unlimited (semstreams
+  `processor/rule/actions.go:323-344`, `action_id.go:17,121-125` at `8b99efe9`). Its field comment says "match-cycle",
+  but the evaluator carries `ActionIterations` across match exits and re-entries (`stateful_evaluator.go:188-207`) and
+  skips once the count reaches the cap (`:398-423`), so the frozen cap is already lifetime per rule and entity, like
+  SemEngine's (review round 1 on PR #450). An explicit 3 is the frozen default; an explicit 0 lifts the cap today. A rule-level `max_iterations` is a real per-entity cap today:
   `TestReviewerRejectedRetry_PerEntityCounterScope` (`test/contract/research_loop_budget_test.go:450-517`) pins 3
   firings on one reviewer entity across re-entries. Cron rules are not capped at SemEngine (`fire.go:117-129` per
   #405).
@@ -37,7 +39,8 @@
 ## Goals / Non-Goals
 
 Goals: the loaded corpus loads and behaves the same under SemEngine's rules as on the frozen engine, with each change
-neutral on the frozen pin and guarded by a test that can fail. Non-goals: see `proposal.md`.
+accepted on the frozen pin and guarded by a test that can fail. The one frozen behaviour change is intended: the
+actions set to 0 stop stalling after their third firing on one run (`TestFrozenCapRoundsBeyondDefault`). Non-goals: see `proposal.md`.
 
 ## Decisions
 
@@ -58,15 +61,19 @@ also states that the cron rule stays uncapped at SemEngine. A flat contract test
 rejects a missing cap; no registry of rules or mutually exclusive classification is introduced. Alternative rejected:
 a test-side map of single-entry rules with reasons, which duplicated the rule inventory without proving its reasons.
 An explicit 3 restates the frozen default, so it changes nothing today; it does not claim three firings are expected.
+An explicit 0 changes frozen behaviour on purpose: before it, a fourth clarification or approval round on one run hit
+the cap and left the run parked. A behaviour test drives five rounds through the frozen evaluator for each 0 site and
+a 3 control. The flat test enumerates every action list either engine runs, including `on_recovery` and
+`on_deadline`, with a sensitivity test per list.
 Adopter seam: a new loaded action without `max_iterations` fails the test, which names the file and action index.
 
 **D3. The five rule-level bounds** (judge ruling on PR #450). Recommended: for each of the five rules with a
 rule-level bound, copy that bound to its existing action: four `publish_agent` actions and autoresearch/10b's
 `add_triple` action. Keep the rule-level field until #404 removes it (a comment on #404). A table-driven contract
 assertion checks all five action values against their rule-level values; the existing per-entity behaviour test is
-reused, and no action is added or changed beyond the field. On the frozen engine the action value is the default 3,
-or 2 on autoresearch/09, where the action fires once per match cycle, so behaviour is unchanged; after the swap the
-action cap carries the bound. These remain per-entity bounds, not limits across fresh loop identities. Rejected:
+reused, and no action is added or changed beyond the field. On the frozen engine the action value equals the
+rule-level bound, which already limits firings per entity, so behaviour is unchanged; after the swap the action cap
+carries the bound. These remain per-entity bounds, not limits across fresh loop identities. Rejected:
 deleting the rule-level field now (drops a real frozen cap) or leaving only it (reads as a cap at SemEngine).
 
 **D4. The doc fix.** Recommended: point the containment row in `.agents/rules-index.md:30` to
