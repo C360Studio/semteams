@@ -16,23 +16,8 @@ func TestRegister_SuccessfulRegistration(t *testing.T) {
 		t.Fatalf("Register() failed: %v", err)
 	}
 
-	// Verify registration using ListComponentTypes (NOT ListComponents)
-	types := registry.ListComponentTypes()
-	if len(types) == 0 {
-		t.Fatal("ListComponentTypes() should return registered types")
-	}
-
-	// Look for our component
-	found := false
-	for _, typeName := range types {
-		if typeName == "agentic-loop" {
-			found = true
-			break
-		}
-	}
-
-	if !found {
-		t.Errorf("Component type 'agentic-loop' not found in registered types: %v", types)
+	if _, found := registry.ListFactories()["agentic-loop"]; !found {
+		t.Errorf("component agentic-loop not registered")
 	}
 }
 

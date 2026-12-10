@@ -124,6 +124,46 @@ func (b *trajectoryTestBucket) ListKeysFiltered(ctx context.Context, filters ...
 	return &trajectoryTestLister{keys: ch}, nil
 }
 
+// WatchFiltered adapts ListKeysFiltered to the watcher SemEngine's
+// natsclient.FilteredKeys reads (natsclient/kv.go:655): each listed key, then
+// the nil end-of-snapshot marker; Updates closes once Stop is called.
+func (b *trajectoryTestBucket) WatchFiltered(ctx context.Context, keys []string, _ ...jetstream.WatchOpt) (jetstream.KeyWatcher, error) {
+	lister, err := b.ListKeysFiltered(ctx, keys...)
+	if err != nil {
+		return nil, err
+	}
+	watcher := &trajectoryTestWatcher{updates: make(chan jetstream.KeyValueEntry), stop: make(chan struct{})}
+	go func() {
+		defer close(watcher.updates)
+		for key := range lister.Keys() {
+			select {
+			case watcher.updates <- trajectoryTestEntry{key: key}:
+			case <-watcher.stop:
+				return
+			}
+		}
+		select {
+		case watcher.updates <- nil:
+		case <-watcher.stop:
+			return
+		}
+		<-watcher.stop
+	}()
+	return watcher, nil
+}
+
+type trajectoryTestWatcher struct {
+	updates  chan jetstream.KeyValueEntry
+	stop     chan struct{}
+	stopOnce sync.Once
+}
+
+func (w *trajectoryTestWatcher) Updates() <-chan jetstream.KeyValueEntry { return w.updates }
+func (w *trajectoryTestWatcher) Stop() error {
+	w.stopOnce.Do(func() { close(w.stop) })
+	return nil
+}
+
 type trajectoryTestStore struct {
 	mu     sync.Mutex
 	values map[string][]byte

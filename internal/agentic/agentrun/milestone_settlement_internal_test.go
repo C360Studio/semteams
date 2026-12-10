@@ -188,7 +188,11 @@ func (fn exactAuthorityFunc) RequestClassified(
 // productionTripleReader is the real NATSLoopTripleReader over the real
 // graph.ExactEntityReader, reading whatever the authority answers.
 func productionTripleReader(answer exactAuthorityFunc) *NATSLoopTripleReader {
-	return &NATSLoopTripleReader{reader: graph.NewExactEntityReader(answer, time.Second)}
+	reader, err := graph.NewExactEntityReader(answer, time.Second)
+	if err != nil {
+		panic(err) // a non-nil requester and positive timeout never fail
+	}
+	return &NATSLoopTripleReader{reader: reader}
 }
 
 // exactAuthorityReply is one authority reply for a loop entity carrying a
@@ -198,7 +202,7 @@ func exactAuthorityReply(t *testing.T, entityID string, runObject any) []byte {
 	t.Helper()
 	reply, err := json.Marshal(struct {
 		Entity     graph.EntityState `json:"entity"`
-		KVRevision uint64            `json:"kvRevision"`
+		KVRevision uint64            `json:"kv_revision"`
 	}{
 		Entity: graph.EntityState{
 			ID: entityID,
@@ -641,7 +645,7 @@ func TestMilestoneResolutionFatalQuarantines(t *testing.T) {
 	sub := quietSubscriber(
 		&stubRunReader{err: lifecycle.ErrEntityNotFound},
 		productionTripleReader(func(string) ([]byte, error) {
-			return []byte(`{"entity":null,"kvRevision":1}`), nil
+			return []byte(`{"entity":null,"kv_revision":1}`), nil
 		}), "acme")
 	lane := newMilestoneLaneFixture(t, sub, milestoneLaneComplete)
 

@@ -10,9 +10,13 @@ import (
 	"testing"
 	"time"
 
+	semteamsvocab "github.com/c360studio/semteams/cmd/semteams/vocab"
+	agvocab "github.com/c360studio/semteams/internal/agentic/vocab"
+
 	"github.com/c360studio/semengine/processor/rule"
 	"github.com/c360studio/semengine/types"
 	"github.com/c360studio/semteams/internal/agentic"
+	"github.com/c360studio/semteams/internal/agentic/rulefamily"
 
 	"github.com/c360studio/semteams/cmd/semteams/portfolio"
 	"github.com/c360studio/semteams/cmd/semteams/research"
@@ -194,8 +198,8 @@ func validateScheduledProgramPulseDefinition(def rule.Definition) error {
 	if def.ID != "scheduled_program_pulse" {
 		return fmt.Errorf("id = %q, want scheduled_program_pulse", def.ID)
 	}
-	if def.Type != rule.CronRuleType {
-		return fmt.Errorf("type = %q, want %q", def.Type, rule.CronRuleType)
+	if def.Type != "cron" {
+		return fmt.Errorf("type = %q, want cron", def.Type)
 	}
 	if def.Enabled {
 		return fmt.Errorf("enabled = true, want false (opt-in by default via Pattern-B RULE_CONFIG KV)")
@@ -203,8 +207,15 @@ func validateScheduledProgramPulseDefinition(def rule.Definition) error {
 	if strings.TrimSpace(def.Schedule) == "" {
 		return fmt.Errorf("schedule must be non-empty")
 	}
-	if _, err := rule.NewCronRule(def); err != nil {
-		return fmt.Errorf("NewCronRule validation failed: %w", err)
+	agvocab.Register()
+	semteamsvocab.Register()
+	handlers, err := rule.NewHandlers(rulefamily.Handlers(rulefamily.Config{Logger: discardLogger()}),
+		rule.HandlerConfig{TripleWrites: true, LifecycleActions: true})
+	if err != nil {
+		return err
+	}
+	if _, err := rule.Load(def, "10-scheduled-program-pulse.json", handlers); err != nil {
+		return fmt.Errorf("rule.Load validation failed: %w", err)
 	}
 	cooldown, err := time.ParseDuration(strings.TrimSpace(def.Cooldown))
 	if err != nil || cooldown < time.Hour {
@@ -213,9 +224,17 @@ func validateScheduledProgramPulseDefinition(def rule.Definition) error {
 	if len(def.Actions) != 1 {
 		return fmt.Errorf("len(actions) = %d, want 1", len(def.Actions))
 	}
-	act := def.Actions[0]
-	if act.Type != rule.ActionTypePublishAgent {
-		return fmt.Errorf("action.type = %q, want %q", act.Type, rule.ActionTypePublishAgent)
+	if def.Actions[0].Type != rulefamily.ActionTypePublishAgent {
+		return fmt.Errorf("action.type = %q, want %q", def.Actions[0].Type, rulefamily.ActionTypePublishAgent)
+	}
+	var act struct {
+		Subject           string `json:"subject"`
+		Role              string `json:"role"`
+		LoopMaxIterations string `json:"loop_max_iterations"`
+		Prompt            string `json:"prompt"`
+	}
+	if err := json.Unmarshal(def.Actions[0].Body, &act); err != nil {
+		return fmt.Errorf("action body: %w", err)
 	}
 	if act.Role != "coordinator" || act.Subject != "agent.task.coordinator" {
 		return fmt.Errorf("action role/subject = %q/%q, want coordinator/agent.task.coordinator", act.Role, act.Subject)
@@ -240,9 +259,9 @@ func TestScheduledProgramPulseRuleContract(t *testing.T) {
 	if err != nil {
 		t.Fatalf("read 10-scheduled-program-pulse.json: %v", err)
 	}
-	var def rule.Definition
-	if err := json.Unmarshal(raw, &def); err != nil {
-		t.Fatalf("unmarshal 10-scheduled-program-pulse.json: %v", err)
+	def, err := rule.DecodeDefinition(raw, "10-scheduled-program-pulse.json")
+	if err != nil {
+		t.Fatalf("decode 10-scheduled-program-pulse.json: %v", err)
 	}
 	if err := validateScheduledProgramPulseDefinition(def); err != nil {
 		t.Fatalf("10-scheduled-program-pulse.json contract violation: %v", err)
@@ -271,38 +290,45 @@ func TestScheduledProgramPulseRuleContractSensitivity(t *testing.T) {
 	if err != nil {
 		t.Fatalf("read 10-scheduled-program-pulse.json: %v", err)
 	}
-	base := func() rule.Definition {
-		var d rule.Definition
-		if err := json.Unmarshal(raw, &d); err != nil {
+	// base decodes the rule file after mutate edits its raw JSON: action
+	// fields live in the action body (rule.Action.Body), not in Go fields.
+	base := func(mutate func(rule map[string]any, action map[string]any)) rule.Definition {
+		var m map[string]any
+		if err := json.Unmarshal(raw, &m); err != nil {
 			t.Fatalf("unmarshal: %v", err)
+		}
+		mutate(m, m["actions"].([]any)[0].(map[string]any))
+		data, err := json.Marshal(m)
+		if err != nil {
+			t.Fatal(err)
+		}
+		d, err := rule.DecodeDefinition(data, "mutated")
+		if err != nil {
+			t.Fatalf("decode: %v", err)
 		}
 		return d
 	}
 
 	t.Run("rejects_enabled_true_by_default", func(t *testing.T) {
-		d := base()
-		d.Enabled = true
+		d := base(func(r, _ map[string]any) { r["enabled"] = true })
 		if err := validateScheduledProgramPulseDefinition(d); err == nil {
 			t.Fatal("expected error when scheduled_program_pulse is enabled by default")
 		}
 	})
 	t.Run("rejects_missing_cooldown", func(t *testing.T) {
-		d := base()
-		d.Cooldown = ""
+		d := base(func(r, _ map[string]any) { delete(r, "cooldown") })
 		if err := validateScheduledProgramPulseDefinition(d); err == nil {
 			t.Fatal("expected error when cooldown is missing")
 		}
 	})
 	t.Run("rejects_missing_loop_max_iterations", func(t *testing.T) {
-		d := base()
-		d.Actions[0].LoopMaxIterations = ""
+		d := base(func(_, a map[string]any) { delete(a, "loop_max_iterations") })
 		if err := validateScheduledProgramPulseDefinition(d); err == nil {
 			t.Fatal("expected error when loop_max_iterations is missing")
 		}
 	})
 	t.Run("rejects_non_pulse_prompt", func(t *testing.T) {
-		d := base()
-		d.Actions[0].Prompt = "Summarize the portfolio without the pulse prefix."
+		d := base(func(_, a map[string]any) { a["prompt"] = "Summarize the portfolio without the pulse prefix." })
 		if err := validateScheduledProgramPulseDefinition(d); err == nil {
 			t.Fatal("expected error when prompt does not start with @pulse")
 		}

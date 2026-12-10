@@ -119,7 +119,7 @@ func TestWrappingPattern_DuplicateRegistrationErrors(t *testing.T) {
 func TestWrappingPattern_LocalBeatsShared(t *testing.T) {
 	t.Parallel()
 
-	// Shared registry (would be deps.ToolRegistry in production wiring).
+	// Shared registry (runtimecatalog.Wiring.Tools in production wiring).
 	shared := agentictools.NewExecutorRegistry()
 	implA := &stubExecutor{name: "shared_target", content: "shared"}
 	if err := shared.RegisterTool("shared_target", implA); err != nil {
@@ -131,10 +131,7 @@ func TestWrappingPattern_LocalBeatsShared(t *testing.T) {
 	if err != nil {
 		t.Fatalf("marshal default config: %v", err)
 	}
-	deps := component.Dependencies{
-		ToolRegistry: shared,
-	}
-	comp, err := agentictools.NewComponent(rawConfig, deps)
+	comp, err := agentictools.NewComponentWithToolRegistry(rawConfig, component.Dependencies{}, shared)
 	if err != nil {
 		t.Fatalf("NewComponent: %v", err)
 	}

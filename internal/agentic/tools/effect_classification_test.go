@@ -20,8 +20,9 @@ import (
 // Lowered from 38 to 29 when ADR-100 D5 removed the eleven flow and
 // flow-template tools (#1093): 40 literals were found before that removal, 29
 // after. A floor left above the real count would fail for the one reason it
-// exists to rule out.
-const minimumClassifiedTools = 29
+// exists to rule out. Lowered to 28 when SemTeams absorbed the package without
+// frameworkcapabilities/graphresearch (one literal, research_graph).
+const minimumClassifiedTools = 28
 
 // TestEveryFrameworkToolDeclaresAnEffect asserts that every agentic.ToolDefinition
 // composite literal in the framework's own tool packages declares an Effect.
@@ -58,7 +59,8 @@ const minimumClassifiedTools = 29
 // them — it calls its executor's ListTools directly to feed a canary model — so
 // it reaches no discovery catalog and is deliberately out of scope.
 func TestEveryFrameworkToolDeclaresAnEffect(t *testing.T) {
-	dirs := []string{".", "executors", "../../frameworkcapabilities/graphresearch"}
+	// frameworkcapabilities/graphresearch was not absorbed into SemTeams.
+	dirs := []string{".", "executors"}
 
 	validEffectConstants := map[string]bool{
 		"ToolEffectUnknown":  true,

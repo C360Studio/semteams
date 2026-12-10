@@ -8,13 +8,14 @@ import (
 	"testing"
 	"time"
 
+	"github.com/c360studio/semteams/internal/natstest"
+
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/c360studio/semengine/component"
 	"github.com/c360studio/semengine/graph"
 	"github.com/c360studio/semengine/message"
-	"github.com/c360studio/semengine/natsclient"
 	graphingest "github.com/c360studio/semengine/processor/graph-ingest"
 	"github.com/c360studio/semengine/types"
 	"github.com/c360studio/semteams/internal/agentic"
@@ -28,9 +29,9 @@ import (
 // carrying the builtin set with its registered type.
 func TestWebObservationBirthIsRegistered(t *testing.T) {
 	ctx := context.Background()
-	tc := natsclient.NewTestClient(t,
-		natsclient.WithKV(),
-		natsclient.WithStreams(natsclient.TestStreamConfig{Name: "ENTITY", Subjects: []string{"entity.>"}}),
+	tc := natstest.NewTestClient(t,
+		natstest.WithKV(),
+		natstest.WithStreams(natstest.TestStreamConfig{Name: "ENTITY", Subjects: []string{"entity.>"}}),
 	)
 	client := tc.Client
 

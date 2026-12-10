@@ -10,10 +10,11 @@ import (
 	"testing"
 	"time"
 
+	"github.com/c360studio/semteams/internal/payloadset/payloadsettest"
+
 	"github.com/c360studio/semengine/message"
 	"github.com/c360studio/semengine/metric"
 	"github.com/c360studio/semengine/natsclient"
-	"github.com/c360studio/semengine/payloadregistry"
 	"github.com/c360studio/semteams/internal/agentic"
 	"github.com/c360studio/semteams/internal/agentic/agentterminal"
 	"github.com/nats-io/nats.go/jetstream"
@@ -35,7 +36,7 @@ func agentterminalEvent(userID, channelType, channelID string) agentterminal.Eve
 func terminalTestComponent(t *testing.T) *Component {
 	t.Helper()
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
-	reg := payloadregistry.NewWithSubset(t, agentic.RegisterPayloads)
+	reg := payloadsettest.NewWithSubset(t, agentic.RegisterPayloads)
 	return &Component{
 		config:  DefaultConfig(),
 		logger:  logger,

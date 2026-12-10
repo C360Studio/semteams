@@ -434,7 +434,7 @@ func heartbeatDisposition(m *loopDeliveryOwnerMsg) string {
 func requireLaneNotLatched(t *testing.T, lane *raceLane, port string) {
 	t.Helper()
 	require.Zero(t, lane.handles[port].drains.Load(), "the %s lane's consumer is not drained", port)
-	require.NotEqual(t, "delivery ownership lost", lane.c.Health().Status, "loop health is not latched")
+	require.NotEqual(t, component.HealthDegraded, lane.c.Health().Status, "loop health is not latched")
 	require.NotContains(t, lane.logs.String(), "Loop delivery refused by latched lane")
 }
 

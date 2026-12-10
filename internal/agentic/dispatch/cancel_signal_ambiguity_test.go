@@ -7,10 +7,11 @@ import (
 	"log/slog"
 	"testing"
 
+	"github.com/c360studio/semteams/internal/payloadset/payloadsettest"
+
 	"github.com/c360studio/semengine/message"
 	"github.com/c360studio/semengine/metric"
 	"github.com/c360studio/semengine/natsclient"
-	"github.com/c360studio/semengine/payloadregistry"
 	"github.com/c360studio/semteams/internal/agentic"
 	"github.com/nats-io/nats.go"
 	"github.com/nats-io/nats.go/jetstream"
@@ -54,7 +55,7 @@ func cancelAmbiguityWorld(
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
 	c := &Component{
 		config:        DefaultConfig(),
-		decoder:       message.NewDecoder(payloadregistry.NewWithSubset(t, agentic.RegisterPayloads)),
+		decoder:       message.NewDecoder(payloadsettest.NewWithSubset(t, agentic.RegisterPayloads)),
 		logger:        logger,
 		metrics:       getMetrics(metric.NewMetricsRegistry()),
 		modelRegistry: newTestRegistry(),

@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/c360studio/semengine/component"
+	"github.com/c360studio/semengine/types"
 	"github.com/c360studio/semteams/internal/agentic"
 )
 
@@ -31,9 +32,9 @@ func setupCatalogTestRegistry(t *testing.T) *component.Registry {
 		{"beta-processor", "processor", "internal", "semantic", "Beta semantic processor", "2.0.0"},
 		{"gamma-output", "output", "file", "storage", "Gamma file output", "3.0.0"},
 	} {
-		if err := reg.RegisterFactory(e.name, &component.Registration{
+		if err := reg.Register(component.Registration{
 			Name:        e.name,
-			Type:        e.compType,
+			Type:        types.ComponentType(e.compType),
 			Protocol:    e.protocol,
 			Domain:      e.domain,
 			Description: e.desc,

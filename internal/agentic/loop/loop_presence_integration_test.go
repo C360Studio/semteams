@@ -6,7 +6,8 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/c360studio/semengine/natsclient"
+	"github.com/c360studio/semteams/internal/natstest"
+
 	"github.com/c360studio/semteams/internal/agentic"
 	"github.com/stretchr/testify/require"
 )
@@ -17,7 +18,7 @@ import (
 // record is live and must not be acknowledged away.
 // spec: agentic-loop / A loop absent from process memory is settled from its record
 func TestClassifyMissingLoopReadsTheLoopsBucketNotMemory_Integration(t *testing.T) {
-	testClient := natsclient.NewTestClient(t, natsclient.WithKV())
+	testClient := natstest.NewTestClient(t, natstest.WithKV())
 	ctx := t.Context()
 
 	c := newStampTestComponent(t, testClient.Client, DefaultConfig())

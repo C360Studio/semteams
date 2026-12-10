@@ -8,6 +8,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/c360studio/semteams/internal/natstest"
+
 	"github.com/c360studio/semengine/natsclient"
 	"github.com/c360studio/semteams/internal/agentic/loop/internal/looprequest"
 	"github.com/nats-io/nats.go/jetstream"
@@ -17,8 +19,8 @@ import (
 // spec: agentic-loop / Loop task, request, and tool work use only required correlation
 func TestIntegrationOrdinaryLoopPublicationsMayRepeat(t *testing.T) {
 	ctx := t.Context()
-	tc := natsclient.NewTestClient(t, natsclient.WithStreams(
-		natsclient.TestStreamConfig{Name: "LOOP_PUBLICATION_AT_LEAST_ONCE", Subjects: []string{"agent.>"}},
+	tc := natstest.NewTestClient(t, natstest.WithStreams(
+		natstest.TestStreamConfig{Name: "LOOP_PUBLICATION_AT_LEAST_ONCE", Subjects: []string{"agent.>"}},
 	))
 	c := &Component{natsClient: tc.Client}
 	messages := []PublishedMessage{
@@ -64,7 +66,7 @@ func TestIntegrationOrdinaryLoopPublicationsMayRepeat(t *testing.T) {
 // no MsgID, still repeats in the same call.
 func TestIntegrationStampedRequestIDDeduplicatesInsideTheWindow(t *testing.T) {
 	ctx := t.Context()
-	tc := natsclient.NewTestClient(t, natsclient.WithJetStream())
+	tc := natstest.NewTestClient(t, natstest.WithJetStream())
 	_, err := tc.Client.EnsureStream(ctx, jetstream.StreamConfig{
 		Name:       "LOOP_REQUEST_MSGID",
 		Subjects:   []string{"agent.>"},
@@ -123,8 +125,8 @@ func storedMessageCount(ctx context.Context, t *testing.T, stream jetstream.Stre
 //
 // spec: agentic-loop / The loop record names its outstanding request
 func TestIntegrationBirthAcknowledgesOnlyWhatTheStreamRetains(t *testing.T) {
-	testClient := natsclient.NewTestClient(t, natsclient.WithJetStream(), natsclient.WithKV(), natsclient.WithStreams(
-		natsclient.TestStreamConfig{Name: "AGENT", Subjects: []string{"agent.>"}},
+	testClient := natstest.NewTestClient(t, natstest.WithJetStream(), natstest.WithKV(), natstest.WithStreams(
+		natstest.TestStreamConfig{Name: "AGENT", Subjects: []string{"agent.>"}},
 	))
 	ctx := t.Context()
 

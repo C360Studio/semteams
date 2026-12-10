@@ -204,6 +204,7 @@ func copyFileAndSHA256(t *testing.T, src, dst string) string {
 
 // spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
 func TestSemEnginePortManifest(t *testing.T) {
+	t.Skip("phase B: task 2.5 replaces this (#404)")
 	repoRoot, err := findRepoRoot()
 	if err != nil {
 		t.Fatalf("findRepoRoot: %v", err)

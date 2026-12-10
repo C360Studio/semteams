@@ -13,7 +13,7 @@ func TestDecodeExactEntityTriples_Beta160Envelope(t *testing.T) {
 	fixture := []byte(`{"entity":{"id":"c360.demo.chain.agent.execution.loop_1","triples":[` +
 		`{"subject":"c360.demo.chain.agent.execution.loop_1","predicate":"autoresearch.best.value","object":1.2},` +
 		`{"subject":"c360.demo.chain.agent.execution.loop_1","predicate":"autoresearch.run.status","object":"active"}` +
-		`]},"kvRevision":7}`)
+		`]},"kv_revision":7}`)
 
 	triples, err := DecodeExactEntityTriples(fixture)
 	if err != nil {
@@ -49,7 +49,7 @@ func TestDecodeExactEntityAllTriples_PreservesMultiValuedPredicates(t *testing.T
 	fixture := []byte(`{"entity":{"id":"c360.demo.agentic-loop.agent.execution.plan_1","triples":[` +
 		`{"subject":"c360.demo.agentic-loop.agent.execution.plan_1","predicate":"research.gather.completed-subtopic","object":"gather-loop-1"},` +
 		`{"subject":"c360.demo.agentic-loop.agent.execution.plan_1","predicate":"research.gather.completed-subtopic","object":"gather-loop-2"}` +
-		`]},"kvRevision":8}`)
+		`]},"kv_revision":8}`)
 
 	all, err := DecodeExactEntityAllTriples(fixture)
 	if err != nil {

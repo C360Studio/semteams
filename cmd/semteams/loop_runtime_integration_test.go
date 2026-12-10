@@ -20,8 +20,10 @@ import (
 	"github.com/c360studio/semengine/service"
 	"github.com/c360studio/semengine/types"
 	"github.com/c360studio/semteams/internal/agentic"
+	"github.com/c360studio/semteams/internal/agentic/rulefamily"
 	agvocab "github.com/c360studio/semteams/internal/agentic/vocab"
 	"github.com/c360studio/semteams/internal/natstest"
+	"github.com/c360studio/semteams/internal/runtimecatalog"
 	"github.com/nats-io/nats.go/jetstream"
 	"github.com/stretchr/testify/require"
 )
@@ -43,7 +45,7 @@ func TestConfiguredLoopFirstRequestBoundary(t *testing.T) {
 			t.Cleanup(cancel)
 			cfg := loadLoopBoundaryConfig(t, filepath.Join("../../configs", bootstrap), testNATS.URL)
 			declaredPlatform := cfg.Platform
-			registry, _, err := setupRegistriesAndManager()
+			registry, _, err := setupRegistriesAndManager(runtimecatalog.Wiring{})
 			require.NoError(t, err)
 			payloads, err := buildPayloadRegistry()
 			require.NoError(t, err)
@@ -52,7 +54,7 @@ func TestConfiguredLoopFirstRequestBoundary(t *testing.T) {
 			configManager, err := config.NewConfigManager(cfg, testNATS.Client, logger)
 			require.NoError(t, err)
 			require.NoError(t, configManager.Start(ctx))
-			t.Cleanup(func() { require.NoError(t, configManager.Stop(5*time.Second)) })
+			t.Cleanup(func() { require.NoError(t, configStop(configManager)) })
 			platform := extractPlatformMeta(configManager.GetConfig().Get())
 			require.Equal(t, declaredPlatform.Org, platform.Org)
 			require.True(t, strings.HasPrefix(platform.Platform, declaredPlatform.ID+"-"), "public config manager must mint the shipped platform stem")
@@ -75,7 +77,6 @@ func TestConfiguredLoopFirstRequestBoundary(t *testing.T) {
 					require.NoError(t, stop())
 				}
 			})
-			require.NoError(t, manager.Initialize())
 			require.NoError(t, manager.Start(ctx))
 			statuses := manager.GetComponentStatus()
 			require.Len(t, statuses, 2, "only the approved graph owner and loop may run")
@@ -94,7 +95,8 @@ func TestConfiguredLoopFirstRequestBoundary(t *testing.T) {
 			stream, err := js.Stream(ctx, "AGENT")
 			require.NoError(t, err)
 			decoder := message.NewDecoder(payloads)
-			reader := graph.NewExactEntityReader(testNATS.Client, 5*time.Second)
+			reader, err := graph.NewExactEntityReader(testNATS.Client, 5*time.Second)
+			require.NoError(t, err)
 			var expected map[string]loopBoundaryExpected
 			loopBoundaryReadJSON(t, filepath.Join(loopBoundaryFixtures, "expected.json"), &expected)
 			require.Len(t, expected, 3)
@@ -231,8 +233,17 @@ func loopBoundaryTask(t *testing.T, name string, expected map[string]loopBoundar
 	var definition rule.Definition
 	loopBoundaryReadJSON(t, filepath.Join(loopBoundaryFixtures, name), &definition)
 	require.Len(t, definition.OnEnter, 1)
-	action := definition.OnEnter[0]
-	require.Equal(t, rule.ActionTypePublishAgent, action.Type)
+	require.Equal(t, rulefamily.ActionTypePublishAgent, definition.OnEnter[0].Type)
+	// SemEngine keeps the action body byte for byte (rule.Action.Body).
+	var action struct {
+		Subject        string                  `json:"subject"`
+		Role           string                  `json:"role"`
+		Model          string                  `json:"model"`
+		Prompt         string                  `json:"prompt"`
+		ToolChoice     *agentic.ToolChoice     `json:"tool_choice"`
+		ResponseFormat *agentic.ResponseFormat `json:"response_format"`
+	}
+	require.NoError(t, json.Unmarshal(definition.OnEnter[0].Body, &action))
 	want, exists := expected[name]
 	require.True(t, exists)
 	require.Equal(t, want.Subject, action.Subject)

@@ -42,9 +42,9 @@ func TestNATSProjectionLiveBoundary(t *testing.T) {
 		{name: "invalid request", readErr: errs.ClassifiedCode(errs.ErrorInvalid, graph.ErrorCodeInvalidRequest, errors.New("invalid request")), wantError: true},
 		{name: "transient read", readErr: errs.ClassifiedCode(errs.ErrorTransient, "state_unavailable", errors.New("unavailable")), wantError: true, transient: true},
 		{name: "missing envelope", readBody: []byte(`{}`), wantError: true},
-		{name: "null entity", readBody: []byte(`{"entity":null,"kvRevision":3}`), wantError: true},
-		{name: "zero revision", readBody: []byte(`{"entity":{"id":"` + replayRunID + `"},"kvRevision":0}`), wantError: true},
-		{name: "wrong identity", readBody: []byte(`{"entity":{"id":"c360.ops.chain.agent.execution.other","triples":[]},"kvRevision":3}`), wantError: true},
+		{name: "null entity", readBody: []byte(`{"entity":null,"kv_revision":3}`), wantError: true},
+		{name: "zero revision", readBody: []byte(`{"entity":{"id":"` + replayRunID + `"},"kv_revision":0}`), wantError: true},
+		{name: "wrong identity", readBody: []byte(`{"entity":{"id":"c360.ops.chain.agent.execution.other","triples":[]},"kv_revision":3}`), wantError: true},
 		{name: "wrong type", mutate: func(g *durableGraph) { g.wrongType = true }, wantError: true},
 		{name: "malformed tuple", mutate: func(g *durableGraph) {
 			g.triples = []message.Triple{{Subject: replayRunID, Predicate: MarkerApprovalPending, Object: "loop-ref"}}

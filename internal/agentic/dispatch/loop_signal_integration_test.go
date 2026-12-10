@@ -10,6 +10,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/c360studio/semteams/internal/natstest"
+
 	"github.com/c360studio/semengine/component"
 	"github.com/c360studio/semengine/message"
 	"github.com/c360studio/semengine/metric"
@@ -27,7 +29,7 @@ const signalWireLoopID = "33333333-3333-4333-8333-333333333333"
 // a real AGENT stream, so a publish lands on the subject instead of failing on
 // a disconnected client. The loop is live and owned by user-a in both sources
 // the gate merges.
-func newSignalWireComponent(t *testing.T, tc *natsclient.TestClient) *Component {
+func newSignalWireComponent(t *testing.T, tc *natstest.TestClient) *Component {
 	t.Helper()
 	c := &Component{
 		config:        DefaultConfig(),
@@ -46,7 +48,7 @@ func newSignalWireComponent(t *testing.T, tc *natsclient.TestClient) *Component 
 // signalSubjectMessages drains everything currently on the loop's signal
 // subject. It filters on the subject rather than on the stream so a test that
 // asserts "nothing was published" is answering about THIS loop's lane.
-func signalSubjectMessages(t *testing.T, ctx context.Context, tc *natsclient.TestClient, consumerName string) [][]byte {
+func signalSubjectMessages(t *testing.T, ctx context.Context, tc *natstest.TestClient, consumerName string) [][]byte {
 	t.Helper()
 	stream, err := tc.Client.GetStream(ctx, "AGENT_SIGNAL")
 	require.NoError(t, err)
@@ -94,8 +96,8 @@ func signalSubjectMessages(t *testing.T, ctx context.Context, tc *natsclient.Tes
 // passed over both defects.
 func TestSignalSubjectCarriesExactlyOnePayloadType(t *testing.T) {
 	ctx := t.Context()
-	tc := natsclient.NewTestClient(t, natsclient.WithStreams(
-		natsclient.TestStreamConfig{Name: "AGENT_SIGNAL", Subjects: []string{"agent.signal.>"}},
+	tc := natstest.NewTestClient(t, natstest.WithStreams(
+		natstest.TestStreamConfig{Name: "AGENT_SIGNAL", Subjects: []string{"agent.signal.>"}},
 	))
 	c := newSignalWireComponent(t, tc)
 	c.config.Ports.Outputs = signalPortsOnStream(t, c.config.Ports.Outputs, "AGENT_SIGNAL")
@@ -134,7 +136,7 @@ func TestSignalSubjectCarriesExactlyOnePayloadType(t *testing.T) {
 // spec: agentic-dispatch / Every dispatch durable input settles through its owner
 func TestIntegrationCancelRequiresJetStreamPubAck(t *testing.T) {
 	ctx := t.Context()
-	tc := natsclient.NewTestClient(t, natsclient.WithJetStream())
+	tc := natstest.NewTestClient(t, natstest.WithJetStream())
 	c := newSignalWireComponent(t, tc)
 
 	_, err := c.handleCancelCommand(ctx, seamUserMessage("user-a"), []string{signalWireLoopID}, "")
@@ -145,8 +147,8 @@ func TestIntegrationCancelRequiresJetStreamPubAck(t *testing.T) {
 // spec: agentic-dispatch / Every dispatch durable input settles through its owner
 func TestIntegrationCancelPublishFailureCannotBecomeSuccessfulCommand(t *testing.T) {
 	ctx := t.Context()
-	tc := natsclient.NewTestClient(t, natsclient.WithStreams(
-		natsclient.TestStreamConfig{Name: "USER", Subjects: []string{"user.response.>"}},
+	tc := natstest.NewTestClient(t, natstest.WithStreams(
+		natstest.TestStreamConfig{Name: "USER", Subjects: []string{"user.response.>"}},
 	))
 	c := newSignalWireComponent(t, tc)
 	msg := seamUserMessage("user-a")
@@ -173,8 +175,8 @@ func TestIntegrationCancelPublishFailureCannotBecomeSuccessfulCommand(t *testing
 // counts the messages that actually arrived.
 func TestIntegrationRefusedCancelPublishesNothingOnTheSubject(t *testing.T) {
 	ctx := t.Context()
-	tc := natsclient.NewTestClient(t, natsclient.WithStreams(
-		natsclient.TestStreamConfig{Name: "AGENT_SIGNAL", Subjects: []string{"agent.signal.>"}},
+	tc := natstest.NewTestClient(t, natstest.WithStreams(
+		natstest.TestStreamConfig{Name: "AGENT_SIGNAL", Subjects: []string{"agent.signal.>"}},
 	))
 	c := newSignalWireComponent(t, tc)
 	c.config.Ports.Outputs = signalPortsOnStream(t, c.config.Ports.Outputs, "AGENT_SIGNAL")

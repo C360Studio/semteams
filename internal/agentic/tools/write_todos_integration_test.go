@@ -41,7 +41,6 @@ func TestIntegration_WriteTodosExecutorReconcilesCompleteGroup(t *testing.T) {
 				Object: "running", Source: "unrelated", Timestamp: now, Confidence: 1,
 			},
 		},
-		Version:   1,
 		UpdatedAt: now,
 	}))
 

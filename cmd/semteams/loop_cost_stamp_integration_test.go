@@ -16,6 +16,7 @@ import (
 	"github.com/c360studio/semteams/internal/agentic"
 	agvocab "github.com/c360studio/semteams/internal/agentic/vocab"
 	"github.com/c360studio/semteams/internal/natstest"
+	"github.com/c360studio/semteams/internal/runtimecatalog"
 	"github.com/nats-io/nats.go/jetstream"
 	"github.com/stretchr/testify/require"
 )
@@ -128,7 +129,7 @@ func TestLoopCostStampingAcrossBootstraps(t *testing.T) {
 			t.Cleanup(cancel)
 
 			cfg := loadLoopBoundaryConfig(t, "../../configs/"+b.file, testNATS.URL)
-			registry, _, err := setupRegistriesAndManager()
+			registry, _, err := setupRegistriesAndManager(runtimecatalog.Wiring{})
 			require.NoError(t, err)
 			payloads, err := buildPayloadRegistry()
 			require.NoError(t, err)
@@ -138,7 +139,7 @@ func TestLoopCostStampingAcrossBootstraps(t *testing.T) {
 			manager, err := config.NewConfigManager(cfg, testNATS.Client, logger)
 			require.NoError(t, err)
 			require.NoError(t, manager.Start(ctx))
-			t.Cleanup(func() { require.NoError(t, manager.Stop(5*time.Second)) })
+			t.Cleanup(func() { require.NoError(t, configStop(manager)) })
 
 			platform := extractPlatformMeta(manager.GetConfig().Get())
 			serviceManager, err := service.NewComponentManager(json.RawMessage(`{}`), &service.Dependencies{
@@ -152,7 +153,6 @@ func TestLoopCostStampingAcrossBootstraps(t *testing.T) {
 				defer stopCancel()
 				require.NoError(t, components.Stop(stopCtx))
 			})
-			require.NoError(t, components.Initialize())
 			require.NoError(t, components.Start(ctx))
 
 			js, err := testNATS.Client.JetStream()
@@ -160,7 +160,8 @@ func TestLoopCostStampingAcrossBootstraps(t *testing.T) {
 			agentStream, err := js.Stream(ctx, "AGENT")
 			require.NoError(t, err)
 			decoder := message.NewDecoder(payloads)
-			reader := graph.NewExactEntityReader(testNATS.Client, 5*time.Second)
+			reader, err := graph.NewExactEntityReader(testNATS.Client, 5*time.Second)
+			require.NoError(t, err)
 
 			publish := func(t *testing.T, subject string, payload message.Payload) {
 				t.Helper()

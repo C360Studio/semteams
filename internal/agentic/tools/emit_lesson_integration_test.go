@@ -16,6 +16,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/c360studio/semteams/internal/natstest"
+
 	"github.com/nats-io/nats.go"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -35,11 +37,11 @@ import (
 // plus the entity and tool-wire streams graph-ingest and agentic-tools need.
 func lessonTestClient(t *testing.T) *natsclient.Client {
 	t.Helper()
-	tc := natsclient.NewTestClient(t,
-		natsclient.WithKV(),
-		natsclient.WithStreams(
-			natsclient.TestStreamConfig{Name: "ENTITY", Subjects: []string{"entity.>"}},
-			natsclient.TestStreamConfig{Name: "AGENT", Subjects: []string{"agent.>", "tool.execute.>", "tool.result.>"}},
+	tc := natstest.NewTestClient(t,
+		natstest.WithKV(),
+		natstest.WithStreams(
+			natstest.TestStreamConfig{Name: "ENTITY", Subjects: []string{"entity.>"}},
+			natstest.TestStreamConfig{Name: "AGENT", Subjects: []string{"agent.>", "tool.execute.>", "tool.result.>"}},
 		),
 	)
 	return tc.Client

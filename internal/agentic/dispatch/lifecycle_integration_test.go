@@ -9,24 +9,25 @@ import (
 	"os"
 	"testing"
 
+	"github.com/c360studio/semteams/internal/natstest"
+
 	"github.com/c360studio/semengine/component"
 	"github.com/c360studio/semengine/model"
-	"github.com/c360studio/semengine/natsclient"
 	"github.com/c360studio/semengine/pkg/errs"
 )
 
-var sharedLifecycleNATSClient *natsclient.TestClient
+var sharedLifecycleNATSClient *natstest.TestClient
 
 func TestMain(m *testing.M) {
-	streams := []natsclient.TestStreamConfig{
+	streams := []natstest.TestStreamConfig{
 		{Name: "USER", Subjects: []string{"user.>"}},
 		{Name: "AGENT", Subjects: []string{"agent.>"}},
 	}
 	var err error
-	sharedLifecycleNATSClient, err = natsclient.NewSharedTestClient(
-		natsclient.WithJetStream(),
-		natsclient.WithKV(),
-		natsclient.WithStreams(streams...),
+	sharedLifecycleNATSClient, err = natstest.NewSharedTestClient(
+		natstest.WithJetStream(),
+		natstest.WithKV(),
+		natstest.WithStreams(streams...),
 	)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "failed to create shared lifecycle NATS client: %v\n", err)

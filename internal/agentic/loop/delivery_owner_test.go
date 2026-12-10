@@ -395,7 +395,7 @@ func TestLoopSetupWiresMetadataFailureToAcquiredOwner(t *testing.T) {
 	callbacks[0](ctx, first)
 	firstHealth := c.Health()
 	require.False(t, firstHealth.Healthy)
-	require.Equal(t, "delivery ownership lost", firstHealth.Status,
+	require.Equal(t, component.HealthDegraded, firstHealth.Status,
 		"owner loss must take precedence over trajectory degradation")
 	require.Equal(t, "delivery_metadata_unavailable: "+firstCause.Error(), firstHealth.LastError)
 	require.NotContains(t, firstHealth.LastError, "trajectory audit degraded")
@@ -408,7 +408,7 @@ func TestLoopSetupWiresMetadataFailureToAcquiredOwner(t *testing.T) {
 	callbacks[1](ctx, second)
 	require.Eventually(t, func() bool { return handles[1].drains.Load() == 1 }, time.Second, time.Millisecond)
 	secondHealth := c.Health()
-	require.Equal(t, "delivery ownership lost", secondHealth.Status)
+	require.Equal(t, component.HealthDegraded, secondHealth.Status)
 	require.Equal(t, firstHealth.LastError, secondHealth.LastError, "the first fatal cause must remain sticky")
 	require.NotContains(t, secondHealth.LastError, secondCause.Error())
 	require.Equal(t, 2, secondHealth.ErrorCount, "later fatal owner loss must not recount")
@@ -532,7 +532,7 @@ func TestLoopApprovalPanicProductionCallbackQuarantinesExactOwner(t *testing.T) 
 	}
 	health := c.Health()
 	require.False(t, health.Healthy)
-	require.Equal(t, "delivery ownership lost", health.Status)
+	require.Equal(t, component.HealthDegraded, health.Status)
 	require.Contains(t, health.LastError, "approval response handler panicked")
 
 	// The same lane, a second delivery — what a drained handle flushes. The

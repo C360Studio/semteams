@@ -11,6 +11,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/c360studio/semteams/internal/natstest"
+
 	"github.com/nats-io/nats.go"
 	"github.com/nats-io/nats.go/jetstream"
 	"github.com/stretchr/testify/assert"
@@ -26,7 +28,7 @@ import (
 )
 
 var (
-	sharedTestClient *natsclient.TestClient
+	sharedTestClient *natstest.TestClient
 	sharedNATSClient *natsclient.Client
 )
 
@@ -56,12 +58,12 @@ func TestTrajectoryFactBucketIsImmutableHistoryWithoutTTL(t *testing.T) {
 }
 
 func TestExistingIncompatibleTrajectoryBucketDisablesAuditAndDegradesHealth(t *testing.T) {
-	testClient, err := natsclient.NewSharedTestClient(
-		natsclient.WithJetStream(),
-		natsclient.WithKV(),
-		natsclient.WithStreams(natsclient.TestStreamConfig{Name: "AGENT", Subjects: []string{"agent.>", "tool.>"}}),
-		natsclient.WithTestTimeout(5*time.Second),
-		natsclient.WithStartTimeout(30*time.Second),
+	testClient, err := natstest.NewSharedTestClient(
+		natstest.WithJetStream(),
+		natstest.WithKV(),
+		natstest.WithStreams(natstest.TestStreamConfig{Name: "AGENT", Subjects: []string{"agent.>", "tool.>"}}),
+		natstest.WithTestTimeout(5*time.Second),
+		natstest.WithStartTimeout(30*time.Second),
 	)
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = testClient.Terminate() })
@@ -112,16 +114,16 @@ func TestExistingIncompatibleTrajectoryBucketDisablesAuditAndDegradesHealth(t *t
 
 // TestMain sets up shared NATS container for all loop integration tests
 func TestMain(m *testing.M) {
-	streams := []natsclient.TestStreamConfig{
+	streams := []natstest.TestStreamConfig{
 		{Name: "AGENT", Subjects: []string{"agent.>", "tool.>"}},
 	}
 
-	testClient, err := natsclient.NewSharedTestClient(
-		natsclient.WithJetStream(),
-		natsclient.WithKV(),
-		natsclient.WithStreams(streams...),
-		natsclient.WithTestTimeout(5*time.Second),
-		natsclient.WithStartTimeout(30*time.Second),
+	testClient, err := natstest.NewSharedTestClient(
+		natstest.WithJetStream(),
+		natstest.WithKV(),
+		natstest.WithStreams(streams...),
+		natstest.WithTestTimeout(5*time.Second),
+		natstest.WithStartTimeout(30*time.Second),
 	)
 	if err != nil {
 		panic("Failed to create shared test client: " + err.Error())
@@ -711,9 +713,9 @@ func TestIntegration_LoopStatePersistence(t *testing.T) {
 // TestIntegration_LoopTrajectoryCapture tests that durable observations are readable on completion.
 // Uses its own NATS client to avoid query handler conflicts with other test components.
 func TestIntegration_LoopTrajectoryCapture(t *testing.T) {
-	tc := natsclient.NewTestClient(t, natsclient.WithFastStartup(), natsclient.WithJetStream(),
-		natsclient.WithStreams(natsclient.TestStreamConfig{Name: "AGENT", Subjects: []string{"agent.>", "tool.>"}}),
-		natsclient.WithKV())
+	tc := natstest.NewTestClient(t, natstest.WithFastStartup(), natstest.WithJetStream(),
+		natstest.WithStreams(natstest.TestStreamConfig{Name: "AGENT", Subjects: []string{"agent.>", "tool.>"}}),
+		natstest.WithKV())
 	natsClient := tc.Client
 	_, bucketErr := natsClient.CreateKeyValueBucket(t.Context(), jetstream.KeyValueConfig{Bucket: "AGENT_LOOPS", History: 10, TTL: 24 * time.Hour})
 	require.NoError(t, bucketErr)
@@ -827,7 +829,7 @@ func TestIntegration_LoopTrajectoryCapture(t *testing.T) {
 	trajReq, err := json.Marshal(map[string]string{"loopId": loopID})
 	require.NoError(t, err)
 
-	trajResp, err := natsClient.Request(ctx, "agentic.query.trajectory", trajReq, 5*time.Second)
+	trajResp, err := natsClient.RequestClassified(ctx, "agentic.query.trajectory", trajReq, 5*time.Second)
 	require.NoError(t, err, "Trajectory should be available via query handler")
 
 	var trajectory struct {

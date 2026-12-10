@@ -14,6 +14,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/c360studio/semteams/internal/natstest"
+
 	"github.com/nats-io/nats.go/jetstream"
 
 	"github.com/c360studio/semengine/graph"
@@ -90,7 +92,7 @@ func serveAbsentRunAuthority(ctx context.Context, t *testing.T, client *natsclie
 }
 
 func TestIntegration_D1_ProjectionRoundTrip(t *testing.T) {
-	tc := natsclient.NewTestClient(t, natsclient.WithFastStartup())
+	tc := natstest.NewTestClient(t, natstest.WithFastStartup())
 	ctx := context.Background()
 
 	mgr := lifecycle.NewManager(tc.Client, nil)
@@ -118,7 +120,6 @@ func TestIntegration_D1_ProjectionRoundTrip(t *testing.T) {
 				Confidence: 1.0,
 			},
 		},
-		Version:   1,
 		UpdatedAt: now,
 	}
 	_, err := tc.Client.SubscribeForRequests(ctx, "graph.ingest.query.entity",
@@ -172,7 +173,7 @@ func TestIntegration_D1_ProjectionRoundTrip(t *testing.T) {
 // probe". That is what makes the graceful skip safe on a clustered node that is
 // merely lagging, and it is why this test pays one budget in wall clock.
 func TestIntegration_MilestoneSubscriber_GracefulSkipWhenStreamAbsent(t *testing.T) {
-	tc := natsclient.NewTestClient(t, natsclient.WithKVBuckets(graph.BucketEntityStates))
+	tc := natstest.NewTestClient(t, natstest.WithKVBuckets(graph.BucketEntityStates))
 	ctx := context.Background()
 
 	mgr := lifecycle.NewManager(tc.Client, nil)
@@ -210,7 +211,7 @@ func TestIntegration_MilestoneSubscriber_GracefulSkipWhenStreamAbsent(t *testing
 // because the first was answered "stream not found" — so no delay stands in for
 // the proof.
 func TestIntegration_MilestoneSubscriberBindsAStreamThatAppearsDuringStart(t *testing.T) {
-	tc := natsclient.NewTestClient(t, natsclient.WithJetStream())
+	tc := natstest.NewTestClient(t, natstest.WithJetStream())
 	// A deadline, not a delay: nats.Conn.FlushWithContext refuses a
 	// deadline-free context. Every wait below ends on its own synchronization
 	// long before this expires.
@@ -284,7 +285,7 @@ func TestIntegration_MilestoneSubscriberBindsAStreamThatAppearsDuringStart(t *te
 // deployment" for a boot that was merely cancelled — a positive claim about a
 // fact never established. If the two endings ever converge, this test fails.
 func TestIntegration_MilestoneSubscriberCancelledBootIsNotAGracefulSkip(t *testing.T) {
-	tc := natsclient.NewTestClient(t, natsclient.WithJetStream())
+	tc := natstest.NewTestClient(t, natstest.WithJetStream())
 	// The AGENT stream is absent, so Start enters the visibility wait; this
 	// deadline ends that wait before the framework's budget does, which is what a
 	// boot cancelled mid-wait looks like from inside Start.
@@ -317,7 +318,7 @@ func TestIntegration_MilestoneSubscriberCancelledBootIsNotAGracefulSkip(t *testi
 // disabled itself — which is how a not-found from consumer CREATION, with the
 // stream present, went unnoticed.
 func TestIntegration_MilestoneSubscriber_StartsWhenStreamPresent(t *testing.T) {
-	tc := natsclient.NewTestClient(t, natsclient.WithKVBuckets(graph.BucketEntityStates))
+	tc := natstest.NewTestClient(t, natstest.WithKVBuckets(graph.BucketEntityStates))
 	ctx := t.Context()
 
 	_, err := tc.CreateStream(ctx, agentrun.AgentStreamName, []string{"agent.>"})
@@ -355,8 +356,8 @@ func TestIntegration_MilestoneSubscriber_StartsWhenStreamPresent(t *testing.T) {
 }
 
 func TestIntegration_MilestoneSubscriberDrainsBothHandlesBeforeWaiting(t *testing.T) {
-	tc := natsclient.NewTestClient(t, natsclient.WithJetStream(), natsclient.WithStreams(
-		natsclient.TestStreamConfig{Name: agentrun.AgentStreamName, Subjects: []string{"agent.>"}},
+	tc := natstest.NewTestClient(t, natstest.WithJetStream(), natstest.WithStreams(
+		natstest.TestStreamConfig{Name: agentrun.AgentStreamName, Subjects: []string{"agent.>"}},
 	))
 	defer tc.Terminate()
 	mgr := lifecycle.NewManager(tc.Client, nil)
@@ -423,8 +424,8 @@ func TestIntegration_MilestoneSubscriberDrainsBothHandlesBeforeWaiting(t *testin
 }
 
 func TestIntegration_MilestoneSubscriberSecondFailureRollsBackFirstHandle(t *testing.T) {
-	tc := natsclient.NewTestClient(t, natsclient.WithJetStream(), natsclient.WithStreams(
-		natsclient.TestStreamConfig{Name: agentrun.AgentStreamName, Subjects: []string{"agent.>"}},
+	tc := natstest.NewTestClient(t, natstest.WithJetStream(), natstest.WithStreams(
+		natstest.TestStreamConfig{Name: agentrun.AgentStreamName, Subjects: []string{"agent.>"}},
 	))
 	defer tc.Terminate()
 	failedCfg := natsclient.StreamConsumerConfig{
@@ -465,8 +466,8 @@ func TestIntegration_MilestoneSubscriberSecondFailureRollsBackFirstHandle(t *tes
 }
 
 func TestIntegration_MilestoneSubscriberProductionEnvelopeCallbacks(t *testing.T) {
-	tc := natsclient.NewTestClient(t, natsclient.WithJetStream(), natsclient.WithStreams(
-		natsclient.TestStreamConfig{Name: agentrun.AgentStreamName, Subjects: []string{"agent.>"}},
+	tc := natstest.NewTestClient(t, natstest.WithJetStream(), natstest.WithStreams(
+		natstest.TestStreamConfig{Name: agentrun.AgentStreamName, Subjects: []string{"agent.>"}},
 	))
 	ctx := t.Context()
 	mgr := lifecycle.NewManager(tc.Client, nil)

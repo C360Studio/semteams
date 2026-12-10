@@ -5,9 +5,10 @@ import (
 	"encoding/json"
 	"testing"
 
+	"github.com/c360studio/semteams/internal/payloadset/payloadsettest"
+
 	"github.com/c360studio/semengine/component"
 	"github.com/c360studio/semengine/model"
-	"github.com/c360studio/semengine/payloadregistry"
 	"github.com/c360studio/semteams/internal/agentic"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -32,7 +33,7 @@ func TestComponent_Start_NilContext(t *testing.T) {
 	deps := component.Dependencies{
 		NATSClient:      nil, // Not needed for this test
 		ModelRegistry:   newTestRegistry(),
-		PayloadRegistry: payloadregistry.NewWithSubset(t, agentic.RegisterPayloads),
+		PayloadRegistry: payloadsettest.NewWithSubset(t, agentic.RegisterPayloads),
 	}
 
 	comp, err := NewComponent(rawConfig, deps)
@@ -56,7 +57,7 @@ func TestComponent_Start_CancelledContext(t *testing.T) {
 	deps := component.Dependencies{
 		NATSClient:      nil, // Not needed for this test
 		ModelRegistry:   newTestRegistry(),
-		PayloadRegistry: payloadregistry.NewWithSubset(t, agentic.RegisterPayloads),
+		PayloadRegistry: payloadsettest.NewWithSubset(t, agentic.RegisterPayloads),
 	}
 
 	comp, err := NewComponent(rawConfig, deps)

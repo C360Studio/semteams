@@ -30,7 +30,7 @@ type durableGraph struct {
 	alwaysConflict, wrongType  bool
 	reply                      []byte
 	requests                   []graph.ReconcilePredicatesRequest
-	replyMutator               func(*graph.ReconcilePredicatesResponse)
+	replyMutator               func(*graph.EntityMutationResponse)
 }
 
 func (g *durableGraph) ReadEntity(_ context.Context, _ string) (map[string]any, error) {

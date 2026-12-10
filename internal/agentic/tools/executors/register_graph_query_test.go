@@ -6,13 +6,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/c360studio/semengine/graph"
+	"github.com/c360studio/semengine/graph/kvcatalog"
 	"github.com/nats-io/nats.go/jetstream"
 	"github.com/stretchr/testify/require"
 )
 
 type failingGraphQueryReader struct {
-	graph.CatalogReader
+	kvcatalog.CatalogReader
 	err      error
 	deadline time.Time
 }

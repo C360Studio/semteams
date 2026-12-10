@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/c360studio/semengine/component"
+	semcomponent "github.com/c360studio/semengine/component"
 	"github.com/c360studio/semengine/natsclient"
 	"github.com/c360studio/semteams/internal/agentic/deliverylane"
 	"github.com/nats-io/nats.go"
@@ -93,7 +93,7 @@ func TestDeliveryLaneBuffersFatalBeforeHandleAndRefusesLaterDelivery(t *testing.
 	require.False(t, admission.Admit(), "the lane closes before the handle exists")
 	health := component.Health()
 	require.False(t, health.Healthy)
-	require.Equal(t, "delivery ownership lost", health.Status)
+	require.Equal(t, semcomponent.HealthDegraded, health.Status)
 	require.Contains(t, health.LastError, cause.Error())
 	require.Equal(t, 1, health.ErrorCount)
 	admission.Latch(result)
@@ -241,8 +241,8 @@ func TestToolsDeliveryPolicyUsesExactTargetConfigurationBeforeAcquisition(t *tes
 		},
 	}
 	setup := consumerSetup{
-		port: component.Port{Name: "tool.execute"}, streamName: "TOOLS", subject: "tool.execute.>",
-		consumerConfig: component.ConsumerConfig{AckPolicy: "explicit"},
+		port: semcomponent.Port{Name: "tool.execute"}, streamName: "TOOLS", subject: "tool.execute.>",
+		consumerConfig: semcomponent.ConsumerConfig{AckPolicy: "explicit"},
 	}
 	require.NoError(t, c.setupConsumer(ctx, setup))
 	require.Equal(t, int32(1), acquired.Load())
@@ -260,7 +260,7 @@ func TestToolsDeliveryPolicyUsesExactTargetConfigurationBeforeAcquisition(t *tes
 
 	health := c.Health()
 	require.False(t, health.Healthy)
-	require.Equal(t, "delivery ownership lost", health.Status,
+	require.Equal(t, semcomponent.HealthDegraded, health.Status,
 		"the lane's fatal must reach THIS component's health writer, wired as the admission's onFatal")
 	require.Contains(t, health.LastError, "metadata unavailable")
 	require.Eventually(t, func() bool { return handle.drains.Load() == 1 }, time.Second, time.Millisecond,

@@ -8,6 +8,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/c360studio/semteams/internal/natstest"
+
 	"github.com/c360studio/semengine/natsclient"
 	"github.com/c360studio/semteams/internal/agentic"
 	"github.com/c360studio/semteams/internal/agentic/deliverylane"
@@ -26,8 +28,8 @@ import (
 //
 // spec: agentic-loop / Loop input classes settle after owner-specific durable done
 func TestIntegrationPartialPublishQuarantinesRatherThanRetrying(t *testing.T) {
-	testClient := natsclient.NewTestClient(t, natsclient.WithJetStream(), natsclient.WithKV(), natsclient.WithStreams(
-		natsclient.TestStreamConfig{Name: "AGENT", Subjects: []string{"agent.>"}},
+	testClient := natstest.NewTestClient(t, natstest.WithJetStream(), natstest.WithKV(), natstest.WithStreams(
+		natstest.TestStreamConfig{Name: "AGENT", Subjects: []string{"agent.>"}},
 	))
 	ctx := t.Context()
 

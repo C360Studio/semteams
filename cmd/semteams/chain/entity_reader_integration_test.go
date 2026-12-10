@@ -58,7 +58,7 @@ func TestNATSEntityReader_LiveSubject(t *testing.T) {
 				{"predicate": "agent.loop.iterations", "object": 3}
 			]
 		},
-		"kvRevision": 7
+		"kv_revision": 7
 	}`)
 
 	var lastRequest map[string]string

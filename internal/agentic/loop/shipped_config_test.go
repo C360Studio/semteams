@@ -11,18 +11,16 @@ import (
 )
 
 func TestShippedAgenticAssembliesInheritTrajectoryPortsAndProvideEvidenceStore(t *testing.T) {
+	// SemTeams's shipped flow configs; the frozen SemStreams list named files
+	// that live only in the SemStreams repository. SemTeams names its loop
+	// instance teams-loop.
 	paths := []string{
-		"configs/agentic.json",
-		"configs/flows/ops-agent.json",
-		"configs/flows/ops-agent-test.json",
-		"configs/flows/lesson-example.json",
-		"configs/flows/crud-tools-test.json",
-		"configs/flows/deep-research-test.json",
-		"configs/flows/deep-research.json",
+		"configs/flow-bootstrap.json",
+		"configs/e2e-flow-bootstrap.json",
 	}
 	for _, path := range paths {
 		t.Run(filepath.Base(path), func(t *testing.T) {
-			encoded, err := os.ReadFile(filepath.Join("..", "..", path))
+			encoded, err := os.ReadFile(filepath.Join("..", "..", "..", path))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -52,7 +50,7 @@ func TestShippedAgenticAssembliesInheritTrajectoryPortsAndProvideEvidenceStore(t
 				t.Fatalf("objectstore bucket = %q, want AGENT_CONTENT", providerConfig.BucketName)
 			}
 
-			loopConfig, ok := assembly.Components["agentic-loop"]
+			loopConfig, ok := assembly.Components["teams-loop"]
 			if !ok {
 				t.Fatal("agentic-loop component missing")
 			}

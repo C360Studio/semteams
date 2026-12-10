@@ -282,13 +282,15 @@ func TestARebuiltLoopCarriesTheTurnItsRecordAccepted(t *testing.T) {
 // spec: agentic-loop / Loop input classes settle after owner-specific durable done
 func TestTheAgenticTierCarriesADeferredTurnPastARebuiltToolCall(t *testing.T) {
 	// Read here and loaded through the production merge: the loader's own
-	// file path refuses a path outside the working directory.
-	raw, err := os.ReadFile("../../configs/agentic.json")
+	// file path refuses a path outside the working directory. SemTeams's
+	// production flow config stands in for the frozen SemStreams agentic.json
+	// tier; its loop instance is teams-loop.
+	raw, err := os.ReadFile("../../../configs/flow-bootstrap.json")
 	require.NoError(t, err)
 	shipped, err := config.NewLoader().LoadFromBytes(raw)
 	require.NoError(t, err)
 	require.NotNil(t, shipped.ModelRegistry, "the tier config must declare the registry its loops resolve against")
-	loopConfig, _, _, err := resolveConfig(shipped.Components["agentic-loop"].Config)
+	loopConfig, _, _, err := resolveConfig(shipped.Components["teams-loop"].Config)
 	require.NoError(t, err)
 	tierModel := shipped.ModelRegistry.Defaults.Model
 	require.NotEmpty(t, tierModel)

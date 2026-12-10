@@ -11,6 +11,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/c360studio/semteams/internal/natstest"
+
 	"github.com/c360studio/semengine/component"
 	"github.com/c360studio/semengine/message"
 	"github.com/c360studio/semengine/metric"
@@ -104,9 +106,9 @@ func TestIntegrationUserMessageReplayAfterTaskCommitKeepsOneLogicalTask(t *testi
 	const duplicateWindow = 100 * time.Millisecond
 	const sourceAckWait = 600 * time.Millisecond
 
-	tc := natsclient.NewTestClient(t,
-		natsclient.WithJetStream(),
-		natsclient.WithKVBuckets(defaultAgentLoopsBucket(t)),
+	tc := natstest.NewTestClient(t,
+		natstest.WithJetStream(),
+		natstest.WithKVBuckets(defaultAgentLoopsBucket(t)),
 	)
 	_, err := tc.Client.EnsureStream(ctx, jetstream.StreamConfig{
 		Name:       restartIdentityUserStream,
@@ -282,7 +284,7 @@ func TestIntegrationUserMessageTaskMappingConflictQuarantines(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			ctx := t.Context()
-			tc := natsclient.NewTestClient(t, natsclient.WithJetStream())
+			tc := natstest.NewTestClient(t, natstest.WithJetStream())
 			_, err := tc.Client.EnsureStream(ctx, jetstream.StreamConfig{
 				Name: restartIdentityAgentStream, Subjects: []string{"agent.task.>"},
 				Storage: jetstream.MemoryStorage, MaxAge: time.Minute, MaxBytes: 1 << 20,
@@ -326,11 +328,11 @@ func TestIntegrationUserMessageTaskMappingConflictQuarantines(t *testing.T) {
 // loop each production intake selected.
 func TestIntegrationDispatchTaskPublicationPreservesMintAndAttachment(t *testing.T) {
 	ctx := t.Context()
-	tc := natsclient.NewTestClient(t,
-		natsclient.WithKVBuckets(defaultAgentLoopsBucket(t)),
-		natsclient.WithStreams(
-			natsclient.TestStreamConfig{Name: restartIdentityAgentStream, Subjects: []string{"agent.task.>"}},
-			natsclient.TestStreamConfig{Name: restartIdentityUserStream, Subjects: []string{"user.response.>"}},
+	tc := natstest.NewTestClient(t,
+		natstest.WithKVBuckets(defaultAgentLoopsBucket(t)),
+		natstest.WithStreams(
+			natstest.TestStreamConfig{Name: restartIdentityAgentStream, Subjects: []string{"agent.task.>"}},
+			natstest.TestStreamConfig{Name: restartIdentityUserStream, Subjects: []string{"user.response.>"}},
 		),
 	)
 	kv, err := tc.GetKVBucket(ctx, defaultAgentLoopsBucket(t))

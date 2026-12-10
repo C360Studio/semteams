@@ -14,9 +14,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/c360studio/semengine/component"
+	"github.com/c360studio/semteams/internal/natstest"
+
+	semcomponent "github.com/c360studio/semengine/component"
 	"github.com/c360studio/semengine/model"
-	"github.com/c360studio/semengine/natsclient"
 	"github.com/c360studio/semteams/internal/agentic"
 	payloadbuiltins "github.com/c360studio/semteams/internal/payloadset/payloadsettest"
 	"github.com/nats-io/nats.go/jetstream"
@@ -28,34 +29,34 @@ const (
 	providerSettlementResponseStream = "MODEL_PROVIDER_RESPONSE"
 )
 
-func newProviderSettlementNATS(t *testing.T) *natsclient.TestClient {
+func newProviderSettlementNATS(t *testing.T) *natstest.TestClient {
 	t.Helper()
-	return natsclient.NewTestClient(t, natsclient.WithJetStream(), natsclient.WithStreams(
-		natsclient.TestStreamConfig{Name: providerSettlementRequestStream, Subjects: []string{"agent.request.>"}},
-		natsclient.TestStreamConfig{Name: providerSettlementResponseStream, Subjects: []string{"agent.response.>"}},
+	return natstest.NewTestClient(t, natstest.WithJetStream(), natstest.WithStreams(
+		natstest.TestStreamConfig{Name: providerSettlementRequestStream, Subjects: []string{"agent.request.>"}},
+		natstest.TestStreamConfig{Name: providerSettlementResponseStream, Subjects: []string{"agent.response.>"}},
 	))
 }
 
 func newProviderSettlementComponent(
 	t *testing.T,
-	tc *natsclient.TestClient,
+	tc *natstest.TestClient,
 	providerURL string,
 	suffix string,
 ) *Component {
 	t.Helper()
 	config := Config{
-		Ports: &component.PortConfig{
-			Inputs: []component.PortDefinition{{
+		Ports: &semcomponent.PortConfig{
+			Inputs: []semcomponent.PortDefinition{{
 				Name: "agent.request",
-				Config: component.JetStreamPort{
+				Config: semcomponent.JetStreamPort{
 					StreamName: providerSettlementRequestStream,
 					Subjects:   []string{"agent.request.>"},
 				},
 				Required: true,
 			}},
-			Outputs: []component.PortDefinition{{
+			Outputs: []semcomponent.PortDefinition{{
 				Name: "agent.response",
-				Config: component.JetStreamPort{
+				Config: semcomponent.JetStreamPort{
 					StreamName: providerSettlementResponseStream,
 					Subjects:   []string{"agent.response.*"},
 				},
@@ -72,7 +73,7 @@ func newProviderSettlementComponent(
 	}
 	encoded, err := json.Marshal(config)
 	require.NoError(t, err)
-	discoverable, err := NewComponent(encoded, component.Dependencies{
+	discoverable, err := NewComponent(encoded, semcomponent.Dependencies{
 		NATSClient: tc.Client,
 		ModelRegistry: &model.Registry{Endpoints: map[string]*model.EndpointConfig{
 			"test-model": {
@@ -102,7 +103,7 @@ func successfulProvider(calls *atomic.Int32) *httptest.Server {
 
 func publishProviderSettlementRequest(
 	t *testing.T,
-	tc *natsclient.TestClient,
+	tc *natstest.TestClient,
 	requestID string,
 ) (*jetstream.PubAck, agentic.AgentRequest) {
 	t.Helper()
@@ -122,7 +123,7 @@ func publishProviderSettlementRequest(
 
 func publishProviderSettlementRequestForModel(
 	t *testing.T,
-	tc *natsclient.TestClient,
+	tc *natstest.TestClient,
 	requestID string,
 	modelName string,
 ) (*jetstream.PubAck, agentic.AgentRequest) {
@@ -143,7 +144,7 @@ func publishProviderSettlementRequestForModel(
 
 func requireProviderSourceAck(
 	t *testing.T,
-	tc *natsclient.TestClient,
+	tc *natstest.TestClient,
 	consumerName string,
 	sequence uint64,
 ) {
@@ -160,7 +161,7 @@ func requireProviderSourceAck(
 
 func requireProviderSourceUnacked(
 	t *testing.T,
-	tc *natsclient.TestClient,
+	tc *natstest.TestClient,
 	consumerName string,
 	sequence uint64,
 ) {
@@ -325,7 +326,7 @@ func TestIntegrationRetainedResponseRequestIDConflictQuarantinesWithoutProvider(
 
 	require.Eventually(t, func() bool {
 		health := component.Health()
-		return !health.Healthy && health.Status == "delivery ownership lost" &&
+		return !health.Healthy && health.Status == semcomponent.HealthDegraded &&
 			health.LastError != "" && health.ErrorCount == 1
 	}, 5*time.Second, 10*time.Millisecond)
 	requireProviderSourceUnacked(t, tc, "agentic-model-agent-request-all-conflict", ack.Sequence)

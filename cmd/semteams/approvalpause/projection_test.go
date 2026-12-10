@@ -247,7 +247,7 @@ func (g *durableGraph) RequestClassified(_ context.Context, subject string, data
 		g.revision++
 		outcome = graph.MutationApplied
 	}
-	response := graph.ReconcilePredicatesResponse{Outcome: outcome, Entity: &graph.EntityState{ID: req.EntityID, MessageType: lifecycle.HarnessMessageType(), Triples: append([]message.Triple(nil), g.triples...)}, KVRevision: g.revision + 1, RequestID: req.RequestID}
+	response := graph.EntityMutationResponse{Outcome: outcome, Entity: &graph.EntityState{ID: req.EntityID, MessageType: lifecycle.HarnessMessageType(), Triples: append([]message.Triple(nil), g.triples...)}, KVRevision: g.revision + 1, RequestID: req.RequestID}
 	if g.replyMutator != nil {
 		g.replyMutator(&response)
 	}
@@ -276,18 +276,18 @@ func TestProjectionRejectsInconsistentDuplicateHistory(t *testing.T) {
 func TestProjectionBadMutationReceiptsAreUnknownAndNeverRetried(t *testing.T) {
 	for _, tc := range []struct {
 		name   string
-		mutate func(*graph.ReconcilePredicatesResponse)
+		mutate func(*graph.EntityMutationResponse)
 	}{
-		{"wrong identity", func(r *graph.ReconcilePredicatesResponse) { r.Entity.ID = "other.ops.chain.agent.execution.abc" }},
-		{"wrong type", func(r *graph.ReconcilePredicatesResponse) {
+		{"wrong identity", func(r *graph.EntityMutationResponse) { r.Entity.ID = "other.ops.chain.agent.execution.abc" }},
+		{"wrong type", func(r *graph.EntityMutationResponse) {
 			r.Entity.MessageType = message.Type{Domain: "agentic", Category: "loop_execution", Version: "v1"}
 		}},
-		{"zero revision", func(r *graph.ReconcilePredicatesResponse) { r.KVRevision = 0 }},
-		{"nonadvancing applied", func(r *graph.ReconcilePredicatesResponse) { r.KVRevision = 1 }},
-		{"advancing unchanged", func(r *graph.ReconcilePredicatesResponse) { r.Outcome = graph.MutationUnchanged }},
-		{"wrong request", func(r *graph.ReconcilePredicatesResponse) { r.RequestID = "other" }},
-		{"wrong outcome", func(r *graph.ReconcilePredicatesResponse) { r.Outcome = graph.MutationEntityNotFound }},
-		{"wrong facts", func(r *graph.ReconcilePredicatesResponse) { r.Entity.Triples = nil }},
+		{"zero revision", func(r *graph.EntityMutationResponse) { r.KVRevision = 0 }},
+		{"nonadvancing applied", func(r *graph.EntityMutationResponse) { r.KVRevision = 1 }},
+		{"advancing unchanged", func(r *graph.EntityMutationResponse) { r.Outcome = graph.MutationUnchanged }},
+		{"wrong request", func(r *graph.EntityMutationResponse) { r.RequestID = "other" }},
+		{"wrong outcome", func(r *graph.EntityMutationResponse) { r.Outcome = graph.MutationEntityNotFound }},
+		{"wrong facts", func(r *graph.EntityMutationResponse) { r.Entity.Triples = nil }},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			g := &durableGraph{replyMutator: tc.mutate}

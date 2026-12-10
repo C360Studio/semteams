@@ -14,7 +14,12 @@ import (
 	"github.com/nats-io/nats.go"
 )
 
-const clientTestEntity = "acme.ops.test.system.widget.001"
+const (
+	clientTestEntity = "acme.ops.test.system.widget.001"
+	clientTestSource = "graphmutation-test"
+)
+
+var clientTestTime = time.Date(2026, 12, 10, 12, 0, 0, 0, time.UTC)
 
 type requesterCall struct {
 	subject string
@@ -39,7 +44,7 @@ func (f *fakeRequester) RequestClassified(
 
 func TestClientAppendUsesCanonicalSubjectAndOneRequest(t *testing.T) {
 	request := graph.AppendTriplesRequest{Triples: []message.Triple{{
-		Subject: clientTestEntity, Predicate: "test.value.name", Object: "one",
+		Subject: clientTestEntity, Predicate: "test.value.name", Object: "one", Source: clientTestSource, Timestamp: clientTestTime,
 	}}}
 	fake := &fakeRequester{reply: mustJSON(t, graph.AppendTriplesResponse{Results: []graph.AppendSubjectResult{{
 		EntityID: clientTestEntity, Outcome: graph.MutationApplied, KVRevision: 12,
@@ -68,7 +73,7 @@ func TestClientDoesNotRetryAmbiguousTransportFailure(t *testing.T) {
 		t.Fatal(err)
 	}
 	_, err = client.Append(context.Background(), graph.AppendTriplesRequest{Triples: []message.Triple{{
-		Subject: clientTestEntity, Predicate: "test.value.name", Object: "one",
+		Subject: clientTestEntity, Predicate: "test.value.name", Object: "one", Source: clientTestSource, Timestamp: clientTestTime,
 	}}})
 	if !errors.Is(err, want) || len(fake.calls) != 1 {
 		t.Fatalf("error = %v, calls = %d", err, len(fake.calls))
@@ -114,7 +119,7 @@ func TestClientPreservesDefiniteClassifiedRejection(t *testing.T) {
 	fake := &fakeRequester{err: rejection}
 	client, _ := NewClient(fake, time.Second)
 	_, err := client.Append(context.Background(), graph.AppendTriplesRequest{Triples: []message.Triple{{
-		Subject: clientTestEntity, Predicate: "test.value.name", Object: "one",
+		Subject: clientTestEntity, Predicate: "test.value.name", Object: "one", Source: clientTestSource, Timestamp: clientTestTime,
 	}}})
 	var classified *semerrs.ClassifiedError
 	var transport *TransportError
@@ -149,8 +154,8 @@ func TestClientClassifiesInvalidSuccessReplyAsCommitUnknown(t *testing.T) {
 func TestClientAppendPreservesPartialOutcomeAndFailure(t *testing.T) {
 	other := "acme.ops.test.system.widget.002"
 	request := graph.AppendTriplesRequest{Triples: []message.Triple{
-		{Subject: clientTestEntity, Predicate: "test.value.name", Object: "one"},
-		{Subject: other, Predicate: "test.value.name", Object: "two"},
+		{Subject: clientTestEntity, Predicate: "test.value.name", Object: "one", Source: clientTestSource, Timestamp: clientTestTime},
+		{Subject: other, Predicate: "test.value.name", Object: "two", Source: clientTestSource, Timestamp: clientTestTime},
 	}}
 	want := graph.AppendTriplesResponse{Results: []graph.AppendSubjectResult{
 		{EntityID: clientTestEntity, Outcome: graph.MutationApplied, KVRevision: 9},
@@ -175,7 +180,7 @@ func TestClientAppendRejectsErrorOnAppliedOutcome(t *testing.T) {
 		Error:    &graph.MutationFailure{Class: "fatal", Code: graph.ErrorCodeInternal},
 	}}})}
 	client, _ := NewClient(fake, time.Second)
-	_, err := client.Append(context.Background(), graph.AppendTriplesRequest{Triples: []message.Triple{{Subject: clientTestEntity}}})
+	_, err := client.Append(context.Background(), graph.AppendTriplesRequest{Triples: []message.Triple{{Subject: clientTestEntity, Predicate: "test.value.name", Object: "one", Source: clientTestSource, Timestamp: clientTestTime}}})
 	if err == nil {
 		t.Fatal("Append() accepted error on applied outcome")
 	}
@@ -188,4 +193,30 @@ func mustJSON(t *testing.T, value any) []byte {
 		t.Fatal(err)
 	}
 	return data
+}
+
+// TestClientRefusesTriplesWithoutProvenance: SemEngine's mutation protocol
+// requires each triple's Source and Timestamp (ADR-110), so the client refuses
+// a triple missing either before any request is sent.
+//
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+func TestClientRefusesTriplesWithoutProvenance(t *testing.T) {
+	for name, triple := range map[string]message.Triple{
+		"no source":    {Subject: clientTestEntity, Predicate: "test.value.name", Object: "one", Timestamp: clientTestTime},
+		"no timestamp": {Subject: clientTestEntity, Predicate: "test.value.name", Object: "one", Source: clientTestSource},
+	} {
+		t.Run(name, func(t *testing.T) {
+			fake := &fakeRequester{}
+			client, err := NewClient(fake, time.Second)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := client.Append(context.Background(), graph.AppendTriplesRequest{Triples: []message.Triple{triple}}); err == nil {
+				t.Fatal("Append accepted a triple without provenance")
+			}
+			if len(fake.calls) != 0 {
+				t.Fatalf("a refused triple sent %d requests", len(fake.calls))
+			}
+		})
+	}
 }

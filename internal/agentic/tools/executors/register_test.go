@@ -136,7 +136,7 @@ func (noOpPredicateReconciler) Reconcile(
 	context.Context,
 	projection.ReconcileMutation,
 ) (projection.MutationReceipt, error) {
-	return projection.MutationReceipt{Commit: projection.CommitVerified}, nil
+	return projection.MutationReceipt{}, nil
 }
 
 func TestRegisterWriteTodosRequiresProjectionClient(t *testing.T) {

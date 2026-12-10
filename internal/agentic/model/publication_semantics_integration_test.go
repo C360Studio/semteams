@@ -6,7 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/c360studio/semengine/natsclient"
+	"github.com/c360studio/semteams/internal/natstest"
+
 	"github.com/c360studio/semteams/internal/agentic"
 	"github.com/nats-io/nats.go/jetstream"
 	"github.com/stretchr/testify/require"
@@ -15,8 +16,8 @@ import (
 // spec: agentic-model / Model response publication is durably at-least-once
 func TestIntegrationModelResponsePublicationMayRepeat(t *testing.T) {
 	ctx := t.Context()
-	tc := natsclient.NewTestClient(t, natsclient.WithStreams(
-		natsclient.TestStreamConfig{Name: "MODEL_RESPONSE_AT_LEAST_ONCE", Subjects: []string{"agent.response.>"}},
+	tc := natstest.NewTestClient(t, natstest.WithStreams(
+		natstest.TestStreamConfig{Name: "MODEL_RESPONSE_AT_LEAST_ONCE", Subjects: []string{"agent.response.>"}},
 	))
 	c := &Component{config: DefaultConfig(), natsClient: tc.Client}
 	response := agentic.AgentResponse{

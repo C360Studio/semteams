@@ -50,7 +50,6 @@ func TestIntegration_LessonCuratorFromPublicProjectionContractPreservesBirthPred
 			Subject: evidenceID, Predicate: agvocab.LoopRole, Object: "ops",
 			Source: "lesson-curator-integration", Timestamp: now, Confidence: 1,
 		}},
-		Version:   1,
 		UpdatedAt: now,
 	}))
 

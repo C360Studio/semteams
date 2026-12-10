@@ -17,7 +17,7 @@ import (
 
 // spec: openspec/specs/runtime-composition/spec.md#Requirement: Product-owned registration boundary
 func TestSetupRegistriesAndManagerRegistersProductCatalog(t *testing.T) {
-	componentRegistry, manager, err := setupRegistriesAndManager()
+	componentRegistry, manager, err := setupRegistriesAndManager(runtimecatalog.Wiring{})
 	if err != nil {
 		t.Fatalf("setupRegistriesAndManager: %v", err)
 	}

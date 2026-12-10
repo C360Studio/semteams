@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/c360studio/semengine/component"
+	"github.com/c360studio/semengine/types"
 	agenticmodel "github.com/c360studio/semteams/internal/agentic/model"
 )
 
@@ -20,14 +21,8 @@ func TestRegister_Success(t *testing.T) {
 	}
 
 	// Verify component factory was registered
-	names := registry.ListComponentTypes()
-	found := false
-	for _, name := range names {
-		if name == "agentic-model" {
-			found = true
-			break
-		}
-	}
+	names := registry.ListFactories()
+	_, found := names["agentic-model"]
 
 	if !found {
 		t.Errorf("Component 'agentic-model' not found in registry. Registered: %v", names)
@@ -48,42 +43,21 @@ func TestRegister_WithMockRegistry(t *testing.T) {
 		t.Error("Component should be registered with name 'agentic-model'")
 	}
 
-	if mockRegistry.componentType != "processor" {
+	if mockRegistry.componentType != types.ComponentTypeProcessor {
 		t.Errorf("Component type = %s, want processor", mockRegistry.componentType)
 	}
 }
 
-// mockRegistry implements a minimal Registry interface for testing
+// mockRegistry records the registration it receives.
 type mockRegistry struct {
 	registered    map[string]bool
-	componentType string
+	componentType types.ComponentType
 	protocol      string
 }
 
-func (m *mockRegistry) RegisterWithConfig(cfg component.RegistrationConfig) error {
-	m.registered[cfg.Name] = true
-	m.componentType = cfg.Type
-	m.protocol = cfg.Protocol
+func (m *mockRegistry) Register(registration component.Registration) error {
+	m.registered[registration.Name] = true
+	m.componentType = registration.Type
+	m.protocol = registration.Protocol
 	return nil
-}
-
-func (m *mockRegistry) Register(name string, factory component.Factory) error {
-	m.registered[name] = true
-	return nil
-}
-
-func (m *mockRegistry) Get(name string) (component.Factory, bool) {
-	return nil, m.registered[name]
-}
-
-func (m *mockRegistry) ListComponents() []string {
-	var names []string
-	for name := range m.registered {
-		names = append(names, name)
-	}
-	return names
-}
-
-func (m *mockRegistry) Unregister(name string) {
-	delete(m.registered, name)
 }

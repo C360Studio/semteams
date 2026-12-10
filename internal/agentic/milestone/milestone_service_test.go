@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/c360studio/semengine/natsclient"
+	"github.com/c360studio/semengine/service"
 	"github.com/c360studio/semteams/internal/agentic/agentrun"
 )
 
@@ -84,7 +85,7 @@ func TestMilestoneServiceStartRejectsInvalidContextWithoutConsumingAuthority(t *
 			require.Nil(t, svc.startDone)
 			require.False(t, svc.running)
 			require.False(t, svc.terminal)
-			require.Equal(t, StatusStopped, svc.Status())
+			require.Equal(t, service.StatusStopped, svc.Status())
 			require.Equal(t, 0, starter.startCalls)
 		})
 	}
@@ -175,7 +176,7 @@ func TestMilestoneService_Start_RunsAndStops(t *testing.T) {
 	svc := newTestMilestoneService(f)
 
 	require.NoError(t, svc.Start(context.Background()))
-	assert.Equal(t, StatusRunning, svc.Status())
+	assert.Equal(t, service.StatusRunning, svc.Status())
 	assert.Equal(t, 1, f.startCalls)
 
 	require.NoError(t, svc.Stop(context.Background()))
@@ -193,7 +194,7 @@ func TestMilestoneService_Start_ErrorForwardedAndRollsBack(t *testing.T) {
 	err := svc.Start(context.Background())
 	require.Error(t, err, "a genuine consumer-start failure must be forwarded")
 	assert.Contains(t, err.Error(), "milestone subscriber start")
-	assert.NotEqual(t, StatusRunning, svc.Status(), "a failed Start must roll back status — not phantom-Running")
+	assert.NotEqual(t, service.StatusRunning, svc.Status(), "a failed Start must roll back status — not phantom-Running")
 }
 
 // TestMilestoneService_ReentrancyGuard verifies a double-Start returns an error

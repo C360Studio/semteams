@@ -8,8 +8,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/c360studio/semteams/internal/payloadset/payloadsettest"
+
 	"github.com/c360studio/semengine/message"
-	"github.com/c360studio/semengine/payloadregistry"
 	"github.com/c360studio/semteams/internal/agentic"
 	"github.com/stretchr/testify/require"
 )
@@ -21,7 +22,7 @@ func newCompletionTestComponent(t *testing.T) (*Component, *captureSink) {
 	t.Helper()
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
 	sink := &captureSink{}
-	reg := payloadregistry.NewWithSubset(t, agentic.RegisterPayloads)
+	reg := payloadsettest.NewWithSubset(t, agentic.RegisterPayloads)
 	c := &Component{
 		config:  DefaultConfig(),
 		logger:  logger,

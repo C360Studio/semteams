@@ -9,6 +9,8 @@ import (
 	"log/slog"
 	"testing"
 
+	"github.com/c360studio/semteams/internal/natstest"
+
 	"github.com/c360studio/semengine/component"
 	gtypes "github.com/c360studio/semengine/graph"
 	"github.com/c360studio/semengine/natsclient"
@@ -27,7 +29,7 @@ const oversizedBirthLoopID = "7c1e5a9d-2b3f-4c6e-8a1d-0f9e8d7c6b5a"
 // oversizedBirthGraph answers the two graph mutations a birth and its failure
 // stamp make over real NATS request/reply, and collects every append whole so
 // a test can read the terminal mutation as one write.
-func oversizedBirthGraph(t *testing.T, tc *natsclient.TestClient) *appendCollector {
+func oversizedBirthGraph(t *testing.T, tc *natstest.TestClient) *appendCollector {
 	t.Helper()
 	_, err := tc.Client.SubscribeForRequests(t.Context(), "graph.mutation.entity.create",
 		func(_ context.Context, data []byte) ([]byte, error) {
@@ -35,7 +37,7 @@ func oversizedBirthGraph(t *testing.T, tc *natsclient.TestClient) *appendCollect
 			if err := json.Unmarshal(data, &req); err != nil {
 				return nil, err
 			}
-			return json.Marshal(gtypes.CreateEntityResponse{
+			return json.Marshal(gtypes.EntityMutationResponse{
 				Outcome: gtypes.MutationApplied, Entity: req.Entity, KVRevision: 1,
 			})
 		})
@@ -47,7 +49,7 @@ func oversizedBirthGraph(t *testing.T, tc *natsclient.TestClient) *appendCollect
 
 // oversizedBirthComponent is a hand-built component whose graph writer talks
 // to real NATS and whose loop bucket refuses the birth record for size.
-func oversizedBirthComponent(t *testing.T, tc *natsclient.TestClient) *Component {
+func oversizedBirthComponent(t *testing.T, tc *natstest.TestClient) *Component {
 	t.Helper()
 	c := releaseTestComponent(t, NewMessageHandler(DefaultConfig()))
 	c.graphWriter = &graphWriter{
@@ -109,7 +111,7 @@ func requireOversizedBirthTerminated(t *testing.T, c *Component, collector *appe
 // spec: agentic-loop / Observed audit loss MUST be readable from the loop entity as a classified condition
 func TestAnOversizedBirthStampsItsExecutionFailed(t *testing.T) {
 	t.Run("healthy recorder records a failed terminal fact and the stamp claims no loss", func(t *testing.T) {
-		tc := natsclient.NewTestClient(t, natsclient.WithFastStartup())
+		tc := natstest.NewTestClient(t, natstest.WithFastStartup())
 		collector := oversizedBirthGraph(t, tc)
 		c := oversizedBirthComponent(t, tc)
 		facts := &trajectoryTestBucket{values: make(map[string][]byte)}
@@ -155,7 +157,7 @@ func TestAnOversizedBirthStampsItsExecutionFailed(t *testing.T) {
 	})
 
 	t.Run("a per-loop audit loss is stamped incomplete", func(t *testing.T) {
-		tc := natsclient.NewTestClient(t, natsclient.WithFastStartup())
+		tc := natstest.NewTestClient(t, natstest.WithFastStartup())
 		collector := oversizedBirthGraph(t, tc)
 		c := oversizedBirthComponent(t, tc)
 		registry := storeregistry.New()
@@ -172,7 +174,7 @@ func TestAnOversizedBirthStampsItsExecutionFailed(t *testing.T) {
 	})
 
 	t.Run("a loss seen only on the terminal attempt is stamped incomplete", func(t *testing.T) {
-		tc := natsclient.NewTestClient(t, natsclient.WithFastStartup())
+		tc := natstest.NewTestClient(t, natstest.WithFastStartup())
 		collector := oversizedBirthGraph(t, tc)
 		c := oversizedBirthComponent(t, tc)
 		registry := storeregistry.New()
@@ -190,7 +192,7 @@ func TestAnOversizedBirthStampsItsExecutionFailed(t *testing.T) {
 	})
 
 	t.Run("a component that records no trajectory evidence stamps incomplete", func(t *testing.T) {
-		tc := natsclient.NewTestClient(t, natsclient.WithKV())
+		tc := natstest.NewTestClient(t, natstest.WithKV())
 		collector := oversizedBirthGraph(t, tc)
 
 		// Retained state that violates the AGENT_TRAJECTORIES contract, so

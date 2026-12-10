@@ -10,11 +10,14 @@ import (
 	"testing"
 	"time"
 
+	"github.com/c360studio/semteams/internal/natstest"
+
 	"github.com/nats-io/nats.go/jetstream"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/c360studio/semengine/graph"
+	"github.com/c360studio/semengine/graph/kvcatalog"
 	"github.com/c360studio/semengine/message"
 	"github.com/c360studio/semengine/natsclient"
 	"github.com/c360studio/semteams/internal/agentic"
@@ -68,7 +71,7 @@ func registerGraphQueryTools(ctx context.Context, t *testing.T, client *natsclie
 // provisioned it, then working reads with NO re-registration.
 func TestIntegration_GraphQueryTools_LazyBindSurvivesCleanBoot(t *testing.T) {
 	ctx := context.Background()
-	tc := natsclient.NewTestClient(t, natsclient.WithKV())
+	tc := natstest.NewTestClient(t, natstest.WithKV())
 	client := tc.Client
 
 	// Clean NATS: ENTITY_STATES absent (the first-install shape).
@@ -99,7 +102,7 @@ func TestIntegration_GraphQueryTools_LazyBindSurvivesCleanBoot(t *testing.T) {
 
 	// The owner provisions ENTITY_STATES the way graph-ingest does — through
 	// the catalog seam.
-	_, err = graph.EnsureCatalogBucket(ctx, client, graph.BucketEntityStates)
+	_, err = kvcatalog.EnsureCatalogBucket(ctx, client, graph.BucketEntityStates)
 	require.NoError(t, err)
 
 	// The SAME registration now serves reads: a missing entity comes back as
@@ -125,7 +128,7 @@ func TestIntegration_GraphQueryTools_LazyBindSurvivesCleanBoot(t *testing.T) {
 // create through the catalog seam.
 func TestIntegration_RegisterBuiltins_GraphQueryNeverCreatesEntityStates(t *testing.T) {
 	ctx := context.Background()
-	tc := natsclient.NewTestClient(t, natsclient.WithKV())
+	tc := natstest.NewTestClient(t, natstest.WithKV())
 	client := tc.Client
 
 	// Precondition: ENTITY_STATES is absent.
@@ -152,14 +155,14 @@ func TestIntegration_RegisterBuiltins_GraphQueryNeverCreatesEntityStates(t *test
 // orders: an adopted divergent bucket is reconciled at the owner's seam
 // acquisition, and the tool path never creates at all.
 func TestIntegration_EntityStatesHistory_NoLongerDecidedByBootOrder(t *testing.T) {
-	entityStatesSpec, ok := graph.SpecFor(graph.BucketEntityStates)
+	entityStatesSpec, ok := kvcatalog.SpecFor(graph.BucketEntityStates)
 	require.True(t, ok)
 	declared := int64(entityStatesSpec.History)
 	require.Equal(t, int64(1), declared, "owner decision 2026-07-28: ENTITY_STATES History = 1")
 
 	t.Run("legacy tool-path create first, then the owner acquires", func(t *testing.T) {
 		ctx := context.Background()
-		tc := natsclient.NewTestClient(t, natsclient.WithKV())
+		tc := natstest.NewTestClient(t, natstest.WithKV())
 		client := tc.Client
 
 		// The pre-catalog tool-registration create (History 3) having won the
@@ -172,7 +175,7 @@ func TestIntegration_EntityStatesHistory_NoLongerDecidedByBootOrder(t *testing.T
 		require.Equal(t, int64(3), entityStatesHistory(ctx, t, client), "precondition: divergent adopt")
 
 		// The owner (graph-ingest's acquisition path) acquires through the seam.
-		_, err = graph.EnsureCatalogBucket(ctx, client, graph.BucketEntityStates)
+		_, err = kvcatalog.EnsureCatalogBucket(ctx, client, graph.BucketEntityStates)
 		require.NoError(t, err)
 		require.Equal(t, declared, entityStatesHistory(ctx, t, client),
 			"the owner's acquisition must reconcile the adopted History to the catalog")
@@ -180,10 +183,10 @@ func TestIntegration_EntityStatesHistory_NoLongerDecidedByBootOrder(t *testing.T
 
 	t.Run("owner first, then the tool path registers", func(t *testing.T) {
 		ctx := context.Background()
-		tc := natsclient.NewTestClient(t, natsclient.WithKV())
+		tc := natstest.NewTestClient(t, natstest.WithKV())
 		client := tc.Client
 
-		_, err := graph.EnsureCatalogBucket(ctx, client, graph.BucketEntityStates)
+		_, err := kvcatalog.EnsureCatalogBucket(ctx, client, graph.BucketEntityStates)
 		require.NoError(t, err)
 		require.Equal(t, declared, entityStatesHistory(ctx, t, client))
 
@@ -210,11 +213,11 @@ func TestIntegration_EntityStatesHistory_NoLongerDecidedByBootOrder(t *testing.T
 // is never returned as success.
 func TestIntegration_QueryByType_ListsFromEntityStates(t *testing.T) {
 	ctx := context.Background()
-	tc := natsclient.NewTestClient(t, natsclient.WithKV())
+	tc := natstest.NewTestClient(t, natstest.WithKV())
 	client := tc.Client
 
 	// The owner provisions ENTITY_STATES the way graph-ingest does.
-	_, err := graph.EnsureCatalogBucket(ctx, client, graph.BucketEntityStates)
+	_, err := kvcatalog.EnsureCatalogBucket(ctx, client, graph.BucketEntityStates)
 	require.NoError(t, err)
 	bucket, err := client.GetKeyValueBucket(ctx, graph.BucketEntityStates)
 	require.NoError(t, err)

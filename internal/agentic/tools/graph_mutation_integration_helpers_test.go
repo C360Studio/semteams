@@ -7,14 +7,16 @@ import (
 	"encoding/json"
 	"testing"
 
+	"github.com/c360studio/semteams/internal/natstest"
+
 	"github.com/stretchr/testify/require"
 
 	"github.com/c360studio/semengine/component"
-	"github.com/c360studio/semengine/types"
 	"github.com/c360studio/semengine/graph"
 	"github.com/c360studio/semengine/natsclient"
 	"github.com/c360studio/semengine/pkg/projection"
 	graphingest "github.com/c360studio/semengine/processor/graph-ingest"
+	"github.com/c360studio/semengine/types"
 	builtins "github.com/c360studio/semteams/internal/agentic/vocab"
 	payloadbuiltins "github.com/c360studio/semteams/internal/payloadset/payloadsettest"
 )
@@ -81,9 +83,9 @@ func objectsOf(entity *graph.EntityState, predicate string) []string {
 
 func graphMutationTestClient(t *testing.T) *natsclient.Client {
 	t.Helper()
-	return natsclient.NewTestClient(t,
-		natsclient.WithKV(),
-		natsclient.WithStreams(natsclient.TestStreamConfig{Name: "ENTITY", Subjects: []string{"entity.>"}}),
+	return natstest.NewTestClient(t,
+		natstest.WithKV(),
+		natstest.WithStreams(natstest.TestStreamConfig{Name: "ENTITY", Subjects: []string{"entity.>"}}),
 	).Client
 }
 

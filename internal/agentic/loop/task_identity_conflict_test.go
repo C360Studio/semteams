@@ -4,9 +4,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/c360studio/semengine/component"
-	"github.com/c360studio/semengine/types"
 	"github.com/c360studio/semengine/natsclient"
+	"github.com/c360studio/semengine/types"
 	"github.com/c360studio/semteams/internal/agentic"
 	"github.com/c360studio/semteams/internal/agentic/deliverylane"
 	"github.com/stretchr/testify/require"

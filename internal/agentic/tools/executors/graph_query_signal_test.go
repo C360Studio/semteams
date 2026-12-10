@@ -252,7 +252,6 @@ func TestQueryRelationships_PredicatesPresentCarriesRegistryMetadata(t *testing.
 	defer vocabulary.SnapshotRegistry()()
 	vocabulary.Register("robotics.fleet.member",
 		vocabulary.WithDescription("drone belongs to fleet"),
-		vocabulary.WithRole(vocabulary.RoleIdentity),
 		vocabulary.WithInverseOf("robotics.fleet.contains"))
 	vocabulary.Register("robotics.fleet.contains",
 		vocabulary.WithInverseOf("robotics.fleet.member"))
@@ -277,7 +276,7 @@ func TestQueryRelationships_PredicatesPresentCarriesRegistryMetadata(t *testing.
 	require.True(t, ok)
 	assert.Equal(t, true, member["registered"])
 	assert.Equal(t, "drone belongs to fleet", member["description"])
-	assert.Equal(t, string(vocabulary.RoleIdentity), member["role"])
+	assert.NotContains(t, member, "role", "SemEngine predicate metadata carries no role")
 	assert.Equal(t, "robotics.fleet.contains", member["inverse_of"])
 
 	battery, ok := present["robotics.battery.level"].(map[string]any)
@@ -501,7 +500,7 @@ func TestQueryByType_PageOneSetsHasMoreAndCursor(t *testing.T) {
 	assert.NotContains(t, result.Metadata, agentic.MetadataKeyNextOffset,
 		"NextCursor and NextOffset are mutually exclusive in the contract")
 
-	decoded, decodeErr := graph.DecodeCursor(cursor)
+	decoded, decodeErr := decodeCursor(cursor)
 	require.NoError(t, decodeErr, "the token uses the graph package's own cursor encoding")
 	assert.Equal(t, fixtureTempTwo, decoded, "the cursor is the last key on this page")
 }
@@ -546,7 +545,7 @@ func TestQueryByType_CursorContinuesWithoutRepeats(t *testing.T) {
 // page one forever.
 //
 // The name says "undecodable" but the scenario's GIVEN is the wider set: NOT A
-// TOKEN THIS TOOL ISSUED. Decoding is not validation — graph.DecodeCursor is
+// TOKEN THIS TOOL ISSUED. Decoding is not validation — decodeCursor is
 // base64.RawURLEncoding.DecodeString and nothing else — so the decode-failure
 // arm alone leaves the dangerous half untested. The two decodable cases below
 // are the ones that bite: "MQ" decodes to "1", which sorts BEFORE every
@@ -578,7 +577,7 @@ func TestQueryByType_RejectsUndecodableCursor(t *testing.T) {
 	}
 
 	t.Run("an empty cursor is the first page, not a bad token", func(t *testing.T) {
-		// graph.DecodeCursor returns ("", nil) for the empty cursor by
+		// decodeCursor returns ("", nil) for the empty cursor by
 		// documented contract, and the advertised description says to omit the
 		// argument for the first page. A caller that sends the optional
 		// argument as "" must get page one, not a refusal telling it the

@@ -9,8 +9,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/c360studio/semteams/internal/natstest"
+
 	"github.com/c360studio/semengine/component"
-	"github.com/c360studio/semengine/natsclient"
 	payloadbuiltins "github.com/c360studio/semteams/internal/payloadset/payloadsettest"
 	"github.com/google/uuid"
 	"github.com/nats-io/nats.go/jetstream"
@@ -22,8 +23,8 @@ import (
 func TestIntegration_LoopAuthorityAdmission(t *testing.T) {
 	// Real server configuration and concurrent public Start acquisition cannot
 	// be established by the manager fake. One fixture owns all admission cases.
-	tc := natsclient.NewTestClient(t, natsclient.WithStreams(
-		natsclient.TestStreamConfig{Name: "AGENT", Subjects: []string{"agent.>", "tool.>"}},
+	tc := natstest.NewTestClient(t, natstest.WithStreams(
+		natstest.TestStreamConfig{Name: "AGENT", Subjects: []string{"agent.>", "tool.>"}},
 	))
 	js, err := tc.Client.JetStream()
 	require.NoError(t, err)

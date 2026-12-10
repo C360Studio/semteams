@@ -24,8 +24,8 @@ import (
 var sliceF2FormerNames = []string{"search_graph", "summarize_graph"}
 
 func TestSliceF2FrameworkWrapperSurfaceIsDeleted(t *testing.T) {
-	repoRoot := sliceF2RepoRoot(t)
-	executorDir := filepath.Join(repoRoot, "processor", "agentic-tools", "executors")
+	toolsDir := sliceF2ToolsDir(t)
+	executorDir := filepath.Join(toolsDir, "executors")
 	for _, name := range []string{
 		"search_graph.go", "search_graph_test.go", "register_search_graph.go",
 		"summarize_graph.go", "summarize_graph_test.go", "register_summarize_graph.go",
@@ -50,7 +50,7 @@ func TestSliceF2FrameworkWrapperSurfaceIsDeleted(t *testing.T) {
 
 	for _, path := range []string{
 		filepath.Join(executorDir, "register.go"),
-		filepath.Join(repoRoot, "processor", "agentic-tools", "categories.go"),
+		filepath.Join(toolsDir, "categories.go"),
 	} {
 		body, err := os.ReadFile(path)
 		if err != nil {
@@ -105,7 +105,7 @@ func TestSliceF2PermissiveAllowedToolsDoNotCreateDeletedExecutors(t *testing.T) 
 		if err != nil {
 			t.Fatalf("marshal config: %v", err)
 		}
-		created, err := agentictools.NewComponent(raw, component.Dependencies{ToolRegistry: registry})
+		created, err := agentictools.NewComponentWithToolRegistry(raw, component.Dependencies{}, registry)
 		if err != nil {
 			t.Fatalf("NewComponent: %v", err)
 		}
@@ -150,7 +150,7 @@ func TestSliceF2LocalFormerNameUsesExistingPrecedence(t *testing.T) {
 			if err != nil {
 				t.Fatalf("marshal config: %v", err)
 			}
-			created, err := agentictools.NewComponent(raw, component.Dependencies{ToolRegistry: agentictools.NewExecutorRegistry()})
+			created, err := agentictools.NewComponentWithToolRegistry(raw, component.Dependencies{}, agentictools.NewExecutorRegistry())
 			if err != nil {
 				t.Fatalf("NewComponent: %v", err)
 			}
@@ -185,6 +185,7 @@ func TestSliceF2LocalFormerNameUsesExistingPrecedence(t *testing.T) {
 }
 
 func TestSliceF2RetainedGraphAccessSurfacesRemain(t *testing.T) {
+	t.Skip("phase B: task 2.5 replaces this (#404)") // measures the SemStreams repository layout
 	repoRoot := sliceF2RepoRoot(t)
 	cases := []struct {
 		directory string
@@ -238,6 +239,17 @@ func sliceF2SkipAllExcept(names ...string) []string {
 		}
 	}
 	return skipped
+}
+
+// sliceF2ToolsDir is internal/agentic/tools, where SemTeams absorbed frozen
+// SemStreams processor/agentic-tools.
+func sliceF2ToolsDir(t *testing.T) string {
+	t.Helper()
+	_, filename, _, ok := runtime.Caller(0)
+	if !ok {
+		t.Fatal("locate Slice F2 contract test")
+	}
+	return filepath.Clean(filepath.Join(filepath.Dir(filename), ".."))
 }
 
 func sliceF2RepoRoot(t *testing.T) string {

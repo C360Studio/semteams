@@ -10,6 +10,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/c360studio/semteams/internal/natstest"
+
 	"github.com/c360studio/semengine/component"
 	"github.com/c360studio/semengine/message"
 	"github.com/c360studio/semengine/natsclient"
@@ -35,8 +37,8 @@ import (
 // spec: jetstream-consumer-policy / control loss shuts down through the existing exact owner
 func TestIntegrationSettlementLaneDeclaresBufferedRefusal(t *testing.T) {
 	const lane = "agent.approval_response"
-	tc := natsclient.NewTestClient(t, natsclient.WithJetStream(), natsclient.WithStreams(
-		natsclient.TestStreamConfig{Name: "AGENT", Subjects: []string{"agent.>"}},
+	tc := natstest.NewTestClient(t, natstest.WithJetStream(), natstest.WithStreams(
+		natstest.TestStreamConfig{Name: "AGENT", Subjects: []string{"agent.>"}},
 	))
 	c := newRefusalWiringLoop(t, tc)
 	loopID := c.handler.loopManager.GenerateLoopID()
@@ -92,8 +94,8 @@ func TestIntegrationSettlementLaneDeclaresBufferedRefusal(t *testing.T) {
 // spec: jetstream-consumer-policy / control loss shuts down through the existing exact owner
 func TestIntegrationHeartbeatLaneDeclaresRefusalAfterLatch(t *testing.T) {
 	const lane = "agent.task"
-	tc := natsclient.NewTestClient(t, natsclient.WithJetStream(), natsclient.WithStreams(
-		natsclient.TestStreamConfig{Name: "AGENT", Subjects: []string{"agent.>"}},
+	tc := natstest.NewTestClient(t, natstest.WithJetStream(), natstest.WithStreams(
+		natstest.TestStreamConfig{Name: "AGENT", Subjects: []string{"agent.>"}},
 	))
 	c := newRefusalWiringLoop(t, tc)
 
@@ -128,11 +130,11 @@ func TestIntegrationHeartbeatLaneDeclaresRefusalAfterLatch(t *testing.T) {
 	awaitClosed(t, laneHandle)
 	require.Equal(t, before+1, testutil.ToFloat64(counter),
 		"a delivery reaching the latched lane must reach this lane's own refusal declarer")
-	require.Equal(t, "delivery ownership lost", c.Health().Status)
+	require.Equal(t, component.HealthDegraded, c.Health().Status)
 	requireUnsettled(t, tc, laneCfg, 1)
 }
 
-func newRefusalWiringLoop(t *testing.T, tc *natsclient.TestClient) *Component {
+func newRefusalWiringLoop(t *testing.T, tc *natstest.TestClient) *Component {
 	t.Helper()
 	discoverable, err := NewComponent([]byte(`{}`), component.Dependencies{
 		NATSClient: tc.Client, PayloadRegistry: payloadbuiltins.NewTestRegistry(t),
@@ -190,7 +192,7 @@ func awaitClosed(t *testing.T, handle jetstream.ConsumeContext) {
 // requireUnsettled asserts the lane settled nothing: the latching delivery
 // stopped the owner without a terminal method, and the refused one attempted
 // none either.
-func requireUnsettled(t *testing.T, tc *natsclient.TestClient, cfg natsclient.StreamConsumerConfig, delivered int) {
+func requireUnsettled(t *testing.T, tc *natstest.TestClient, cfg natsclient.StreamConsumerConfig, delivered int) {
 	t.Helper()
 	stream, err := tc.Client.GetStream(t.Context(), cfg.StreamName)
 	require.NoError(t, err)

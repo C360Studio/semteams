@@ -39,16 +39,16 @@ func compositionTestRegistry(t *testing.T) *component.Registry {
 	factory := func(json.RawMessage, component.Dependencies) (component.Discoverable, error) {
 		return nil, errors.New("tools must not construct")
 	}
-	if err := registry.RegisterWithConfig(component.RegistrationConfig{
-		Name: "typed-src", Type: "input", Protocol: "fake", Domain: "test", Version: "0.0.1", Factory: factory,
+	if err := registry.Register(component.Registration{
+		Name: "typed-src", Type: types.ComponentTypeInput, Protocol: "fake", Domain: "test", Version: "0.0.1", Factory: factory,
 		Ports: declare(component.PortConfig{Outputs: []component.PortDefinition{{
 			Name: "out", Required: true, Config: component.NATSPort{Subject: "typed.raw", Interface: &component.InterfaceContract{Type: "a.v1"}},
 		}}}),
 	}); err != nil {
 		t.Fatal(err)
 	}
-	if err := registry.RegisterWithConfig(component.RegistrationConfig{
-		Name: "typed-sink", Type: "output", Protocol: "fake", Domain: "test", Version: "0.0.1", Factory: factory,
+	if err := registry.Register(component.Registration{
+		Name: "typed-sink", Type: types.ComponentTypeOutput, Protocol: "fake", Domain: "test", Version: "0.0.1", Factory: factory,
 		Ports: declare(component.PortConfig{Inputs: []component.PortDefinition{{
 			Name: "in", Required: true, Config: component.NATSPort{Subject: "typed.raw", Interface: &component.InterfaceContract{Type: "b.v1"}},
 		}}}),

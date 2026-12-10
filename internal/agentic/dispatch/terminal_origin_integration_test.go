@@ -18,10 +18,13 @@ import (
 	"testing"
 	"time"
 
+	"github.com/c360studio/semteams/internal/agentic/portmerge"
+	"github.com/c360studio/semteams/internal/natstest"
+
+	"github.com/c360studio/semteams/internal/payloadset/payloadsettest"
+
 	"github.com/c360studio/semengine/component"
 	"github.com/c360studio/semengine/message"
-	"github.com/c360studio/semengine/natsclient"
-	"github.com/c360studio/semengine/payloadregistry"
 	"github.com/c360studio/semteams/internal/agentic"
 	"github.com/nats-io/nats.go/jetstream"
 	"github.com/stretchr/testify/require"
@@ -36,7 +39,7 @@ func dispatchConfigWithAgentLoopsBucket(t *testing.T, bucket string) Config {
 	require.NoError(t, json.Unmarshal([]byte(
 		`{"inputs":[{"name":"`+agentLoopsPortName+`","config":{"kind":"kv-read","bucket":"`+bucket+`"}}]}`,
 	), &override))
-	merged, err := component.MergePortConfig(*DefaultConfig().Ports, override)
+	merged, err := portmerge.MergePortConfig(*DefaultConfig().Ports, override)
 	require.NoError(t, err)
 	config := DefaultConfig()
 	config.Ports = &merged
@@ -63,13 +66,13 @@ func putLoopRecord(t *testing.T, ctx context.Context, kv jetstream.KeyValue, rec
 func TestIntegrationWorkflowTerminalResolvesOriginFromAgentLoopsAfterRestart(t *testing.T) {
 	ctx := t.Context()
 	bucket := defaultAgentLoopsBucket(t)
-	tc := natsclient.NewTestClient(t,
-		natsclient.WithKVBuckets(bucket),
-		natsclient.WithStreams(
-			natsclient.TestStreamConfig{Name: "USER_TERMINAL", Subjects: []string{"user.>"}},
+	tc := natstest.NewTestClient(t,
+		natstest.WithKVBuckets(bucket),
+		natstest.WithStreams(
+			natstest.TestStreamConfig{Name: "USER_TERMINAL", Subjects: []string{"user.>"}},
 		),
 	)
-	reg := payloadregistry.NewWithSubset(t, agentic.RegisterPayloads)
+	reg := payloadsettest.NewWithSubset(t, agentic.RegisterPayloads)
 	c := &Component{
 		config: DefaultConfig(), decoder: message.NewDecoder(reg), natsClient: tc.Client,
 		logger: slog.New(slog.NewTextHandler(io.Discard, nil)), metrics: getMetrics(nil),
@@ -153,13 +156,13 @@ func TestIntegrationWorkflowTerminalResolvesOriginFromAgentLoopsAfterRestart(t *
 func TestIntegrationDispatchPersistedLoopReadUsesDeclaredAgentLoopsPort(t *testing.T) {
 	ctx := t.Context()
 	const altBucket = "AGENT_LOOPS_ALT"
-	tc := natsclient.NewTestClient(t,
-		natsclient.WithKVBuckets(altBucket),
-		natsclient.WithStreams(
-			natsclient.TestStreamConfig{Name: "USER_TERMINAL", Subjects: []string{"user.>"}},
+	tc := natstest.NewTestClient(t,
+		natstest.WithKVBuckets(altBucket),
+		natstest.WithStreams(
+			natstest.TestStreamConfig{Name: "USER_TERMINAL", Subjects: []string{"user.>"}},
 		),
 	)
-	reg := payloadregistry.NewWithSubset(t, agentic.RegisterPayloads)
+	reg := payloadsettest.NewWithSubset(t, agentic.RegisterPayloads)
 	c := &Component{
 		config: dispatchConfigWithAgentLoopsBucket(t, altBucket), decoder: message.NewDecoder(reg),
 		natsClient: tc.Client, logger: slog.New(slog.NewTextHandler(io.Discard, nil)),

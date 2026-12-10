@@ -220,7 +220,7 @@ func TestComponent_KVPorts(t *testing.T) {
 func TestComponent_ConfigSchema(t *testing.T) {
 	comp := createComponentForTest(t)
 
-	schema := comp.ConfigSchema()
+	schema := comp.(*agenticloop.Component).ConfigSchema()
 
 	// ConfigSchema has Properties and Required fields (no Type field)
 	if len(schema.Properties) == 0 {

@@ -10,6 +10,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/c360studio/semteams/internal/natstest"
+
 	"github.com/c360studio/semengine/message"
 	"github.com/c360studio/semengine/metric"
 	"github.com/c360studio/semengine/natsclient"
@@ -40,10 +42,10 @@ const loopStreamName = "AGENT"
 
 func newLoopNATS(t *testing.T) *natsclient.Client {
 	t.Helper()
-	testClient := natsclient.NewTestClient(t,
-		natsclient.WithJetStream(),
-		natsclient.WithKV(),
-		natsclient.WithStreams(natsclient.TestStreamConfig{
+	testClient := natstest.NewTestClient(t,
+		natstest.WithJetStream(),
+		natstest.WithKV(),
+		natstest.WithStreams(natstest.TestStreamConfig{
 			Name:     loopStreamName,
 			Subjects: []string{"agent.>", "tool.>"},
 		}))

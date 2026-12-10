@@ -10,6 +10,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/c360studio/semteams/internal/natstest"
+
 	gtypes "github.com/c360studio/semengine/graph"
 	"github.com/c360studio/semengine/message"
 	"github.com/c360studio/semengine/model"
@@ -126,7 +128,7 @@ func (r *createResponder) handler(_ context.Context, data []byte) ([]byte, error
 	case r.failWith != "":
 		return nil, errs.ClassifiedCode(errs.ErrorTransient, gtypes.ErrorCodeInternal, errors.New(r.failWith))
 	default:
-		resp := gtypes.CreateEntityResponse{
+		resp := gtypes.EntityMutationResponse{
 			Outcome: gtypes.MutationApplied, Entity: req.Entity, KVRevision: 1,
 		}
 		return json.Marshal(resp)
@@ -159,7 +161,7 @@ func (r *createResponder) getReceived() []gtypes.CreateEntityRequest {
 // we use a thin wrapper that exercises the same code path.
 
 func TestWriteModelEndpoints_Integration(t *testing.T) {
-	tc := natsclient.NewTestClient(t, natsclient.WithFastStartup())
+	tc := natstest.NewTestClient(t, natstest.WithFastStartup())
 	ctx := context.Background()
 
 	// Model endpoints are BORN through canonical create carrying a model_endpoint
@@ -237,7 +239,7 @@ func TestWriteModelEndpoints_Integration(t *testing.T) {
 // Existing endpoint entities remain a definite create conflict. The component
 // makes one attempt, logs its best-effort failure, and continues startup.
 func TestWriteModelEndpoints_ExistingEntityAttemptsOnce_Integration(t *testing.T) {
-	tc := natsclient.NewTestClient(t, natsclient.WithFastStartup())
+	tc := natstest.NewTestClient(t, natstest.WithFastStartup())
 	ctx := context.Background()
 
 	responder := &createResponder{alreadyExists: true}
@@ -260,7 +262,7 @@ func TestWriteModelEndpoints_ExistingEntityAttemptsOnce_Integration(t *testing.T
 }
 
 func TestWriteLoopCompletion_Integration(t *testing.T) {
-	tc := natsclient.NewTestClient(t, natsclient.WithFastStartup())
+	tc := natstest.NewTestClient(t, natstest.WithFastStartup())
 	ctx := context.Background()
 
 	collector := &tripleCollector{}
@@ -364,7 +366,7 @@ func TestWriteLoopCompletion_Integration(t *testing.T) {
 // pointing at the capability. The endpoint path is covered above; this closes the
 // capability path end-to-end.
 func TestWriteLoopCompletion_Integration_CapabilityResolves(t *testing.T) {
-	tc := natsclient.NewTestClient(t, natsclient.WithFastStartup())
+	tc := natstest.NewTestClient(t, natstest.WithFastStartup())
 	ctx := context.Background()
 
 	collector := &tripleCollector{}
@@ -431,7 +433,7 @@ func TestWriteLoopCompletion_Integration_CapabilityResolves(t *testing.T) {
 }
 
 func TestWriteLoopFailure_Integration(t *testing.T) {
-	tc := natsclient.NewTestClient(t, natsclient.WithFastStartup())
+	tc := natstest.NewTestClient(t, natstest.WithFastStartup())
 	ctx := context.Background()
 
 	collector := &tripleCollector{}
@@ -490,7 +492,7 @@ func TestWriteLoopFailure_Integration(t *testing.T) {
 //   - Parent triple is a valid 6-part entity ID.
 //   - The call returns nil (success) on a clean responder.
 func TestWriteSpawnIdentity_Integration(t *testing.T) {
-	tc := natsclient.NewTestClient(t, natsclient.WithFastStartup())
+	tc := natstest.NewTestClient(t, natstest.WithFastStartup())
 	ctx := context.Background()
 
 	// Wire the create responder. The append collector is NOT wired — birth must
@@ -580,7 +582,7 @@ func TestWriteSpawnIdentity_Integration(t *testing.T) {
 // A create conflict is definite and returned to the component. The framework
 // does not issue a readback or automatically reinterpret it as success.
 func TestWriteSpawnIdentity_EntityExistsReturnedToCaller_Integration(t *testing.T) {
-	tc := natsclient.NewTestClient(t, natsclient.WithFastStartup())
+	tc := natstest.NewTestClient(t, natstest.WithFastStartup())
 	ctx := context.Background()
 	responder := &createResponder{alreadyExists: true}
 	responder.subscribe(t, ctx, tc.Client)
@@ -602,7 +604,7 @@ func TestWriteSpawnIdentity_EntityExistsReturnedToCaller_Integration(t *testing.
 // ADR-056 4c-pre-1: WriteSpawnIdentity returns an error on genuine birth failure
 // (non-already-exists). The caller must be able to detect and halt.
 func TestWriteSpawnIdentity_ReturnsErrorOnGenuineFailure_Integration(t *testing.T) {
-	tc := natsclient.NewTestClient(t, natsclient.WithFastStartup())
+	tc := natstest.NewTestClient(t, natstest.WithFastStartup())
 	ctx := context.Background()
 
 	responder := &createResponder{failWith: "disk full"}
@@ -619,7 +621,7 @@ func TestWriteSpawnIdentity_ReturnsErrorOnGenuineFailure_Integration(t *testing.
 // ADR-056 4c-pre-1 / gh#159: WriteSpawnIdentity must no-op for a nil task
 // without panicking (returns nil — caller already checked).
 func TestWriteSpawnIdentity_NilTask_Integration(t *testing.T) {
-	tc := natsclient.NewTestClient(t, natsclient.WithFastStartup())
+	tc := natstest.NewTestClient(t, natstest.WithFastStartup())
 	ctx := context.Background()
 
 	responder := &createResponder{}
@@ -642,7 +644,7 @@ func TestWriteSpawnIdentity_NilTask_Integration(t *testing.T) {
 // missing-platform error here would hard-halt every loop in a degenerate/test
 // config (the CI failure that surfaced this).
 func TestWriteSpawnIdentity_MissingPlatformSkipsWithoutError_Integration(t *testing.T) {
-	tc := natsclient.NewTestClient(t, natsclient.WithFastStartup())
+	tc := natstest.NewTestClient(t, natstest.WithFastStartup())
 	ctx := context.Background()
 
 	responder := &createResponder{}
@@ -661,7 +663,7 @@ func TestWriteSpawnIdentity_MissingPlatformSkipsWithoutError_Integration(t *test
 }
 
 func TestWriteLoopCancellation_Integration(t *testing.T) {
-	tc := natsclient.NewTestClient(t, natsclient.WithFastStartup())
+	tc := natstest.NewTestClient(t, natstest.WithFastStartup())
 	ctx := context.Background()
 
 	collector := &tripleCollector{}
@@ -717,7 +719,7 @@ func TestWriteLoopCompletion_NilClient_NoOp(t *testing.T) {
 }
 
 func TestWriteModelEndpoints_MissingPlatform_NoOp(t *testing.T) {
-	tc := natsclient.NewTestClient(t, natsclient.WithFastStartup())
+	tc := natstest.NewTestClient(t, natstest.WithFastStartup())
 	ctx := context.Background()
 
 	collector := &tripleCollector{}
@@ -745,7 +747,7 @@ func TestWriteModelEndpoints_MissingPlatform_NoOp(t *testing.T) {
 // the predicate prefix are both contractual surfaces — drift breaks
 // downstream rule substitution and ops-agent aggregation.
 func TestWriteLineageTriples_Integration(t *testing.T) {
-	tc := natsclient.NewTestClient(t, natsclient.WithFastStartup())
+	tc := natstest.NewTestClient(t, natstest.WithFastStartup())
 	ctx := context.Background()
 
 	collector := &tripleCollector{}
@@ -803,7 +805,7 @@ func TestWriteLineageTriples_NilClient_NoOp(t *testing.T) {
 // TestWriteLineageTriples_MissingPlatformRejected verifies an invalid
 // prospective subject fails before any graph I/O.
 func TestWriteLineageTriples_MissingPlatformRejected(t *testing.T) {
-	tc := natsclient.NewTestClient(t, natsclient.WithFastStartup())
+	tc := natstest.NewTestClient(t, natstest.WithFastStartup())
 	ctx := context.Background()
 
 	collector := &tripleCollector{}
@@ -820,7 +822,7 @@ func TestWriteLineageTriples_MissingPlatformRejected(t *testing.T) {
 }
 
 func TestWriteMutationFailure_Integration(t *testing.T) {
-	tc := natsclient.NewTestClient(t, natsclient.WithFastStartup())
+	tc := natstest.NewTestClient(t, natstest.WithFastStartup())
 	ctx := context.Background()
 
 	// WriteModelEndpoints births endpoints through canonical create. A

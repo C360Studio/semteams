@@ -172,22 +172,26 @@ func componentDependenciesForCausalTest() component.Dependencies {
 	return component.Dependencies{NATSClient: &natsclient.Client{}, ModelRegistry: &model.Registry{}}
 }
 
-type cancellationBlockedActivitySource struct {
-	entered  chan struct{}
-	canceled chan struct{}
-	exited   chan struct{}
+// blockedActivitySource is a WatchAll that blocks until the test releases it,
+// as a slow consumer-create request does. SemEngine's View opens its watch
+// under a context that does not end while WatchAll runs (internal/kvwatch
+// Open, kvwatch.go:23-56, so a watch never subscribes without the handler
+// that closes it), so Stop cannot cut it short; it must wait for it.
+type blockedActivitySource struct {
+	entered chan struct{}
+	release chan struct{}
+	exited  chan struct{}
 }
 
-func (s *cancellationBlockedActivitySource) WatchAll(ctx context.Context, _ ...jetstream.WatchOpt) (jetstream.KeyWatcher, error) {
+func (s *blockedActivitySource) WatchAll(context.Context, ...jetstream.WatchOpt) (jetstream.KeyWatcher, error) {
 	close(s.entered)
-	<-ctx.Done()
-	close(s.canceled)
+	<-s.release
 	defer close(s.exited)
-	return nil, ctx.Err()
+	return nil, errors.New("watch refused after release")
 }
 
 // spec: graph-view-subscription / View lifecycle and ownership
-func TestComponentStopCancelsAndJoinsBlockedActivityAcquisition(t *testing.T) {
+func TestComponentStopJoinsBlockedActivityAcquisition(t *testing.T) {
 	discoverable, err := NewComponent([]byte(`{}`), componentDependenciesForCausalTest())
 	if err != nil {
 		t.Fatal(err)
@@ -199,27 +203,20 @@ func TestComponentStopCancelsAndJoinsBlockedActivityAcquisition(t *testing.T) {
 		close(h.closed)
 		return h, nil
 	}
-	source := &cancellationBlockedActivitySource{make(chan struct{}), make(chan struct{}), make(chan struct{})}
+	source := &blockedActivitySource{make(chan struct{}), make(chan struct{}), make(chan struct{})}
 	c.activityViewSource = source
-	runCtx, cancelRun := context.WithCancel(t.Context())
-	defer cancelRun()
-	if err := c.Start(runCtx); err != nil {
+	if err := c.Start(t.Context()); err != nil {
 		t.Fatal(err)
 	}
 	ownerDone := c.activityDone
-	requestDone, stopDone := make(chan struct{}), make(chan struct{})
-	var stopErr error
-	stopStarted := false
-	t.Cleanup(func() {
-		// Release the old deadlock through the parent only on test cleanup.
-		cancelRun()
-		<-requestDone
-		if stopStarted {
-			<-stopDone
-		} else if err := c.Stop(t.Context()); err != nil {
-			t.Error(err)
+	released := false
+	release := func() {
+		if !released {
+			released = true
+			close(source.release)
 		}
-	})
+	}
+	t.Cleanup(release)
 	await := func(signal <-chan struct{}, failure string) {
 		t.Helper()
 		select {
@@ -228,18 +225,24 @@ func TestComponentStopCancelsAndJoinsBlockedActivityAcquisition(t *testing.T) {
 			t.Fatal(failure)
 		}
 	}
-	go func() {
-		defer close(requestDone)
-		_, _ = c.ensureActivityView(t.Context())
-	}()
+	if _, err := c.ensureActivityView(t.Context()); err != nil {
+		t.Fatal(err)
+	}
 	await(source.entered, "WatchAll acquisition did not start")
-	stopStarted = true
+
+	stopDone := make(chan struct{})
+	var stopErr error
 	go func() {
 		stopErr = c.Stop(t.Context())
 		close(stopDone)
 	}()
-	await(source.canceled, "Component.Stop did not cancel the blocked WatchAll acquisition")
-	await(stopDone, "Component.Stop did not join the activity owner")
+	select {
+	case <-stopDone:
+		t.Fatal("Component.Stop returned while WatchAll was still running")
+	case <-time.After(50 * time.Millisecond): // Negative window: Stop must still be waiting.
+	}
+	release()
+	await(stopDone, "Component.Stop did not join the activity owner after WatchAll returned")
 	if stopErr != nil {
 		t.Fatal(stopErr)
 	}

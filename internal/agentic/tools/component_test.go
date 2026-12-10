@@ -128,7 +128,7 @@ func TestComponent_OutputPorts(t *testing.T) {
 func TestComponent_ConfigSchema(t *testing.T) {
 	comp := createTestComponent(t)
 
-	schema := comp.ConfigSchema()
+	schema := comp.(*agentictools.Component).ConfigSchema()
 
 	// ConfigSchema has Properties and Required fields (no Type field)
 	if len(schema.Properties) == 0 {

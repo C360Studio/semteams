@@ -234,19 +234,14 @@ func TestLoopMaxDeliverCoversFixedBackOffBeforeConsumerAcquisition(t *testing.T)
 
 // spec: agentic-loop / Long-running loop heartbeat policy is valid before acquisition
 func TestShippedLoopFixturesResolveValidHeartbeatPolicy(t *testing.T) {
+	// SemTeams's shipped flow configs (loop instance teams-loop); the frozen
+	// SemStreams list named files that live only in the SemStreams repository.
 	for _, path := range []string{
-		"configs/agentic.json",
-		"configs/examples/research-graph-pipeline.json",
-		"configs/flows/crud-tools-test.json",
-		"configs/flows/deep-research-test.json",
-		"configs/flows/deep-research.json",
-		"configs/flows/lesson-example.json",
-		"configs/flows/ops-agent-test.json",
-		"configs/flows/ops-agent.json",
-		"configs/research-graph-e2e.json",
+		"configs/flow-bootstrap.json",
+		"configs/e2e-flow-bootstrap.json",
 	} {
 		t.Run(filepath.Base(path), func(t *testing.T) {
-			encoded, err := os.ReadFile(filepath.Join("..", "..", path))
+			encoded, err := os.ReadFile(filepath.Join("..", "..", "..", path))
 			require.NoError(t, err)
 			var assembly struct {
 				Components map[string]struct {
@@ -254,8 +249,8 @@ func TestShippedLoopFixturesResolveValidHeartbeatPolicy(t *testing.T) {
 				} `json:"components"`
 			}
 			require.NoError(t, json.Unmarshal(encoded, &assembly))
-			loop, ok := assembly.Components["agentic-loop"]
-			require.True(t, ok, "agentic-loop component missing")
+			loop, ok := assembly.Components["teams-loop"]
+			require.True(t, ok, "teams-loop component missing")
 
 			config, _, _, err := resolveConfig(loop.Config)
 			require.NoError(t, err)

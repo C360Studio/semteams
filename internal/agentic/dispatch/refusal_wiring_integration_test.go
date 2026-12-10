@@ -10,6 +10,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/c360studio/semteams/internal/natstest"
+
 	"github.com/c360studio/semengine/message"
 	"github.com/c360studio/semengine/natsclient"
 	"github.com/c360studio/semteams/internal/agentic"
@@ -61,11 +63,11 @@ func TestIntegrationEveryLaneDeclaresBufferedRefusal(t *testing.T) {
 	for _, row := range rows {
 		t.Run(row.lane, func(t *testing.T) {
 			ctx := t.Context()
-			tc := natsclient.NewTestClient(t,
-				natsclient.WithKVBuckets(defaultAgentLoopsBucket(t)),
-				natsclient.WithStreams(
-					natsclient.TestStreamConfig{Name: "REFUSAL_AGENT", Subjects: []string{"agent.>"}},
-					natsclient.TestStreamConfig{Name: "REFUSAL_INPUT_USER", Subjects: []string{"user.message.>"}},
+			tc := natstest.NewTestClient(t,
+				natstest.WithKVBuckets(defaultAgentLoopsBucket(t)),
+				natstest.WithStreams(
+					natstest.TestStreamConfig{Name: "REFUSAL_AGENT", Subjects: []string{"agent.>"}},
+					natstest.TestStreamConfig{Name: "REFUSAL_INPUT_USER", Subjects: []string{"user.message.>"}},
 				),
 			)
 			var (

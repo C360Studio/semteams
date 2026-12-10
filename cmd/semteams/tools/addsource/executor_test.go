@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/c360studio/semengine/natsclient"
 	"github.com/c360studio/semengine/pkg/errs"
+	"github.com/c360studio/semengine/pkg/retry"
 	"github.com/c360studio/semteams/internal/agentic"
 )
 
@@ -27,11 +27,11 @@ type fakeRequester struct {
 	respErr    error
 }
 
-func (f *fakeRequester) RequestWithRetryClassified(_ context.Context, subject string, data []byte, timeout time.Duration, retry retry.Config) ([]byte, error) {
+func (f *fakeRequester) RequestWithRetryClassified(_ context.Context, subject string, data []byte, timeout time.Duration, retryCfg retry.Config) ([]byte, error) {
 	f.gotSubject = subject
 	f.gotPayload = data
 	f.gotTimeout = timeout
-	f.gotRetry = retry
+	f.gotRetry = retryCfg
 	return f.respBytes, f.respErr
 }
 

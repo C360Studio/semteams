@@ -431,7 +431,7 @@ func extractSchemaFromRegistration(name string, reg *component.Registration) map
 	// Component metadata
 	metadata := map[string]interface{}{
 		"name":     name,
-		"type":     reg.Type,
+		"type":     string(reg.Type),
 		"protocol": reg.Protocol,
 		"domain":   reg.Domain,
 		"version":  reg.Version,

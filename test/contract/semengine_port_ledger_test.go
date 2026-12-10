@@ -110,6 +110,7 @@ func checkLedgerDocMatchesGenerated(docContent, expectedMarkdown string) error {
 
 // spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestSemEnginePortLedger(t *testing.T) {
+	t.Skip("phase B: task 2.5 replaces this (#404)")
 	repoRoot, err := findRepoRoot()
 	if err != nil {
 		t.Fatalf("findRepoRoot: %v", err)

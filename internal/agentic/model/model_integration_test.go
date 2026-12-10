@@ -15,6 +15,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/c360studio/semteams/internal/natstest"
+
 	"github.com/nats-io/nats.go"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -29,21 +31,21 @@ import (
 )
 
 var (
-	sharedTestClient *natsclient.TestClient
+	sharedTestClient *natstest.TestClient
 	sharedNATSClient *natsclient.Client
 )
 
 // TestMain sets up shared NATS container for all model integration tests
 func TestMain(m *testing.M) {
-	streams := []natsclient.TestStreamConfig{
+	streams := []natstest.TestStreamConfig{
 		{Name: "AGENT", Subjects: []string{"agent.>", "tool.>"}},
 	}
 
-	testClient, err := natsclient.NewSharedTestClient(
-		natsclient.WithJetStream(),
-		natsclient.WithStreams(streams...),
-		natsclient.WithTestTimeout(5*time.Second),
-		natsclient.WithStartTimeout(30*time.Second),
+	testClient, err := natstest.NewSharedTestClient(
+		natstest.WithJetStream(),
+		natstest.WithStreams(streams...),
+		natstest.WithTestTimeout(5*time.Second),
+		natstest.WithStartTimeout(30*time.Second),
 	)
 	if err != nil {
 		panic("Failed to create shared test client: " + err.Error())

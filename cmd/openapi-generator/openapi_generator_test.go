@@ -23,7 +23,7 @@ func TestSchemaGeneration(t *testing.T) {
 
 	// Initialize registry
 	registry := component.NewRegistry()
-	if err := runtimecatalog.RegisterComponents(registry); err != nil {
+	if err := runtimecatalog.RegisterSchemaComponents(registry); err != nil {
 		t.Fatalf("Failed to register components: %v", err)
 	}
 
@@ -172,7 +172,7 @@ func TestSchemaValidationWithMetaSchema(t *testing.T) {
 
 	// Initialize registry
 	registry := component.NewRegistry()
-	if err := runtimecatalog.RegisterComponents(registry); err != nil {
+	if err := runtimecatalog.RegisterSchemaComponents(registry); err != nil {
 		t.Fatalf("Failed to register components: %v", err)
 	}
 
@@ -430,6 +430,9 @@ func TestTypeNameFromReflect(t *testing.T) {
 
 // TestServiceOpenAPIRegistry tests that services register their specs
 func TestServiceOpenAPIRegistry(t *testing.T) {
+	if err := registerServiceSpecs(); err != nil {
+		t.Fatal(err)
+	}
 	specs := service.GetAllOpenAPISpecs()
 
 	// Retained component and message inspection services publish their APIs.
@@ -444,6 +447,9 @@ func TestServiceOpenAPIRegistry(t *testing.T) {
 
 // TestResponseTypesInRegistry tests that services declare their response types
 func TestResponseTypesInRegistry(t *testing.T) {
+	if err := registerServiceSpecs(); err != nil {
+		t.Fatal(err)
+	}
 	specs := service.GetAllOpenAPISpecs()
 
 	if _, exists := specs["flow-service"]; exists {

@@ -8,9 +8,10 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/c360studio/semteams/internal/payloadset/payloadsettest"
+
 	"github.com/c360studio/semengine/graph"
 	"github.com/c360studio/semengine/message"
-	"github.com/c360studio/semengine/payloadregistry"
 	"github.com/c360studio/semengine/pkg/projection"
 	"github.com/c360studio/semteams/internal/agentic"
 	agvocab "github.com/c360studio/semteams/internal/agentic/vocab"
@@ -58,8 +59,22 @@ func (w *fakeLessonReplacer) Reconcile(_ context.Context, req projection.Reconci
 			kept = append(kept, triple)
 		}
 	}
-	w.born[req.EntityID] = graph.MergeTriples(kept, req.Desired)
-	return projection.MutationReceipt{Commit: projection.CommitVerified}, nil
+	// Desired wins per predicate, as frozen graph.MergeTriples did.
+	merged := append([]message.Triple(nil), req.Desired...)
+	for _, triple := range kept {
+		conflict := false
+		for _, want := range req.Desired {
+			if triple.Subject == want.Subject && triple.Predicate == want.Predicate {
+				conflict = true
+				break
+			}
+		}
+		if !conflict {
+			merged = append(merged, triple)
+		}
+	}
+	w.born[req.EntityID] = merged
+	return projection.MutationReceipt{}, nil
 }
 
 // objects returns the object strings of every triple on entityID with predicate.
@@ -160,7 +175,7 @@ func assertContractJSON(t *testing.T, name, want string, got projection.Contract
 
 func lessonContractFromAggregate(t *testing.T) projection.Contract {
 	t.Helper()
-	for _, contract := range payloadregistry.NewWithSubset(t, agentic.RegisterPayloads).Contracts() {
+	for _, contract := range payloadsettest.NewWithSubset(t, agentic.RegisterPayloads).Contracts() {
 		if contract.Name == agentic.LessonRecordContractName {
 			return contract
 		}
@@ -401,8 +416,8 @@ func TestLessonCurator_Retire_MustExistSurfaces(t *testing.T) {
 // TestLessonProjectionContractIsTheRegisteredContract: the public snapshot is
 // the contract the registry holds for agentic.agent_lesson.v1 — one table.
 func TestLessonProjectionContractIsTheRegisteredContract(t *testing.T) {
-	reg := payloadregistry.NewWithSubset(t, agentic.RegisterPayloads)
-	registered, ok := reg.GetRegistration(agentic.AgentLessonMessageType().Key())
+	reg := payloadsettest.NewWithSubset(t, agentic.RegisterPayloads)
+	registered, ok := reg.GetRegistration(agentic.AgentLessonMessageType())
 	if !ok {
 		t.Fatal("agentic.agent_lesson.v1 is not registered")
 	}

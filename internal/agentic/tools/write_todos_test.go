@@ -28,7 +28,7 @@ func (w *recordingTodoReconciler) Reconcile(_ context.Context, req projection.Re
 	}
 	req.Desired = append([]message.Triple(nil), req.Desired...)
 	w.requests = append(w.requests, req)
-	return projection.MutationReceipt{Commit: projection.CommitVerified}, nil
+	return projection.MutationReceipt{}, nil
 }
 
 func newWriteTodosExecutor(writer projection.PredicateReconciler) *WriteTodosExecutor {

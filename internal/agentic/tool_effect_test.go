@@ -4,6 +4,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/c360studio/semteams/internal/payloadset/payloadsettest"
+
 	"github.com/c360studio/semengine/message"
 	"github.com/c360studio/semengine/payloadregistry"
 	"github.com/c360studio/semteams/internal/agentic"
@@ -11,7 +13,7 @@ import (
 
 func toolEffectRegistry(t *testing.T) *payloadregistry.Registry {
 	t.Helper()
-	return payloadregistry.NewWithSubset(t, agentic.RegisterPayloads)
+	return payloadsettest.NewWithSubset(t, agentic.RegisterPayloads)
 }
 
 // TestToolEffect_Canonical covers the fail-safe resolution rule from every

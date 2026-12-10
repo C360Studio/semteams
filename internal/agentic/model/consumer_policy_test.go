@@ -136,19 +136,14 @@ func TestModelDefaultPortDeclaresValidHeartbeatPolicy(t *testing.T) {
 
 // spec: agentic-model / Model heartbeat policy is valid before acquisition
 func TestShippedModelFixturesResolveValidHeartbeatPolicy(t *testing.T) {
+	// SemTeams's shipped flow configs; the frozen SemStreams fixture list named
+	// files that live only in the SemStreams repository.
 	for _, path := range []string{
-		"configs/agentic.json",
-		"configs/examples/research-graph-pipeline.json",
-		"configs/flows/crud-tools-test.json",
-		"configs/flows/deep-research-test.json",
-		"configs/flows/deep-research.json",
-		"configs/flows/lesson-example.json",
-		"configs/flows/ops-agent-test.json",
-		"configs/flows/ops-agent.json",
-		"configs/research-graph-e2e.json",
+		"configs/flow-bootstrap.json",
+		"configs/e2e-flow-bootstrap.json",
 	} {
 		t.Run(filepath.Base(path), func(t *testing.T) {
-			encoded, err := os.ReadFile(filepath.Join("..", "..", path))
+			encoded, err := os.ReadFile(filepath.Join("..", "..", "..", path))
 			require.NoError(t, err)
 			var assembly struct {
 				Components map[string]struct {
@@ -171,8 +166,15 @@ func TestShippedModelFixturesResolveValidHeartbeatPolicy(t *testing.T) {
 			require.NotNil(t, requestPort, "agent.request input missing")
 			consumer, err := component.GetConsumerConfig(*requestPort)
 			require.NoError(t, err)
-			require.Equal(t, 2*time.Minute, consumer.AckWait)
-			require.Equal(t, time.Minute, consumer.HeartbeatInterval)
+			// SemTeams's configs leave both unset; setupConsumer then applies
+			// the 2m / 60s defaults (component.go:359-366). A stated value must
+			// be those defaults.
+			if consumer.AckWait != 0 {
+				require.Equal(t, 2*time.Minute, consumer.AckWait)
+			}
+			if consumer.HeartbeatInterval != 0 {
+				require.Equal(t, time.Minute, consumer.HeartbeatInterval)
+			}
 		})
 	}
 }

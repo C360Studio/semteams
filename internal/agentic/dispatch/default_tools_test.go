@@ -6,7 +6,6 @@ import (
 	"log/slog"
 	"testing"
 
-	"github.com/c360studio/semengine/component"
 	"github.com/c360studio/semteams/internal/agentic"
 	agentictools "github.com/c360studio/semteams/internal/agentic/tools"
 )
@@ -83,7 +82,7 @@ func TestResolveDefaultTools_NilRegistryReturnsNil(t *testing.T) {
 // newScopeTestComponent builds a minimally-wired Component for
 // exercising scopeTaskTools end-to-end (DefaultTools config + tool
 // registry deps). Mirrors newTestComponent in http_loops_test.go but
-// also wires deps.ToolRegistry, which scopeTaskTools needs to resolve
+// also wires the tool registry, which scopeTaskTools needs to resolve
 // names to ToolDefinitions.
 func newScopeTestComponent(t *testing.T, defaultTools []string, registered ...string) *Component {
 	t.Helper()
@@ -91,9 +90,9 @@ func newScopeTestComponent(t *testing.T, defaultTools []string, registered ...st
 	cfg.DefaultTools = defaultTools
 	reg := newDispatchTestRegistry(t, registered...)
 	return &Component{
-		config: cfg,
-		deps:   component.Dependencies{ToolRegistry: reg},
-		logger: slog.New(slog.NewTextHandler(io.Discard, nil)),
+		config:       cfg,
+		toolRegistry: reg,
+		logger:       slog.New(slog.NewTextHandler(io.Discard, nil)),
 	}
 }
 

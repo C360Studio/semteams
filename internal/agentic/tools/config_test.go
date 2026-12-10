@@ -255,7 +255,7 @@ func TestDefaultConfig(t *testing.T) {
 	for _, port := range cfg.Ports.Outputs {
 		request, ok := port.Config.(component.NATSRequestPort)
 		if port.Name == "graph_mutations" &&
-			(!ok || request.Interface == nil || request.Interface.Type != "semstreams.graph.mutation" || !port.Required) {
+			(!ok || request.Interface == nil || request.Interface.Type != "semengine.graph.mutation" || !port.Required) {
 			t.Errorf("graph_mutations output is not the required typed request port: %#v", port)
 		}
 	}

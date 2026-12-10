@@ -1,6 +1,7 @@
 package runtimecatalog_test
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
@@ -110,11 +111,12 @@ func TestComponentsMatchComposedCatalog(t *testing.T) {
 	if diff := cmp.Diff(expected, actual, cmpopts.IgnoreFields(component.Registration{}, "Factory", "Ports"), cmp.AllowUnexported(component.PortFieldInfo{})); diff != "" {
 		t.Fatalf("component metadata/schema/dependency drift (-reference +product):\n%s", diff)
 	}
+	// Factories are not compared: SemEngine's ListFactories withholds them
+	// (component/registry.go:445-458), and the rule processor and agent-runtime
+	// factories are closures bound to the composition root's Wiring
+	// (manifest D2), so they differ from the reference by design.
 	for name, registration := range expected {
 		t.Run(name, func(t *testing.T) {
-			referenceFactory, _ := want.GetFactory(name)
-			productFactory, _ := got.GetFactory(name)
-			assertSameFunction(t, "factory", referenceFactory, productFactory)
 			assertSameFunction(t, "port declaration", registration.Ports, actual[name].Ports)
 		})
 	}
@@ -223,8 +225,10 @@ func TestComponentCollisionNamesFactory(t *testing.T) {
 	for name, registration := range baseline.ListFactories() {
 		t.Run(name, func(t *testing.T) {
 			registry := component.NewRegistry()
-			registration.Factory, _ = baseline.GetFactory(name)
-			if err := registry.RegisterFactory(name, registration); err != nil {
+			registration.Factory = func(json.RawMessage, component.Dependencies) (component.Discoverable, error) {
+				return nil, errors.New("collision stub")
+			}
+			if err := registry.Register(*registration); err != nil {
 				t.Fatal(err)
 			}
 			err := runtimecatalog.RegisterSchemaComponents(registry)

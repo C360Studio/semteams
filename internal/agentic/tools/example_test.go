@@ -36,9 +36,9 @@ func ExampleExecutorRegistry() {
 		panic(err)
 	}
 
-	// In production, the registry is plumbed via component.Dependencies:
+	// In production, the registry is bound at registration:
 	//
-	//   deps := component.Dependencies{ToolRegistry: reg}
+	//   runtimecatalog.RegisterComponents(registry, runtimecatalog.Wiring{Tools: reg})
 	//
 	// For this example we just call Execute directly.
 	res, err := reg.Execute(context.Background(), agentic.ToolCall{

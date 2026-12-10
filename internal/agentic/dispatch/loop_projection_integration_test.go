@@ -11,7 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/c360studio/semengine/natsclient"
+	"github.com/c360studio/semteams/internal/natstest"
+
 	"github.com/c360studio/semteams/internal/agentic"
 	"github.com/stretchr/testify/require"
 )
@@ -22,10 +23,10 @@ import (
 func TestIntegrationMixedLoopBucketSharesOneCurrentView(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 20*time.Second)
 	defer cancel()
-	tc := natsclient.NewTestClient(t, natsclient.WithKVBuckets(defaultAgentLoopsBucket(t)), natsclient.WithStreams(
-		natsclient.TestStreamConfig{Name: "AGENT", Subjects: []string{"agent.>"}},
-		natsclient.TestStreamConfig{Name: "VIEW_USER_INPUT", Subjects: []string{"user.message.>"}},
-		natsclient.TestStreamConfig{Name: "VIEW_USER_OUTPUT", Subjects: []string{"callback.response.>"}},
+	tc := natstest.NewTestClient(t, natstest.WithKVBuckets(defaultAgentLoopsBucket(t)), natstest.WithStreams(
+		natstest.TestStreamConfig{Name: "AGENT", Subjects: []string{"agent.>"}},
+		natstest.TestStreamConfig{Name: "VIEW_USER_INPUT", Subjects: []string{"user.message.>"}},
+		natstest.TestStreamConfig{Name: "VIEW_USER_OUTPUT", Subjects: []string{"callback.response.>"}},
 	))
 	kv, err := tc.GetKVBucket(ctx, defaultAgentLoopsBucket(t))
 	require.NoError(t, err)
@@ -133,7 +134,7 @@ func assertNativeAutoContinueRefusal(t *testing.T, c *Component, status int) {
 	require.Empty(t, result.InReplyTo)
 }
 
-func assertNativeMixedPoisonHealing(t *testing.T, ctx context.Context, c *Component, tc *natsclient.TestClient) {
+func assertNativeMixedPoisonHealing(t *testing.T, ctx context.Context, c *Component, tc *natstest.TestClient) {
 	t.Helper()
 	kv, err := tc.GetKVBucket(ctx, defaultAgentLoopsBucket(t))
 	require.NoError(t, err)

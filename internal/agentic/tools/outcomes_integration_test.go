@@ -12,8 +12,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/c360studio/semteams/internal/natstest"
+
 	"github.com/c360studio/semengine/component"
-	"github.com/c360studio/semengine/graph"
 	"github.com/c360studio/semengine/message"
 	"github.com/c360studio/semengine/natsclient"
 	"github.com/c360studio/semteams/internal/agentic"
@@ -39,11 +40,11 @@ func correlatedIntegrationToolCall(call agentic.ToolCall) agentic.ToolCall {
 }
 
 func TestIntegrationPostEffectCreateFailureIsAmbiguousAndLeavesNoAuthority(t *testing.T) {
-	testClient := natsclient.NewTestClient(t, natsclient.WithJetStream(), natsclient.WithStreams(
-		natsclient.TestStreamConfig{Name: "AMBIGUOUS_CREATE", Subjects: []string{"tool.result.>"}},
+	testClient := natstest.NewTestClient(t, natstest.WithJetStream(), natstest.WithStreams(
+		natstest.TestStreamConfig{Name: "AMBIGUOUS_CREATE", Subjects: []string{"tool.result.>"}},
 	))
 	ctx := t.Context()
-	bucket, err := agentictools.EnsureOutcomeBucket(ctx, testClient.Client)
+	bucket, err := EnsureOutcomeBucket(ctx, testClient.Client)
 	require.NoError(t, err)
 	executor := &countingExecutor{}
 	var logs bytes.Buffer
@@ -75,11 +76,11 @@ func TestIntegrationPostEffectCreateFailureIsAmbiguousAndLeavesNoAuthority(t *te
 }
 
 func TestIntegrationExecutorPanicCompletesWithCorrelatedInternalResult(t *testing.T) {
-	testClient := natsclient.NewTestClient(t, natsclient.WithJetStream(), natsclient.WithStreams(
-		natsclient.TestStreamConfig{Name: "PANIC_RESULT", Subjects: []string{"tool.result.>"}},
+	testClient := natstest.NewTestClient(t, natstest.WithJetStream(), natstest.WithStreams(
+		natstest.TestStreamConfig{Name: "PANIC_RESULT", Subjects: []string{"tool.result.>"}},
 	))
 	ctx := t.Context()
-	bucket, err := agentictools.EnsureOutcomeBucket(ctx, testClient.Client)
+	bucket, err := EnsureOutcomeBucket(ctx, testClient.Client)
 	require.NoError(t, err)
 	componentUnderTest := &Component{
 		config: DefaultConfig(), registry: NewExecutorRegistry(), decoder: payloadbuiltins.NewTestDecoder(t),
@@ -111,9 +112,9 @@ func TestIntegrationExecutorPanicCompletesWithCorrelatedInternalResult(t *testin
 }
 
 func TestIntegrationConcurrentReplicasConvergeOnOneCompletedOutcome(t *testing.T) {
-	testClient := natsclient.NewTestClient(t, natsclient.WithJetStream())
+	testClient := natstest.NewTestClient(t, natstest.WithJetStream())
 	ctx := t.Context()
-	bucket, err := agentictools.EnsureOutcomeBucket(ctx, testClient.Client)
+	bucket, err := EnsureOutcomeBucket(ctx, testClient.Client)
 	require.NoError(t, err)
 	status, err := bucket.Status(ctx)
 	require.NoError(t, err)
@@ -174,8 +175,8 @@ func TestIntegrationConcurrentReplicasConvergeOnOneCompletedOutcome(t *testing.T
 const ackReplayStopBudget = 5 * time.Second
 
 func TestIntegrationAckFailureRestartReplaysWithoutSecondExecution(t *testing.T) {
-	testClient := natsclient.NewTestClient(t, natsclient.WithJetStream(), natsclient.WithStreams(
-		natsclient.TestStreamConfig{Name: "TOOL_ACK_REPLAY", Subjects: []string{"tool.execute.>", "tool.result.>"}},
+	testClient := natstest.NewTestClient(t, natstest.WithJetStream(), natstest.WithStreams(
+		natstest.TestStreamConfig{Name: "TOOL_ACK_REPLAY", Subjects: []string{"tool.execute.>", "tool.result.>"}},
 	))
 	ctx := t.Context()
 	publisher, err := natsclient.NewClient(testClient.URL)
@@ -260,8 +261,8 @@ func TestIntegrationAckFailureRestartReplaysWithoutSecondExecution(t *testing.T)
 
 // spec: agentic-tools / Tool-result publication is durably at-least-once
 func TestIntegrationResultPublishFailureRestartReplaysStoredOutcome(t *testing.T) {
-	testClient := natsclient.NewTestClient(t, natsclient.WithJetStream(), natsclient.WithStreams(
-		natsclient.TestStreamConfig{Name: "TOOL_PUBLISH_REPLAY", Subjects: []string{"tool.execute.>"}},
+	testClient := natstest.NewTestClient(t, natstest.WithJetStream(), natstest.WithStreams(
+		natstest.TestStreamConfig{Name: "TOOL_PUBLISH_REPLAY", Subjects: []string{"tool.execute.>"}},
 	))
 	ctx := t.Context()
 	config := DefaultConfig()
@@ -325,7 +326,7 @@ func TestIntegrationResultPublishFailureRestartReplaysStoredOutcome(t *testing.T
 		t.Fatal("timed out waiting for real synchronous result publication failure")
 	}
 	require.Equal(t, int32(1), executor.calls.Load())
-	bucket, err := agentictools.EnsureOutcomeBucket(ctx, testClient.Client)
+	bucket, err := EnsureOutcomeBucket(ctx, testClient.Client)
 	require.NoError(t, err)
 	entry, err := bucket.Get(ctx, toolCallOutcomeKey(call.ExecutionID))
 	require.NoError(t, err, "COMPLETED must precede the failed result publication")
@@ -381,15 +382,15 @@ func TestIntegrationResultPublishFailureRestartReplaysStoredOutcome(t *testing.T
 
 func TestIntegrationLowMaxPayloadStoresAndPublishesCompactAuthority(t *testing.T) {
 	ctx := t.Context()
-	testClient := natsclient.NewTestClient(t,
-		natsclient.WithJetStream(),
-		natsclient.WithTestMaxPayload(2048),
-		natsclient.WithStreams(natsclient.TestStreamConfig{
+	testClient := natstest.NewTestClient(t,
+		natstest.WithJetStream(),
+		natstest.WithTestMaxPayload(2048),
+		natstest.WithStreams(natstest.TestStreamConfig{
 			Name: "LOW_PAYLOAD_TOOL", Subjects: []string{"tool.result.>"},
 		}),
 	)
 	client := testClient.Client
-	bucket, err := agentictools.EnsureOutcomeBucket(ctx, client)
+	bucket, err := EnsureOutcomeBucket(ctx, client)
 	require.NoError(t, err)
 	component := &Component{
 		config: DefaultConfig(), logger: slog.Default(), outcomes: jetStreamCompletedOutcomeStore{bucket: bucket},

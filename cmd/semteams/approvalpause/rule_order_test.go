@@ -5,8 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
-	"log/slog"
 	"os"
 	"testing"
 
@@ -15,40 +13,57 @@ import (
 	"github.com/c360studio/semengine/pkg/lifecycle"
 	rulepkg "github.com/c360studio/semengine/processor/rule"
 	"github.com/c360studio/semengine/processor/rule/expression"
+
+	// SemEngine's rule.Load refuses an undeclared predicate; agentrun's init
+	// declares the agent.run.* predicates these rules read.
+	_ "github.com/c360studio/semteams/internal/agentic/agentrun"
 )
 
-// This harness runs the checked-in rules through the frozen framework's actual
-// matcher and action executor. Only lifecycle persistence is a deterministic
-// fixture; no predicate comparison or rule-condition logic is reimplemented.
+// This harness runs the checked-in rules through SemEngine's actual loader and
+// matcher (rule.Load, Rule.Matches). SemEngine exports no executor for one
+// action outside a running rule processor, so execute applies each
+// lifecycle_transition action's workflow, phase and reason to the fixture
+// manager as SemEngine's runLifecycle does (processor/rule/
+// builtin_lifecycle.go:41, source rule). Lifecycle persistence is a
+// deterministic fixture; no predicate comparison or rule-condition logic is
+// reimplemented.
 type approvalRules struct {
 	rulepkg.LifecycleManager
-	graph    *durableGraph
-	phase    string
-	from     string
-	source   lifecycle.TransitionSource
-	note     string
-	pause    rulepkg.Definition
-	resume   rulepkg.Definition
-	executor *rulepkg.ActionExecutor
+	graph  *durableGraph
+	phase  string
+	from   string
+	source lifecycle.TransitionSource
+	note   string
+	pause  *rulepkg.Rule
+	resume *rulepkg.Rule
+	defs   map[*rulepkg.Rule]rulepkg.Definition
 }
 
 func newApprovalRules(t *testing.T, g *durableGraph) *approvalRules {
 	t.Helper()
-	h := &approvalRules{graph: g, phase: "executing"}
-	for file, target := range map[string]*rulepkg.Definition{
+	h := &approvalRules{graph: g, phase: "executing", defs: map[*rulepkg.Rule]rulepkg.Definition{}}
+	handlers, err := rulepkg.NewHandlers(nil, rulepkg.HandlerConfig{LifecycleActions: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for file, target := range map[string]**rulepkg.Rule{
 		"12-executing-to-awaiting-on-approval.json":        &h.pause,
 		"13-resume-awaiting-to-executing-on-approval.json": &h.resume,
 	} {
-		raw, err := os.ReadFile("../../../configs/rules/agent-run/" + file)
+		path := "../../../configs/rules/agent-run/" + file
+		raw, err := os.ReadFile(path)
 		if err != nil {
 			t.Fatal(err)
 		}
-		if err := json.Unmarshal(raw, target); err != nil {
+		def, err := rulepkg.DecodeDefinition(raw, path)
+		if err != nil {
 			t.Fatal(err)
 		}
+		if *target, err = rulepkg.Load(def, path, handlers); err != nil {
+			t.Fatal(err)
+		}
+		h.defs[*target] = def
 	}
-	h.executor = rulepkg.NewActionExecutor(slog.New(slog.NewTextHandler(io.Discard, nil)))
-	h.executor.SetLifecycleManager(h)
 	return h
 }
 
@@ -77,9 +92,9 @@ func (h *approvalRules) entity() *graph.EntityState {
 	}
 	return &graph.EntityState{ID: replayRunID, Triples: triples}
 }
-func (h *approvalRules) matches(t *testing.T, def rulepkg.Definition) bool {
+func (h *approvalRules) matches(t *testing.T, r *rulepkg.Rule) bool {
 	t.Helper()
-	matched, err := rulepkg.Matches(context.Background(), def, h.entity())
+	matched, err := r.Matches(context.Background(), h.entity())
 	if err != nil {
 		var evaluation *expression.EvaluationError
 		if errors.As(err, &evaluation) && evaluation.Message == "required field not found" {
@@ -89,10 +104,17 @@ func (h *approvalRules) matches(t *testing.T, def rulepkg.Definition) bool {
 	}
 	return matched
 }
-func (h *approvalRules) execute(t *testing.T, def rulepkg.Definition) {
+func (h *approvalRules) execute(t *testing.T, r *rulepkg.Rule) {
 	t.Helper()
-	for _, action := range def.OnEnter {
-		if err := h.executor.Execute(context.Background(), action, &rulepkg.ExecutionContext{EntityID: replayRunID, Entity: h.entity()}); err != nil {
+	for _, action := range h.defs[r].OnEnter {
+		if action.Type != "lifecycle_transition" {
+			t.Fatalf("unexpected action type %q", action.Type)
+		}
+		var body struct{ Workflow, Phase, Reason string }
+		if err := json.Unmarshal(action.Body, &body); err != nil {
+			t.Fatal(err)
+		}
+		if err := h.TransitionWith(context.Background(), body.Workflow, replayRunID, body.Phase, lifecycle.TransitionSourceRule, body.Reason, nil); err != nil {
 			t.Fatal(err)
 		}
 	}

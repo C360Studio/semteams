@@ -130,7 +130,7 @@ func TestRunUntilShutdownLogsSemTeamsShutdownComplete(t *testing.T) {
 	})
 
 	p := &lifecycleProbe{signal: make(chan struct{})}
-	if err := runUntilShutdown(t.Context(), p, p.signal, time.Second); err != nil {
+	if err := runUntilShutdown(t.Context(), p, nil, p.signal, time.Second); err != nil {
 		t.Fatal(err)
 	}
 

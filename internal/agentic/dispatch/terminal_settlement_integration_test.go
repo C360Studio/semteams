@@ -13,10 +13,12 @@ import (
 	"testing"
 	"time"
 
+	"github.com/c360studio/semteams/internal/natstest"
+
+	"github.com/c360studio/semteams/internal/payloadset/payloadsettest"
+
 	"github.com/c360studio/semengine/component"
 	"github.com/c360studio/semengine/message"
-	"github.com/c360studio/semengine/natsclient"
-	"github.com/c360studio/semengine/payloadregistry"
 	"github.com/c360studio/semteams/internal/agentic"
 	"github.com/c360studio/semteams/internal/agentic/looptoken"
 	"github.com/nats-io/nats.go/jetstream"
@@ -25,14 +27,14 @@ import (
 
 func TestIntegrationTerminalSettlementRestartRouteStableDedupAndUnlimitedAttempts(t *testing.T) {
 	ctx := t.Context()
-	tc := natsclient.NewTestClient(t,
-		natsclient.WithKVBuckets(defaultAgentLoopsBucket(t)),
-		natsclient.WithStreams(
-			natsclient.TestStreamConfig{Name: "AGENT_TERMINAL", Subjects: []string{"agent.>"}},
-			natsclient.TestStreamConfig{Name: "USER_TERMINAL", Subjects: []string{"user.>"}},
+	tc := natstest.NewTestClient(t,
+		natstest.WithKVBuckets(defaultAgentLoopsBucket(t)),
+		natstest.WithStreams(
+			natstest.TestStreamConfig{Name: "AGENT_TERMINAL", Subjects: []string{"agent.>"}},
+			natstest.TestStreamConfig{Name: "USER_TERMINAL", Subjects: []string{"user.>"}},
 		),
 	)
-	reg := payloadregistry.NewWithSubset(t, agentic.RegisterPayloads)
+	reg := payloadsettest.NewWithSubset(t, agentic.RegisterPayloads)
 	c := &Component{
 		config: DefaultConfig(), decoder: message.NewDecoder(reg), natsClient: tc.Client,
 		logger: slog.New(slog.NewTextHandler(io.Discard, nil)), metrics: getMetrics(nil),
@@ -93,7 +95,7 @@ func TestIntegrationTerminalSettlementRestartRouteStableDedupAndUnlimitedAttempt
 
 func TestIntegrationUnlimitedAttemptsDoNotPreventAgeOrCapacityEviction(t *testing.T) {
 	ctx := t.Context()
-	tc := natsclient.NewTestClient(t, natsclient.WithJetStream())
+	tc := natstest.NewTestClient(t, natstest.WithJetStream())
 	js, err := tc.Client.JetStream()
 	require.NoError(t, err)
 
@@ -124,7 +126,7 @@ func TestIntegrationUnlimitedAttemptsDoNotPreventAgeOrCapacityEviction(t *testin
 
 func TestIntegrationPersistedLoopMalformedJSONAndIDMismatchArePermanent(t *testing.T) {
 	ctx := t.Context()
-	tc := natsclient.NewTestClient(t, natsclient.WithKVBuckets(defaultAgentLoopsBucket(t)))
+	tc := natstest.NewTestClient(t, natstest.WithKVBuckets(defaultAgentLoopsBucket(t)))
 	c := terminalTestComponent(t)
 	c.natsClient = tc.Client
 	kv, err := tc.GetKVBucket(ctx, defaultAgentLoopsBucket(t))
@@ -160,7 +162,7 @@ func TestIntegrationPersistedLoopMalformedJSONAndIDMismatchArePermanent(t *testi
 // spec: agentic-dispatch / Loop existence and ownership come from durable authority alone
 func TestIntegrationPersistedInvalidStateIsPermanent(t *testing.T) {
 	ctx := t.Context()
-	tc := natsclient.NewTestClient(t, natsclient.WithKVBuckets(defaultAgentLoopsBucket(t)))
+	tc := natstest.NewTestClient(t, natstest.WithKVBuckets(defaultAgentLoopsBucket(t)))
 	c := terminalTestComponent(t)
 	c.natsClient = tc.Client
 	kv, err := tc.GetKVBucket(ctx, defaultAgentLoopsBucket(t))
@@ -216,11 +218,11 @@ const (
 
 func TestIntegrationInvalidTerminalIsTerminated(t *testing.T) {
 	ctx := t.Context()
-	tc := natsclient.NewTestClient(t,
-		natsclient.WithKVBuckets(defaultAgentLoopsBucket(t)),
-		natsclient.WithStreams(
-			natsclient.TestStreamConfig{Name: "INVALID_TERMINAL", Subjects: []string{"agent.>"}},
-			natsclient.TestStreamConfig{Name: "INVALID_TERMINAL_USER", Subjects: []string{"user.message.>"}},
+	tc := natstest.NewTestClient(t,
+		natstest.WithKVBuckets(defaultAgentLoopsBucket(t)),
+		natstest.WithStreams(
+			natstest.TestStreamConfig{Name: "INVALID_TERMINAL", Subjects: []string{"agent.>"}},
+			natstest.TestStreamConfig{Name: "INVALID_TERMINAL_USER", Subjects: []string{"user.message.>"}},
 		),
 	)
 	_ = startProductionTerminalDispatch(
@@ -244,12 +246,12 @@ func TestIntegrationInvalidTerminalIsTerminated(t *testing.T) {
 
 func TestIntegrationProductionCallbackRetriesMissingRouteThenAcksAfterPubAck(t *testing.T) {
 	ctx := t.Context()
-	tc := natsclient.NewTestClient(t,
-		natsclient.WithKVBuckets(defaultAgentLoopsBucket(t)),
-		natsclient.WithStreams(
-			natsclient.TestStreamConfig{Name: "CALLBACK_AGENT", Subjects: []string{"agent.>"}},
-			natsclient.TestStreamConfig{Name: "CALLBACK_INPUT_USER", Subjects: []string{"user.message.>"}},
-			natsclient.TestStreamConfig{Name: "CALLBACK_USER", Subjects: []string{"callback.response.>"}},
+	tc := natstest.NewTestClient(t,
+		natstest.WithKVBuckets(defaultAgentLoopsBucket(t)),
+		natstest.WithStreams(
+			natstest.TestStreamConfig{Name: "CALLBACK_AGENT", Subjects: []string{"agent.>"}},
+			natstest.TestStreamConfig{Name: "CALLBACK_INPUT_USER", Subjects: []string{"user.message.>"}},
+			natstest.TestStreamConfig{Name: "CALLBACK_USER", Subjects: []string{"callback.response.>"}},
 		),
 	)
 	deliveryDone := make(chan error, 2)
@@ -320,10 +322,10 @@ func TestIntegrationProductionCallbackFirstDispositionAfterOwnRecordLoss(t *test
 	for _, loss := range []string{"delete", "purge", "ttl_expiry"} {
 		t.Run(loss, func(t *testing.T) {
 			ctx := t.Context()
-			tc := natsclient.NewTestClient(t, natsclient.WithStreams(
-				natsclient.TestStreamConfig{Name: "LOSS_AGENT", Subjects: []string{"agent.>"}},
-				natsclient.TestStreamConfig{Name: "LOSS_INPUT_USER", Subjects: []string{"user.message.>"}},
-				natsclient.TestStreamConfig{Name: "LOSS_USER", Subjects: []string{"callback.response.>"}},
+			tc := natstest.NewTestClient(t, natstest.WithStreams(
+				natstest.TestStreamConfig{Name: "LOSS_AGENT", Subjects: []string{"agent.>"}},
+				natstest.TestStreamConfig{Name: "LOSS_INPUT_USER", Subjects: []string{"user.message.>"}},
+				natstest.TestStreamConfig{Name: "LOSS_USER", Subjects: []string{"callback.response.>"}},
 			))
 			kvConfig := jetstream.KeyValueConfig{Bucket: defaultAgentLoopsBucket(t), History: 1}
 			kv, err := tc.Client.CreateKeyValueBucket(ctx, kvConfig)
@@ -461,11 +463,11 @@ func TestIntegrationProductionCallbackFirstDispositionAfterOwnRecordLoss(t *test
 
 func TestIntegrationProductionCallbackUnknownPublishQuarantinesExactLane(t *testing.T) {
 	ctx := t.Context()
-	tc := natsclient.NewTestClient(t,
-		natsclient.WithKVBuckets(defaultAgentLoopsBucket(t)),
-		natsclient.WithStreams(
-			natsclient.TestStreamConfig{Name: "QUARANTINE_AGENT", Subjects: []string{"agent.>"}},
-			natsclient.TestStreamConfig{Name: "QUARANTINE_INPUT_USER", Subjects: []string{"user.message.>"}},
+	tc := natstest.NewTestClient(t,
+		natstest.WithKVBuckets(defaultAgentLoopsBucket(t)),
+		natstest.WithStreams(
+			natstest.TestStreamConfig{Name: "QUARANTINE_AGENT", Subjects: []string{"agent.>"}},
+			natstest.TestStreamConfig{Name: "QUARANTINE_INPUT_USER", Subjects: []string{"user.message.>"}},
 		),
 	)
 	deliveryDone := make(chan error, 1)
@@ -508,7 +510,7 @@ func TestIntegrationProductionCallbackUnknownPublishQuarantinesExactLane(t *test
 	// this is the only place the LANE's wiring of it is observable.
 	health := c.Health()
 	require.False(t, health.Healthy)
-	require.Equal(t, "terminal delivery ownership lost", health.Status)
+	require.Equal(t, component.HealthDegraded, health.Status)
 	require.Contains(t, health.LastError, "agent.complete")
 	stream, err := tc.Client.GetStream(ctx, "QUARANTINE_AGENT")
 	require.NoError(t, err)
@@ -539,11 +541,11 @@ func TestIntegrationProductionCallbackUnknownPublishQuarantinesExactLane(t *test
 // reachable only if this lane's Observe call ran.
 func TestIntegrationProductionCallbackUnknownPublishQuarantinesExactFailedLane(t *testing.T) {
 	ctx := t.Context()
-	tc := natsclient.NewTestClient(t,
-		natsclient.WithKVBuckets(defaultAgentLoopsBucket(t)),
-		natsclient.WithStreams(
-			natsclient.TestStreamConfig{Name: "FAILEDQ_AGENT", Subjects: []string{"agent.>"}},
-			natsclient.TestStreamConfig{Name: "FAILEDQ_INPUT_USER", Subjects: []string{"user.message.>"}},
+	tc := natstest.NewTestClient(t,
+		natstest.WithKVBuckets(defaultAgentLoopsBucket(t)),
+		natstest.WithStreams(
+			natstest.TestStreamConfig{Name: "FAILEDQ_AGENT", Subjects: []string{"agent.>"}},
+			natstest.TestStreamConfig{Name: "FAILEDQ_INPUT_USER", Subjects: []string{"user.message.>"}},
 		),
 	)
 	deliveryDone := make(chan error, 1)
@@ -598,7 +600,7 @@ func TestIntegrationProductionCallbackUnknownPublishQuarantinesExactFailedLane(t
 	// failed": every fatal field feeds the same LastError join.
 	health := c.Health()
 	require.False(t, health.Healthy)
-	require.Equal(t, "terminal delivery ownership lost", health.Status)
+	require.Equal(t, component.HealthDegraded, health.Status)
 	require.Equal(t, 1, health.ErrorCount)
 	require.Contains(t, health.LastError, "agent.failed delivery ownership lost")
 	require.NotContains(t, health.LastError, "agent.complete")
@@ -617,11 +619,11 @@ func TestIntegrationProductionCallbackUnknownPublishQuarantinesExactFailedLane(t
 
 func TestIntegrationProductionCallbackShutdownUsesSemanticRetry(t *testing.T) {
 	ctx, cancel := context.WithCancel(t.Context())
-	tc := natsclient.NewTestClient(t,
-		natsclient.WithKVBuckets(defaultAgentLoopsBucket(t)),
-		natsclient.WithStreams(
-			natsclient.TestStreamConfig{Name: "CALLBACK_SHUTDOWN", Subjects: []string{"agent.>"}},
-			natsclient.TestStreamConfig{Name: "CALLBACK_SHUTDOWN_USER", Subjects: []string{"user.message.>"}},
+	tc := natstest.NewTestClient(t,
+		natstest.WithKVBuckets(defaultAgentLoopsBucket(t)),
+		natstest.WithStreams(
+			natstest.TestStreamConfig{Name: "CALLBACK_SHUTDOWN", Subjects: []string{"agent.>"}},
+			natstest.TestStreamConfig{Name: "CALLBACK_SHUTDOWN_USER", Subjects: []string{"user.message.>"}},
 		),
 	)
 	entered := make(chan struct{})
@@ -674,7 +676,7 @@ func TestIntegrationProductionCallbackShutdownUsesSemanticRetry(t *testing.T) {
 func startProductionTerminalDispatch(
 	t *testing.T,
 	ctx context.Context,
-	tc *natsclient.TestClient,
+	tc *natstest.TestClient,
 	agentStream, inputUserStream, outputUserStream, suffix string,
 	configure func(*Component),
 ) *Component {
@@ -701,7 +703,7 @@ func startProductionTerminalDispatch(
 	config.Ports.Outputs[2].Config = response
 	raw, err := json.Marshal(config)
 	require.NoError(t, err)
-	reg := payloadregistry.NewWithSubset(t, agentic.RegisterPayloads)
+	reg := payloadsettest.NewWithSubset(t, agentic.RegisterPayloads)
 	discoverable, err := NewComponent(raw, component.Dependencies{
 		NATSClient: tc.Client, ModelRegistry: newTestRegistry(), PayloadRegistry: reg,
 		Logger: slog.New(slog.NewTextHandler(io.Discard, nil)),

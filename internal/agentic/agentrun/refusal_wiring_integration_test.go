@@ -10,6 +10,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/c360studio/semteams/internal/natstest"
+
 	"github.com/stretchr/testify/require"
 
 	"github.com/c360studio/semengine/message"
@@ -60,8 +62,8 @@ func TestIntegration_MilestoneLanesDeclareBufferedRefusal(t *testing.T) {
 	for _, row := range rows {
 		t.Run(row.lane, func(t *testing.T) {
 			ctx := t.Context()
-			tc := natsclient.NewTestClient(t, natsclient.WithJetStream(), natsclient.WithStreams(
-				natsclient.TestStreamConfig{Name: agentrun.AgentStreamName, Subjects: []string{"agent.>"}},
+			tc := natstest.NewTestClient(t, natstest.WithJetStream(), natstest.WithStreams(
+				natstest.TestStreamConfig{Name: agentrun.AgentStreamName, Subjects: []string{"agent.>"}},
 			))
 			reader := &heldFatalRunReader{client: tc.Client, consumer: row.consumer, want: 2}
 			sub := agentrun.NewMilestoneSubscriberWithRunStateReader(reader, nil, "acme", "ops", nil)

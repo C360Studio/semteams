@@ -5,11 +5,12 @@ import (
 	"testing"
 	"time"
 
+	"github.com/c360studio/semteams/internal/payloadset/payloadsettest"
+
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/c360studio/semengine/message"
-	"github.com/c360studio/semengine/payloadregistry"
 	"github.com/c360studio/semteams/internal/agentic"
 	agvocab "github.com/c360studio/semteams/internal/agentic/vocab"
 )
@@ -37,7 +38,7 @@ func decodeThroughProductionDecoder(t *testing.T, payload message.Payload) messa
 	base := message.NewBaseMessage(payload.Schema(), payload, "test")
 	data, err := json.Marshal(base)
 	require.NoError(t, err)
-	decoded, err := message.NewDecoder(payloadregistry.NewWithSubset(t, agentic.RegisterPayloads)).Decode(data)
+	decoded, err := message.NewDecoder(payloadsettest.NewWithSubset(t, agentic.RegisterPayloads)).Decode(data)
 	require.NoError(t, err)
 	return decoded.Payload()
 }
@@ -159,7 +160,7 @@ func TestWebObservationEntity_RoundTrip(t *testing.T) {
 // entity) ⊆ birth(C) ∪ groups(C). A birth predicate removed from the builder
 // but not from the contract fails naming the predicate.
 func TestRegisteredContractMatchesTriples(t *testing.T) {
-	reg := payloadregistry.NewWithSubset(t, agentic.RegisterPayloads)
+	reg := payloadsettest.NewWithSubset(t, agentic.RegisterPayloads)
 	contracts := reg.Contracts()
 	require.NotEmpty(t, contracts, "the agentic registry must carry the framework contracts")
 

@@ -5,6 +5,8 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"io"
+	"log/slog"
 	"os"
 	"strings"
 	"testing"
@@ -55,7 +57,7 @@ func TestComposeRuntimeBootsFromStoredConfiguration(t *testing.T) {
 	require.NoError(t, seed.Start(ctx))
 	require.NoError(t, seed.PutComponentToKV(ctx, "agentic-tools", storedToolsComponent(t, file.Components["agentic-tools"])))
 	require.NoError(t, seed.PutComponentToKV(ctx, "teams-loop", storedLoopComponent(t, file.Components["teams-loop"])))
-	require.NoError(t, seed.Stop(5*time.Second))
+	require.NoError(t, seed.Stop(ctx))
 
 	js, err := tc.Client.JetStream()
 	require.NoError(t, err)
@@ -75,12 +77,18 @@ func TestComposeRuntimeBootsFromStoredConfiguration(t *testing.T) {
 
 	rt, err := composeRuntime(ctx, file, tc.Client, logger, "", "")
 	require.NoError(t, err)
-	t.Cleanup(func() { require.NoError(t, rt.configManager.Stop(5*time.Second)) })
+	t.Cleanup(func() {
+		stopCtx, stopCancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer stopCancel()
+		require.NoError(t, rt.rules.Stop(stopCtx))
+		require.NoError(t, rt.configManager.Stop(stopCtx))
+	})
 
 	// Services: the stored map, plus the in-memory defaults on the map passed.
-	services := rt.manager.GetAllServices()
-	require.Contains(t, services, "message-logger", "stored service must run")
-	require.NotContains(t, services, "log-forwarder", "file-only service must not run")
+	_, running := rt.manager.GetService("message-logger")
+	require.True(t, running, "stored service must run")
+	_, running = rt.manager.GetService("log-forwarder")
+	require.False(t, running, "file-only service must not run")
 	for _, name := range []string{"service-manager", "metrics"} {
 		require.Contains(t, rt.effective.Services, name, "%s default must be applied to what is passed", name)
 	}
@@ -120,8 +128,12 @@ func bootOrderFileConfig(t *testing.T, natsURL string) *config.Config {
 		require.Contains(t, cfg.Components, name)
 	}
 	// The rule processor reads container rule paths (/app/configs/rules) at
-	// construction; boot wiring reads none of its settings.
-	delete(cfg.Components, "rule")
+	// construction, so it runs with none; boot wiring reads none of its
+	// settings, but the rule manager starts on exactly one rule processor
+	// (SemEngine processor/rule/config_manager.go:115-135).
+	cfg.Components["rule"] = editComponentConfig(t, cfg.Components["rule"], func(c map[string]any) {
+		c["rules_files"] = []any{}
+	})
 	cfg.Platform.ID = "boot-order"
 	cfg.NATS.URLs = []string{natsURL}
 	cfg.Services = types.ServiceConfigs{
@@ -171,4 +183,13 @@ func editComponentConfig(t *testing.T, file types.ComponentConfig, edit func(map
 	require.NoError(t, err)
 	file.Config = raw
 	return file
+}
+
+func quietLogger() *slog.Logger { return slog.New(slog.NewTextHandler(io.Discard, nil)) }
+
+// configStop stops a configuration manager under a fresh bounded context.
+func configStop(m *config.Manager) error {
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	return m.Stop(ctx)
 }

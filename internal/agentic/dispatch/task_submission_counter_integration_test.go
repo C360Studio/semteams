@@ -8,10 +8,13 @@ import (
 	"log/slog"
 	"testing"
 
+	"github.com/c360studio/semteams/internal/natstest"
+
+	"github.com/c360studio/semteams/internal/payloadset/payloadsettest"
+
 	"github.com/c360studio/semengine/message"
 	"github.com/c360studio/semengine/metric"
 	"github.com/c360studio/semengine/natsclient"
-	"github.com/c360studio/semengine/payloadregistry"
 	"github.com/c360studio/semteams/internal/agentic"
 	"github.com/prometheus/client_golang/prometheus/testutil"
 	"github.com/stretchr/testify/require"
@@ -39,13 +42,13 @@ import (
 //
 // spec: agentic-dispatch / The task submission counter is at-least-once under redelivery
 func TestTaskSubmissionCounterIsAtLeastOnceUnderRedelivery(t *testing.T) {
-	tc := natsclient.NewTestClient(t, natsclient.WithStreams(
-		natsclient.TestStreamConfig{Name: "AGENT", Subjects: []string{"agent.>"}},
-		natsclient.TestStreamConfig{Name: "USER", Subjects: []string{"user.>"}},
+	tc := natstest.NewTestClient(t, natstest.WithStreams(
+		natstest.TestStreamConfig{Name: "AGENT", Subjects: []string{"agent.>"}},
+		natstest.TestStreamConfig{Name: "USER", Subjects: []string{"user.>"}},
 	))
 	c := &Component{
 		config:        DefaultConfig(),
-		decoder:       message.NewDecoder(payloadregistry.NewWithSubset(t, agentic.RegisterPayloads)),
+		decoder:       message.NewDecoder(payloadsettest.NewWithSubset(t, agentic.RegisterPayloads)),
 		logger:        slog.New(slog.NewTextHandler(io.Discard, nil)),
 		metrics:       getMetrics(metric.NewMetricsRegistry()),
 		modelRegistry: newTestRegistry(),
@@ -92,7 +95,7 @@ func TestTaskSubmissionCounterIsAtLeastOnceUnderRedelivery(t *testing.T) {
 
 // submittedTasks decodes every task the AGENT stream retains, through the same
 // envelope shape dispatch publishes.
-func submittedTasks(t *testing.T, tc *natsclient.TestClient) []agentic.TaskMessage {
+func submittedTasks(t *testing.T, tc *natstest.TestClient) []agentic.TaskMessage {
 	t.Helper()
 	stream, err := tc.Client.GetStream(t.Context(), "AGENT")
 	require.NoError(t, err)

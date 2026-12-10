@@ -136,11 +136,9 @@ func TestFlowBootstrapShape(t *testing.T) {
 	// rule-processor must ship with empty rules_files + inline_rules.
 	// Category rule packs land in follow-up phases via the rule KV
 	// or via additional rules_files entries (TBD per MVP-2 design).
-	// entity_watch_buckets stays broad (beta.159: the six-position
-	// org-scoped pattern on ENTITY_STATES) — that's substrate (the
-	// framework's typed EntityState evaluator); chain-specific
-	// patterns belong inside individual rule definitions, not on the
-	// processor.
+	// entity_watch_buckets is absent: SemEngine's rule processor refuses
+	// it, and each rule's own entity.pattern names the configured org
+	// (TestWiredRulesNarrowEntityPattern).
 	rule, ok := cfg.Components["rule"]
 	require.True(t, ok)
 	var ruleCfg struct {
@@ -170,8 +168,8 @@ func TestFlowBootstrapShape(t *testing.T) {
 	}
 	require.Empty(t, ruleCfg.InlineRules,
 		"rule-processor.inline_rules must be empty — no chain-specific rules baked into substrate")
-	require.Equal(t, map[string][]string{"ENTITY_STATES": {"c360.*.*.*.*.*"}}, ruleCfg.EntityWatchBuckets,
-		"rule-processor.entity_watch_buckets must stay broad (six-position org scope on ENTITY_STATES) — chain-specific patterns belong inside individual rule definitions")
+	require.Nil(t, ruleCfg.EntityWatchBuckets,
+		"rule-processor.entity_watch_buckets must be absent — SemEngine refuses it; rule patterns carry the org")
 
 	// The coordinator persona dir MUST exist on disk. agentic-dispatch's
 	// default_role of "coordinator" is load-bearing — if the persona

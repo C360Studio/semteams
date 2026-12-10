@@ -10,6 +10,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/c360studio/semteams/internal/natstest"
+
 	"github.com/c360studio/semengine/component"
 	gtypes "github.com/c360studio/semengine/graph"
 	"github.com/c360studio/semengine/message"
@@ -132,7 +134,7 @@ func observeAuditLoss(t *testing.T, c *Component, loopID string) {
 // this class of test — the builder tests cannot see that far.
 func TestTerminalStampCarriesObservedAuditLoss_Integration(t *testing.T) {
 	t.Run("completion", func(t *testing.T) {
-		tc := natsclient.NewTestClient(t, natsclient.WithFastStartup())
+		tc := natstest.NewTestClient(t, natstest.WithFastStartup())
 		ctx := context.Background()
 		collector := &appendCollector{}
 		collector.subscribe(t, ctx, tc.Client)
@@ -158,7 +160,7 @@ func TestTerminalStampCarriesObservedAuditLoss_Integration(t *testing.T) {
 	})
 
 	t.Run("failure", func(t *testing.T) {
-		tc := natsclient.NewTestClient(t, natsclient.WithFastStartup())
+		tc := natstest.NewTestClient(t, natstest.WithFastStartup())
 		ctx := context.Background()
 		collector := &appendCollector{}
 		collector.subscribe(t, ctx, tc.Client)
@@ -179,9 +181,9 @@ func TestTerminalStampCarriesObservedAuditLoss_Integration(t *testing.T) {
 	})
 
 	t.Run("cancellation", func(t *testing.T) {
-		tc := natsclient.NewTestClient(t,
-			natsclient.WithFastStartup(),
-			natsclient.WithStreams(natsclient.TestStreamConfig{Name: "AGENT", Subjects: []string{"agent.>"}}),
+		tc := natstest.NewTestClient(t,
+			natstest.WithFastStartup(),
+			natstest.WithStreams(natstest.TestStreamConfig{Name: "AGENT", Subjects: []string{"agent.>"}}),
 		)
 		ctx := context.Background()
 		collector := &appendCollector{}
@@ -211,7 +213,7 @@ func TestTerminalStampCarriesObservedAuditLoss_Integration(t *testing.T) {
 // against a stamp that fires unconditionally, which would make the
 // predicate meaningless.
 func TestTerminalStampOmitsConditionWithoutObservedLoss_Integration(t *testing.T) {
-	tc := natsclient.NewTestClient(t, natsclient.WithFastStartup())
+	tc := natstest.NewTestClient(t, natstest.WithFastStartup())
 	ctx := context.Background()
 	collector := &appendCollector{}
 	collector.subscribe(t, ctx, tc.Client)
@@ -246,7 +248,7 @@ func TestTerminalStampOmitsConditionWithoutObservedLoss_Integration(t *testing.T
 // healthy one. This drives the real Start path against real NATS holding a
 // bucket that violates the AGENT_TRAJECTORIES contract.
 func TestStartWithoutUsableTrajectoryBucketMarksEveryLoop_Integration(t *testing.T) {
-	tc := natsclient.NewTestClient(t, natsclient.WithKV())
+	tc := natstest.NewTestClient(t, natstest.WithKV())
 	ctx := context.Background()
 	collector := &appendCollector{}
 	collector.subscribe(t, ctx, tc.Client)

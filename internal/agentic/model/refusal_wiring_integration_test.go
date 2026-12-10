@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/c360studio/semengine/component"
 	"github.com/c360studio/semengine/natsclient"
 	"github.com/nats-io/nats.go/jetstream"
 	"github.com/prometheus/client_golang/prometheus/testutil"
@@ -76,7 +77,7 @@ func TestIntegrationLatchedLaneDeclaresRefusal(t *testing.T) {
 	}
 	require.Equal(t, before+1, testutil.ToFloat64(counter),
 		"a delivery reaching the latched lane must reach this lane's own refusal declarer")
-	require.Equal(t, "delivery ownership lost", c.Health().Status)
+	require.Equal(t, component.HealthDegraded, c.Health().Status)
 	require.Zero(t, calls.Load(), "neither delivery may reach the provider")
 
 	stream, err := tc.Client.GetStream(t.Context(), laneCfg.StreamName)

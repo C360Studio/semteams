@@ -7,6 +7,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/c360studio/semteams/internal/natstest"
+
 	"github.com/c360studio/semengine/message"
 	"github.com/c360studio/semengine/natsclient"
 	"github.com/c360studio/semteams/internal/agentic"
@@ -29,10 +31,10 @@ import (
 func TestIntegrationTerminalFailureRecordPrecedesItsPublication(t *testing.T) {
 	timedOutLoop := func(
 		t *testing.T,
-	) (*Component, *natsclient.TestClient, *recordingLoopBucket, string, string, string) {
+	) (*Component, *natstest.TestClient, *recordingLoopBucket, string, string, string) {
 		t.Helper()
-		testClient := natsclient.NewTestClient(t, natsclient.WithJetStream(), natsclient.WithKV(),
-			natsclient.WithStreams(natsclient.TestStreamConfig{Name: "AGENT", Subjects: []string{"agent.>"}}))
+		testClient := natstest.NewTestClient(t, natstest.WithJetStream(), natstest.WithKV(),
+			natstest.WithStreams(natstest.TestStreamConfig{Name: "AGENT", Subjects: []string{"agent.>"}}))
 		handler := NewMessageHandler(DefaultConfig())
 		loopID, err := handler.loopManager.CreateLoop("task-terminal-record", "general", "model", 3)
 		require.NoError(t, err)
@@ -62,7 +64,7 @@ func TestIntegrationTerminalFailureRecordPrecedesItsPublication(t *testing.T) {
 		require.NoError(t, err)
 		return data
 	}
-	published := func(t *testing.T, tc *natsclient.TestClient) uint64 {
+	published := func(t *testing.T, tc *natstest.TestClient) uint64 {
 		t.Helper()
 		stream, err := tc.Client.GetStream(t.Context(), "AGENT")
 		require.NoError(t, err)

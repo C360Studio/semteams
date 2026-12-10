@@ -10,6 +10,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/c360studio/semteams/internal/natstest"
+
 	"github.com/c360studio/semengine/component"
 	"github.com/c360studio/semengine/natsclient"
 	"github.com/c360studio/semengine/pkg/errs"
@@ -17,19 +19,15 @@ import (
 )
 
 func TestStartDiscoverySubscriptionFailureIsTransientAndRestartable(t *testing.T) {
-	testClient := natsclient.NewTestClient(t,
-		natsclient.WithJetStream(),
-		natsclient.WithStreams(natsclient.TestStreamConfig{
-			Name: "AGENT", Subjects: []string{"tool.execute.>", "tool.result.>"},
-		}),
-	)
-	comp := newAtomicStartTestComponent(t, testClient.Client, "discovery-failure")
+	// SemEngine's natsclient has no SetConnection seam: a client that never
+	// connected stands in for the frozen nil connection.
+	unconnected, err := natsclient.NewClient("nats://127.0.0.1:1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	comp := newAtomicStartTestComponent(t, unconnected, "discovery-failure")
 
-	nativeConnection := testClient.GetNativeConnection()
-	testClient.Client.SetConnection(nil)
-	t.Cleanup(func() { testClient.Client.SetConnection(nativeConnection) })
-
-	err := comp.Start(t.Context())
+	err = comp.Start(t.Context())
 	if err == nil {
 		t.Fatal("Start() succeeded without a discovery subscription")
 	}
@@ -48,7 +46,6 @@ func TestStartDiscoverySubscriptionFailureIsTransientAndRestartable(t *testing.T
 	}
 	assertAtomicStartResourcesCleared(t, comp)
 
-	testClient.Client.SetConnection(nativeConnection)
 	if err := comp.Start(t.Context()); !errors.Is(err, errs.ErrAlreadyStarted) {
 		t.Fatalf("Start() after failed one-shot start = %v, want ErrAlreadyStarted", err)
 	}
@@ -58,9 +55,9 @@ func TestStartDiscoverySubscriptionFailureIsTransientAndRestartable(t *testing.T
 }
 
 func TestStartLaterConsumerFailureRollsBackLocallyPreservesDurableAndRestarts(t *testing.T) {
-	testClient := natsclient.NewTestClient(t,
-		natsclient.WithJetStream(),
-		natsclient.WithStreams(natsclient.TestStreamConfig{
+	testClient := natstest.NewTestClient(t,
+		natstest.WithJetStream(),
+		natstest.WithStreams(natstest.TestStreamConfig{
 			Name: "AGENT", Subjects: []string{"tool.execute.>", "tool.result.>"},
 		}),
 	)

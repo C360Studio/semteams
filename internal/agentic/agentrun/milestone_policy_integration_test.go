@@ -6,11 +6,12 @@ import (
 	"testing"
 	"time"
 
+	"github.com/c360studio/semteams/internal/natstest"
+
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/c360studio/semengine/graph"
-	"github.com/c360studio/semengine/natsclient"
 	"github.com/c360studio/semengine/pkg/lifecycle"
 	"github.com/c360studio/semteams/internal/agentic/agentrun"
 )
@@ -32,7 +33,7 @@ import (
 // above AckWait/2 fails Start rather than letting a lease expire mid-fanout.
 // A successful Start here is that check passing for both lanes.
 func TestIntegration_MilestoneLanesDeclareFiniteMaxDeliver(t *testing.T) {
-	tc := natsclient.NewTestClient(t, natsclient.WithKVBuckets(graph.BucketEntityStates))
+	tc := natstest.NewTestClient(t, natstest.WithKVBuckets(graph.BucketEntityStates))
 	ctx := t.Context()
 
 	_, err := tc.CreateStream(ctx, agentrun.AgentStreamName, []string{"agent.>"})

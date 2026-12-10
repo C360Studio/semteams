@@ -10,6 +10,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/c360studio/semengine/pkg/retry"
+
+	"github.com/c360studio/semteams/internal/natstest"
+
 	"github.com/nats-io/nats.go"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -23,21 +27,21 @@ import (
 )
 
 var (
-	sharedTestClient *natsclient.TestClient
+	sharedTestClient *natstest.TestClient
 	sharedNATSClient *natsclient.Client
 )
 
 // TestMain sets up shared NATS container for all tools integration tests
 func TestMain(m *testing.M) {
-	streams := []natsclient.TestStreamConfig{
+	streams := []natstest.TestStreamConfig{
 		{Name: "AGENT", Subjects: []string{"agent.>", "tool.execute.>", "tool.result.>"}},
 	}
 
-	testClient, err := natsclient.NewSharedTestClient(
-		natsclient.WithJetStream(),
-		natsclient.WithStreams(streams...),
-		natsclient.WithTestTimeout(5*time.Second),
-		natsclient.WithStartTimeout(30*time.Second),
+	testClient, err := natstest.NewSharedTestClient(
+		natstest.WithJetStream(),
+		natstest.WithStreams(streams...),
+		natstest.WithTestTimeout(5*time.Second),
+		natstest.WithStartTimeout(30*time.Second),
 	)
 	if err != nil {
 		panic("Failed to create shared test client: " + err.Error())
@@ -674,9 +678,9 @@ func TestIntegration_MultipleToolCallsProduceAllResults(t *testing.T) {
 
 // TestIntegration_ToolListRequestReply tests tool.list request/reply for tool discovery
 func TestIntegration_ToolListRequestReply(t *testing.T) {
-	testClient := natsclient.NewTestClient(t,
-		natsclient.WithJetStream(),
-		natsclient.WithStreams(natsclient.TestStreamConfig{
+	testClient := natstest.NewTestClient(t,
+		natstest.WithJetStream(),
+		natstest.WithStreams(natstest.TestStreamConfig{
 			Name: "AGENT", Subjects: []string{"agent.>", "tool.execute.>", "tool.result.>"},
 		}),
 	)
@@ -746,10 +750,10 @@ func TestIntegration_ToolListRequestReply(t *testing.T) {
 	time.Sleep(200 * time.Millisecond)
 
 	// Send tool.list request with retry to handle NATS timing issues
-	retryConfig := natsclient.DefaultRetryConfig()
-	retryConfig.InitialBackoff = 100 * time.Millisecond
-	retryConfig.MaxRetries = 5
-	responseData, err := natsClient.RequestWithRetry(ctx, toolListSubject, []byte("{}"), 2*time.Second, retryConfig)
+	retryConfig := retry.DefaultConfig()
+	retryConfig.InitialDelay = 100 * time.Millisecond
+	retryConfig.MaxAttempts = 6
+	responseData, err := natsClient.RequestWithRetryClassified(ctx, toolListSubject, []byte("{}"), 2*time.Second, retryConfig)
 	require.NoError(t, err)
 
 	// Parse response
@@ -776,16 +780,16 @@ func TestIntegration_ToolListRequestReply(t *testing.T) {
 	}
 	assert.True(t, foundInternalTool, "Response should include internal tool")
 
-	_, err = natsClient.Request(ctx, "tool.list", []byte("{}"), 100*time.Millisecond)
+	_, err = natsClient.RequestClassified(ctx, "tool.list", []byte("{}"), 100*time.Millisecond)
 	require.Error(t, err, "legacy tool.list subject must not retain a fallback responder")
-	_, err = natsClient.Request(ctx, "discovery.tool.list", []byte("{}"), 100*time.Millisecond)
+	_, err = natsClient.RequestClassified(ctx, "discovery.tool.list", []byte("{}"), 100*time.Millisecond)
 	require.Error(t, err, "new default subject must not remain as an alias for a custom override")
 }
 
 func TestIntegration_ToolListDefaultDoesNotServeLegacySubject(t *testing.T) {
-	testClient := natsclient.NewTestClient(t,
-		natsclient.WithJetStream(),
-		natsclient.WithStreams(natsclient.TestStreamConfig{
+	testClient := natstest.NewTestClient(t,
+		natstest.WithJetStream(),
+		natstest.WithStreams(natstest.TestStreamConfig{
 			Name: "AGENT", Subjects: []string{"agent.>", "tool.execute.>", "tool.result.>"},
 		}),
 	)
@@ -809,15 +813,15 @@ func TestIntegration_ToolListDefaultDoesNotServeLegacySubject(t *testing.T) {
 	require.NoError(t, lifecycle.Start(ctx))
 	defer lifecycle.Stop(context.Background())
 
-	retryConfig := natsclient.DefaultRetryConfig()
-	retryConfig.InitialBackoff = 100 * time.Millisecond
-	retryConfig.MaxRetries = 5
-	_, err = natsClient.RequestWithRetry(
+	retryConfig := retry.DefaultConfig()
+	retryConfig.InitialDelay = 100 * time.Millisecond
+	retryConfig.MaxAttempts = 6
+	_, err = natsClient.RequestWithRetryClassified(
 		ctx, "discovery.tool.list", []byte("{}"), 2*time.Second, retryConfig,
 	)
 	require.NoError(t, err, "new default discovery subject must have a responder")
 
-	_, err = natsClient.Request(ctx, "tool.list", []byte("{}"), 100*time.Millisecond)
+	_, err = natsClient.RequestClassified(ctx, "tool.list", []byte("{}"), 100*time.Millisecond)
 	require.Error(t, err, "old default tool.list subject must have no responder")
 }
 
@@ -857,11 +861,10 @@ func TestIntegration_SharedRegistryTools(t *testing.T) {
 
 	deps := component.Dependencies{
 		NATSClient:      natsClient,
-		ToolRegistry:    sharedReg,
 		PayloadRegistry: payloadbuiltins.NewTestRegistry(t),
 	}
 
-	comp, err := agentictools.NewComponent(rawConfig, deps)
+	comp, err := agentictools.NewComponentWithToolRegistry(rawConfig, deps, sharedReg)
 	require.NoError(t, err)
 
 	toolsComp, ok := comp.(*agentictools.Component)
@@ -931,11 +934,10 @@ func TestIntegration_SharedRegistryExecution(t *testing.T) {
 
 	deps := component.Dependencies{
 		NATSClient:      natsClient,
-		ToolRegistry:    sharedReg,
 		PayloadRegistry: payloadbuiltins.NewTestRegistry(t),
 	}
 
-	comp, err := agentictools.NewComponent(rawConfig, deps)
+	comp, err := agentictools.NewComponentWithToolRegistry(rawConfig, deps, sharedReg)
 	require.NoError(t, err)
 
 	lc, ok := comp.(component.LifecycleComponent)

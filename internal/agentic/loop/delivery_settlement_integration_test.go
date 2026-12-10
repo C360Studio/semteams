@@ -8,11 +8,13 @@ import (
 	"testing"
 	"time"
 
+	"github.com/c360studio/semteams/internal/natstest"
+
 	"github.com/c360studio/semengine/component"
-	"github.com/c360studio/semengine/types"
 	gtypes "github.com/c360studio/semengine/graph"
 	"github.com/c360studio/semengine/message"
 	"github.com/c360studio/semengine/natsclient"
+	"github.com/c360studio/semengine/types"
 	"github.com/c360studio/semteams/internal/agentic"
 	payloadbuiltins "github.com/c360studio/semteams/internal/payloadset/payloadsettest"
 	"github.com/nats-io/nats.go"
@@ -22,8 +24,8 @@ import (
 
 // spec: agentic-loop / Delivery work joins before settlement
 func TestIntegrationApprovalRejectionJoinsCancelledGraphRequestBeforeQuarantine(t *testing.T) {
-	testClient := natsclient.NewTestClient(t, natsclient.WithJetStream(), natsclient.WithStreams(
-		natsclient.TestStreamConfig{Name: "AGENT", Subjects: []string{"agent.>", "tool.>"}},
+	testClient := natstest.NewTestClient(t, natstest.WithJetStream(), natstest.WithStreams(
+		natstest.TestStreamConfig{Name: "AGENT", Subjects: []string{"agent.>", "tool.>"}},
 	))
 	setupCtx, stop := context.WithCancel(t.Context())
 	defer stop()
@@ -117,8 +119,8 @@ func TestIntegrationApprovalRejectionJoinsCancelledGraphRequestBeforeQuarantine(
 
 // spec: agentic-loop / Loop input classes settle after owner-specific durable done
 func TestIntegrationLoopSignalAndApprovalCallbacksCommitBeforeAck(t *testing.T) {
-	testClient := natsclient.NewTestClient(t, natsclient.WithJetStream(), natsclient.WithStreams(
-		natsclient.TestStreamConfig{Name: "AGENT", Subjects: []string{"agent.>", "tool.>"}},
+	testClient := natstest.NewTestClient(t, natstest.WithJetStream(), natstest.WithStreams(
+		natstest.TestStreamConfig{Name: "AGENT", Subjects: []string{"agent.>", "tool.>"}},
 	))
 	ctx, cancel := context.WithCancel(t.Context())
 	defer cancel()

@@ -8,18 +8,19 @@ import (
 	"testing"
 	"time"
 
+	"github.com/c360studio/semteams/internal/natstest"
+
 	"github.com/nats-io/nats.go/jetstream"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/c360studio/semengine/natsclient"
 	"github.com/c360studio/semteams/internal/agentic"
 	agentictools "github.com/c360studio/semteams/internal/agentic/tools"
 )
 
 func TestIntegration_ReadLoopResultLazyMustExistSurvivesCleanBoot(t *testing.T) {
 	ctx := context.Background()
-	testClient := natsclient.NewTestClient(t, natsclient.WithKV())
+	testClient := natstest.NewTestClient(t, natstest.WithKV())
 	client := testClient.Client
 
 	_, err := client.GetKeyValueBucket(ctx, "AGENT_LOOPS")

@@ -42,9 +42,9 @@ func TestSliceF2ApprovalRequiredFormerNameInterceptsBeforeRegistryMiss(t *testin
 		t.Fatalf("marshal config: %v", err)
 	}
 	spy := &sliceF2RegistrySpy{}
-	created, err := agentictools.NewComponent(rawConfig, component.Dependencies{
-		NATSClient: natsClient, PayloadRegistry: payloadbuiltins.NewTestRegistry(t), ToolRegistry: spy,
-	})
+	created, err := agentictools.NewComponentWithToolRegistry(rawConfig, component.Dependencies{
+		NATSClient: natsClient, PayloadRegistry: payloadbuiltins.NewTestRegistry(t),
+	}, spy)
 	if err != nil {
 		t.Fatalf("NewComponent: %v", err)
 	}

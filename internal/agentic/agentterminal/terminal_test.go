@@ -5,15 +5,16 @@ import (
 	"testing"
 	"time"
 
+	"github.com/c360studio/semteams/internal/payloadset/payloadsettest"
+
 	"github.com/c360studio/semengine/message"
-	"github.com/c360studio/semengine/payloadregistry"
 	"github.com/c360studio/semteams/internal/agentic"
 	"github.com/stretchr/testify/require"
 )
 
 func terminalDecoder(t *testing.T) *message.Decoder {
 	t.Helper()
-	reg := payloadregistry.NewWithSubset(t, agentic.RegisterPayloads)
+	reg := payloadsettest.NewWithSubset(t, agentic.RegisterPayloads)
 	return message.NewDecoder(reg)
 }
 

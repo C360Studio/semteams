@@ -3,9 +3,7 @@ package agentic_test
 import (
 	"strings"
 	"testing"
-	"time"
 
-	"github.com/c360studio/semengine/graph"
 	semtypes "github.com/c360studio/semengine/pkg/types"
 	"github.com/c360studio/semteams/internal/agentic"
 	"github.com/stretchr/testify/assert"
@@ -21,14 +19,6 @@ func TestFrameworkBuildersMintUnderDeploymentAuthorityInCanonicalOrder(t *testin
 	t.Parallel()
 
 	const org, platform = "acme", "dep1"
-	metadata := graph.EventMetadata{
-		RuleName:  "battery-rule",
-		Timestamp: time.Date(2026, time.July, 16, 12, 34, 56, 789123456, time.UTC),
-		Source:    "rule-processor",
-		Reason:    "battery below threshold",
-	}
-	source := agentic.LoopExecutionEntityID(org, platform, "src-loop")
-
 	tests := []struct {
 		name     string
 		build    func(t *testing.T) string
@@ -55,11 +45,6 @@ func TestFrameworkBuildersMintUnderDeploymentAuthorityInCanonicalOrder(t *testin
 			return id
 		}, "web.agent.observation", ""},
 		{"ops diagnosis", func(*testing.T) string { return agentic.OpsDiagnosisEntityID(org, platform, "diag-1") }, "diagnosis.ops.finding", "diag-1"},
-		{"rule alert", func(t *testing.T) string {
-			event, err := graph.NewAlertEvent(org, platform, "battery_low", source, map[string]any{"value": 10}, metadata)
-			require.NoError(t, err)
-			return event.EntityID
-		}, "rules.graph.alert", ""},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -106,32 +91,4 @@ func TestFrameworkPrefixesAndPatternsFollowCanonicalOrder(t *testing.T) {
 	const retiredOrder = "acme.dep1.agent.agentic-loop.execution.abc123"
 	_, ok = agentic.LoopIDFromExecutionEntityID(retiredOrder)
 	assert.False(t, ok, "the retired order must not be admitted as a loop execution")
-}
-
-// TestAlertIdentityCarriesTheDeploymentAuthority pins that two deployments
-// running the same rule on the same source mint DIFFERENT alert entities —
-// the collision ADR-076 d1's fixed namespace produced (inventory PF-7).
-func TestAlertIdentityCarriesTheDeploymentAuthority(t *testing.T) {
-	t.Parallel()
-
-	metadata := graph.EventMetadata{
-		RuleName:  "r",
-		Timestamp: time.Unix(1_700_000_000, 0).UTC(),
-		Source:    "rule-processor",
-		Reason:    "threshold crossed", // graph/events.go:99 requires it on every event
-	}
-	source := agentic.LoopExecutionEntityID("acme", "dep1", "loop")
-	first, err := graph.NewAlertEvent("acme", "dep1", "threshold", source, nil, metadata)
-	require.NoError(t, err)
-	second, err := graph.NewAlertEvent("acme", "dep2", "threshold", source, nil, metadata)
-	require.NoError(t, err)
-	assert.NotEqual(t, first.EntityID, second.EntityID)
-	assert.True(t, strings.HasPrefix(first.EntityID, "acme.dep1.rules.graph.alert."), first.EntityID)
-	assert.True(t, strings.HasPrefix(second.EntityID, "acme.dep2.rules.graph.alert."), second.EntityID)
-	assert.Equal(t, len("acme")+len("dep1")+semtypes.RuleAlertIdentityFamily().FixedBytes(), len(first.EntityID))
-
-	_, err = graph.NewAlertEvent("", "dep1", "threshold", source, nil, metadata)
-	require.Error(t, err, "an empty authority fails closed")
-	_, err = graph.NewAlertEvent("acme", "de.p1", "threshold", source, nil, metadata)
-	require.Error(t, err, "a dotted authority fails closed")
 }

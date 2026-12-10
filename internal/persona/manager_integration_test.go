@@ -7,6 +7,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/c360studio/semteams/internal/natstest"
+
 	"github.com/stretchr/testify/suite"
 
 	"github.com/c360studio/semengine/natsclient"
@@ -15,7 +17,7 @@ import (
 
 type ManagerIntegrationSuite struct {
 	suite.Suite
-	testClient *natsclient.TestClient
+	testClient *natstest.TestClient
 	natsClient *natsclient.Client
 	manager    *Manager
 	ctx        context.Context
@@ -23,9 +25,9 @@ type ManagerIntegrationSuite struct {
 }
 
 func (s *ManagerIntegrationSuite) SetupSuite() {
-	s.testClient = natsclient.NewTestClient(s.T(),
-		natsclient.WithJetStream(),
-		natsclient.WithKV())
+	s.testClient = natstest.NewTestClient(s.T(),
+		natstest.WithJetStream(),
+		natstest.WithKV())
 	s.natsClient = s.testClient.Client
 }
 

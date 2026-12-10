@@ -27,7 +27,13 @@ func TestShippedBootstrapCompositions(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			composition.AssertValid(t, registry, cfg)
+			result, err := composition.Validate(registry, cfg)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(result.Errors) != 0 {
+				t.Fatalf("composition %s has errors: %+v", result.Status, result.Errors)
+			}
 		})
 	}
 }

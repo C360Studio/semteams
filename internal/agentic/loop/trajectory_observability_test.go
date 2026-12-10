@@ -208,6 +208,13 @@ func (b *orphanUnwindBucket) ListKeysFiltered(ctx context.Context, _ ...string) 
 	return nil, ctx.Err()
 }
 
+// WatchFiltered is the listing SemEngine's natsclient.FilteredKeys makes
+// (natsclient/kv.go:655); it blocks as ListKeysFiltered does.
+func (b *orphanUnwindBucket) WatchFiltered(ctx context.Context, keys []string, _ ...jetstream.WatchOpt) (jetstream.KeyWatcher, error) {
+	_, err := b.ListKeysFiltered(ctx, keys...)
+	return nil, err
+}
+
 // recordTrajectoryBatchWithin abandons its goroutine when the budget
 // expires. If that goroutine can still reach the fan-out afterwards, it
 // re-inserts the loop's marker AFTER the loop's only release point has run:

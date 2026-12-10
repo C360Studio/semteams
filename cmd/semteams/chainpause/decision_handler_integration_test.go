@@ -45,7 +45,7 @@ func TestNATSPauseDataReader_LiveSubject(t *testing.T) {
 				{"predicate": "chain.paused.cause", "object": "max_iterations"}
 			]
 		},
-		"kvRevision": 7
+		"kv_revision": 7
 	}`)
 
 	var lastRequest map[string]string

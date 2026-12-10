@@ -9,10 +9,13 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/c360studio/semteams/internal/natstest"
+
+	"github.com/c360studio/semteams/internal/payloadset/payloadsettest"
+
 	"github.com/c360studio/semengine/message"
 	"github.com/c360studio/semengine/metric"
 	"github.com/c360studio/semengine/natsclient"
-	"github.com/c360studio/semengine/payloadregistry"
 	"github.com/c360studio/semteams/internal/agentic"
 	"github.com/prometheus/client_golang/prometheus/testutil"
 	"github.com/stretchr/testify/assert"
@@ -43,14 +46,14 @@ import (
 //
 // spec: agentic-dispatch / Every dispatch durable input settles through its owner
 func TestIntegrationPublishedTaskWithFailedResponseQuarantines(t *testing.T) {
-	newComponent := func(t *testing.T) (*Component, *natsclient.TestClient) {
+	newComponent := func(t *testing.T) (*Component, *natstest.TestClient) {
 		t.Helper()
 		// AGENT exists; USER deliberately does not.
-		tc := natsclient.NewTestClient(t, natsclient.WithStreams(
-			natsclient.TestStreamConfig{Name: "AGENT", Subjects: []string{"agent.>"}},
+		tc := natstest.NewTestClient(t, natstest.WithStreams(
+			natstest.TestStreamConfig{Name: "AGENT", Subjects: []string{"agent.>"}},
 		))
 		logger := slog.New(slog.NewTextHandler(io.Discard, nil))
-		reg := payloadregistry.NewWithSubset(t, agentic.RegisterPayloads)
+		reg := payloadsettest.NewWithSubset(t, agentic.RegisterPayloads)
 		c := &Component{
 			config:        DefaultConfig(),
 			decoder:       message.NewDecoder(reg),
@@ -75,7 +78,7 @@ func TestIntegrationPublishedTaskWithFailedResponseQuarantines(t *testing.T) {
 		require.NoError(t, err)
 		return data
 	}
-	tasksOnStream := func(t *testing.T, tc *natsclient.TestClient) []agentic.TaskMessage {
+	tasksOnStream := func(t *testing.T, tc *natstest.TestClient) []agentic.TaskMessage {
 		t.Helper()
 		stream, err := tc.Client.GetStream(t.Context(), "AGENT")
 		require.NoError(t, err)
@@ -155,15 +158,15 @@ func TestIntegrationPublishedTaskWithFailedResponseQuarantines(t *testing.T) {
 func TestIntegrationPublishedCancelWithFailedResponseRetries(t *testing.T) {
 	const cancelLoopID = "0e0b3f52-6f4a-4c6f-9c3f-1f2d3a4b5c6d"
 
-	newComponent := func(t *testing.T) (*Component, *natsclient.TestClient) {
+	newComponent := func(t *testing.T) (*Component, *natstest.TestClient) {
 		t.Helper()
 		// AGENT captures agent.signal.<loop>; USER deliberately does not exist,
 		// so the user response has no stream to answer it.
-		tc := natsclient.NewTestClient(t, natsclient.WithStreams(
-			natsclient.TestStreamConfig{Name: "AGENT", Subjects: []string{"agent.>"}},
+		tc := natstest.NewTestClient(t, natstest.WithStreams(
+			natstest.TestStreamConfig{Name: "AGENT", Subjects: []string{"agent.>"}},
 		))
 		logger := slog.New(slog.NewTextHandler(io.Discard, nil))
-		reg := payloadregistry.NewWithSubset(t, agentic.RegisterPayloads)
+		reg := payloadsettest.NewWithSubset(t, agentic.RegisterPayloads)
 		c := &Component{
 			config:        DefaultConfig(),
 			decoder:       message.NewDecoder(reg),
@@ -204,7 +207,7 @@ func TestIntegrationPublishedCancelWithFailedResponseRetries(t *testing.T) {
 		require.NoError(t, err)
 		return data
 	}
-	signalsOnStream := func(t *testing.T, tc *natsclient.TestClient) []agentic.UserSignal {
+	signalsOnStream := func(t *testing.T, tc *natstest.TestClient) []agentic.UserSignal {
 		t.Helper()
 		stream, err := tc.Client.GetStream(t.Context(), "AGENT")
 		require.NoError(t, err)
@@ -272,13 +275,13 @@ func TestIntegrationPublishedCancelWithFailedResponseRetries(t *testing.T) {
 //
 // spec: agentic-dispatch / Every dispatch durable input settles through its owner
 func TestIntegrationHTTPSubmissionResponseFailureNamesItsOwnLane(t *testing.T) {
-	tc := natsclient.NewTestClient(t, natsclient.WithStreams(
-		natsclient.TestStreamConfig{Name: "AGENT", Subjects: []string{"agent.>"}},
+	tc := natstest.NewTestClient(t, natstest.WithStreams(
+		natstest.TestStreamConfig{Name: "AGENT", Subjects: []string{"agent.>"}},
 	))
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
 	c := &Component{
 		config:        DefaultConfig(),
-		decoder:       message.NewDecoder(payloadregistry.NewWithSubset(t, agentic.RegisterPayloads)),
+		decoder:       message.NewDecoder(payloadsettest.NewWithSubset(t, agentic.RegisterPayloads)),
 		logger:        logger,
 		metrics:       getMetrics(metric.NewMetricsRegistry()),
 		modelRegistry: newTestRegistry(),
@@ -359,13 +362,13 @@ func TestIntegrationBareCancelWithFailedResponseQuarantines(t *testing.T) {
 
 	// AGENT captures agent.signal.<loop>; USER deliberately does not exist, so
 	// the acknowledgement has no stream to answer it.
-	tc := natsclient.NewTestClient(t, natsclient.WithStreams(
-		natsclient.TestStreamConfig{Name: "AGENT", Subjects: []string{"agent.>"}},
+	tc := natstest.NewTestClient(t, natstest.WithStreams(
+		natstest.TestStreamConfig{Name: "AGENT", Subjects: []string{"agent.>"}},
 	))
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
 	c := &Component{
 		config:        DefaultConfig(),
-		decoder:       message.NewDecoder(payloadregistry.NewWithSubset(t, agentic.RegisterPayloads)),
+		decoder:       message.NewDecoder(payloadsettest.NewWithSubset(t, agentic.RegisterPayloads)),
 		logger:        logger,
 		metrics:       getMetrics(metric.NewMetricsRegistry()),
 		modelRegistry: newTestRegistry(),

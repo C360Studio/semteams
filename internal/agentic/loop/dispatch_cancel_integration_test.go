@@ -13,9 +13,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/c360studio/semteams/internal/natstest"
+
 	"github.com/c360studio/semengine/component"
 	"github.com/c360studio/semengine/model"
-	"github.com/c360studio/semengine/natsclient"
 	"github.com/c360studio/semteams/internal/agentic"
 	agenticdispatch "github.com/c360studio/semteams/internal/agentic/dispatch"
 	payloadbuiltins "github.com/c360studio/semteams/internal/payloadset/payloadsettest"
@@ -57,9 +58,9 @@ func TestCancelCommandCancelsTheLoop(t *testing.T) {
 	ctx := t.Context()
 	const loopID = "44444444-4444-4444-8444-444444444444"
 
-	tc := natsclient.NewTestClient(t,
-		natsclient.WithKVBuckets("AGENT_LOOPS"),
-		natsclient.WithStreams(natsclient.TestStreamConfig{
+	tc := natstest.NewTestClient(t,
+		natstest.WithKVBuckets("AGENT_LOOPS"),
+		natstest.WithStreams(natstest.TestStreamConfig{
 			Name: "AGENT", Subjects: []string{"agent.>"},
 		}),
 	)
@@ -134,7 +135,7 @@ func TestCancelCommandCancelsTheLoop(t *testing.T) {
 // dispatchHTTPHandlers builds a dispatch component through its own constructor
 // and registers its real routes. Nothing here reaches into dispatch internals:
 // if the route's wiring changes, this fails at the route, which is the point.
-func dispatchHTTPHandlers(t *testing.T, tc *natsclient.TestClient, mux *http.ServeMux) {
+func dispatchHTTPHandlers(t *testing.T, tc *natstest.TestClient, mux *http.ServeMux) {
 	t.Helper()
 	config := agenticdispatch.DefaultConfig()
 	config.Permissions.CancelAny = []string{"cancel-operator"}
@@ -157,7 +158,7 @@ func dispatchHTTPHandlers(t *testing.T, tc *natsclient.TestClient, mux *http.Ser
 }
 
 // fetchOne pulls exactly one message off a subject and fails if none arrives.
-func fetchOne(t *testing.T, ctx context.Context, tc *natsclient.TestClient, streamName, consumerName, subject string) []byte {
+func fetchOne(t *testing.T, ctx context.Context, tc *natstest.TestClient, streamName, consumerName, subject string) []byte {
 	t.Helper()
 	stream, err := tc.Client.GetStream(ctx, streamName)
 	require.NoError(t, err)

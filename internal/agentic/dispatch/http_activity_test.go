@@ -721,7 +721,7 @@ func TestActivityStream_NilNATSClientDegradesPerRequest(t *testing.T) {
 func TestDecodeActivityRecord(t *testing.T) {
 	comp := newTestComponent(t)
 	created := time.Date(2026, 7, 10, 8, 0, 0, 0, time.UTC)
-	meta := graphview.EntryMeta{Revision: 3, Created: created}
+	meta := graphview.EntryMeta{Created: created}
 
 	t.Run("live loop entity decodes and projects", func(t *testing.T) {
 		rec, keep, err := comp.decodeActivityRecord(activityTestBucket, "00000000-0000-4000-8000-000000000001", loopEntityJSON(t, "00000000-0000-4000-8000-000000000001", agentic.LoopStateExecuting, 3), meta)
