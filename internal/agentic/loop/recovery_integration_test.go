@@ -82,7 +82,7 @@ func TestIntegration_CancelMidExecution_NoOrphanToolCalls(t *testing.T) {
 	defer cancel()
 
 	require.NoError(t, lc.Start(ctx))
-	defer func() { _ = lc.Stop(context.Background()) }()
+	defer func() { _ = boundedStop(lc.Stop) }()
 
 	time.Sleep(200 * time.Millisecond)
 

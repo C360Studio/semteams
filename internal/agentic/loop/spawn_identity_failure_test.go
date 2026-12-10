@@ -241,7 +241,7 @@ func TestGraphStatePoisonFailsLoopWhileIntakeContinues(t *testing.T) {
 	if err := c.Start(context.Background()); err != nil {
 		t.Fatal(err)
 	}
-	defer c.Stop(context.Background())
+	defer boundedStop(c.Stop)
 
 	// Both loops carry framework-minted tokens (ADR-105, #1192): these tasks go
 	// out through the production BaseMessage envelope, which validates them.

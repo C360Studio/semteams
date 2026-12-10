@@ -38,7 +38,7 @@ func startGraphIngestForMutationTest(t *testing.T, client *natsclient.Client) *g
 	ingest := created.(*graphingest.Component)
 	require.NoError(t, ingest.Initialize())
 	require.NoError(t, ingest.Start(context.Background()))
-	t.Cleanup(func() { require.NoError(t, ingest.Stop(context.Background())) })
+	t.Cleanup(func() { require.NoError(t, boundedStop(ingest.Stop)) })
 	return ingest
 }
 

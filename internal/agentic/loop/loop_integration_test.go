@@ -45,7 +45,7 @@ func TestTrajectoryFactBucketIsImmutableHistoryWithoutTTL(t *testing.T) {
 	require.NoError(t, err)
 	lifecycle := discoverable.(component.LifecycleComponent)
 	require.NoError(t, lifecycle.Start(context.Background()))
-	t.Cleanup(func() { _ = lifecycle.Stop(context.Background()) })
+	t.Cleanup(func() { _ = boundedStop(lifecycle.Stop) })
 
 	js, err := natsClient.JetStream()
 	require.NoError(t, err)
@@ -88,7 +88,7 @@ func TestExistingIncompatibleTrajectoryBucketDisablesAuditAndDegradesHealth(t *t
 	require.NoError(t, err)
 	lifecycle := discoverable.(component.LifecycleComponent)
 	require.NoError(t, lifecycle.Start(ctx))
-	t.Cleanup(func() { _ = lifecycle.Stop(context.Background()) })
+	t.Cleanup(func() { _ = boundedStop(lifecycle.Stop) })
 
 	health := lifecycle.Health()
 	require.False(t, health.Healthy)
@@ -239,7 +239,7 @@ func TestIntegration_LoopFullCycle(t *testing.T) {
 
 	err = lc.Start(ctx)
 	require.NoError(t, err)
-	defer lc.Stop(context.Background())
+	defer boundedStop(lc.Stop)
 
 	time.Sleep(200 * time.Millisecond)
 
@@ -378,7 +378,7 @@ func TestIntegration_LoopWithToolCalls(t *testing.T) {
 
 	err = lc.Start(ctx)
 	require.NoError(t, err)
-	defer lc.Stop(context.Background())
+	defer boundedStop(lc.Stop)
 
 	time.Sleep(200 * time.Millisecond)
 
@@ -533,7 +533,7 @@ func TestIntegration_LoopMaxIterations(t *testing.T) {
 
 	err = lc.Start(ctx)
 	require.NoError(t, err)
-	defer lc.Stop(context.Background())
+	defer boundedStop(lc.Stop)
 
 	time.Sleep(200 * time.Millisecond)
 
@@ -669,7 +669,7 @@ func TestIntegration_LoopStatePersistence(t *testing.T) {
 
 	err = lc.Start(ctx)
 	require.NoError(t, err)
-	defer lc.Stop(context.Background())
+	defer boundedStop(lc.Stop)
 
 	js, err := natsClient.JetStream()
 	require.NoError(t, err)
@@ -767,7 +767,7 @@ func TestIntegration_LoopTrajectoryCapture(t *testing.T) {
 
 	err = lc.Start(ctx)
 	require.NoError(t, err)
-	defer lc.Stop(context.Background())
+	defer boundedStop(lc.Stop)
 
 	time.Sleep(200 * time.Millisecond)
 

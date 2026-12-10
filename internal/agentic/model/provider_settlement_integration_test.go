@@ -236,7 +236,7 @@ func TestIntegrationMatchingRetainedResponseSkipsProviderAndAcknowledgesSource(t
 
 	component := newProviderSettlementComponent(t, tc, provider.URL, "matching")
 	require.NoError(t, component.Start(t.Context()))
-	t.Cleanup(func() { require.NoError(t, component.Stop(context.Background())) })
+	t.Cleanup(func() { require.NoError(t, boundedStop(component.Stop)) })
 	ack, _ := publishProviderSettlementRequest(t, tc, requestID)
 
 	requireProviderSourceAck(t, tc, "agentic-model-agent-request-all-matching", ack.Sequence)
@@ -252,7 +252,7 @@ func TestIntegrationTypedAbsenceInvokesProviderAndPubAckPrecedesSourceAck(t *tes
 
 	component := newProviderSettlementComponent(t, tc, provider.URL, "absence")
 	require.NoError(t, component.Start(t.Context()))
-	t.Cleanup(func() { require.NoError(t, component.Stop(context.Background())) })
+	t.Cleanup(func() { require.NoError(t, boundedStop(component.Stop)) })
 	ack, req := publishProviderSettlementRequest(t, tc, "typed-absence")
 
 	responseStream, err := tc.Client.GetStream(t.Context(), providerSettlementResponseStream)
@@ -277,7 +277,7 @@ func TestIntegrationProviderErrorPubAckPrecedesSourceAck(t *testing.T) {
 
 	component := newProviderSettlementComponent(t, tc, provider.URL, "provider-error")
 	require.NoError(t, component.Start(t.Context()))
-	t.Cleanup(func() { require.NoError(t, component.Stop(context.Background())) })
+	t.Cleanup(func() { require.NoError(t, boundedStop(component.Stop)) })
 	ack, req := publishProviderSettlementRequest(t, tc, "provider-error")
 
 	responseStream, err := tc.Client.GetStream(t.Context(), providerSettlementResponseStream)
@@ -321,7 +321,7 @@ func TestIntegrationRetainedResponseRequestIDConflictQuarantinesWithoutProvider(
 
 	component := newProviderSettlementComponent(t, tc, provider.URL, "conflict")
 	require.NoError(t, component.Start(t.Context()))
-	t.Cleanup(func() { require.NoError(t, component.Stop(context.Background())) })
+	t.Cleanup(func() { require.NoError(t, boundedStop(component.Stop)) })
 	ack, _ := publishProviderSettlementRequest(t, tc, requestID)
 
 	require.Eventually(t, func() bool {
@@ -342,7 +342,7 @@ func TestIntegrationRetainedResponseLookupFailureRetriesWithoutProvider(t *testi
 
 	component := newProviderSettlementComponent(t, tc, provider.URL, "lookup-failure")
 	require.NoError(t, component.Start(t.Context()))
-	t.Cleanup(func() { require.NoError(t, component.Stop(context.Background())) })
+	t.Cleanup(func() { require.NoError(t, boundedStop(component.Stop)) })
 	js, err := tc.Client.JetStream()
 	require.NoError(t, err)
 	require.NoError(t, js.DeleteStream(t.Context(), providerSettlementResponseStream))
@@ -419,7 +419,7 @@ func TestIntegrationPreProviderReplacementSeesAbsenceAndInvokesOnce(t *testing.T
 
 	replacement := newProviderSettlementComponent(t, tc, provider.URL, "pre-provider-replacement")
 	require.NoError(t, replacement.Start(t.Context()))
-	t.Cleanup(func() { require.NoError(t, replacement.Stop(context.Background())) })
+	t.Cleanup(func() { require.NoError(t, boundedStop(replacement.Stop)) })
 	responseStream, err := tc.Client.GetStream(t.Context(), providerSettlementResponseStream)
 	require.NoError(t, err)
 	decoder := payloadbuiltins.NewTestDecoder(t)
@@ -503,7 +503,7 @@ func TestIntegrationPostProviderPrePubAckReplacementMayInvokeAgain(t *testing.T)
 	require.NoError(t, err)
 	replacement := newProviderSettlementComponent(t, tc, provider.URL, "replacement")
 	require.NoError(t, replacement.Start(t.Context()))
-	t.Cleanup(func() { require.NoError(t, replacement.Stop(context.Background())) })
+	t.Cleanup(func() { require.NoError(t, boundedStop(replacement.Stop)) })
 
 	select {
 	case <-entered:
@@ -535,7 +535,7 @@ func TestIntegrationEndpointResolutionFailurePublishesErrorBeforeSourceAck(t *te
 
 	component := newProviderSettlementComponent(t, tc, provider.URL, "endpoint-failure")
 	require.NoError(t, component.Start(t.Context()))
-	t.Cleanup(func() { require.NoError(t, component.Stop(context.Background())) })
+	t.Cleanup(func() { require.NoError(t, boundedStop(component.Stop)) })
 	ack, req := publishProviderSettlementRequestForModel(
 		t, tc, "endpoint-failure", "model-that-is-not-registered")
 
@@ -580,7 +580,7 @@ func TestIntegrationRepublishedRequestIDReusesRetainedResponseOutsideAnyWindow(t
 
 	component := newProviderSettlementComponent(t, tc, provider.URL, "republished")
 	require.NoError(t, component.Start(t.Context()))
-	t.Cleanup(func() { require.NoError(t, component.Stop(context.Background())) })
+	t.Cleanup(func() { require.NoError(t, boundedStop(component.Stop)) })
 
 	const requestID = "loop-republished:req:1:0"
 	firstAck, req := publishProviderSettlementRequest(t, tc, requestID)

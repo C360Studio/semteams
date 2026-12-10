@@ -714,6 +714,6 @@ func startProductionTerminalDispatch(
 		configure(c)
 	}
 	require.NoError(t, c.Start(ctx))
-	t.Cleanup(func() { _ = c.Stop(context.Background()) })
+	t.Cleanup(func() { _ = boundedStop(c.Stop) })
 	return c
 }

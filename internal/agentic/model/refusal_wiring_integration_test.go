@@ -63,7 +63,7 @@ func TestIntegrationLatchedLaneDeclaresRefusal(t *testing.T) {
 		return handle, err
 	}
 	require.NoError(t, c.Start(t.Context()))
-	t.Cleanup(func() { require.NoError(t, c.Stop(context.Background())) })
+	t.Cleanup(func() { require.NoError(t, boundedStop(c.Stop)) })
 	require.NotNil(t, laneHandle, "Start did not bind the request lane")
 
 	counter := c.metrics.deliveryRefusals.WithLabelValues(lane)

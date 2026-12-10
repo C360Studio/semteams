@@ -182,7 +182,7 @@ func TestIntegrationAckFailureRestartReplaysWithoutSecondExecution(t *testing.T)
 	publisher, err := natsclient.NewClient(testClient.URL)
 	require.NoError(t, err)
 	require.NoError(t, publisher.Connect(ctx))
-	t.Cleanup(func() { require.NoError(t, publisher.Close(context.Background())) })
+	t.Cleanup(func() { require.NoError(t, boundedStop(publisher.Close)) })
 
 	config := DefaultConfig()
 	config.ConsumerNameSuffix = "ack-replay"
@@ -246,7 +246,7 @@ func TestIntegrationAckFailureRestartReplaysWithoutSecondExecution(t *testing.T)
 	secondClient, err := natsclient.NewClient(testClient.URL)
 	require.NoError(t, err)
 	require.NoError(t, secondClient.Connect(ctx))
-	t.Cleanup(func() { require.NoError(t, secondClient.Close(context.Background())) })
+	t.Cleanup(func() { require.NoError(t, boundedStop(secondClient.Close)) })
 	second := newRunning(secondClient)
 	defer func() {
 		secondStopCtx, cancelSecondStop := context.WithTimeout(context.Background(), ackReplayStopBudget)
@@ -333,7 +333,7 @@ func TestIntegrationResultPublishFailureRestartReplaysStoredOutcome(t *testing.T
 	authority, err := decodeCompletedOutcome(entry.Value(), call)
 	require.NoError(t, err)
 	require.Equal(t, "executed", authority.Result.Content)
-	require.NoError(t, first.Stop(context.Background()))
+	require.NoError(t, boundedStop(first.Stop))
 
 	_, err = testClient.Client.EnsureStream(ctx, jetstream.StreamConfig{
 		Name: "TOOL_PUBLISH_RESULTS", Subjects: []string{"tool.result.>"},
@@ -343,9 +343,9 @@ func TestIntegrationResultPublishFailureRestartReplaysStoredOutcome(t *testing.T
 	secondClient, err := natsclient.NewClient(testClient.URL)
 	require.NoError(t, err)
 	require.NoError(t, secondClient.Connect(ctx))
-	t.Cleanup(func() { require.NoError(t, secondClient.Close(context.Background())) })
+	t.Cleanup(func() { require.NoError(t, boundedStop(secondClient.Close)) })
 	second := newRunning(secondClient)
-	defer second.Stop(context.Background())
+	defer boundedStop(second.Stop)
 
 	js, err := secondClient.JetStream()
 	require.NoError(t, err)

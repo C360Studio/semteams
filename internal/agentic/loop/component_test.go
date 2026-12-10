@@ -600,7 +600,7 @@ func TestComponent_Lifecycle(t *testing.T) {
 	_ = lifecycle.Start(ctx)
 
 	// Stop should not panic
-	_ = lifecycle.Stop(context.Background())
+	_ = boundedStop(lifecycle.Stop)
 }
 
 func TestComponent_StopWithTimeout(t *testing.T) {

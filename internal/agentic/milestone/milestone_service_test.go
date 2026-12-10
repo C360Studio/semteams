@@ -57,9 +57,9 @@ func TestMilestoneServiceStartRetainsPartialCleanupReturnedWithError(t *testing.
 	require.ErrorIs(t, startResult, rollbackErr)
 	require.NotNil(t, svc.stop, "partial Start cleanup authority must remain reachable")
 	require.Error(t, svc.Start(context.Background()), "cleanupPending rejects another Start")
-	require.NoError(t, svc.Stop(context.Background()))
+	require.NoError(t, boundedStop(svc.Stop))
 	require.Nil(t, svc.stop, "terminal cleanup clears the native stop function")
-	require.NoError(t, svc.Stop(context.Background()))
+	require.NoError(t, boundedStop(svc.Stop))
 	require.Equal(t, 2, f.stopCalls)
 }
 
@@ -100,8 +100,8 @@ func TestMilestoneServiceRunningStopFailureIsTerminalWithoutReplay(t *testing.T)
 	}
 	svc := newTestMilestoneService(f)
 	require.NoError(t, svc.Start(context.Background()))
-	require.ErrorIs(t, svc.Stop(context.Background()), stopErr)
-	require.NoError(t, svc.Stop(context.Background()))
+	require.ErrorIs(t, boundedStop(svc.Stop), stopErr)
+	require.NoError(t, boundedStop(svc.Stop))
 	require.Equal(t, 1, f.stopCalls, "running Stop failure is terminal and never replayed")
 }
 
@@ -179,7 +179,7 @@ func TestMilestoneService_Start_RunsAndStops(t *testing.T) {
 	assert.Equal(t, service.StatusRunning, svc.Status())
 	assert.Equal(t, 1, f.startCalls)
 
-	require.NoError(t, svc.Stop(context.Background()))
+	require.NoError(t, boundedStop(svc.Stop))
 	assert.Equal(t, 1, f.stopCalls, "Stop must call the captured stop func exactly once")
 }
 
@@ -205,7 +205,7 @@ func TestMilestoneService_ReentrancyGuard(t *testing.T) {
 	svc := newTestMilestoneService(f)
 
 	require.NoError(t, svc.Start(context.Background()))
-	defer svc.Stop(context.Background()) //nolint:errcheck
+	defer boundedStop(svc.Stop) //nolint:errcheck
 
 	require.Error(t, svc.Start(context.Background()), "double-Start must return an error")
 	assert.Equal(t, 1, f.startCalls, "double-Start must NOT re-invoke subscriber.Start")
@@ -219,8 +219,8 @@ func TestMilestoneService_Stop_Idempotent(t *testing.T) {
 	svc := newTestMilestoneService(f)
 
 	require.NoError(t, svc.Start(context.Background()))
-	require.NoError(t, svc.Stop(context.Background()))
-	require.NoError(t, svc.Stop(context.Background()), "second Stop must be a clean no-op")
+	require.NoError(t, boundedStop(svc.Stop))
+	require.NoError(t, boundedStop(svc.Stop), "second Stop must be a clean no-op")
 	assert.Equal(t, 1, f.stopCalls, "stop func must be called at most once")
 }
 
@@ -231,7 +231,7 @@ func TestMilestoneService_StopBeforeStart_NoPanic(t *testing.T) {
 	f := &fakeStarter{}
 	svc := newTestMilestoneService(f)
 
-	require.NoError(t, svc.Stop(context.Background()))
+	require.NoError(t, boundedStop(svc.Stop))
 	assert.Equal(t, 0, f.stopCalls)
 }
 
@@ -244,6 +244,6 @@ func TestMilestoneService_StopAfterFailedStart_NoPanic(t *testing.T) {
 	svc := newTestMilestoneService(f)
 
 	require.Error(t, svc.Start(context.Background()))
-	require.NoError(t, svc.Stop(context.Background()), "Stop after a failed Start must be a clean no-op")
+	require.NoError(t, boundedStop(svc.Stop), "Stop after a failed Start must be a clean no-op")
 	assert.Equal(t, 0, f.stopCalls)
 }

@@ -49,7 +49,7 @@ func TestStartDiscoverySubscriptionFailureIsTransientAndRestartable(t *testing.T
 	if err := comp.Start(t.Context()); !errors.Is(err, errs.ErrAlreadyStarted) {
 		t.Fatalf("Start() after failed one-shot start = %v, want ErrAlreadyStarted", err)
 	}
-	if err := comp.Stop(context.Background()); err != nil {
+	if err := boundedStop(comp.Stop); err != nil {
 		t.Fatalf("Stop() after completed rollback: %v", err)
 	}
 }
@@ -103,7 +103,7 @@ func TestStartLaterConsumerFailureRollsBackLocallyPreservesDurableAndRestarts(t 
 	if err := comp.Start(t.Context()); !errors.Is(err, errs.ErrAlreadyStarted) {
 		t.Fatalf("Start() after failed one-shot start = %v, want ErrAlreadyStarted", err)
 	}
-	if err := comp.Stop(context.Background()); err != nil {
+	if err := boundedStop(comp.Stop); err != nil {
 		t.Fatalf("Stop() after completed rollback: %v", err)
 	}
 }

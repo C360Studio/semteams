@@ -98,7 +98,7 @@ func TestIntegration_ApprovalFlow_Approve(t *testing.T) {
 	defer cancel()
 
 	require.NoError(t, lc.Start(ctx))
-	defer lc.Stop(context.Background())
+	defer boundedStop(lc.Stop)
 
 	toolsConfig := agentictools.DefaultConfig()
 	toolsConfig.ApprovalRequired = []string{"delete_rule"}
@@ -125,7 +125,7 @@ func TestIntegration_ApprovalFlow_Approve(t *testing.T) {
 	toolExecutor := &approvalFlowExecutor{}
 	require.NoError(t, toolsComponent.RegisterToolExecutor(toolExecutor))
 	require.NoError(t, toolsComponent.Start(ctx))
-	defer toolsComponent.Stop(context.Background())
+	defer boundedStop(toolsComponent.Stop)
 
 	time.Sleep(200 * time.Millisecond)
 
@@ -390,7 +390,7 @@ func TestIntegration_ApprovalTimeoutSweeper_PublishesWireResponse(t *testing.T) 
 	defer cancel()
 
 	require.NoError(t, lc.Start(ctx))
-	defer lc.Stop(context.Background())
+	defer boundedStop(lc.Stop)
 
 	time.Sleep(200 * time.Millisecond)
 

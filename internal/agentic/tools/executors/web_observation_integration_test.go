@@ -48,7 +48,7 @@ func TestWebObservationBirthIsRegistered(t *testing.T) {
 	ingest := created.(*graphingest.Component)
 	require.NoError(t, ingest.Initialize())
 	require.NoError(t, ingest.Start(ctx))
-	t.Cleanup(func() { _ = ingest.Stop(context.Background()) })
+	t.Cleanup(func() { _ = boundedStop(ingest.Stop) })
 	require.NoError(t, tc.GetNativeConnection().Flush())
 
 	publisher := agentictools.NewNATSTriplePublisher(client)

@@ -89,7 +89,7 @@ func TestIntegration_TodoWriteReadRoundTrip(t *testing.T) {
 	c := comp.(*graphingest.Component)
 	require.NoError(t, c.Initialize())
 	require.NoError(t, c.Start(ctx))
-	t.Cleanup(func() { _ = c.Stop(context.Background()) })
+	t.Cleanup(func() { _ = boundedStop(c.Stop) })
 	time.Sleep(100 * time.Millisecond) // wait for handlers to register
 
 	const loopID = "compaction-survival-001"
@@ -211,7 +211,7 @@ func TestIntegration_FreshLoopReturnsEmptyList(t *testing.T) {
 	c := comp.(*graphingest.Component)
 	require.NoError(t, c.Initialize())
 	require.NoError(t, c.Start(ctx))
-	t.Cleanup(func() { _ = c.Stop(context.Background()) })
+	t.Cleanup(func() { _ = boundedStop(c.Stop) })
 	time.Sleep(100 * time.Millisecond)
 
 	loopEntityID := agentic.LoopExecutionEntityID("acme", "ops", "fresh-loop-never-wrote-todos")

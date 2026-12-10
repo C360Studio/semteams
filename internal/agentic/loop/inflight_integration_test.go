@@ -124,7 +124,7 @@ func TestIntegration_InFlight_OutstandingWork(t *testing.T) {
 	stopped := false
 	defer func() {
 		if !stopped {
-			lc.Stop(context.Background())
+			boundedStop(lc.Stop)
 		}
 	}()
 
@@ -166,7 +166,7 @@ func TestIntegration_InFlight_OutstandingWork(t *testing.T) {
 	// This is the most expensive wrong answer in the whole API — the work is on the
 	// stream, and "nothing in flight" would strand it.
 	publishTaskBurst(t, natsClient, taskSubject, "loop_inflight_pending", 300)
-	require.NoError(t, lc.Stop(context.Background()))
+	require.NoError(t, boundedStop(lc.Stop))
 	stopped = true
 
 	var lastErr error
@@ -196,9 +196,9 @@ func TestIntegration_InFlight_DeploymentsAreAddressedSeparately(t *testing.T) {
 	const idleSubject = "agent.task.deploy_idle"
 
 	busy, busyQuery := inflightTestComponent(ctx, t, natsClient, busySubject, "deploy-busy")
-	defer busy.Stop(context.Background())
+	defer boundedStop(busy.Stop)
 	idle, idleQuery := inflightTestComponent(ctx, t, natsClient, idleSubject, "deploy-idle")
-	defer idle.Stop(context.Background())
+	defer boundedStop(idle.Stop)
 
 	require.NotEqual(t, busyQuery, idleQuery,
 		"distinct deployments must occupy distinct subjects, or the requester cannot "+
@@ -251,7 +251,7 @@ func TestIntegration_InFlightQuery(t *testing.T) {
 
 	const taskSubject = "agent.task.wire_contract"
 	lc, querySubject := inflightTestComponent(ctx, t, natsClient, taskSubject, "wire-contract-test")
-	defer lc.Stop(context.Background())
+	defer boundedStop(lc.Stop)
 
 	t.Run("bound subject returns a known, decodable answer", func(t *testing.T) {
 		resp, err := queryInFlight(ctx, t, natsClient, querySubject, taskSubject)
