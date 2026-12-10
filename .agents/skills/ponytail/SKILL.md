@@ -18,7 +18,7 @@ Read the task and the code it touches. List callers, tests, fixtures, config, an
 
 ## 2. The 6-Step Decision Ladder (Smallest Complete Change)
 
-1. **Does it need to exist?** Skip unrequested features and options; name them in one line. Name the caller or spec scenario that needs it today; if there is none, do not build it.
+1. **Does it need to exist?** Skip unrequested features and options; name them in one line. Name the caller or spec scenario that needs it today; if there is none, do not build it. This cuts mechanism, not capability: an input or use your users already have is a need with or without a spec scenario, and declaring it unsupported is the owner's scope cut, raised as OPEN-Q with the fix's cost.
 2. **Already in this codebase?** Reuse existing helpers, components, and patterns.
 3. **Standard library or platform feature?** Prefer the project language’s standard library or native browser capabilities.
 4. **An installed dependency?** Use what is already installed; never add a dependency for a few lines.

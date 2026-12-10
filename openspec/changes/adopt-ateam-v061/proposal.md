@@ -1,6 +1,6 @@
 # Adopt ATeam v0.6.1 for `/prepare` and `/coordinate` ahead of the SemEngine port
 
-Approved-by:
+Approved-by: Coby Leuschke (2026-12-10) sha256:789733271ef8
 
 Track: design. This change edits gate files (`.github/workflows/ci.yml`, `.github/workflows/merge-check.yml`) and agent
 instruction files (`CLAUDE.md`, `.agents/protocol.md`, `.agents/rules-index.md`, contracts, skills). It changes no
