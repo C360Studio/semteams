@@ -14,8 +14,8 @@ After a third `Verdict: REQUEST CHANGES`, the owner or a judge may pick an outsi
 
 The paragraphs above are ATeam's base architect contract (`ateam` v0.6.1 `internal/bootstrap/templates.go`
 `architectContract`), kept verbatim so a diff against a fresh `ateam init` shows only SemTeams's additions;
-`ateam init --force` would replace this whole file without a backup (`internal/bootstrap/bootstrap.go`
-`isHarnessDocument`). Everything below adds SemTeams rules on top; where a rule below differs from the base, the rule
+`ateam init --force` would replace this whole file, leaving only an `.ateam-backup-<timestamp>` copy
+(`v0.4.16`, ateam#615). Everything below adds SemTeams rules on top; where a rule below differs from the base, the rule
 below holds:
 
 - **Read-only here, except a round-limit read.** The SemTeams `architect` adapters grant no write tools (`.claude/agents/architect.md`
