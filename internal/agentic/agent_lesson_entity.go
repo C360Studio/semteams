@@ -23,10 +23,13 @@ import (
 // memory). See ADR-080 decision 1.
 const CategoryAgentLesson = "agent_lesson"
 
-// lessonSource is the Source on every triple AgentLessonEntity emits — the
-// value the ops agent's emit_lesson tool has always stamped, so operators can
-// distinguish lesson triples from other emitters at a glance.
-const lessonSource = "ops-emit-lesson"
+// LessonSource is the Source on every triple AgentLessonEntity emits — the
+// value the ops agent's emit_lesson tool has always stamped. It is also the
+// stable owner of the lesson lifecycle group: SemEngine reconciles replace only
+// the request source's statements (semengine alpha.16
+// processor/graph-ingest/entity_writes.go:404-419), so every lifecycle writer
+// uses this source or the born status survives a transition.
+const LessonSource = "ops-emit-lesson"
 
 // The lesson writer's contract (ADR-080 decision 3), owned by the payload
 // since registration made it publishable: these are the closed sets and
@@ -240,7 +243,7 @@ func (e *AgentLessonEntity) EntityID() string {
 //  11. observed-role (if derived)
 //  12. agent.action.executed-by back-link to the ops loop
 //
-// Every triple carries Source lessonSource and Confidence 1.0; the Timestamp is
+// Every triple carries Source LessonSource and Confidence 1.0; the Timestamp is
 // stamped at call time.
 func (e *AgentLessonEntity) Triples() []message.Triple {
 	lessonEntityID := e.EntityID()
@@ -252,7 +255,7 @@ func (e *AgentLessonEntity) Triples() []message.Triple {
 			Subject:    lessonEntityID,
 			Predicate:  pred,
 			Object:     obj,
-			Source:     lessonSource,
+			Source:     LessonSource,
 			Timestamp:  now,
 			Confidence: 1.0,
 		}

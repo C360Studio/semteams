@@ -14,11 +14,6 @@ import (
 	agvocab "github.com/c360studio/semteams/internal/agentic/vocab"
 )
 
-// lessonCuratorSource tags the lifecycle triples this writer publishes so
-// operators can distinguish a curator promotion/retirement from the ops
-// agent's original emit_lesson births at a glance (the lesson entity's own source is ops-emit-lesson).
-const lessonCuratorSource = "ops-lesson-curator"
-
 // Lesson lifecycle status values the curator writes. Born status is
 // lessonBornStatus ("proposed", emit_lesson.go); these are the reachable
 // transitions. Only "active" lessons are injectable at brief assembly.
@@ -168,7 +163,10 @@ func (c *LessonCurator) Supersede(ctx context.Context, lessonEntityID, byEntityI
 
 // replace reconciles the complete lifecycle group in one contract-bound
 // mutation. Predicates omitted from add are removed, which prevents retired-at
-// and superseded-by from surviving mutually exclusive transitions.
+// and superseded-by from surviving mutually exclusive transitions. The request
+// and its triples carry agentic.LessonSource, the birth source that owns the
+// group, so Source does not identify the curator; the request ID and the
+// transition logs do.
 func (c *LessonCurator) replace(ctx context.Context, lessonEntityID string, add ...message.Triple) error {
 	timestamp := time.Now()
 	if len(add) != 0 {
@@ -181,7 +179,7 @@ func (c *LessonCurator) replace(ctx context.Context, lessonEntityID string, add 
 		Desired:  add,
 		Metadata: projection.MutationMetadata{
 			RequestID: "lesson-curator:" + lessonEntityID + ":" + lifecycleOperation(add),
-			Source:    lessonCuratorSource,
+			Source:    agentic.LessonSource,
 			Timestamp: timestamp,
 		},
 	})
@@ -200,7 +198,7 @@ func lessonTripleAt(subject, predicate, object string, now time.Time) message.Tr
 		Subject:    subject,
 		Predicate:  predicate,
 		Object:     object,
-		Source:     lessonCuratorSource,
+		Source:     agentic.LessonSource,
 		Timestamp:  now,
 		Confidence: 1.0,
 	}
