@@ -546,6 +546,12 @@ func (c *Component) clearLifecycleHandles() {
 	c.activityCancel = nil
 }
 
+// consumerOwnerComponent names this component on its consumers' policy
+// metrics and startup logs. It is the frozen Meta().Name (SemStreams 8b99efe9
+// processor/agentic-dispatch/component.go:285-291), which SemEngine's
+// component interface no longer carries.
+const consumerOwnerComponent = "router"
+
 // setupSubscriptions sets up JetStream consumers for durable messaging
 func (c *Component) setupSubscriptions(ctx context.Context) error {
 	waitForStream := c.waitForStream
@@ -576,7 +582,7 @@ func (c *Component) setupSubscriptions(ctx context.Context) error {
 	userMessageAdmission := deliverylane.NewAdmission(c.recordDeliveryOwnerFatal, func(subject string) {
 		c.recordDeliveryRefused(bindings.userMessage.portName, subject)
 	})
-	handle, err := c.consumeStreamHandle(ctx, natsclient.PortConsumerContext{Component: "agentic-loop", Port: bindings.userMessage.portName}, userMsgCfg, func(msgCtx context.Context, msg jetstream.Msg) {
+	handle, err := c.consumeStreamHandle(ctx, natsclient.PortConsumerContext{Component: consumerOwnerComponent, Port: bindings.userMessage.portName}, userMsgCfg, func(msgCtx context.Context, msg jetstream.Msg) {
 		result, admitted := deliverylane.Settle(msgCtx, msg, natsclient.ImmediateDeliveryRetry(),
 			userMessageAdmission, "dispatch", c.handleUserMessage)
 		// Guarded on admitted: a refused delivery returns the zero result,
@@ -618,7 +624,7 @@ func (c *Component) setupSubscriptions(ctx context.Context) error {
 	agentCompleteAdmission := deliverylane.NewAdmission(c.recordAgentCompleteFatal, func(subject string) {
 		c.recordDeliveryRefused(bindings.agentComplete.portName, subject)
 	})
-	handle, err = c.consumeStreamHandle(ctx, natsclient.PortConsumerContext{Component: "agentic-loop", Port: bindings.agentComplete.portName}, agentCompleteCfg, func(msgCtx context.Context, msg jetstream.Msg) {
+	handle, err = c.consumeStreamHandle(ctx, natsclient.PortConsumerContext{Component: consumerOwnerComponent, Port: bindings.agentComplete.portName}, agentCompleteCfg, func(msgCtx context.Context, msg jetstream.Msg) {
 		result, admitted := deliverylane.Consume(msgCtx, msg, agentCompletePolicy, agentCompleteAdmission)
 		if admitted && !result.OwnerStopRequired() {
 			c.observeTerminalDelivery(result.Err())
@@ -659,7 +665,7 @@ func (c *Component) setupSubscriptions(ctx context.Context) error {
 	agentFailedAdmission := deliverylane.NewAdmission(c.recordAgentFailedFatal, func(subject string) {
 		c.recordDeliveryRefused(bindings.agentFailed.portName, subject)
 	})
-	handle, err = c.consumeStreamHandle(ctx, natsclient.PortConsumerContext{Component: "agentic-loop", Port: bindings.agentFailed.portName}, agentFailedCfg, func(msgCtx context.Context, msg jetstream.Msg) {
+	handle, err = c.consumeStreamHandle(ctx, natsclient.PortConsumerContext{Component: consumerOwnerComponent, Port: bindings.agentFailed.portName}, agentFailedCfg, func(msgCtx context.Context, msg jetstream.Msg) {
 		result, admitted := deliverylane.Consume(msgCtx, msg, agentFailedPolicy, agentFailedAdmission)
 		if admitted && !result.OwnerStopRequired() {
 			c.observeTerminalDelivery(result.Err())

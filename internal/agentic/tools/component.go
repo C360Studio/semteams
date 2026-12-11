@@ -457,7 +457,7 @@ func (c *Component) setupConsumer(ctx context.Context, setup consumerSetup) erro
 	if c.consumeStream != nil {
 		consume = c.consumeStream
 	}
-	handle, err := consume(ctx, natsclient.PortConsumerContext{Component: "agentic-loop", Port: setup.port.Name, ComponentOwned: true}, cfg, func(msgCtx context.Context, msg jetstream.Msg) {
+	handle, err := consume(ctx, natsclient.PortConsumerContext{Component: c.name, Port: setup.port.Name, ComponentOwned: true}, cfg, func(msgCtx context.Context, msg jetstream.Msg) {
 		result, admitted := deliverylane.Consume(msgCtx, msg, deliveryPolicy, admission)
 		if admitted && !result.OwnerStopRequired() && result.Err() != nil {
 			c.recordHandlerError(msgCtx, result.Err())
