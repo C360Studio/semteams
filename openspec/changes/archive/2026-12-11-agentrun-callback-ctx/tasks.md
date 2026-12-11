@@ -19,5 +19,5 @@
 
 ## 3. Land
 
-- [ ] 3.1 `task validate` on a clean tree; review request (`go-reviewer`, cross-agent).
-- [ ] 3.2 Archive the change (`openspec archive agentrun-callback-ctx`) after `Verdict: APPROVE`.
+- [x] 3.1 `task validate` on a clean tree; review request (`go-reviewer`, cross-agent).
+- [x] 3.2 Archive the change (`openspec archive agentrun-callback-ctx`) after `Verdict: APPROVE`.
