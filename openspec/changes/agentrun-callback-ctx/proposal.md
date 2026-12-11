@@ -1,6 +1,6 @@
 # Milestone callbacks run under Start's ctx again
 
-Approved-by:
+Approved-by: Coby Leuschke (2026-12-11) sha256:a128149a28a3
 
 Track: design. The fix changes what an in-flight milestone delivery settles to when the subscriber's ctx ends
 (ack behavior), and that ctx is the boot context (`milestone.Service.Start`). It touches one capability's

@@ -2,9 +2,8 @@
 
 ## 1. Approval
 
-- [ ] 1.1 Owner approves `proposal.md` and `design.md` (D1, D2) at the digest `task spec:queue` prints. The fix-or-disclose
+- [x] 1.1 Owner approves `proposal.md` and `design.md` (D1, D2) at the digest `task spec:queue` prints. The fix-or-disclose
   choice is the owner's (protocol § 4 *Hold-my-beer*), so no judge approves it.
-  Hold: OPEN-Q proposal awaits owner approval
 
 ## 2. Fix
 
