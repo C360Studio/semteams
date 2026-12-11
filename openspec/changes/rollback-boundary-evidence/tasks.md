@@ -3,7 +3,6 @@
 ## 1. Approval
 
 - [ ] 1.1 Approve `proposal.md` by filling `Approved-by: <name> (<YYYY-MM-DD>) sha256:<12 hex>` with the digest `task spec:queue` prints, removing this hold in the same edit. Touches no gate file, so a judge may rule it under hold-my-beer.
-  Hold: OPEN-Q proposal awaits owner approval
 
 ## 2. Inventory
 

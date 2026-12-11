@@ -1,6 +1,7 @@
 # Prove the failed-start rollback contract on the absorbed agent runtime (#287)
 
 Approved-by:
+Judged-by: codex (gpt-6-astra, high) sha256:ee6f9e128c94
 
 Track: quick. The change adds tests only, under `internal/agentic/`; it adds no spec Requirement (new tests cite
 `framework-adoption` "Frozen framework adoption preserves qualified product behavior"), adds no exported surface, and
