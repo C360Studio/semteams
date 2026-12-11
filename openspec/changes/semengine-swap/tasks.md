@@ -3,7 +3,7 @@
 ## 1. Approval
 
 - [x] 1.1 Owner (or a judge under hold-my-beer; no gate file is touched) approves `proposal.md`, `design.md` (D1-D5) and the spec delta at the digest `task spec:queue` prints.
-- [ ] 1.2 Owner re-approves at the new digest after the framework-adoption delta and D6 (judge ruling on PR #454, Q3: the existing `Approved-by` takes precedence, so no judge line). Hold: OPEN-Q proposal awaits owner approval
+- [x] 1.2 Owner re-approves at the new digest after the framework-adoption delta and D6 (judge ruling on PR #454, Q3: the existing `Approved-by` takes precedence, so no judge line).
 
 ## 2. Module and absorption (D4, D5)
 
