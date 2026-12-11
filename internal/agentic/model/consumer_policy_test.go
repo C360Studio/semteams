@@ -28,6 +28,8 @@ func (*modelPolicyHandle) Stop()                     {}
 func (h *modelPolicyHandle) Drain()                  { h.drains.Add(1) }
 func (h *modelPolicyHandle) Closed() <-chan struct{} { return h.closed }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAgenticModelConsumerPolicyOwnsMaxAckPending(t *testing.T) {
 	for _, requested := range []int{0, 4, -1} {
 		t.Run(testNameForMaxAckPending(requested), func(t *testing.T) {
@@ -68,7 +70,7 @@ func testNameForMaxAckPending(value int) string {
 }
 
 // upstream spec: semstreams agentic-model / Model heartbeat policy is valid before acquisition (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestModelHeartbeatPolicyValidatedBeforeConsumerAcquisition(t *testing.T) {
 	for _, test := range []struct {
 		name      string
@@ -123,7 +125,7 @@ func TestModelHeartbeatPolicyValidatedBeforeConsumerAcquisition(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-model / Model heartbeat policy is valid before acquisition (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestModelDefaultPortDeclaresValidHeartbeatPolicy(t *testing.T) {
 	config := DefaultConfig()
 	require.NotNil(t, config.Ports)
@@ -137,7 +139,7 @@ func TestModelDefaultPortDeclaresValidHeartbeatPolicy(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-model / Model heartbeat policy is valid before acquisition (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestShippedModelFixturesResolveValidHeartbeatPolicy(t *testing.T) {
 	// SemTeams's shipped flow configs; the frozen SemStreams fixture list named
 	// files that live only in the SemStreams repository.

@@ -15,6 +15,9 @@ import (
 // must keep its tools. Mirrors handleRequest's sequence
 // (resolveEndpoint -> stripUnsupportedTools) without NATS/HTTP, matching the
 // chain_health_test harness that drives resolveEndpoint directly.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestToolStrip_HonorsResolvedEndpoint(t *testing.T) {
 	reg := &model.Registry{
 		Endpoints: map[string]*model.EndpointConfig{

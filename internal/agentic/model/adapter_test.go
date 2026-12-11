@@ -15,6 +15,8 @@ func contentOf(m wire.Message) string {
 
 // --- AdapterFor ---
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAdapterFor_Gemini(t *testing.T) {
 	a := agenticmodel.AdapterFor("gemini")
 	if a.Name() != "gemini" {
@@ -22,6 +24,8 @@ func TestAdapterFor_Gemini(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAdapterFor_OpenAI(t *testing.T) {
 	a := agenticmodel.AdapterFor("openai")
 	if a.Name() != "openai" {
@@ -29,6 +33,8 @@ func TestAdapterFor_OpenAI(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAdapterFor_Unknown(t *testing.T) {
 	// Use "anthropic" as the unknown example; it is intentionally not in
 	// the AdapterFor switch and falls through to GenericAdapter (the ADR-034
@@ -41,6 +47,8 @@ func TestAdapterFor_Unknown(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAdapterFor_Empty(t *testing.T) {
 	a := agenticmodel.AdapterFor("")
 	if a.Name() != "generic" {
@@ -50,6 +58,8 @@ func TestAdapterFor_Empty(t *testing.T) {
 
 // --- NormalizeMessages (shared quirks) ---
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestGeminiAdapter_NormalizeMessages_ToolNameFallback(t *testing.T) {
 	adapter := agenticmodel.AdapterFor("gemini")
 	messages := []wire.Message{
@@ -67,6 +77,8 @@ func TestGeminiAdapter_NormalizeMessages_ToolNameFallback(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestGeminiAdapter_NormalizeMessages_AssistantContentFallback(t *testing.T) {
 	adapter := agenticmodel.AdapterFor("gemini")
 	messages := []wire.Message{
@@ -91,6 +103,8 @@ func TestGeminiAdapter_NormalizeMessages_AssistantContentFallback(t *testing.T) 
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestGenericAdapter_NormalizeMessages_SameAsGemini(t *testing.T) {
 	// Generic adapter applies the same safe normalizations
 	adapter := agenticmodel.AdapterFor("")
@@ -109,6 +123,8 @@ func TestGenericAdapter_NormalizeMessages_SameAsGemini(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestGenericAdapter_NormalizeMessages_CollapsesConsecutiveSameRole(t *testing.T) {
 	adapter := agenticmodel.AdapterFor("")
 	messages := mustWireMessages([]roleContent{
@@ -135,6 +151,8 @@ func TestGenericAdapter_NormalizeMessages_CollapsesConsecutiveSameRole(t *testin
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestGenericAdapter_NormalizeMessages_PreservesToolPairs(t *testing.T) {
 	adapter := agenticmodel.AdapterFor("")
 	messages := []wire.Message{
@@ -160,6 +178,8 @@ func TestGenericAdapter_NormalizeMessages_PreservesToolPairs(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestGenericAdapter_NormalizeMessages_MergesEmptyContent(t *testing.T) {
 	adapter := agenticmodel.AdapterFor("")
 	messages := mustWireMessages([]roleContent{
@@ -182,6 +202,8 @@ func TestGenericAdapter_NormalizeMessages_MergesEmptyContent(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestOpenAIAdapter_NormalizeMessages_NoChanges(t *testing.T) {
 	adapter := agenticmodel.AdapterFor("openai")
 	messages := []wire.Message{
@@ -202,6 +224,8 @@ func TestOpenAIAdapter_NormalizeMessages_NoChanges(t *testing.T) {
 
 // --- NormalizeStreamDelta ---
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestGeminiAdapter_NormalizeStreamDelta_WithExplicitIndex(t *testing.T) {
 	adapter := agenticmodel.AdapterFor("gemini")
 	idx := 3
@@ -213,6 +237,8 @@ func TestGeminiAdapter_NormalizeStreamDelta_WithExplicitIndex(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestGeminiAdapter_NormalizeStreamDelta_NewToolCall(t *testing.T) {
 	adapter := agenticmodel.AdapterFor("gemini")
 	tc := wire.ToolCall{ID: "call-new"} // no index
@@ -223,6 +249,8 @@ func TestGeminiAdapter_NormalizeStreamDelta_NewToolCall(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestGeminiAdapter_NormalizeStreamDelta_Continuation(t *testing.T) {
 	adapter := agenticmodel.AdapterFor("gemini")
 	tc := wire.ToolCall{} // no index, no ID
@@ -233,6 +261,8 @@ func TestGeminiAdapter_NormalizeStreamDelta_Continuation(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestOpenAIAdapter_NormalizeStreamDelta_AlwaysExplicit(t *testing.T) {
 	adapter := agenticmodel.AdapterFor("openai")
 	idx := 2
@@ -244,6 +274,8 @@ func TestOpenAIAdapter_NormalizeStreamDelta_AlwaysExplicit(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestOpenAIAdapter_NormalizeStreamDelta_MissingIndex(t *testing.T) {
 	adapter := agenticmodel.AdapterFor("openai")
 	tc := wire.ToolCall{ID: "call-1"} // no index (shouldn't happen with OpenAI)

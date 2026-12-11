@@ -17,6 +17,9 @@ import (
 // documented Responses event shapes and re-encodes back to
 // equivalent JSON. Doc-derived; live-fixture parity gate is in
 // types_test.go.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEvent_RoundTrip(t *testing.T) {
 	cases := []struct {
 		name    string
@@ -206,6 +209,9 @@ func TestEvent_RoundTrip(t *testing.T) {
 // TestEvent_HelperWrongType pins that ContentPart/SummaryPart/
 // APIError refuse to decode against the wrong event Type, returning
 // a clear error rather than silently producing garbage.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEvent_HelperWrongType(t *testing.T) {
 	ev := &responses.Event{Type: responses.EventTypeOutputTextDelta, Part: json.RawMessage(`{}`)}
 	if _, err := ev.ContentPart(); err == nil {
@@ -223,6 +229,9 @@ func TestEvent_HelperWrongType(t *testing.T) {
 // unknown Type decodes without error and the unknown fields
 // (if any) end up zero — the caller can iterate forward without
 // the stream halting. Future API extensions stay non-breaking.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEvent_UnknownTypeForwardCompat(t *testing.T) {
 	payload := `{"type":"response.future_thing.added","sequence_number":42,"something_new":"ignored"}`
 	var ev responses.Event
@@ -240,6 +249,9 @@ func TestEvent_UnknownTypeForwardCompat(t *testing.T) {
 // TestStream_DrivesCannedSSE pins the wire-level parser: a body
 // containing canned SSE frames decodes into the corresponding Events
 // in order and EOFs at end of body.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestStream_DrivesCannedSSE(t *testing.T) {
 	body := strings.Join([]string{
 		"event: response.created",
@@ -301,6 +313,9 @@ func TestStream_DrivesCannedSSE(t *testing.T) {
 // TestStream_APIErrorOnNon2xx pins that ResponsesStream returns
 // *APIError on non-2xx, with the stream nil, matching the
 // ChatCompletionStream contract.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestStream_APIErrorOnNon2xx(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusTooManyRequests)
@@ -329,6 +344,9 @@ func TestStream_APIErrorOnNon2xx(t *testing.T) {
 }
 
 // TestStream_NilRequest pins the explicit nil-request guard.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestStream_NilRequest(t *testing.T) {
 	c, _ := responses.NewClient(responses.ClientConfig{
 		BaseURL:    "http://unused",
@@ -343,6 +361,9 @@ func TestStream_NilRequest(t *testing.T) {
 // fallback: a stream of output_text.delta events without a terminal
 // lifecycle event still yields a usable Response with accumulated
 // text in the right slots.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAccumulator_BuildsFromDeltas(t *testing.T) {
 	acc := responses.NewAccumulator()
 
@@ -407,6 +428,9 @@ func TestAccumulator_BuildsFromDeltas(t *testing.T) {
 // TestAccumulator_TerminalLifecyclePromotes pins that a
 // response.completed event with a fully-populated Response is
 // returned by Final regardless of prior incremental state.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAccumulator_TerminalLifecyclePromotes(t *testing.T) {
 	acc := responses.NewAccumulator()
 
@@ -447,6 +471,9 @@ func TestAccumulator_TerminalLifecyclePromotes(t *testing.T) {
 // function_call_arguments deltas accumulate into the OutputItem's
 // Arguments string, and an output_item.added carrier sets the
 // Type/CallID/Name before deltas arrive.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAccumulator_BuildsFunctionCall(t *testing.T) {
 	acc := responses.NewAccumulator()
 
@@ -503,6 +530,9 @@ func TestAccumulator_BuildsFunctionCall(t *testing.T) {
 // TestAccumulator_BuildsReasoningSummary pins reasoning summary
 // streaming: summary_part.added + summary_text.delta accumulate
 // into the item's Summary array.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAccumulator_BuildsReasoningSummary(t *testing.T) {
 	acc := responses.NewAccumulator()
 
@@ -568,6 +598,9 @@ func TestAccumulator_BuildsReasoningSummary(t *testing.T) {
 
 // TestAccumulator_RejectsNilAndMissingFields pins the
 // programming-error guards.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAccumulator_RejectsNilAndMissingFields(t *testing.T) {
 	acc := responses.NewAccumulator()
 	if err := acc.Add(nil); err == nil {
@@ -586,6 +619,9 @@ func TestAccumulator_RejectsNilAndMissingFields(t *testing.T) {
 // TestClient_Responses_StreamingRejected stays as a regression guard
 // — the non-streaming Responses() method must reject req.Stream=true
 // to make the misuse loud.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestClient_Responses_StreamingRejected(t *testing.T) {
 	c, _ := responses.NewClient(responses.ClientConfig{
 		BaseURL:    "http://unused",

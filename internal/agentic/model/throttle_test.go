@@ -10,6 +10,8 @@ import (
 	agenticmodel "github.com/c360studio/semteams/internal/agentic/model"
 )
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNewEndpointThrottle_ZeroLimits(t *testing.T) {
 	// Zero values should create a valid throttle that imposes no limits.
 	th := agenticmodel.NewEndpointThrottle(0, 0)
@@ -24,6 +26,8 @@ func TestNewEndpointThrottle_ZeroLimits(t *testing.T) {
 	th.Release() // should be a no-op
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEndpointThrottle_ConcurrencyLimit(t *testing.T) {
 	const maxConcurrent = 3
 	th := agenticmodel.NewEndpointThrottle(0, maxConcurrent)
@@ -61,6 +65,8 @@ func TestEndpointThrottle_ConcurrencyLimit(t *testing.T) {
 	th.Release()
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEndpointThrottle_ConcurrencyLimitEnforced(t *testing.T) {
 	const maxConcurrent = 2
 	th := agenticmodel.NewEndpointThrottle(0, maxConcurrent)
@@ -101,6 +107,8 @@ func TestEndpointThrottle_ConcurrencyLimitEnforced(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEndpointThrottle_RateLimitContextCancellation(t *testing.T) {
 	// Set an extremely low rate (1 req/min) so the second Acquire blocks.
 	th := agenticmodel.NewEndpointThrottle(1, 0)
@@ -122,6 +130,8 @@ func TestEndpointThrottle_RateLimitContextCancellation(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEndpointThrottle_Release_IsNoOpWithNoConcurrencyLimit(_ *testing.T) {
 	// Release on a throttle with no concurrency limit must not panic or block.
 	th := agenticmodel.NewEndpointThrottle(0, 0)

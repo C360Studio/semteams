@@ -14,6 +14,9 @@ import (
 // the outgoing OpenAI wire format. This is the symmetric counterpart of
 // TestBuildChatRequest_ResponseFormatJSONSchema_WireShape — same SDK
 // version (go-openai v1.41+), different field. See ADR-035.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildChatRequest_ToolStrict_True_PropagatesToWire(t *testing.T) {
 	server, getCaptured := captureRequestServer(t)
 	defer server.Close()
@@ -64,6 +67,9 @@ func TestBuildChatRequest_ToolStrict_True_PropagatesToWire(t *testing.T) {
 // omitempty contract — when Strict is unset (zero value), the field is
 // dropped from the wire entirely. Existing callers that don't set Strict
 // see no behavior change; their tools serialize identically to before.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildChatRequest_ToolStrict_False_OmitsFieldOnWire(t *testing.T) {
 	server, getCaptured := captureRequestServer(t)
 	defer server.Close()
@@ -99,6 +105,9 @@ func TestBuildChatRequest_ToolStrict_False_OmitsFieldOnWire(t *testing.T) {
 // that Strict is per-ToolDefinition, not a request-wide flag. Mixed
 // definitions surface independently on the wire so callers can opt only
 // the tool whose schema satisfies the strict-mode subset.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildChatRequest_ToolStrict_MixedTools_IndependentPerTool(t *testing.T) {
 	server, getCaptured := captureRequestServer(t)
 	defer server.Close()

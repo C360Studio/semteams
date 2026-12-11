@@ -46,7 +46,7 @@ func (m *modelDeliveryOwnerMsg) Term() error                      { m.settlement
 func (m *modelDeliveryOwnerMsg) TermWithReason(string) error      { m.settlement.Add(1); return nil }
 
 // upstream spec: semstreams agentic-model / The model delivery owner latches its first fatal result into health (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestModelUnavailableDeliveryMetadataQuarantinesAndStopsExactOwner(t *testing.T) {
 	var workCalls atomic.Int32
 	policy, err := natsclient.ValidateHeartbeatDeliveryPolicy(
@@ -94,7 +94,7 @@ func TestModelUnavailableDeliveryMetadataQuarantinesAndStopsExactOwner(t *testin
 }
 
 // upstream spec: semstreams agentic-model / The model delivery owner latches its first fatal result into health (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestModelSetupWiresMetadataFailureToAcquiredOwner(t *testing.T) {
 	port, err := (component.PortDefinition{
 		Name: "agent.request",

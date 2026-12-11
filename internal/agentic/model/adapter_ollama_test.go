@@ -7,6 +7,8 @@ import (
 	"github.com/c360studio/semteams/internal/agentic/modelwire"
 )
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAdapterFor_Ollama_ReturnsOllamaAdapter(t *testing.T) {
 	a := agenticmodel.AdapterFor("ollama")
 	if a.Name() != "ollama" {
@@ -17,6 +19,8 @@ func TestAdapterFor_Ollama_ReturnsOllamaAdapter(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestOllamaAdapter_InheritsToolNameFallback(t *testing.T) {
 	adapter := agenticmodel.AdapterFor("ollama")
 	messages := []wire.Message{
@@ -34,6 +38,8 @@ func TestOllamaAdapter_InheritsToolNameFallback(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestOllamaAdapter_InheritsAssistantContentFallback(t *testing.T) {
 	adapter := agenticmodel.AdapterFor("ollama")
 	messages := []wire.Message{
@@ -53,6 +59,8 @@ func TestOllamaAdapter_InheritsAssistantContentFallback(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestOllamaAdapter_InheritsSameRoleCollapse(t *testing.T) {
 	adapter := agenticmodel.AdapterFor("ollama")
 	messages := mustWireMessages([]roleContent{
@@ -71,6 +79,8 @@ func TestOllamaAdapter_InheritsSameRoleCollapse(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestOllamaAdapter_NormalizeRequest_NoOp(t *testing.T) {
 	adapter := agenticmodel.AdapterFor("ollama")
 	// chunk 3a: NormalizeRequest is a no-op for response_format. The /v1

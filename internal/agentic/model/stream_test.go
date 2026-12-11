@@ -59,6 +59,8 @@ func simpleRequest(requestID string) agentic.AgentRequest {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestStreamAccumulator_ContentAggregation(t *testing.T) {
 	chunks := []string{
 		`{"id":"1","object":"chat.completion.chunk","choices":[{"index":0,"delta":{"role":"assistant","content":"Hello"}}]}`,
@@ -97,6 +99,8 @@ func TestStreamAccumulator_ContentAggregation(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestStreamAccumulator_LengthTruncation(t *testing.T) {
 	chunks := []string{
 		`{"id":"1","object":"chat.completion.chunk","choices":[{"index":0,"delta":{"role":"assistant","content":"Partial"}}]}`,
@@ -125,6 +129,8 @@ func TestStreamAccumulator_LengthTruncation(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestStreamAccumulator_ToolCallAggregation(t *testing.T) {
 	chunks := []string{
 		// First tool call starts (index 0)
@@ -173,6 +179,8 @@ func TestStreamAccumulator_ToolCallAggregation(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestStreamChatCompletion_SimpleSuccess(t *testing.T) {
 	chunks := []string{
 		`{"id":"s1","object":"chat.completion.chunk","choices":[{"index":0,"delta":{"role":"assistant","content":"Hi"}}]}`,
@@ -198,6 +206,8 @@ func TestStreamChatCompletion_SimpleSuccess(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestStreamChatCompletion_WithToolCalls(t *testing.T) {
 	chunks := []string{
 		`{"id":"t1","object":"chat.completion.chunk","choices":[{"index":0,"delta":{"role":"assistant","tool_calls":[{"index":0,"id":"call_abc","type":"function","function":{"name":"search","arguments":"{\"q\":"}}]}}]}`,
@@ -227,6 +237,8 @@ func TestStreamChatCompletion_WithToolCalls(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestStreamChatCompletion_WithReasoningContent(t *testing.T) {
 	chunks := []string{
 		`{"id":"r1","object":"chat.completion.chunk","choices":[{"index":0,"delta":{"role":"assistant","reasoning_content":"Let me think"}}]}`,
@@ -257,6 +269,8 @@ func TestStreamChatCompletion_WithReasoningContent(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestStreamChatCompletion_MidStreamError(t *testing.T) {
 	// Server sends a chunk then abruptly kills the TCP connection
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
@@ -291,6 +305,8 @@ func TestStreamChatCompletion_MidStreamError(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestStreamChatCompletion_MidStreamError_PreservesPartialTokens(t *testing.T) {
 	// Server sends a usage chunk before killing the connection
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
@@ -333,6 +349,8 @@ func TestStreamChatCompletion_MidStreamError_PreservesPartialTokens(t *testing.T
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestStreamChatCompletion_ConnectionError(t *testing.T) {
 	// Server that is immediately closed
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
@@ -354,6 +372,8 @@ func TestStreamChatCompletion_ConnectionError(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestStreamChatCompletion_ChunkHandler(t *testing.T) {
 	chunks := []string{
 		`{"id":"h1","object":"chat.completion.chunk","choices":[{"index":0,"delta":{"role":"assistant","content":"A"}}]}`,
@@ -424,6 +444,8 @@ func TestStreamChatCompletion_ChunkHandler(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestStreamChatCompletion_GeminiMissingIndex(t *testing.T) {
 	// Gemini omits the index field on streaming tool call deltas.
 	// Two tool calls without index fields should be preserved as separate calls.
@@ -472,6 +494,8 @@ func TestStreamChatCompletion_GeminiMissingIndex(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestStreamChatCompletion_GeminiSameNameParallelTools(t *testing.T) {
 	// Regression: Gemini parallel tool calls with the same function name
 	// had names concatenated ("run_commandrun_commandrun_command") because
@@ -506,6 +530,8 @@ func TestStreamChatCompletion_GeminiSameNameParallelTools(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestStreamChatCompletion_NonStreamEndpoint(t *testing.T) {
 	// Non-streaming endpoint should use the regular path
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
@@ -552,6 +578,9 @@ func TestStreamChatCompletion_NonStreamEndpoint(t *testing.T) {
 // `resp.Status = "tool_call"` overwrite at toAgentResponse silently
 // lost the truncation signal and the malformed-arguments fallback
 // turned the partial tool call into a dispatch with empty args.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestStreamAccumulator_LengthTruncation_WithToolCalls(t *testing.T) {
 	chunks := []string{
 		// Tool call starts with name + opening of the arguments JSON.

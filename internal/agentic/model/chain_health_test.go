@@ -70,6 +70,9 @@ func recordFailures(p model.HealthPolicy, endpoint string, n int) {
 }
 
 // All chain endpoints healthy → preferred wins.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestGetClientForRequest_HealthyChain_PicksPreferred(t *testing.T) {
 	c := healthChainTestComponent(t, model.NewAlwaysHealthyPolicy())
 
@@ -88,6 +91,9 @@ func TestGetClientForRequest_HealthyChain_PicksPreferred(t *testing.T) {
 // Preferred unhealthy → chain skips to fallback. This is the core
 // behavior change: agentic-model now consults the breaker before
 // picking from the chain.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestGetClientForRequest_PreferredUnhealthy_PicksFallback(t *testing.T) {
 	policy := model.NewRollingWindowBreaker(model.BreakerConfig{
 		WindowSize:         10,
@@ -116,6 +122,9 @@ func TestGetClientForRequest_PreferredUnhealthy_PicksFallback(t *testing.T) {
 // is intentionally NOT health-gated so a fully-degraded chain still
 // has a guaranteed responder; refusing to dispatch would just queue
 // dead air for the user.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestGetClientForRequest_ChainUnhealthy_DefaultWins(t *testing.T) {
 	policy := model.NewRollingWindowBreaker(model.BreakerConfig{
 		WindowSize:         10,
@@ -143,6 +152,9 @@ func TestGetClientForRequest_ChainUnhealthy_DefaultWins(t *testing.T) {
 // Last-ditch path: chain unhealthy AND no default configured. Rather
 // than hard-failing, retry the chain ignoring health so the breaker
 // can record the next result and converge faster on recovery.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestGetClientForRequest_AllUnhealthyNoDefault_LastDitchAttempt(t *testing.T) {
 	policy := model.NewRollingWindowBreaker(model.BreakerConfig{
 		WindowSize:         10,
@@ -190,6 +202,9 @@ func TestGetClientForRequest_AllUnhealthyNoDefault_LastDitchAttempt(t *testing.T
 // asks for "preferred" by name; with breaker open we fall through to
 // the default. This protects callers that bypassed the capability
 // indirection.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestGetClientForRequest_DirectEndpointUnhealthy_FallsThroughToDefault(t *testing.T) {
 	policy := model.NewRollingWindowBreaker(model.BreakerConfig{
 		WindowSize:         10,
@@ -213,6 +228,9 @@ func TestGetClientForRequest_DirectEndpointUnhealthy_FallsThroughToDefault(t *te
 // recordHealthResult must classify successes as ErrorKindNone and
 // drop the call when no endpoint name is set (defensive — happens
 // only on errored resolution paths).
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRecordHealthResult_ClassificationAndGuards(t *testing.T) {
 	policy := model.NewRollingWindowBreaker(model.BreakerConfig{})
 	c := healthChainTestComponent(t, policy)
@@ -249,6 +267,9 @@ func TestRecordHealthResult_ClassificationAndGuards(t *testing.T) {
 
 // mapErrorKind covers the classification table directly. Drift here
 // breaks Prometheus error_type labels' alignment with breaker math.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMapErrorKind(t *testing.T) {
 	cancelled, cancel := context.WithCancel(context.Background())
 	cancel()

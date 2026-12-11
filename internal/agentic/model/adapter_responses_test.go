@@ -8,6 +8,9 @@ import (
 )
 
 // TestOpenAIResponsesAdapter_Name pins the provider identifier.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestOpenAIResponsesAdapter_Name(t *testing.T) {
 	a := &OpenAIResponsesAdapter{}
 	if a.Name() != "openai" {
@@ -20,6 +23,9 @@ func TestOpenAIResponsesAdapter_Name(t *testing.T) {
 // ReasoningRecord entries with Provider=openai,
 // CarrierKind=StandaloneItem, the item's encrypted_content as
 // Opaque, and the first summary text as SummaryText.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestOpenAIResponsesAdapter_CaptureReasoningRecords(t *testing.T) {
 	a := &OpenAIResponsesAdapter{}
 	resp := &responses.Response{
@@ -68,6 +74,9 @@ func TestOpenAIResponsesAdapter_CaptureReasoningRecords(t *testing.T) {
 
 // TestOpenAIResponsesAdapter_CaptureReasoningRecords_NilResp pins
 // graceful handling of nil input.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestOpenAIResponsesAdapter_CaptureReasoningRecords_NilResp(t *testing.T) {
 	a := &OpenAIResponsesAdapter{}
 	if got := a.CaptureReasoningRecords(nil); got != nil {
@@ -78,6 +87,9 @@ func TestOpenAIResponsesAdapter_CaptureReasoningRecords_NilResp(t *testing.T) {
 // TestOpenAIResponsesAdapter_EchoReasoningRecords pins the echo
 // path: a ReasoningRecord becomes a reasoning InputItem with id,
 // encrypted_content, and a summary part when SummaryText is set.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestOpenAIResponsesAdapter_EchoReasoningRecords(t *testing.T) {
 	a := &OpenAIResponsesAdapter{}
 	records := []agentic.ReasoningRecord{
@@ -117,6 +129,9 @@ func TestOpenAIResponsesAdapter_EchoReasoningRecords(t *testing.T) {
 // pins that records from other providers (e.g. Gemini ToolCall-
 // carrier records) are NOT echoed by this adapter — they belong to
 // a different wire shape and surface on a different request path.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestOpenAIResponsesAdapter_EchoReasoningRecords_FiltersOtherProviders(t *testing.T) {
 	a := &OpenAIResponsesAdapter{}
 	records := []agentic.ReasoningRecord{
@@ -145,6 +160,9 @@ func TestOpenAIResponsesAdapter_EchoReasoningRecords_FiltersOtherProviders(t *te
 // TestResponsesAdapterFor_Defaults pins the lookup contract: known
 // providers and unknowns both return the OpenAIResponsesAdapter
 // (the safe default for any Responses-compat surface).
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestResponsesAdapterFor_Defaults(t *testing.T) {
 	cases := []string{"openai", "unknown", ""}
 	for _, p := range cases {
@@ -162,6 +180,9 @@ func TestResponsesAdapterFor_Defaults(t *testing.T) {
 // that, when echoed back, reconstruct equivalent reasoning
 // InputItems (id + encrypted_content preserved; summary recovered
 // when present).
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestOpenAIResponsesAdapter_RoundTrip(t *testing.T) {
 	a := &OpenAIResponsesAdapter{}
 	original := &responses.Response{

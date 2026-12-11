@@ -24,6 +24,8 @@ func minimalAgentRequest() agentic.AgentRequest {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestOllamaBaseURL(t *testing.T) {
 	cases := []struct {
 		in, want string
@@ -43,6 +45,8 @@ func TestOllamaBaseURL(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestParseOllamaNumCtx(t *testing.T) {
 	cases := []struct {
 		name    string
@@ -145,6 +149,8 @@ func newTestClient(t *testing.T, url, modelName string, maxTokens int, logger *s
 	return c
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestProbeOllamaNumCtx_ExplicitAdequate(t *testing.T) {
 	hits := &atomic.Int64{}
 	srv := fakeShowServer(t, 200, "num_ctx 32768\nstop \"<|eot|>\"\n", hits)
@@ -162,6 +168,8 @@ func TestProbeOllamaNumCtx_ExplicitAdequate(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestProbeOllamaNumCtx_ExplicitBelowMax(t *testing.T) {
 	srv := fakeShowServer(t, 200, "num_ctx 4096\n", nil)
 	defer srv.Close()
@@ -179,6 +187,8 @@ func TestProbeOllamaNumCtx_ExplicitBelowMax(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestProbeOllamaNumCtx_AbsentParamAboveDefault(t *testing.T) {
 	// parameters block has no num_ctx line → model runs on Ollama's 4096
 	// default. endpoint.MaxTokens 32768 > 4096 → WARN with explicit=false.
@@ -194,6 +204,8 @@ func TestProbeOllamaNumCtx_AbsentParamAboveDefault(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestProbeOllamaNumCtx_AbsentParamAtOrBelowDefault(t *testing.T) {
 	// endpoint.MaxTokens == default → no warn (model default is sufficient).
 	srv := fakeShowServer(t, 200, "stop \"<|eot|>\"\n", nil)
@@ -208,6 +220,8 @@ func TestProbeOllamaNumCtx_AbsentParamAtOrBelowDefault(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestProbeOllamaNumCtx_ShowReturns404(t *testing.T) {
 	srv := fakeShowServer(t, 404, "", nil)
 	defer srv.Close()
@@ -221,6 +235,8 @@ func TestProbeOllamaNumCtx_ShowReturns404(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestProbeOllamaNumCtx_Unreachable(t *testing.T) {
 	h := &recordingHandler{}
 	// Use a URL nothing is listening on. The probe's 3s timeout caps this
@@ -233,6 +249,8 @@ func TestProbeOllamaNumCtx_Unreachable(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestProbeOllamaNumCtx_MissingMaxTokens(t *testing.T) {
 	// endpoint.MaxTokens = 0 means "don't care" — no comparison, no WARN.
 	srv := fakeShowServer(t, 200, "num_ctx 2048\n", nil)
@@ -250,6 +268,9 @@ func TestProbeOllamaNumCtx_MissingMaxTokens(t *testing.T) {
 // TestOllamaProbeFiresOncePerClient verifies sync.Once gating: probe hits
 // /api/show at most once across multiple ChatCompletion calls. This is the
 // invariant protecting us from per-request overhead and WARN spam.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestOllamaProbeFiresOncePerClient(t *testing.T) {
 	var showHits atomic.Int64
 	var chatHits atomic.Int64

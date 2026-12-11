@@ -125,6 +125,9 @@ func newWireDifferentialClient(t *testing.T, baseURL, backend string) *Client {
 // TestWireBackend_BasicResponse asserts that the wire backend returns
 // an AgentResponse equivalent to the SDK backend for a simple
 // non-tool-call completion.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWireBackend_BasicResponse(t *testing.T) {
 	srv := newStubServer(t, fakeChatCompletionResponse, nil)
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
@@ -167,6 +170,9 @@ func TestWireBackend_BasicResponse(t *testing.T) {
 // TestWireBackend_ToolCallResponse asserts that wire and SDK paths
 // produce equivalent AgentResponse on the tool_call path including
 // argument parsing.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWireBackend_ToolCallResponse(t *testing.T) {
 	srv := newStubServer(t, fakeToolCallResponse, nil)
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
@@ -210,6 +216,9 @@ func TestWireBackend_ToolCallResponse(t *testing.T) {
 // SDK backend for the same AgentRequest. Field set, not byte-equal —
 // SDK and wire serialize differently (field ordering, omit behaviour),
 // but the operator-visible shape must be equivalent.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWireBackend_RequestShape_MatchesSDK(t *testing.T) {
 	var sdkBody, wireBody []byte
 	sdkSrv := newStubServer(t, fakeChatCompletionResponse, &sdkBody)
@@ -258,6 +267,9 @@ func TestWireBackend_RequestShape_MatchesSDK(t *testing.T) {
 // TestUseWireBackend_DefaultIsSDK verifies the gate defaults to SDK by
 // constructing a Client per backend selection and asserting the gate
 // reflects the eagerly-constructed wireClient.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestUseWireBackend_DefaultIsSDK(t *testing.T) {
 	build := func(backend string) *Client {
 		c, err := NewClient(&model.EndpointConfig{
@@ -286,6 +298,9 @@ func TestUseWireBackend_DefaultIsSDK(t *testing.T) {
 // backend under -race with concurrent ChatCompletion calls. With the
 // pre-M1-fix lazy ensureWireClient, this trips a data race; with the
 // eager NewClient construction, it passes cleanly.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNewClient_ConcurrentChatCompletion_NoRace(t *testing.T) {
 	srv := newStubServer(t, fakeChatCompletionResponse, nil)
 	c := newWireDifferentialClient(t, srv.URL, "wire")

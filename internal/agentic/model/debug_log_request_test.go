@@ -25,6 +25,8 @@ func newBufferDebugClient(buf *bytes.Buffer) *Client {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDebugLogRequest_DefaultOmitsBody(t *testing.T) {
 	const secret = "FULL-CONVERSATION-BODY-DO-NOT-DUMP"
 	payload := debugTestPayload{Model: "test-model", Secret: secret}
@@ -61,6 +63,8 @@ func TestDebugLogRequest_DefaultOmitsBody(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDebugLogRequest_FullPayloadGated(t *testing.T) {
 	const secret = "FULL-CONVERSATION-BODY-WHEN-GATED"
 	payload := debugTestPayload{Model: "test-model", Secret: secret}
@@ -88,6 +92,8 @@ func TestDebugLogRequest_FullPayloadGated(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDebugLogRequest_GateMustBeExactlyOne(t *testing.T) {
 	const secret = "BODY-SHOULD-STAY-HIDDEN"
 	payload := debugTestPayload{Model: "test-model", Secret: secret}
@@ -105,6 +111,8 @@ func TestDebugLogRequest_GateMustBeExactlyOne(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDebugLogRequest_SkipsWhenDebugDisabled(t *testing.T) {
 	payload := debugTestPayload{Model: "test-model", Secret: "x"}
 

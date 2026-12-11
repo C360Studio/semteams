@@ -10,6 +10,8 @@ import (
 	agenticmodel "github.com/c360studio/semteams/internal/agentic/model"
 )
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestModelConstructorsMergeCanonicalPortOverridesIntoDefaults(t *testing.T) {
 	constructors := map[string]func(json.RawMessage, component.Dependencies) (component.Discoverable, error){
 		"NewComponent": agenticmodel.NewComponent,
@@ -59,6 +61,8 @@ func TestModelConstructorsMergeCanonicalPortOverridesIntoDefaults(t *testing.T) 
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestModelConstructorsRejectRenamedPortRole(t *testing.T) {
 	constructors := map[string]func(json.RawMessage, component.Dependencies) (component.Discoverable, error){
 		"NewComponent": agenticmodel.NewComponent,

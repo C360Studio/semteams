@@ -81,6 +81,9 @@ func publishAgentRequestMessage(t *testing.T, natsClient *natsclient.Client, sub
 }
 
 // TestIntegration_ModelCompleteResponse tests that a complete response is published correctly
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_ModelCompleteResponse(t *testing.T) {
 	natsClient := getSharedNATSClient(t)
 
@@ -214,6 +217,9 @@ func TestIntegration_ModelCompleteResponse(t *testing.T) {
 }
 
 // TestIntegration_ModelToolCallResponse tests that tool calls are extracted correctly
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_ModelToolCallResponse(t *testing.T) {
 	natsClient := getSharedNATSClient(t)
 
@@ -367,6 +373,9 @@ func TestIntegration_ModelToolCallResponse(t *testing.T) {
 }
 
 // TestIntegration_ModelEndpointResolution tests that requests route to correct endpoints
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_ModelEndpointResolution(t *testing.T) {
 	natsClient := getSharedNATSClient(t)
 
@@ -546,6 +555,9 @@ func TestIntegration_ModelEndpointResolution(t *testing.T) {
 // routes them to ReasoningContent, mirroring the channel-based
 // reasoning_content path. Targets the qwen3 / qwen3-coder /
 // deepseek-r1 wire shape (semspec gap reported 2026-04-29).
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_InlineThinkExtraction(t *testing.T) {
 	natsClient := getSharedNATSClient(t)
 

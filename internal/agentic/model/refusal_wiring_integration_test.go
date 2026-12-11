@@ -32,7 +32,7 @@ import (
 // — the shape of a redelivery arriving at a lane that has already closed.
 //
 // upstream spec: semstreams jetstream-consumer-policy / control loss shuts down through the existing exact owner (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegrationLatchedLaneDeclaresRefusal(t *testing.T) {
 	const lane = "agent.request"
 	tc := newProviderSettlementNATS(t)

@@ -69,6 +69,9 @@ func newOllamaIntegrationClient(t *testing.T) *agenticmodel.Client {
 // schema-conformant JSON via the /v1/chat/completions path. Pass = chunk 3b
 // (native /api/chat) is not needed for the model under test. Failure here
 // is the load-bearing signal that chunk 3b's design pass should start.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestResponseFormat_Integration_OllamaJSONSchema_ConformantOutput(t *testing.T) {
 	client := newOllamaIntegrationClient(t)
 
@@ -137,6 +140,9 @@ func TestResponseFormat_Integration_OllamaJSONSchema_ConformantOutput(t *testing
 // TestResponseFormat_Integration_OllamaJSONObject_ValidJSON confirms the
 // json_object mode (bare validity, no schema) returns parseable JSON. Less
 // load-bearing than the schema test but documents the second wire path.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestResponseFormat_Integration_OllamaJSONObject_ValidJSON(t *testing.T) {
 	client := newOllamaIntegrationClient(t)
 
@@ -175,6 +181,9 @@ func TestResponseFormat_Integration_OllamaJSONObject_ValidJSON(t *testing.T) {
 // TestResponseFormat_Integration_OllamaNilResponseFormat_BaselineWorks
 // confirms the no-constraint baseline still works through the OllamaAdapter
 // dispatch. Guards against regressions in chunk 3a's adapter wiring.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestResponseFormat_Integration_OllamaNilResponseFormat_BaselineWorks(t *testing.T) {
 	client := newOllamaIntegrationClient(t)
 

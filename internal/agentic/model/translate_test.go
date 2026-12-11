@@ -11,6 +11,9 @@ import (
 // TestSDKMessageToWire_RoundTrip verifies that a representative SDK
 // message survives a sdkMessageToWire → wireMessageToSDK round-trip
 // with its observable fields preserved.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestSDKMessageToWire_RoundTrip(t *testing.T) {
 	in := openai.ChatCompletionMessage{
 		Role:             "assistant",
@@ -59,6 +62,9 @@ func TestSDKMessageToWire_RoundTrip(t *testing.T) {
 
 // TestSDKToolCallToWire_PreservesIndex verifies that an explicit Index
 // pointer survives translation in both directions.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestSDKToolCallToWire_PreservesIndex(t *testing.T) {
 	idx := 3
 	in := openai.ToolCall{Index: &idx, ID: "call-x"}
@@ -80,6 +86,9 @@ func TestSDKToolCallToWire_PreservesIndex(t *testing.T) {
 
 // TestSDKToolCallToWire_NoIndex verifies that a missing Index pointer
 // stays nil through translation.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestSDKToolCallToWire_NoIndex(t *testing.T) {
 	in := openai.ToolCall{ID: "call-x"}
 	w := sdkToolCallToWire(in)
@@ -92,6 +101,9 @@ func TestSDKToolCallToWire_NoIndex(t *testing.T) {
 // shallow request translation carries the fields adapters can plausibly
 // inspect: Model, Messages, Tools, ResponseFormat. Other fields
 // (Temperature, MaxTokens) are intentionally omitted at this layer.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestSDKRequestToWire_CarriesAdapterFields(t *testing.T) {
 	in := &openai.ChatCompletionRequest{
 		Model: "test-model",
@@ -146,6 +158,9 @@ func TestSDKRequestToWire_CarriesAdapterFields(t *testing.T) {
 
 // TestApplyWireRequestToSDK_PropagatesMessages verifies that adapter
 // mutations to wire Messages flow back to the SDK request.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestApplyWireRequestToSDK_PropagatesMessages(t *testing.T) {
 	sdk := &openai.ChatCompletionRequest{
 		Model: "m",
@@ -166,6 +181,9 @@ func TestApplyWireRequestToSDK_PropagatesMessages(t *testing.T) {
 
 // TestSDKResponseToWire_CarriesMessage verifies that response Choices
 // (Message + FinishReason) are translated for adapter inspection.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestSDKResponseToWire_CarriesMessage(t *testing.T) {
 	in := &openai.ChatCompletionResponse{
 		ID:    "resp-1",
@@ -204,6 +222,9 @@ func TestSDKResponseToWire_CarriesMessage(t *testing.T) {
 
 // TestApplyWireResponseToSDK_PropagatesMessage verifies that adapter
 // mutations to wire Choices[].Message flow back to the SDK response.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestApplyWireResponseToSDK_PropagatesMessage(t *testing.T) {
 	sdk := &openai.ChatCompletionResponse{
 		Choices: []openai.ChatCompletionChoice{
@@ -229,6 +250,9 @@ func TestApplyWireResponseToSDK_PropagatesMessage(t *testing.T) {
 
 // TestResponseFormat_RoundTrip verifies that response_format with a JSON
 // schema survives sdk → wire → sdk translation.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestResponseFormat_RoundTrip(t *testing.T) {
 	schema := map[string]any{
 		"type": "object",
@@ -277,6 +301,9 @@ func jsonRawMessageFromMap(m map[string]any) json.RawMessage {
 // arrays (typed parts) are dropped at the SDK boundary — the chunk-6
 // SDK path doesn't model multi-content, and silent drop matches the
 // existing behavior (rather than producing malformed JSON).
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWireMessagesToSDK_DropsArrayContent(t *testing.T) {
 	m := wire.Message{Role: "user"}
 	m.Content = json.RawMessage(`[{"type":"text","text":"hi"}]`)

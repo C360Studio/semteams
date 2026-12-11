@@ -16,6 +16,9 @@ import (
 // per ADR-051 D1 — the live-fixture parity gate is the separate
 // TestResponses_GoldenFixture_Parity test below, stubbed pending
 // PR 4 capture.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRequest_JSONRoundTrip(t *testing.T) {
 	store := false
 	temp := 0.7
@@ -99,6 +102,9 @@ func TestRequest_JSONRoundTrip(t *testing.T) {
 // survives marshal/unmarshal with field identity. Mirrors the
 // documented Responses API output shape; lives-fixture parity gate
 // is the separate TestResponses_GoldenFixture_Parity test below.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestResponse_JSONRoundTrip(t *testing.T) {
 	temp := 0.7
 	topP := 0.95
@@ -193,6 +199,9 @@ func TestResponse_JSONRoundTrip(t *testing.T) {
 // when the local slice is nil/empty. InputItem.MarshalJSON injects
 // `"summary":[]` for reasoning items that lack one. Caught by the
 // ADR-051 PR 4 live reasoning-echo test (HTTP 400 missing_required_parameter).
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestInputItem_ReasoningSummaryAlwaysPresent(t *testing.T) {
 	cases := []struct {
 		name        string
@@ -258,6 +267,9 @@ func TestInputItem_ReasoningSummaryAlwaysPresent(t *testing.T) {
 
 // TestOutputItem_Accessors pins the convenience helpers on
 // OutputItem (OutputText, RefusalText, IsMessage, etc.).
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestOutputItem_Accessors(t *testing.T) {
 	cases := []struct {
 		name        string
@@ -346,6 +358,9 @@ func TestOutputItem_Accessors(t *testing.T) {
 //
 // Per ADR-051 phasing: skeleton-from-docs is allowed but pre-tag
 // gate requires live fixtures (PR 4) and parity here.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestResponses_GoldenFixture_Parity(t *testing.T) {
 	dir := "testdata"
 	entries, err := os.ReadDir(dir)

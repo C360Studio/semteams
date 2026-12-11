@@ -83,6 +83,9 @@ func newOpenAIResponsesLiveClient(t *testing.T) *agenticmodel.Client {
 // TestOpenAIResponses_SingleTurn pins a simple end-to-end call:
 // user prompt → assistant text response. Smoke test for dispatch
 // + translation + adapter wiring.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestOpenAIResponses_SingleTurn(t *testing.T) {
 	client := newOpenAIResponsesLiveClient(t)
 	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
@@ -116,6 +119,9 @@ func TestOpenAIResponses_SingleTurn(t *testing.T) {
 // broken (records not flowing through ChatMessage.ReasoningRecords,
 // adapter not rebuilding the wire shape), turn 2 fails or the model
 // re-thinks instead of continuing.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestOpenAIResponses_ToolFlow_WithReasoningEcho(t *testing.T) {
 	client := newOpenAIResponsesLiveClient(t)
 	ctx := context.Background()
@@ -216,6 +222,9 @@ func TestOpenAIResponses_ToolFlow_WithReasoningEcho(t *testing.T) {
 //
 // Override model with OPENAI_RESPONSES_REASONING_MODEL when the
 // default doesn't emit reasoning items in your account.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestOpenAIResponses_ReasoningEcho(t *testing.T) {
 	requireOpenAIAPIKey(t)
 
@@ -357,6 +366,9 @@ func TestOpenAIResponses_ReasoningEcho(t *testing.T) {
 //  4. The Accumulator's Final() produces a Response whose Output
 //     contains the final text — proving incremental + terminal
 //     paths agree.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestOpenAIResponses_Streaming(t *testing.T) {
 	apiKey := requireOpenAIAPIKey(t)
 	wireClient, err := buildLiveResponsesClient(apiKey)
@@ -472,6 +484,9 @@ func TestOpenAIResponses_Streaming(t *testing.T) {
 // We drive responses.Client directly here rather than going through
 // the agentic-model client — keeps the captured shape the wire-level
 // truth without translator artifacts.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestOpenAIResponses_CaptureFixtures(t *testing.T) {
 	if os.Getenv("CAPTURE_FIXTURES") != "1" {
 		t.Skip("CAPTURE_FIXTURES != 1; skipping fixture capture")
