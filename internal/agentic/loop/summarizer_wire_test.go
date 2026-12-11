@@ -60,7 +60,7 @@ func (s *scriptedSummaryTransport) requests() int {
 
 // compactThroughWire runs one compaction over the production summary path:
 // wire.NewClient -> wireSummaryClient -> NewLLMSummarizer -> Compactor.
-func compactThroughWire(t *testing.T, ctx context.Context, transport http.RoundTripper) (CompactionResult, error) {
+func compactThroughWire(ctx context.Context, t *testing.T, transport http.RoundTripper) (CompactionResult, error) {
 	t.Helper()
 	client, err := wire.NewClient(wire.ClientConfig{
 		BaseURL:    "http://summary.invalid/v1",
@@ -88,7 +88,7 @@ func TestWireSummaryRetriesTransientFailureAndKeepsContent(t *testing.T) {
 			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 			defer cancel()
 			transport := &scriptedSummaryTransport{statuses: []int{status}}
-			result, err := compactThroughWire(t, ctx, transport)
+			result, err := compactThroughWire(ctx, t, transport)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -113,7 +113,7 @@ func TestWireSummaryExhaustedRetriesFallBackAfterDonorAttempts(t *testing.T) {
 		statuses[i] = http.StatusServiceUnavailable
 	}
 	transport := &scriptedSummaryTransport{statuses: statuses}
-	result, err := compactThroughWire(t, ctx, transport)
+	result, err := compactThroughWire(ctx, t, transport)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -137,7 +137,7 @@ func TestWireSummaryCancellationStopsRetrying(t *testing.T) {
 	}
 	transport := &scriptedSummaryTransport{statuses: statuses, onCall: func(int) { cancel() }}
 	start := time.Now()
-	result, err := compactThroughWire(t, ctx, transport)
+	result, err := compactThroughWire(ctx, t, transport)
 	elapsed := time.Since(start)
 	if err != nil {
 		t.Fatal(err)
