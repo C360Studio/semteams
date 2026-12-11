@@ -218,6 +218,11 @@ func (g *durableGraph) RequestClassified(_ context.Context, subject string, data
 	defer g.mu.Unlock()
 	g.attempts++
 	g.requests = append(g.requests, req)
+	// SemEngine graph-ingest refuses a reconcile without a source before any
+	// read (processor/graph-ingest/canonical_mutations.go:256 at alpha.16).
+	if req.Source == "" {
+		return nil, errs.ClassifiedCode(errs.ErrorInvalid, graph.ErrorCodeInvalidRequest, errors.New("source cannot be empty"))
+	}
 	if g.writeErr != nil {
 		return nil, g.writeErr
 	}

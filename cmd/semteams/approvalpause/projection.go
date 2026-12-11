@@ -111,7 +111,9 @@ func (p *NATSProjection) RecordApproval(ctx context.Context, runID, loopID, exec
 		if err != nil {
 			return false, err
 		}
-		request := graph.ReconcilePredicatesRequest{EntityID: runID, ExpectedRevision: exact.KVRevision, Predicates: approvalPredicates(), Desired: desired, RequestID: requestID}
+		// SemEngine reconciles require the request source and replace only its
+		// statements; approvalpause is the approval group's sole writer.
+		request := graph.ReconcilePredicatesRequest{EntityID: runID, ExpectedRevision: exact.KVRevision, Source: pauserSource, Predicates: approvalPredicates(), Desired: desired, RequestID: requestID}
 		data, err := json.Marshal(request)
 		if err != nil {
 			return false, fmt.Errorf("encode approval projection: %w", err)
