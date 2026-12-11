@@ -29,7 +29,7 @@ func newResponsesTestClient(t *testing.T) *Client {
 // question 2: system messages translate to role:developer InputItems.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildResponsesRequest_RoleTranslation(t *testing.T) {
 	c := newResponsesTestClient(t)
 	req := agentic.AgentRequest{
@@ -54,7 +54,7 @@ func TestBuildResponsesRequest_RoleTranslation(t *testing.T) {
 // the translator always sets Store=false.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildResponsesRequest_StatelessByDefault(t *testing.T) {
 	c := newResponsesTestClient(t)
 	got := c.buildResponsesRequest(agentic.AgentRequest{
@@ -70,7 +70,7 @@ func TestBuildResponsesRequest_StatelessByDefault(t *testing.T) {
 // InputItem per call, in order.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildResponsesRequest_AssistantToolCalls(t *testing.T) {
 	c := newResponsesTestClient(t)
 	req := agentic.AgentRequest{
@@ -109,7 +109,7 @@ func TestBuildResponsesRequest_AssistantToolCalls(t *testing.T) {
 // in the Output field.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildResponsesRequest_ToolMessage(t *testing.T) {
 	c := newResponsesTestClient(t)
 	req := agentic.AgentRequest{
@@ -142,7 +142,7 @@ func TestBuildResponsesRequest_ToolMessage(t *testing.T) {
 // InputItems emitted right after the message's items.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildResponsesRequest_ReasoningRecordEcho(t *testing.T) {
 	c := newResponsesTestClient(t)
 	req := agentic.AgentRequest{
@@ -188,7 +188,7 @@ func TestBuildResponsesRequest_ReasoningRecordEcho(t *testing.T) {
 // path.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildResponsesRequest_NonOpenAIRecordsSkipped(t *testing.T) {
 	c := newResponsesTestClient(t)
 	req := agentic.AgentRequest{
@@ -220,7 +220,7 @@ func TestBuildResponsesRequest_NonOpenAIRecordsSkipped(t *testing.T) {
 // ChatCompletion nested {function:{...}} shape.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildResponsesRequest_ToolDefinitionsFlatShape(t *testing.T) {
 	c := newResponsesTestClient(t)
 	req := agentic.AgentRequest{
@@ -248,7 +248,7 @@ func TestBuildResponsesRequest_ToolDefinitionsFlatShape(t *testing.T) {
 // shape: {type:"function", name:"..."} (no nested function object).
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildResponsesRequest_ToolChoiceForced(t *testing.T) {
 	c := newResponsesTestClient(t)
 	req := agentic.AgentRequest{
@@ -273,7 +273,7 @@ func TestBuildResponsesRequest_ToolChoiceForced(t *testing.T) {
 // the ADR-051 PR 4 live reasoning-echo test.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildResponsesRequest_ReasoningEffortFromEndpoint(t *testing.T) {
 	c := newResponsesTestClient(t)
 	c.endpoint.ReasoningEffort = "medium"
@@ -302,7 +302,7 @@ func TestBuildResponsesRequest_ReasoningEffortFromEndpoint(t *testing.T) {
 // envelope.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildResponsesRequest_ResponseFormatJSONSchema(t *testing.T) {
 	c := newResponsesTestClient(t)
 	got := c.buildResponsesRequest(agentic.AgentRequest{
@@ -338,7 +338,7 @@ func TestBuildResponsesRequest_ResponseFormatJSONSchema(t *testing.T) {
 // provider ignores the cap.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildResponsesRequest_MaxOutputTokensFieldName(t *testing.T) {
 	c := newResponsesTestClient(t)
 	got := c.buildResponsesRequest(agentic.AgentRequest{

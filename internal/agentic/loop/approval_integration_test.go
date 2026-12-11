@@ -54,7 +54,7 @@ func (e *approvalFlowExecutor) ListTools() []agentic.ToolDefinition {
 // the NATS subscribe/publish wiring + KV persistence on top.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_ApprovalFlow_Approve(t *testing.T) {
 	natsClient := getSharedNATSClient(t)
 
@@ -345,7 +345,7 @@ func TestIntegration_ApprovalFlow_Approve(t *testing.T) {
 // synchronisation — no time.Sleep blocking on the critical assert path.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_ApprovalTimeoutSweeper_PublishesWireResponse(t *testing.T) {
 	natsClient := getSharedNATSClient(t)
 

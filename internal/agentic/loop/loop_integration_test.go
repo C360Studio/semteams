@@ -33,7 +33,7 @@ var (
 )
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectoryFactBucketIsImmutableHistoryWithoutTTL(t *testing.T) {
 	natsClient := getSharedNATSClient(t)
 	raw, err := json.Marshal(map[string]any{
@@ -60,7 +60,7 @@ func TestTrajectoryFactBucketIsImmutableHistoryWithoutTTL(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestExistingIncompatibleTrajectoryBucketDisablesAuditAndDegradesHealth(t *testing.T) {
 	testClient, err := natstest.NewSharedTestClient(
 		natstest.WithJetStream(),
@@ -194,7 +194,7 @@ func publishToolResultMessage(t *testing.T, natsClient *natsclient.Client, subje
 var fullCycleLoopID = uuid.NewString()
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_LoopFullCycle(t *testing.T) {
 	natsClient := getSharedNATSClient(t)
 
@@ -330,7 +330,7 @@ func TestIntegration_LoopFullCycle(t *testing.T) {
 // TestIntegration_LoopWithToolCalls tests loop with tool call handling
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_LoopWithToolCalls(t *testing.T) {
 	natsClient := getSharedNATSClient(t)
 
@@ -494,7 +494,7 @@ func TestIntegration_LoopWithToolCalls(t *testing.T) {
 // TestIntegration_LoopMaxIterations tests that loop fails after max iterations
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_LoopMaxIterations(t *testing.T) {
 	natsClient := getSharedNATSClient(t)
 
@@ -636,7 +636,7 @@ func TestIntegration_LoopMaxIterations(t *testing.T) {
 // TestIntegration_LoopStatePersistence tests that LoopEntity is saved to KV
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_LoopStatePersistence(t *testing.T) {
 	natsClient := getSharedNATSClient(t)
 
@@ -729,7 +729,7 @@ func TestIntegration_LoopStatePersistence(t *testing.T) {
 // Uses its own NATS client to avoid query handler conflicts with other test components.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_LoopTrajectoryCapture(t *testing.T) {
 	tc := natstest.NewTestClient(t, natstest.WithFastStartup(), natstest.WithJetStream(),
 		natstest.WithStreams(natstest.TestStreamConfig{Name: "AGENT", Subjects: []string{"agent.>", "tool.>"}}),

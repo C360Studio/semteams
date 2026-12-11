@@ -17,7 +17,7 @@ import (
 // field add can't silently lose data.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestReasoningRecord_JSONRoundTrip(t *testing.T) {
 	cases := []struct {
 		name string
@@ -85,7 +85,7 @@ func TestReasoningRecord_JSONRoundTrip(t *testing.T) {
 // alongside the existing ChatMessage fields.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestChatMessage_ReasoningRecords_JSONRoundTrip(t *testing.T) {
 	in := agentic.ChatMessage{
 		Role:    "assistant",
@@ -128,7 +128,7 @@ func TestChatMessage_ReasoningRecords_JSONRoundTrip(t *testing.T) {
 // consumers that introspect fields presence/absence.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestChatMessage_NoReasoningRecords_OmitsField(t *testing.T) {
 	in := agentic.ChatMessage{Role: "user", Content: "hi"}
 	b, err := json.Marshal(in)

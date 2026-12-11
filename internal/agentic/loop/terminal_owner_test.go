@@ -69,7 +69,7 @@ func terminalMarkerOf(t *testing.T, bucket *recordingLoopBucket, loopID string) 
 }
 
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTerminalOwnerArms(t *testing.T) {
 	t.Run("(c) no durable terminal: the marker is created before the record is written terminal", func(t *testing.T) {
 		c, bucket, published, _ := terminalOwnerLoop(t)
@@ -220,7 +220,7 @@ func TestTerminalOwnerArms(t *testing.T) {
 // terminal record.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCancelTakesTheTerminalOwnerAndClearsAPendingApproval(t *testing.T) {
 	c, bucket, published, _ := terminalOwnerLoop(t)
 	entity, err := c.handler.GetLoop(terminalOwnerLoopID)
@@ -261,7 +261,7 @@ func exhaustedTerminalOwnerLoop(t *testing.T) (*Component, *recordingLoopBucket,
 // compare-and-swap is a Retry; and a failed step stops every step after it.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopFailureTakesTheTerminalOwnersOrder(t *testing.T) {
 	t.Run("marker first, record last", func(t *testing.T) {
 		c, bucket, published := exhaustedTerminalOwnerLoop(t)
@@ -314,7 +314,7 @@ func TestLoopFailureTakesTheTerminalOwnersOrder(t *testing.T) {
 // a shutdown.
 //
 // upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAResponseCancelledBeforeMutationRetries(t *testing.T) {
 	c, bucket, published, _ := terminalOwnerLoop(t)
 	before, err := c.handler.GetLoop(terminalOwnerLoopID)
@@ -343,7 +343,7 @@ func TestAResponseCancelledBeforeMutationRetries(t *testing.T) {
 // a marker that says something else.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAResponseMeetingAnUncommittedTerminalWritesNothing(t *testing.T) {
 	c, bucket, published, _ := terminalOwnerLoop(t)
 	_, err := c.handler.CancelLoop(terminalOwnerLoopID, "operator")
@@ -362,7 +362,7 @@ func TestAResponseMeetingAnUncommittedTerminalWritesNothing(t *testing.T) {
 // counted.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAResponseMeetingACommittedTerminalIsAcknowledged(t *testing.T) {
 	c, bucket, published, _ := terminalOwnerLoop(t)
 	require.NoError(t, c.handler.loopManager.TransitionLoop(terminalOwnerLoopID, agentic.LoopStateFailed))
@@ -391,7 +391,7 @@ func TestAResponseMeetingACommittedTerminalIsAcknowledged(t *testing.T) {
 // failure is committed for it (#1362 re-review M2).
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestALateResponseToATimedOutCancelledLoopTouchesNothing(t *testing.T) {
 	c, bucket, published, _ := terminalOwnerLoop(t)
 	require.NoError(t, c.handler.loopManager.SetTimeout(terminalOwnerLoopID, -time.Second))
@@ -416,7 +416,7 @@ func TestALateResponseToATimedOutCancelledLoopTouchesNothing(t *testing.T) {
 // this guard is reached by the approval lane's synthesized rejection.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAToolResultForATerminalLoopTouchesNothing(t *testing.T) {
 	c, bucket, published, _ := terminalOwnerLoop(t)
 	executionID := deriveToolExecutionID(published, "call-late", 1)
@@ -451,7 +451,7 @@ func TestAToolResultForATerminalLoopTouchesNothing(t *testing.T) {
 // (#1362 re-review M3).
 //
 // upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAnApprovalWhoseRecordMovedIsRetried(t *testing.T) {
 	c, bucket, published, _ := terminalOwnerLoop(t)
 	executionID := deriveToolExecutionID(published, "call-gated", 1)
@@ -484,7 +484,7 @@ func TestAnApprovalWhoseRecordMovedIsRetried(t *testing.T) {
 // outcome's fields cleared, because the record is rendered from it next.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestSettleTerminalReSeatsTheEntityToTheAdoptedKind(t *testing.T) {
 	at := time.Date(2026, 9, 27, 12, 0, 0, 0, time.UTC)
 	cases := []struct {

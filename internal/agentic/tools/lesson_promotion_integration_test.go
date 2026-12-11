@@ -115,7 +115,7 @@ func (r lessonCurationRig) reemitStatus(t *testing.T, ctx context.Context, call 
 // processor/graph-ingest/entity_writes.go:404-419), so the curator must own
 // the lifecycle group under the birth source or the born status survives.
 //
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_LessonCurationAfterBirthKeepsOneLifecycleStatus(t *testing.T) {
 	ctx := context.Background()
 	rig := newLessonCurationRig(t, ctx)
@@ -176,7 +176,7 @@ func TestIntegration_LessonCurationAfterBirthKeepsOneLifecycleStatus(t *testing.
 // A dirty lifecycle group, seeded under its owner, transitions through every
 // curator path without touching birth predicates.
 //
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_LessonCuratorFromPublicProjectionContractPreservesBirthPredicates(t *testing.T) {
 	ctx := context.Background()
 	rig := newLessonCurationRig(t, ctx)

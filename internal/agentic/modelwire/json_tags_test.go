@@ -17,7 +17,7 @@ import (
 // Add new wire types to typesUnderTagAudit so they're covered.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestJSONTags_NoEmptyName(t *testing.T) {
 	t.Parallel()
 	for _, sample := range typesUnderTagAudit {

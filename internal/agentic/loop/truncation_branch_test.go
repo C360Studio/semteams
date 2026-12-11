@@ -54,7 +54,7 @@ func fillContextToHighUtilization(t *testing.T, handler *agenticloop.MessageHand
 // compaction_attempted=false. No agent.request retry is emitted.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleLengthTruncation_FailFast_LowUtilization(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	ctx := context.Background()
@@ -144,7 +144,7 @@ func TestHandleLengthTruncation_FailFast_LowUtilization(t *testing.T) {
 // re-mint a name it had already published.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleLengthTruncation_BudgetRenewsOnTheNextIteration(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	handler.SetToolRegistry(newTestToolRegistry(t))
@@ -248,7 +248,7 @@ func TestHandleLengthTruncation_BudgetRenewsOnTheNextIteration(t *testing.T) {
 // failLoop should fire.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleLengthTruncation_Retry_HighUtilization(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	ctx := context.Background()
@@ -341,7 +341,7 @@ func TestHandleLengthTruncation_Retry_HighUtilization(t *testing.T) {
 // its job and the response still doesn't fit.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleLengthTruncation_SecondTruncation_FailWithCompactionAttempted(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	ctx := context.Background()

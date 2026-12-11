@@ -12,7 +12,7 @@ import (
 )
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestConfig_Validate(t *testing.T) {
 	tests := []struct {
 		name    string
@@ -67,7 +67,7 @@ func TestConfig_Validate(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRetryConfig_Validate(t *testing.T) {
 	tests := []struct {
 		name    string
@@ -145,7 +145,7 @@ func TestRetryConfig_Validate(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDefaultConfig(t *testing.T) {
 	cfg := agenticmodel.DefaultConfig()
 

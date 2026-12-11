@@ -26,7 +26,7 @@ import (
 )
 
 // upstream spec: semstreams agentic-dispatch / One control-signal payload travels the loop signal subject (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 // The cancel lane actually stops the loop.
 //
 // POST /loops/{id}/signal is deleted; the /cancel chat command over the same

@@ -47,7 +47,7 @@ func expiredGateOnALoop(t *testing.T, spent bool) (*Component, *recordingLoopBuc
 }
 
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAnApprovalTimeoutTakesTheCarrier(t *testing.T) {
 	t.Run("a rejection that ends the loop commits its terminal through the owner", func(t *testing.T) {
 		c, bucket, loopID := expiredGateOnALoop(t, true)
@@ -91,7 +91,7 @@ func TestAnApprovalTimeoutTakesTheCarrier(t *testing.T) {
 // advanced it) or already released (the rejection ended it).
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTheSweepersOwnEchoIsNotCountedAsAnInapplicableAnswer(t *testing.T) {
 	for name, spent := range map[string]bool{
 		"the loop is still held":        false,

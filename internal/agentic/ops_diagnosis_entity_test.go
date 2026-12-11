@@ -11,7 +11,7 @@ import (
 )
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestOpsDiagnosisEntityID(t *testing.T) {
 	t.Run("valid constructions", func(t *testing.T) {
 		tests := []struct {
@@ -95,7 +95,7 @@ func TestOpsDiagnosisEntityID(t *testing.T) {
 // --- OpsDiagnosisMessageType (gh#390 typed-origin envelope) ---
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestOpsDiagnosisMessageType_Valid(t *testing.T) {
 	mt := agentic.OpsDiagnosisMessageType()
 	if mt.Domain == "" {
@@ -113,7 +113,7 @@ func TestOpsDiagnosisMessageType_Valid(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestOpsDiagnosisMessageType_KeyFormat(t *testing.T) {
 	key := agentic.OpsDiagnosisMessageType().Key()
 	want := "agentic.ops_diagnosis.v1"

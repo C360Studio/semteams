@@ -16,7 +16,7 @@ import (
 // exactly like the run anchor.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDispatchToolCall_StampsAgentRole(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 	handler.SetPlatform(types.PlatformMeta{Org: "acme", Platform: "ops"})
@@ -56,7 +56,7 @@ func TestDispatchToolCall_StampsAgentRole(t *testing.T) {
 // into a tool executor.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDispatchToolCall_RolelessLoopNoRoleKey(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 	handler.SetPlatform(types.PlatformMeta{Org: "acme", Platform: "ops"})

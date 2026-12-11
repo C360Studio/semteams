@@ -9,7 +9,7 @@ import (
 // --- ModelEndpointMessageType (gh#390 typed-origin envelope) ---
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestModelEndpointMessageType_Valid(t *testing.T) {
 	mt := agentic.ModelEndpointMessageType()
 	if mt.Domain == "" {
@@ -27,7 +27,7 @@ func TestModelEndpointMessageType_Valid(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestModelEndpointMessageType_KeyFormat(t *testing.T) {
 	key := agentic.ModelEndpointMessageType().Key()
 	want := "agentic.model_endpoint.v1"

@@ -41,7 +41,7 @@ func objectFor(triples []message.Triple, predicate string) any {
 // --- modelEndpointEntity (the registered ModelEndpointEntity is the builder) ---
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildModelEndpointTriples_RequiredFields(t *testing.T) {
 	entityID := "acme.ops.model-registry.agent.endpoint.claude"
 	ep := model.EndpointConfig{
@@ -86,7 +86,7 @@ func TestBuildModelEndpointTriples_RequiredFields(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildModelEndpointTriples_OptionalFieldsOmittedWhenZero(t *testing.T) {
 	ep := model.EndpointConfig{
 		Provider: "ollama",
@@ -112,7 +112,7 @@ func TestBuildModelEndpointTriples_OptionalFieldsOmittedWhenZero(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildModelEndpointTriples_OptionalFieldsPresentWhenSet(t *testing.T) {
 	ep := model.EndpointConfig{
 		Provider:               "openai",
@@ -155,7 +155,7 @@ func TestBuildModelEndpointTriples_OptionalFieldsPresentWhenSet(t *testing.T) {
 // --- buildLoopCompletionTriples ---
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildLoopCompletionTriples_RequiredFields(t *testing.T) {
 	loopEntityID := "acme.ops.agentic-loop.agent.execution.loop123"
 	modelEntityID := "acme.ops.model-registry.agent.endpoint.claude"
@@ -227,7 +227,7 @@ func TestBuildLoopCompletionTriples_RequiredFields(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildLoopCompletionTriples_CostCalculation(t *testing.T) {
 	loopEntityID := "acme.ops.agentic-loop.agent.execution.loop456"
 	modelEntityID := "acme.ops.model-registry.agent.endpoint.claude"
@@ -265,7 +265,7 @@ func TestBuildLoopCompletionTriples_CostCalculation(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildLoopCompletionTriples_ZeroCostOmitted(t *testing.T) {
 	loopEntityID := "acme.ops.agentic-loop.agent.execution.loop789"
 	modelEntityID := "acme.ops.model-registry.agent.endpoint.local"
@@ -289,7 +289,7 @@ func TestBuildLoopCompletionTriples_ZeroCostOmitted(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildLoopCompletionTriples_OptionalFieldsOmittedWhenEmpty(t *testing.T) {
 	loopEntityID := "acme.ops.agentic-loop.agent.execution.loopA"
 	modelEntityID := "acme.ops.model-registry.agent.endpoint.claude"
@@ -327,7 +327,7 @@ func TestBuildLoopCompletionTriples_OptionalFieldsOmittedWhenEmpty(t *testing.T)
 // by TestBuildSpawnIdentityTriples_StampsDescription.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildLoopCompletionTriples_DescriptionNotInCompletion(t *testing.T) {
 	loopEntityID := "acme.ops.agentic-loop.agent.execution.loopD"
 	modelEntityID := "acme.ops.model-registry.agent.endpoint.claude"
@@ -351,7 +351,7 @@ func TestBuildLoopCompletionTriples_DescriptionNotInCompletion(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildLoopFailureTriples_DescriptionNotInFailure(t *testing.T) {
 	loopEntityID := "acme.ops.agentic-loop.agent.execution.loopE"
 	modelEntityID := "acme.ops.model-registry.agent.endpoint.claude"
@@ -377,7 +377,7 @@ func TestBuildLoopFailureTriples_DescriptionNotInFailure(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTruncateForTriple(t *testing.T) {
 	t.Run("short string passes through", func(t *testing.T) {
 		if got := truncateForTriple("short", 100); got != "short" {
@@ -428,7 +428,7 @@ func TestTruncateForTriple(t *testing.T) {
 // stamp. Covered by TestBuildSpawnIdentityTriples_OptionalFieldsPresentWhenSet.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildLoopCompletionTriples_SpawnFieldsNotInCompletion(t *testing.T) {
 	loopEntityID := "acme.ops.agentic-loop.agent.execution.loopB"
 	modelEntityID := "acme.ops.model-registry.agent.endpoint.claude"
@@ -468,7 +468,7 @@ func TestBuildLoopCompletionTriples_SpawnFieldsNotInCompletion(t *testing.T) {
 // --- buildLoopFailureTriples ---
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildLoopFailureTriples_RequiredFields(t *testing.T) {
 	loopEntityID := "acme.ops.agentic-loop.agent.execution.loopFail"
 	modelEntityID := "acme.ops.model-registry.agent.endpoint.claude"
@@ -520,7 +520,7 @@ func TestBuildLoopFailureTriples_RequiredFields(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildLoopFailureTriples_OptionalFieldsOmittedWhenEmpty(t *testing.T) {
 	loopEntityID := "acme.ops.agentic-loop.agent.execution.loopFail2"
 	modelEntityID := "acme.ops.model-registry.agent.endpoint.claude"
@@ -559,7 +559,7 @@ func TestBuildLoopFailureTriples_OptionalFieldsOmittedWhenEmpty(t *testing.T) {
 // loud.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildLoopFailureTriples_ParentNotInFailure(t *testing.T) {
 	loopEntityID := "acme.ops.agentic-loop.agent.execution.loopFailChild"
 	modelEntityID := "acme.ops.model-registry.agent.endpoint.claude"
@@ -586,7 +586,7 @@ func TestBuildLoopFailureTriples_ParentNotInFailure(t *testing.T) {
 // cost, model_used, ended_at).
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildLoopFailureTriples_SpawnFieldsNotInFailure(t *testing.T) {
 	loopEntityID := "acme.ops.agentic-loop.agent.execution.loopFail3"
 	modelEntityID := "acme.ops.model-registry.agent.endpoint.claude"
@@ -636,7 +636,7 @@ func TestBuildLoopFailureTriples_SpawnFieldsNotInFailure(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildLoopFailureTriples_EmptyModelOmitsModelUsed(t *testing.T) {
 	loopEntityID := "acme.ops.agentic-loop.agent.execution.loopFail4"
 
@@ -658,7 +658,7 @@ func TestBuildLoopFailureTriples_EmptyModelOmitsModelUsed(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildLoopCompletionTriples_EmptyModelOmitsModelUsed(t *testing.T) {
 	loopEntityID := "acme.ops.agentic-loop.agent.execution.loopNoModel"
 
@@ -682,7 +682,7 @@ func TestBuildLoopCompletionTriples_EmptyModelOmitsModelUsed(t *testing.T) {
 // --- buildLoopCancellationTriples ---
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildLoopCancellationTriples_RequiredFields(t *testing.T) {
 	loopEntityID := "acme.ops.agentic-loop.agent.execution.loopCancel"
 
@@ -718,7 +718,7 @@ func TestBuildLoopCancellationTriples_RequiredFields(t *testing.T) {
 // keeps only the transition signals (outcome, ended_at).
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildLoopCancellationTriples_SpawnFieldsNotInCancellation(t *testing.T) {
 	loopEntityID := "acme.ops.agentic-loop.agent.execution.loopCancel2"
 
@@ -747,7 +747,7 @@ func TestBuildLoopCancellationTriples_SpawnFieldsNotInCancellation(t *testing.T)
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestComputeCost(t *testing.T) {
 	tests := []struct {
 		name      string
@@ -842,7 +842,7 @@ func TestComputeCost(t *testing.T) {
 // pointed at the capability, not the real endpoint.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestResolveModelAccounting(t *testing.T) {
 	const org, platform = "acme", "ops"
 
@@ -941,7 +941,7 @@ func TestResolveModelAccounting(t *testing.T) {
 // <loopEntityID> agent.lineage.<role-key> <upstream loop ID>.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildLineageTriples_StampsLineagePredicates(t *testing.T) {
 	loopEntityID := "acme.ops.agentic-loop.agent.execution.architect-loop-001"
 	related := map[string]any{
@@ -1003,7 +1003,7 @@ func TestBuildLineageTriples_StampsLineagePredicates(t *testing.T) {
 // opt into RelatedLoops see no graph mutation).
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildLineageTriples_EmptyAndNilNoops(t *testing.T) {
 	loopEntityID := "acme.ops.agentic-loop.agent.execution.x"
 
@@ -1019,7 +1019,7 @@ func TestBuildLineageTriples_EmptyAndNilNoops(t *testing.T) {
 // malformed entry rejects every sibling rather than being silently skipped.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildLineageTriples_MalformedBatchRejectedAtomically(t *testing.T) {
 	loopEntityID := "acme.ops.agentic-loop.agent.execution.x"
 	tests := []struct {
@@ -1052,7 +1052,7 @@ func TestBuildLineageTriples_MalformedBatchRejectedAtomically(t *testing.T) {
 // run aggregation. Drift here breaks consumer aggregation queries.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildLineageTriples_PredicateNamespace(t *testing.T) {
 	loopEntityID := "acme.ops.agentic-loop.agent.execution.x"
 	related := map[string]any{
@@ -1073,7 +1073,7 @@ func TestBuildLineageTriples_PredicateNamespace(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWriteLineageTriplesPropagatesTypedPreflightFailureBeforeIO(t *testing.T) {
 	w := &graphWriter{platform: types.PlatformMeta{Org: "acme", Platform: "ops"}}
 	err := w.WriteLineageTriples(context.Background(), "loop-1", map[string]any{
@@ -1092,7 +1092,7 @@ func TestWriteLineageTriplesPropagatesTypedPreflightFailureBeforeIO(t *testing.T
 // reason stamps no terminal-reason triple at all.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildLoopFailureTriples_TerminalReasonDistinguishesFailureClasses(t *testing.T) {
 	loopEntityID := "acme.ops.agentic-loop.agent.execution.loopReason"
 
@@ -1163,7 +1163,7 @@ func terminalTripleBuilders(loopEntityID string) map[string]func(evidenceIncompl
 // — on EVERY terminal path, and on the same mutation that carries outcome.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildLoopTerminalTriples_ObservedAuditLossStampsIncomplete(t *testing.T) {
 	loopEntityID := "acme.ops.agentic-loop.agent.execution.loop123"
 
@@ -1203,7 +1203,7 @@ func TestBuildLoopTerminalTriples_ObservedAuditLossStampsIncomplete(t *testing.T
 // never a positive completeness assertion.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildLoopTerminalTriples_NoObservedLossCarriesNoClaim(t *testing.T) {
 	loopEntityID := "acme.ops.agentic-loop.agent.execution.loop123"
 
@@ -1226,7 +1226,7 @@ func TestBuildLoopTerminalTriples_NoObservedLossCarriesNoClaim(t *testing.T) {
 // component can only know the failures it saw.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildLoopTerminalTriples_NeverWritesComplete(t *testing.T) {
 	loopEntityID := "acme.ops.agentic-loop.agent.execution.loop123"
 
@@ -1252,7 +1252,7 @@ func TestBuildLoopTerminalTriples_NeverWritesComplete(t *testing.T) {
 // claim about which mattered.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildLoopTerminalTriples_ConditionCarriesNoQualifier(t *testing.T) {
 	loopEntityID := "acme.ops.agentic-loop.agent.execution.loop123"
 	qualifiers := []string{

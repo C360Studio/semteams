@@ -8,7 +8,7 @@ import (
 )
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTryWebObservationEntityID_HappyPath(t *testing.T) {
 	id, canon, err := TryWebObservationEntityID("acme", "ops", "https://pkg.go.dev/net/http")
 	if err != nil {
@@ -48,7 +48,7 @@ func TestTryWebObservationEntityID_HappyPath(t *testing.T) {
 // scheme/host case, default port, trailing-slash, fragment.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTryWebObservationEntityID_DedupsAcrossInputs(t *testing.T) {
 	canonicalInput := "https://example.com/foo"
 	wantID, wantCanon, err := TryWebObservationEntityID("acme", "ops", canonicalInput)
@@ -80,7 +80,7 @@ func TestTryWebObservationEntityID_DedupsAcrossInputs(t *testing.T) {
 // is meaningful for many APIs.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTryWebObservationEntityID_BareHostTrailingSlash(t *testing.T) {
 	idA, _, err := TryWebObservationEntityID("acme", "ops", "https://example.com")
 	if err != nil {
@@ -112,7 +112,7 @@ func TestTryWebObservationEntityID_BareHostTrailingSlash(t *testing.T) {
 // stripping and query-param sorting are intentionally out of scope for V1.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTryWebObservationEntityID_QueryStringPreserved(t *testing.T) {
 	idA, _, _ := TryWebObservationEntityID("acme", "ops", "https://example.com/foo?a=1")
 	idB, _, _ := TryWebObservationEntityID("acme", "ops", "https://example.com/foo?a=2")
@@ -132,7 +132,7 @@ func TestTryWebObservationEntityID_QueryStringPreserved(t *testing.T) {
 // the credentials downstream.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTryWebObservationEntityID_StripsUserinfo(t *testing.T) {
 	plain, _, err := TryWebObservationEntityID("acme", "ops", "https://example.com/path")
 	if err != nil {
@@ -154,7 +154,7 @@ func TestTryWebObservationEntityID_StripsUserinfo(t *testing.T) {
 // failure modes: empty/dotted org/platform/url, malformed url, missing scheme/host.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTryWebObservationEntityID_Rejections(t *testing.T) {
 	cases := []struct {
 		name    string

@@ -13,7 +13,7 @@ import (
 // lands in the framework-internal carrier key for downstream pickup.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestGeminiAdapter_NormalizeResponse_ExtractsThoughtSignature(t *testing.T) {
 	adapter := &GeminiAdapter{}
 	extra, _ := json.Marshal(map[string]any{
@@ -63,7 +63,7 @@ func TestGeminiAdapter_NormalizeResponse_ExtractsThoughtSignature(t *testing.T) 
 // Gemini builds) leaves Extras untouched.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestGeminiAdapter_NormalizeResponse_NoExtraContent_IsNoOp(t *testing.T) {
 	adapter := &GeminiAdapter{}
 	msg := &wire.Message{
@@ -86,7 +86,7 @@ func TestGeminiAdapter_NormalizeResponse_NoExtraContent_IsNoOp(t *testing.T) {
 // emits Gemini's extra_content.google.thought_signature shape.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestGeminiAdapter_NormalizeMessages_ReconstructsExtraContent(t *testing.T) {
 	adapter := &GeminiAdapter{}
 	sigBytes, _ := json.Marshal("sig-reconstruct")
@@ -142,7 +142,7 @@ func TestGeminiAdapter_NormalizeMessages_ReconstructsExtraContent(t *testing.T) 
 // this test now enforces the correct contract.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestGeminiAdapter_NormalizeMessages_AllToolCallsKeepSignature(t *testing.T) {
 	adapter := &GeminiAdapter{}
 	sigA, _ := json.Marshal("sig-A")
@@ -205,7 +205,7 @@ func TestGeminiAdapter_NormalizeMessages_AllToolCallsKeepSignature(t *testing.T)
 // shape.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestGeminiAdapter_NormalizeMessages_MissingCarrierIsToleratedAtAnyPosition(t *testing.T) {
 	adapter := &GeminiAdapter{}
 	sigA, _ := json.Marshal("sig-A")
@@ -245,7 +245,7 @@ func TestGeminiAdapter_NormalizeMessages_MissingCarrierIsToleratedAtAnyPosition(
 // sibling field, not ToolCall.Metadata.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestSignature_RoundTripThroughAgentic(t *testing.T) {
 	// Step 1: simulate Gemini response with thought_signature.
 	extra, _ := json.Marshal(map[string]any{
@@ -343,7 +343,7 @@ func TestSignature_RoundTripThroughAgentic(t *testing.T) {
 // have caught H1.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestStreamingPath_LiftsThoughtSignature(t *testing.T) {
 	extra, _ := json.Marshal(map[string]any{
 		"google": map[string]any{"thought_signature": "sig-streamed"},
@@ -385,7 +385,7 @@ func TestStreamingPath_LiftsThoughtSignature(t *testing.T) {
 // non-Gemini fallback paths).
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestStripC360KeysFromRequest_LeaksProtection(t *testing.T) {
 	sig, _ := json.Marshal("leftover")
 	req := &wire.ChatCompletionRequest{

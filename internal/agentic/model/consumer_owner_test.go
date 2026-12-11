@@ -15,7 +15,7 @@ import (
 // (SemStreams 8b99efe9 processor/agentic-model/component.go:1179), not the
 // loop (#455).
 //
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestConsumerNamesModelAsOwner(t *testing.T) {
 	d, err := NewComponent([]byte(`{}`), component.Dependencies{NATSClient: &natsclient.Client{}, ModelRegistry: &model.Registry{}})
 	if err != nil {

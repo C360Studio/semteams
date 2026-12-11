@@ -66,7 +66,7 @@ func gateCallWithMetadata(t *testing.T, handler *agenticloop.MessageHandler, cal
 // policy at the shared dispatchToolCall seam, so it survives re-dispatch.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestApprovedBashCall_CarriesFilesystemPolicy(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	loopID := gateCallWithMetadata(t, handler, "call-ro", "bash", map[string]any{"command": "ls"}, map[string]any{
@@ -107,7 +107,7 @@ func TestApprovedBashCall_CarriesFilesystemPolicy(t *testing.T) {
 // (the stamp is opt-in; absent keys stay absent).
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestApprovedCall_NoPolicyStampsNothing(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	loopID := gateCallWithMetadata(t, handler, "call-plain", "bash", map[string]any{"command": "ls"}, nil)
@@ -137,7 +137,7 @@ func TestApprovedCall_NoPolicyStampsNothing(t *testing.T) {
 // it for the whole DispatchEnforcedMetadataKeys set, decide included.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestApprovedDecideCall_CarriesActionAllowlist(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	loopID := gateCallWithMetadata(t, handler, "call-dec", "decide",

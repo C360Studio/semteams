@@ -8,7 +8,7 @@ import (
 )
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestContextConfig_Validate(t *testing.T) {
 	tests := []struct {
 		name    string
@@ -123,7 +123,7 @@ func TestContextConfig_Validate(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestContextConfig_DefaultValues(t *testing.T) {
 	cfg := agenticloop.DefaultContextConfig()
 
@@ -154,7 +154,7 @@ func TestContextConfig_DefaultValues(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestContextConfig_JSONSerialization(t *testing.T) {
 	tests := []struct {
 		name   string

@@ -20,7 +20,7 @@ import (
 )
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNewClient_ValidConfig(t *testing.T) {
 	endpoint := &model.EndpointConfig{
 		URL:       "http://localhost:8080/v1",
@@ -38,7 +38,7 @@ func TestNewClient_ValidConfig(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNewClient_MissingModel(t *testing.T) {
 	endpoint := &model.EndpointConfig{
 		URL:       "http://localhost:8080/v1",
@@ -55,7 +55,7 @@ func TestNewClient_MissingModel(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestChatCompletion_SimpleSuccess(t *testing.T) {
 	// Mock HTTP server
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -135,7 +135,7 @@ func TestChatCompletion_SimpleSuccess(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestChatCompletion_WithToolCalls(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// Respond with tool call
@@ -231,7 +231,7 @@ func TestChatCompletion_WithToolCalls(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestChatCompletion_HTTPError(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusInternalServerError)
@@ -274,7 +274,7 @@ func TestChatCompletion_HTTPError(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestChatCompletion_Timeout(t *testing.T) {
 	// Server that never responds
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -317,7 +317,7 @@ func TestChatCompletion_Timeout(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestChatCompletion_RetryBehavior(t *testing.T) {
 	attempts := 0
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -396,7 +396,7 @@ func TestChatCompletion_RetryBehavior(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestChatCompletion_RequestMapping(t *testing.T) {
 	var capturedRequest map[string]any
 
@@ -503,7 +503,7 @@ func TestChatCompletion_RequestMapping(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestChatCompletion_ResponseMapping(t *testing.T) {
 	tests := []struct {
 		name                 string
@@ -622,7 +622,7 @@ func TestChatCompletion_ResponseMapping(t *testing.T) {
 // turned the partial tool call into a dispatch with empty args.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestChatCompletion_LengthTruncation_WithToolCalls(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		response := map[string]any{
@@ -698,7 +698,7 @@ func TestChatCompletion_LengthTruncation_WithToolCalls(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestChatCompletion_ChatTemplateKwargs(t *testing.T) {
 	var capturedRequest map[string]any
 
@@ -761,7 +761,7 @@ func TestChatCompletion_ChatTemplateKwargs(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestChatCompletion_ReasoningEffort(t *testing.T) {
 	var capturedRequest map[string]any
 
@@ -815,7 +815,7 @@ func TestChatCompletion_ReasoningEffort(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestChatCompletion_ReasoningEffortOmitted(t *testing.T) {
 	var capturedRequest map[string]any
 
@@ -868,7 +868,7 @@ func TestChatCompletion_ReasoningEffortOmitted(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestChatCompletion_ReasoningContent(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		response := map[string]any{
@@ -925,7 +925,7 @@ func TestChatCompletion_ReasoningContent(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildChatRequest_ReasoningContentStripped(t *testing.T) {
 	var capturedRequest map[string]any
 
@@ -991,7 +991,7 @@ func TestBuildChatRequest_ReasoningContentStripped(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildChatRequest_ToolCallEmptyContentPreserved(t *testing.T) {
 	var capturedRequest map[string]any
 
@@ -1064,7 +1064,7 @@ func TestBuildChatRequest_ToolCallEmptyContentPreserved(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildChatRequest_NilToolCallArguments(t *testing.T) {
 	var capturedRequest map[string]any
 
@@ -1124,7 +1124,7 @@ func TestBuildChatRequest_NilToolCallArguments(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestConvertResponse_MalformedToolCallArguments(t *testing.T) {
 	// When the model returns malformed tool_call arguments JSON, the
 	// response should contain an empty map (not nil) so that replaying
@@ -1269,7 +1269,7 @@ func newTestClient(t *testing.T, serverURL string, cfg agenticmodel.RetryConfig)
 // is retried and the second (200) attempt is returned as a successful response.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestChatCompletion_RateLimitRetry(t *testing.T) {
 	var requestCount int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -1303,7 +1303,7 @@ func TestChatCompletion_RateLimitRetry(t *testing.T) {
 // returns 429, the response status is "error" and all max_attempts were used.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestChatCompletion_RateLimitExhaustsRetries(t *testing.T) {
 	const maxAttempts = 3
 	var requestCount int32
@@ -1336,7 +1336,7 @@ func TestChatCompletion_RateLimitExhaustsRetries(t *testing.T) {
 // is not retried — the server must receive exactly one request.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestChatCompletion_NonRetryable401(t *testing.T) {
 	var requestCount int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -1365,7 +1365,7 @@ func TestChatCompletion_NonRetryable401(t *testing.T) {
 // is not retried — the server must receive exactly one request.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestChatCompletion_NonRetryable400(t *testing.T) {
 	var requestCount int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -1394,7 +1394,7 @@ func TestChatCompletion_NonRetryable400(t *testing.T) {
 // is retried, succeeding on the third attempt out of three allowed.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestChatCompletion_ServerError503Retries(t *testing.T) {
 	const maxAttempts = 3
 	var requestCount int32
@@ -1429,7 +1429,7 @@ func TestChatCompletion_ServerError503Retries(t *testing.T) {
 // calls through a max_concurrent=1 throttle both complete without deadlock or panic.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestChatCompletion_WithThrottle(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// Small sleep to ensure both goroutines are alive at the same time,
@@ -1481,7 +1481,7 @@ func TestChatCompletion_WithThrottle(t *testing.T) {
 // ChatCompletion returns an error response (not a Go error, per client contract).
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestChatCompletion_ThrottleContextCancellation(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -1532,7 +1532,7 @@ func TestChatCompletion_ThrottleContextCancellation(t *testing.T) {
 // configuration is applied as an extra wait before the retry after a 429.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestChatCompletion_RateLimitDelay(t *testing.T) {
 	var requestCount int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -1581,7 +1581,7 @@ func TestChatCompletion_RateLimitDelay(t *testing.T) {
 // with MaxAttempts=5 the client succeeds after 4 failures followed by a success.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestChatCompletion_SetRetryConfig(t *testing.T) {
 	const failCount = 4
 	var requestCount int32
@@ -1625,7 +1625,7 @@ func TestChatCompletion_SetRetryConfig(t *testing.T) {
 // longer delay to ensure measurement noise cannot produce a false pass.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRateLimitDelayDuration(t *testing.T) {
 	var requestCount int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -1669,7 +1669,7 @@ func TestRateLimitDelayDuration(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildChatRequest_ToolResultNameField(t *testing.T) {
 	var capturedRequest map[string]any
 
@@ -1745,7 +1745,7 @@ func TestBuildChatRequest_ToolResultNameField(t *testing.T) {
 // from the JSON, causing a 400 error.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildChatRequest_ToolResultEmptyNameFallback(t *testing.T) {
 	var capturedRequest map[string]any
 
@@ -1807,7 +1807,7 @@ func TestBuildChatRequest_ToolResultEmptyNameFallback(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildChatRequest_ToolChoiceNil(t *testing.T) {
 	var capturedRequest map[string]any
 
@@ -1840,7 +1840,7 @@ func TestBuildChatRequest_ToolChoiceNil(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildChatRequest_ToolChoiceRequired(t *testing.T) {
 	var capturedRequest map[string]any
 
@@ -1877,7 +1877,7 @@ func TestBuildChatRequest_ToolChoiceRequired(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildChatRequest_ToolChoiceFunction(t *testing.T) {
 	var capturedRequest map[string]any
 
@@ -1960,7 +1960,7 @@ func captureMaxTokensServer(t *testing.T) (*httptest.Server, func() *float64) {
 // default.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildChatRequest_MaxOutputTokens_RequestWinsOverEndpoint(t *testing.T) {
 	server, getMaxTokens := captureMaxTokensServer(t)
 	defer server.Close()
@@ -1996,7 +1996,7 @@ func TestBuildChatRequest_MaxOutputTokens_RequestWinsOverEndpoint(t *testing.T) 
 // that produces >16K with an explicit cap.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildChatRequest_MaxOutputTokens_EndpointDefaultApplied(t *testing.T) {
 	server, getMaxTokens := captureMaxTokensServer(t)
 	defer server.Close()
@@ -2031,7 +2031,7 @@ func TestBuildChatRequest_MaxOutputTokens_EndpointDefaultApplied(t *testing.T) {
 // is omitted entirely so the provider applies its own default.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildChatRequest_MaxOutputTokens_NeitherSetOmitsField(t *testing.T) {
 	server, getMaxTokens := captureMaxTokensServer(t)
 	defer server.Close()

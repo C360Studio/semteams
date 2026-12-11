@@ -71,7 +71,7 @@ func newOllamaIntegrationClient(t *testing.T) *agenticmodel.Client {
 // is the load-bearing signal that chunk 3b's design pass should start.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestResponseFormat_Integration_OllamaJSONSchema_ConformantOutput(t *testing.T) {
 	client := newOllamaIntegrationClient(t)
 
@@ -142,7 +142,7 @@ func TestResponseFormat_Integration_OllamaJSONSchema_ConformantOutput(t *testing
 // load-bearing than the schema test but documents the second wire path.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestResponseFormat_Integration_OllamaJSONObject_ValidJSON(t *testing.T) {
 	client := newOllamaIntegrationClient(t)
 
@@ -183,7 +183,7 @@ func TestResponseFormat_Integration_OllamaJSONObject_ValidJSON(t *testing.T) {
 // dispatch. Guards against regressions in chunk 3a's adapter wiring.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestResponseFormat_Integration_OllamaNilResponseFormat_BaselineWorks(t *testing.T) {
 	client := newOllamaIntegrationClient(t)
 

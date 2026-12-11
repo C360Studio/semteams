@@ -80,7 +80,7 @@ func (m *inputAckMsg) TermWithReason(string) error {
 // path with the typed error preserved; no component-wide state changes.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleSpawnIdentityFailure_GraphStatePoisonFailsLoopPerEntity(t *testing.T) {
 	t.Parallel()
 
@@ -144,7 +144,7 @@ func TestHandleSpawnIdentityFailure_GraphStatePoisonFailsLoopPerEntity(t *testin
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestGraphStatePoisonRouting_DistinguishesOperationalErrors(t *testing.T) {
 	t.Parallel()
 
@@ -165,7 +165,7 @@ func TestGraphStatePoisonRouting_DistinguishesOperationalErrors(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleSpawnIdentityFailure_OperationalErrorUsesBusinessFailurePath(t *testing.T) {
 	t.Parallel()
 
@@ -232,7 +232,7 @@ func TestHandleSpawnIdentityFailure_OperationalErrorUsesBusinessFailurePath(t *t
 // retired hold-until-restart behavior (poison-response-scoping D9).
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 //
 //revive:disable-next-line:function-length // carried from SemStreams 8b99efe9: one scenario's ordered steps and assertions; splitting it would scatter the causal sequence it proves
 func TestGraphStatePoisonFailsLoopWhileIntakeContinues(t *testing.T) {
@@ -344,7 +344,7 @@ func TestGraphStatePoisonFailsLoopWhileIntakeContinues(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCleanupAfterStartFailureResetsState(t *testing.T) {
 	t.Parallel()
 

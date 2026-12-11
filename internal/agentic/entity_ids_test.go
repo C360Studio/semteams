@@ -10,7 +10,7 @@ import (
 )
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestModelEndpointEntityID(t *testing.T) {
 	t.Run("valid constructions", func(t *testing.T) {
 		tests := []struct {
@@ -87,7 +87,7 @@ func TestModelEndpointEntityID(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopExecutionEntityID(t *testing.T) {
 	t.Run("valid constructions", func(t *testing.T) {
 		tests := []struct {
@@ -170,7 +170,7 @@ func TestLoopExecutionEntityID(t *testing.T) {
 // error instead of crashing the dispatch goroutine.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTryLoopExecutionEntityID(t *testing.T) {
 	t.Run("happy path matches LoopExecutionEntityID", func(t *testing.T) {
 		got, err := agentic.TryLoopExecutionEntityID("c360", "ops", "abc123")
@@ -208,7 +208,7 @@ func TestTryLoopExecutionEntityID(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestChainExecutionEntityID(t *testing.T) {
 	t.Run("valid constructions", func(t *testing.T) {
 		tests := []struct {
@@ -266,7 +266,7 @@ func TestChainExecutionEntityID(t *testing.T) {
 // on a loop-shaped trigger entity (semteams ADR-038).
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopIDFromExecutionEntityID(t *testing.T) {
 	t.Run("matches loop execution shape", func(t *testing.T) {
 		tests := []struct {

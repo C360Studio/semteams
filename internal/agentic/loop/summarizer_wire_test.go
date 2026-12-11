@@ -81,7 +81,7 @@ func compactThroughWire(ctx context.Context, t *testing.T, transport http.RoundT
 // A transient provider failure is retried as the donor client did, so the
 // summary keeps the evicted content instead of the lossy stub.
 //
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWireSummaryRetriesTransientFailureAndKeepsContent(t *testing.T) {
 	for _, status := range []int{http.StatusServiceUnavailable, http.StatusTooManyRequests} {
 		t.Run(http.StatusText(status), func(t *testing.T) {
@@ -104,7 +104,7 @@ func TestWireSummaryRetriesTransientFailureAndKeepsContent(t *testing.T) {
 
 // Exhausted retries fall back to the stub only after the donor's attempt count.
 //
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWireSummaryExhaustedRetriesFallBackAfterDonorAttempts(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
@@ -127,7 +127,7 @@ func TestWireSummaryExhaustedRetriesFallBackAfterDonorAttempts(t *testing.T) {
 
 // Cancelling the context during the backoff ends the retry wait at once.
 //
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWireSummaryCancellationStopsRetrying(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()

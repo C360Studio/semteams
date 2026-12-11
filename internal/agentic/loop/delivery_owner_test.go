@@ -216,7 +216,7 @@ func (b *recordingLoopBucket) written() []string {
 // delivery can be answered by a terminal that was never committed.
 //
 // upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestResponseAndToolResultPersistenceFailureCannotAck(t *testing.T) {
 	newPolicy := func(t *testing.T, port string, handler inputHandler) natsclient.HeartbeatDeliveryPolicy {
 		t.Helper()
@@ -302,7 +302,7 @@ func TestResponseAndToolResultPersistenceFailureCannotAck(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopUnavailableDeliveryMetadataQuarantinesAndStopsExactOwner(t *testing.T) {
 	retry, err := natsclient.DelayedDeliveryRetry(30 * time.Second)
 	require.NoError(t, err)
@@ -354,7 +354,7 @@ func TestLoopUnavailableDeliveryMetadataQuarantinesAndStopsExactOwner(t *testing
 }
 
 // upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopSetupWiresMetadataFailureToAcquiredOwner(t *testing.T) {
 	handles := []*loopPolicyHandle{
 		{closed: make(chan struct{})},
@@ -434,7 +434,7 @@ func TestLoopSetupWiresMetadataFailureToAcquiredOwner(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopProductionCallbacksTerminateMalformedNonHeartbeatInputs(t *testing.T) {
 	discoverable, err := NewComponent([]byte(`{}`), component.Dependencies{
 		NATSClient: &natsclient.Client{}, PayloadRegistry: payloadbuiltins.NewTestRegistry(t),
@@ -495,7 +495,7 @@ func (d *settlementVerdictDispatcher) HandleVerdict(decision, callID string, _ V
 func (*settlementVerdictDispatcher) Mode() string { return "enforce" }
 
 // upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 // scenario: Approval handler panics
 func TestLoopApprovalPanicProductionCallbackQuarantinesExactOwner(t *testing.T) {
 	discoverable, err := NewComponent([]byte(`{}`), component.Dependencies{
@@ -565,7 +565,7 @@ func TestLoopApprovalPanicProductionCallbackQuarantinesExactOwner(t *testing.T) 
 // redelivery re-reads the record instead of meeting "already terminal".
 //
 // upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopCancellationUnknownPublicationQuarantinesAndReleasesTheLoop(t *testing.T) {
 	discoverable, err := NewComponent([]byte(`{}`), component.Dependencies{
 		NATSClient: &natsclient.Client{}, PayloadRegistry: payloadbuiltins.NewTestRegistry(t),

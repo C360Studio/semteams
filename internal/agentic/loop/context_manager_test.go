@@ -9,7 +9,7 @@ import (
 )
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestContextManager_Utilization(t *testing.T) {
 	tests := []struct {
 		name        string
@@ -91,7 +91,7 @@ func TestContextManager_Utilization(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestContextManager_ShouldCompact(t *testing.T) {
 	tests := []struct {
 		name              string
@@ -164,7 +164,7 @@ func TestContextManager_ShouldCompact(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestContextManager_GetContext_RegionOrdering(t *testing.T) {
 	config := agenticloop.DefaultContextConfig()
 	cm := agenticloop.NewContextManager("loop-1", "gpt-4o", config)
@@ -211,7 +211,7 @@ func TestContextManager_GetContext_RegionOrdering(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestContextManager_AddMessage(t *testing.T) {
 	tests := []struct {
 		name    string
@@ -308,7 +308,7 @@ func TestContextManager_AddMessage(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestContextManager_GetRegionTokens(t *testing.T) {
 	config := agenticloop.DefaultContextConfig()
 	cm := agenticloop.NewContextManager("loop-1", "gpt-4o", config)
@@ -348,7 +348,7 @@ func TestContextManager_GetRegionTokens(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestContextManager_ModelLimits(t *testing.T) {
 	tests := []struct {
 		name         string
@@ -438,7 +438,7 @@ func TestContextManager_ModelLimits(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestContextManager_EmptyRegions(t *testing.T) {
 	config := agenticloop.DefaultContextConfig()
 	cm := agenticloop.NewContextManager("loop-1", "gpt-4o", config)
@@ -463,7 +463,7 @@ func TestContextManager_EmptyRegions(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestContextManager_MultipleMessagesPerRegion(t *testing.T) {
 	config := agenticloop.DefaultContextConfig()
 	cm := agenticloop.NewContextManager("loop-1", "gpt-4o", config)
@@ -500,7 +500,7 @@ func TestContextManager_MultipleMessagesPerRegion(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestContextManager_HeadroomReducesEffectiveCapacity(t *testing.T) {
 	config := agenticloop.DefaultContextConfig()
 
@@ -527,7 +527,7 @@ func TestContextManager_HeadroomReducesEffectiveCapacity(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestContextManager_HeadroomTriggersCompactionEarlier(t *testing.T) {
 	// With default headroom (5% ratio = 6400 on 128K), compaction at 60% threshold
 	// should trigger earlier than without headroom
@@ -558,7 +558,7 @@ func TestContextManager_HeadroomTriggersCompactionEarlier(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestContextManager_HeadroomExceedsModelLimit(_ *testing.T) {
 	config := agenticloop.DefaultContextConfig()
 	config.HeadroomRatio = 0
@@ -572,7 +572,7 @@ func TestContextManager_HeadroomExceedsModelLimit(_ *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestContextManager_TotalTokens(t *testing.T) {
 	config := agenticloop.DefaultContextConfig()
 	cm := agenticloop.NewContextManager("loop-1", "gpt-4o", config)
@@ -591,7 +591,7 @@ func TestContextManager_TotalTokens(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestContextManager_ModelLimit(t *testing.T) {
 	config := agenticloop.DefaultContextConfig()
 	cm := agenticloop.NewContextManager("loop-1", "gpt-4o", config)

@@ -24,7 +24,7 @@ import (
 // it.
 //
 // upstream spec: semstreams agentic-dispatch / Every dispatch durable input settles through its owner (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHTTPResponsePublicationFailureIsObservedWithoutChangingTheResult(t *testing.T) {
 	var logged bytes.Buffer
 	registry := metric.NewMetricsRegistry()
@@ -89,7 +89,7 @@ func TestHTTPResponsePublicationFailureIsObservedWithoutChangingTheResult(t *tes
 // nobody can trust the shape of.
 //
 // upstream spec: semstreams agentic-dispatch / Every dispatch durable input settles through its owner (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopUserChannelResponseFailureNamesItsOwnLane(t *testing.T) {
 	var logged bytes.Buffer
 	c := &Component{

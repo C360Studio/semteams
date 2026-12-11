@@ -38,7 +38,7 @@ func newDispatchTestRegistry(t *testing.T, names ...string) *agentictools.Execut
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestResolveDefaultTools_KnownNameResolves(t *testing.T) {
 	name := "dispatch_default_tools_known"
 	reg := newDispatchTestRegistry(t, name)
@@ -53,7 +53,7 @@ func TestResolveDefaultTools_KnownNameResolves(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestResolveDefaultTools_UnknownNameDropped(t *testing.T) {
 	name := "dispatch_default_tools_known2"
 	reg := newDispatchTestRegistry(t, name)
@@ -68,7 +68,7 @@ func TestResolveDefaultTools_UnknownNameDropped(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestResolveDefaultTools_EmptyInputReturnsNil(t *testing.T) {
 	reg := newDispatchTestRegistry(t)
 	if got := resolveDefaultTools(reg, nil, slog.Default()); got != nil {
@@ -80,7 +80,7 @@ func TestResolveDefaultTools_EmptyInputReturnsNil(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestResolveDefaultTools_NilRegistryReturnsNil(t *testing.T) {
 	if got := resolveDefaultTools(nil, []string{"some_tool"}, slog.Default()); got != nil {
 		t.Fatalf("nil registry should return nil, got %v", got)
@@ -105,7 +105,7 @@ func newScopeTestComponent(t *testing.T, defaultTools []string, registered ...st
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestScopeTaskTools_NilDefaultTools_LeavesTaskUnchanged(t *testing.T) {
 	// nil DefaultTools is the operator-opt-out — the spawned loop
 	// falls back to global discovery (handlers.go discoverTools).
@@ -119,7 +119,7 @@ func TestScopeTaskTools_NilDefaultTools_LeavesTaskUnchanged(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestScopeTaskTools_ConfiguredDefaultTools_ScopesTask(t *testing.T) {
 	// DefaultTools with registered names produces a non-nil resolved
 	// slice on task.Tools. The spawned loop respects task.Tools when
@@ -143,7 +143,7 @@ func TestScopeTaskTools_ConfiguredDefaultTools_ScopesTask(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestScopeTaskTools_EmptyDefaultTools_ProducesNonNilEmpty(t *testing.T) {
 	// Explicit empty slice (`"default_tools": []` in flow config) is
 	// the "no tools for this role" opt-in. scopeTaskTools must
@@ -162,7 +162,7 @@ func TestScopeTaskTools_EmptyDefaultTools_ProducesNonNilEmpty(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestScopeTaskTools_UnknownName_DroppedFromScope(t *testing.T) {
 	// Names not in the agentictools registry log + drop; the
 	// surviving scope contains only registered names. Same contract

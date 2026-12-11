@@ -12,7 +12,7 @@ import (
 // absent/default cases.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestFilesystemPolicyFromMetadata_Coercion(t *testing.T) {
 	tests := []struct {
 		name        string
@@ -79,7 +79,7 @@ func TestFilesystemPolicyFromMetadata_Coercion(t *testing.T) {
 // might use.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestFilesystemPolicyFromMetadata_JSONRoundTrip(t *testing.T) {
 	orig := map[string]any{
 		MetadataKeyFilesystemPolicy: FilesystemPolicyReadOnly,
@@ -116,7 +116,7 @@ func TestFilesystemPolicyFromMetadata_JSONRoundTrip(t *testing.T) {
 // malformed security control into a silent allow-all.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAdvertisedToolsFromMetadata(t *testing.T) {
 	tests := []struct {
 		name        string
@@ -180,7 +180,7 @@ func TestAdvertisedToolsFromMetadata(t *testing.T) {
 // approval-redispatch gap is fixed at the same seam, ADR-067 §2).
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDispatchEnforcedMetadataKeys_Membership(t *testing.T) {
 	want := map[string]bool{
 		MetadataKeyFilesystemPolicy:      true,
@@ -201,7 +201,7 @@ func TestDispatchEnforcedMetadataKeys_Membership(t *testing.T) {
 // must be reported so callers can fail closed instead of silently degrading.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIsKnownFilesystemPolicy(t *testing.T) {
 	for _, p := range []string{"", FilesystemPolicyReadOnly, FilesystemPolicyWorkspaceWrite, FilesystemPolicyHostWrite} {
 		if !IsKnownFilesystemPolicy(p) {

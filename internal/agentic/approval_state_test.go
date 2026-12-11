@@ -10,7 +10,7 @@ import (
 )
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopEntity_BeginAwaitingApproval(t *testing.T) {
 	t.Parallel()
 
@@ -102,7 +102,7 @@ func TestLoopEntity_BeginAwaitingApproval(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopEntity_BeginAwaitingApproval_DuplicateCall(t *testing.T) {
 	t.Parallel()
 	entity := agentic.NewLoopEntity("loop-001", "task-001", "coordinator", "test-model", 20)
@@ -125,7 +125,7 @@ func TestLoopEntity_BeginAwaitingApproval_DuplicateCall(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopEntity_ResolveApproval(t *testing.T) {
 	t.Parallel()
 
@@ -196,7 +196,7 @@ func TestLoopEntity_ResolveApproval(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopEntity_ApprovalRoundTripJSON(t *testing.T) {
 	t.Parallel()
 

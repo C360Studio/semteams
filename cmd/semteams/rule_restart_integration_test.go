@@ -40,7 +40,7 @@ func storedRuleEdit(t *testing.T, file string, edit func(map[string]any)) rulepk
 // (bootstrap_complete) is the synchronization point. A stored rule the
 // processor refuses fails the boot before StartAll, naming the rule.
 //
-// spec: openspec/changes/semengine-swap/specs/runtime-composition/spec.md#Requirement: Stored rules apply before components start
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Stored rules apply before components start
 func TestStoredRulesApplyBeforeComponentsStart(t *testing.T) {
 	const (
 		disabledID = "research_reviewer_rejected_retry"            // research/05

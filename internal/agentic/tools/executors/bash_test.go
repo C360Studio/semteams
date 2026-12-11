@@ -21,7 +21,7 @@ import (
 )
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBashExecutor_ListTools(t *testing.T) {
 	e := NewBashExecutor("/tmp", "")
 	tools := e.ListTools()
@@ -31,7 +31,7 @@ func TestBashExecutor_ListTools(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBashExecutor_LocalExec(t *testing.T) {
 	e := NewBashExecutor("/tmp", "")
 
@@ -47,7 +47,7 @@ func TestBashExecutor_LocalExec(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBashExecutor_MissingCommand(t *testing.T) {
 	e := NewBashExecutor("/tmp", "")
 
@@ -61,7 +61,7 @@ func TestBashExecutor_MissingCommand(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBashExecutor_NonZeroExit(t *testing.T) {
 	e := NewBashExecutor("/tmp", "")
 
@@ -75,7 +75,7 @@ func TestBashExecutor_NonZeroExit(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBashExecutor_StderrCaptured(t *testing.T) {
 	e := NewBashExecutor("/tmp", "")
 
@@ -90,7 +90,7 @@ func TestBashExecutor_StderrCaptured(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBashExecutor_RemoteMode(t *testing.T) {
 	// When SANDBOX_URL is set, the runner client (HTTP client to the
 	// remote sandbox container) is created.
@@ -103,7 +103,7 @@ func TestBashExecutor_RemoteMode(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestFilterEnv_StripsSecrets(t *testing.T) {
 	// This tests that filterEnv doesn't include known-secret patterns.
 	// We can't easily inject env vars in unit tests, but we can verify
@@ -120,7 +120,7 @@ func TestFilterEnv_StripsSecrets(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestPathMatchesAny(t *testing.T) {
 	tests := []struct {
 		name     string
@@ -148,7 +148,7 @@ func TestPathMatchesAny(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestFormatVerifyCleanViolation(t *testing.T) {
 	// Records are NUL-terminated under `git status -z --porcelain`. Tests
 	// hand-build the wire format so the parser is exercised against the
@@ -235,7 +235,7 @@ func TestFormatVerifyCleanViolation(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestStringSliceArg(t *testing.T) {
 	tests := []struct {
 		name string
@@ -306,7 +306,7 @@ func initTempGitRepo(t *testing.T, dirtyPaths ...string) string {
 // returned.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBashExecutor_VerifyClean_LocalCleanTree(t *testing.T) {
 	dir := initTempGitRepo(t)
 	e := NewBashExecutor(dir, "")
@@ -330,7 +330,7 @@ func TestBashExecutor_VerifyClean_LocalCleanTree(t *testing.T) {
 // agent attempts a command that would clobber off-limits files.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBashExecutor_VerifyClean_LocalDirtyMatchingPath(t *testing.T) {
 	dir := initTempGitRepo(t, "src/touched.go")
 	e := NewBashExecutor(dir, "")
@@ -360,7 +360,7 @@ func TestBashExecutor_VerifyClean_LocalDirtyMatchingPath(t *testing.T) {
 // the declared read_only_paths.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBashExecutor_VerifyClean_LocalDirtyNonMatchingPath(t *testing.T) {
 	dir := initTempGitRepo(t, "tests/touched.go")
 	e := NewBashExecutor(dir, "")
@@ -385,7 +385,7 @@ func TestBashExecutor_VerifyClean_LocalDirtyNonMatchingPath(t *testing.T) {
 // clean tree" agent flows.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBashExecutor_VerifyClean_LocalEmptyPathsActsAsCleanTreeGate(t *testing.T) {
 	dir := initTempGitRepo(t, "anywhere/foo.txt")
 	e := NewBashExecutor(dir, "")
@@ -449,7 +449,7 @@ func newFakeSandboxServer(t *testing.T, handler func(call fakeSandboxCall) (stdo
 // command before issuing a second /exec call.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBashExecutor_VerifyClean_SandboxBlocksOnDirty(t *testing.T) {
 	server, calls := newFakeSandboxServer(t, func(call fakeSandboxCall) (string, int) {
 		if strings.HasPrefix(call.command, "git status") {
@@ -513,7 +513,7 @@ func (r *recordingRunner) Exec(_ context.Context, taskID, command string, timeou
 // it — no fallback to local exec, no HTTP, no URL-based runner.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBashExecutor_WithRunner_RoutesThroughCustomRunner(t *testing.T) {
 	rec := &recordingRunner{
 		result: &runner.ExecResult{Stdout: "from-custom-runner", ExitCode: 0},
@@ -548,7 +548,7 @@ func TestBashExecutor_WithRunner_RoutesThroughCustomRunner(t *testing.T) {
 // returned the wrong content."
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBashExecutor_WithRunner_OverridesURL(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
 		t.Errorf("WithRunner did not override; URL runner was invoked at %s", r.URL.Path)
@@ -577,7 +577,7 @@ func TestBashExecutor_WithRunner_OverridesURL(t *testing.T) {
 // an uninitialized custom impl.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBashExecutor_WithRunner_NilIsNoop(t *testing.T) {
 	e := NewBashExecutor("/tmp", "http://sandbox:8080", WithRunner(nil))
 	assert.NotNil(t, e.runner, "nil Runner must not clear the URL-constructed default")
@@ -588,7 +588,7 @@ func TestBashExecutor_WithRunner_NilIsNoop(t *testing.T) {
 // becomes a ToolResult.Error, not a returned err.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBashExecutor_WithRunner_PropagatesError(t *testing.T) {
 	rec := &recordingRunner{err: errors.New("router unavailable")}
 	e := NewBashExecutor("", "", WithRunner(rec))
@@ -607,7 +607,7 @@ func TestBashExecutor_WithRunner_PropagatesError(t *testing.T) {
 // path: clean precondition then real command runs.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBashExecutor_VerifyClean_SandboxAllowsClean(t *testing.T) {
 	server, calls := newFakeSandboxServer(t, func(call fakeSandboxCall) (string, int) {
 		if strings.HasPrefix(call.command, "git status") {
@@ -651,7 +651,7 @@ func readOnlyMeta(scratch ...string) map[string]any {
 // leaves the worktree and HEAD unchanged runs normally under read_only.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBashExecutor_ReadOnly_CleanCommandPasses(t *testing.T) {
 	dir := initTempGitRepo(t)
 	e := NewBashExecutor(dir, "")
@@ -671,7 +671,7 @@ func TestBashExecutor_ReadOnly_CleanCommandPasses(t *testing.T) {
 // pre-only verify_clean could not provide.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBashExecutor_ReadOnly_WorktreeWriteViolation(t *testing.T) {
 	dir := initTempGitRepo(t)
 	e := NewBashExecutor(dir, "")
@@ -690,7 +690,7 @@ func TestBashExecutor_ReadOnly_WorktreeWriteViolation(t *testing.T) {
 // caught (git reports ` D path`).
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBashExecutor_ReadOnly_DeleteTrackedViolation(t *testing.T) {
 	dir := initTempGitRepo(t)
 	e := NewBashExecutor(dir, "")
@@ -709,7 +709,7 @@ func TestBashExecutor_ReadOnly_DeleteTrackedViolation(t *testing.T) {
 // in-worktree scratch path is exempt; the command passes.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBashExecutor_ReadOnly_ScratchWriteAllowed(t *testing.T) {
 	dir := initTempGitRepo(t)
 	e := NewBashExecutor(dir, "")
@@ -729,7 +729,7 @@ func TestBashExecutor_ReadOnly_ScratchWriteAllowed(t *testing.T) {
 // scratch declaration needed.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBashExecutor_ReadOnly_TmpProbeAllowed(t *testing.T) {
 	dir := initTempGitRepo(t)
 	e := NewBashExecutor(dir, "")
@@ -750,7 +750,7 @@ func TestBashExecutor_ReadOnly_TmpProbeAllowed(t *testing.T) {
 // status-only proof would miss.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBashExecutor_ReadOnly_HeadMoveViolation(t *testing.T) {
 	dir := initTempGitRepo(t)
 	e := NewBashExecutor(dir, "")
@@ -770,7 +770,7 @@ func TestBashExecutor_ReadOnly_HeadMoveViolation(t *testing.T) {
 // refused before the command runs (an inspect role must start clean).
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBashExecutor_ReadOnly_PreDirtyRefuses(t *testing.T) {
 	dir := initTempGitRepo(t, "already/dirty.go")
 	e := NewBashExecutor(dir, "")
@@ -794,7 +794,7 @@ func TestBashExecutor_ReadOnly_PreDirtyRefuses(t *testing.T) {
 // non-inspect role.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBashExecutor_ReadOnly_DefaultPolicyUnchanged(t *testing.T) {
 	dir := initTempGitRepo(t)
 	e := NewBashExecutor(dir, "")
@@ -825,7 +825,7 @@ func (r scriptedRunner) Exec(_ context.Context, _ string, command string, _ int)
 // violation.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBashExecutor_ReadOnly_RemoteWriteViolation(t *testing.T) {
 	mutated := false
 	run := scriptedRunner{fn: func(cmd string) *runner.ExecResult {
@@ -859,7 +859,7 @@ func TestBashExecutor_ReadOnly_RemoteWriteViolation(t *testing.T) {
 // unsandboxed — fail-closed on a security control (semstreams-reviewer MEDIUM).
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBashExecutor_ReadOnly_UnrecognizedPolicyFailsClosed(t *testing.T) {
 	dir := initTempGitRepo(t)
 	e := NewBashExecutor(dir, "")
@@ -882,7 +882,7 @@ func TestBashExecutor_ReadOnly_UnrecognizedPolicyFailsClosed(t *testing.T) {
 // value — it must not be refused as unrecognized, and does not guard writes.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBashExecutor_HostWritePolicyRuns(t *testing.T) {
 	dir := initTempGitRepo(t)
 	e := NewBashExecutor(dir, "")

@@ -98,7 +98,7 @@ func lostTerminalRecord(t *testing.T) (*Component, *MessageHandler, *natsclient.
 }
 
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestALostTerminalRecordConvergesAtTheLoopsNextTerminal(t *testing.T) {
 	t.Run("a terminal of the same kind adopts the durable terminal", func(t *testing.T) {
 		b, handlerB, client, loopID, marker := lostTerminalRecord(t)

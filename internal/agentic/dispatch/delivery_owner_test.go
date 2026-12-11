@@ -34,7 +34,7 @@ type dispatchSettlementMsg struct {
 }
 
 // upstream spec: semstreams agentic-dispatch / Every dispatch durable input settles through its owner (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDispatchProductionCallbacksDoNotAckFalseDone(t *testing.T) {
 	t.Run("unknown task publication quarantines", func(t *testing.T) {
 		deps := componentDependenciesForCausalTest()
@@ -144,7 +144,7 @@ func (m *dispatchSettlementMsg) Term() error                             { m.ter
 func (m *dispatchSettlementMsg) TermWithReason(string) error             { return m.Term() }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTerminalDeliveryFatalBuffersBeforeHandleAndDrainsExactHandleOnce(t *testing.T) {
 	result := natsclient.ConsumeDeliveryWithHeartbeat(t.Context(), nil, natsclient.HeartbeatDeliveryPolicy{})
 	require.True(t, result.OwnerStopRequired())
@@ -183,7 +183,7 @@ func TestTerminalDeliveryFatalBuffersBeforeHandleAndDrainsExactHandleOnce(t *tes
 // not erase which lane failed.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTerminalLaneFatalHealthFailsClosedIndependently(t *testing.T) {
 	result := natsclient.ConsumeDeliveryWithHeartbeat(t.Context(), nil, natsclient.HeartbeatDeliveryPolicy{})
 	tests := []struct {
@@ -215,7 +215,7 @@ func TestTerminalLaneFatalHealthFailsClosedIndependently(t *testing.T) {
 // latch directly rather than through a lane.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDeliveryFatalHealthKeepsFirstCauseAcrossLanes(t *testing.T) {
 	result := natsclient.ConsumeDeliveryWithHeartbeat(t.Context(), nil, natsclient.HeartbeatDeliveryPolicy{})
 	c := &Component{started: true}
@@ -236,7 +236,7 @@ func TestDeliveryFatalHealthKeepsFirstCauseAcrossLanes(t *testing.T) {
 // reach this path.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRefusedTerminalDeliveryIsLoggedAndCounted(t *testing.T) {
 	logs := &bytes.Buffer{}
 	c := &Component{
@@ -267,7 +267,7 @@ type refusedDeliveryMsg struct{ jetstream.Msg }
 func (*refusedDeliveryMsg) Subject() string { return "agent.complete" }
 
 // upstream spec: semstreams agentic-dispatch / Every dispatch durable input settles through its owner (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDispatchProductionCallbacksTerminateMalformedNonHeartbeatInputs(t *testing.T) {
 	deps := componentDependenciesForCausalTest()
 	deps.PayloadRegistry = payloadbuiltins.NewTestRegistry(t)
@@ -343,7 +343,7 @@ var _ component.Discoverable = (*Component)(nil)
 // than by what they were called.
 //
 // upstream spec: semstreams agentic-dispatch / Every dispatch durable input settles through its owner (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEffectFreeCommandWithFailedResponseRetries(t *testing.T) {
 	const (
 		activeLoopID  = "00000000-0000-4000-8000-0000000000a1"
@@ -550,7 +550,7 @@ func seedCurrentLoops(t *testing.T, c *Component, records ...*agentic.LoopEntity
 // ownership, and work run for a second time after the owner stopped.
 //
 // upstream spec: semstreams agentic-dispatch / Every dispatch durable input settles through its owner (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLatchedSettlementLaneRefusesTheNextDeliveryWithoutWorkOrSettlement(t *testing.T) {
 	deps := componentDependenciesForCausalTest()
 	deps.PayloadRegistry = payloadbuiltins.NewTestRegistry(t)

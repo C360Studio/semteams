@@ -28,7 +28,7 @@ func mustDefaultLoopsBucket() string {
 }
 
 // upstream spec: semstreams agentic-dispatch / The shared view separates current authority from activity (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopProjectionClassifiesCurrentAuthority(t *testing.T) {
 	c := terminalTestComponent(t)
 	valid := agentic.LoopEntity{ID: admissionLoopA, State: agentic.LoopStateExecuting, MaxIterations: 20}
@@ -77,7 +77,7 @@ func TestLoopProjectionClassifiesCurrentAuthority(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-dispatch / The shared view separates current authority from activity (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopProjectionPreservesOrdinaryCompletionRepresentations(t *testing.T) {
 	c := terminalTestComponent(t)
 	at := time.Unix(1700000000, 0).UTC()
@@ -123,7 +123,7 @@ func TestLoopProjectionPreservesOrdinaryCompletionRepresentations(t *testing.T) 
 }
 
 // upstream spec: semstreams agentic-dispatch / The shared view separates current authority from activity (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopProjectionRejectsInvalidRegisteredCompletion(t *testing.T) {
 	c := terminalTestComponent(t)
 	wire := terminalEnvelopeForDispatch(t, &agentic.LoopCompletedEvent{
@@ -149,7 +149,7 @@ func TestLoopProjectionRejectsInvalidRegisteredCompletion(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-dispatch / Dispatch uses one authority-backed current-state projection (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopListDoesNotReportUnreadyAsEmpty(t *testing.T) {
 	c := newTestComponent(t)
 	r := httptest.NewRequest(http.MethodGet, "/loops", nil)
@@ -159,7 +159,7 @@ func TestLoopListDoesNotReportUnreadyAsEmpty(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-dispatch / Loop existence and ownership come from durable authority alone (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopAdmissionValidatesPersistedAuthority(t *testing.T) {
 	c := admissionTestComponent(t)
 	withPersistedLoops(c, map[string]*agentic.LoopEntity{admissionLoopA: {

@@ -9,7 +9,7 @@ import (
 )
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNewJSONSchemaFormat_StrictTrueByDefault(t *testing.T) {
 	schema := map[string]any{
 		"type": "object",
@@ -39,7 +39,7 @@ func TestNewJSONSchemaFormat_StrictTrueByDefault(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNewJSONObjectFormat_NoSchemaOrName(t *testing.T) {
 	rf := agentic.NewJSONObjectFormat()
 
@@ -61,7 +61,7 @@ func TestNewJSONObjectFormat_NoSchemaOrName(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestResponseFormat_Validate(t *testing.T) {
 	validSchema := map[string]any{
 		"type":                 "object",
@@ -167,7 +167,7 @@ func TestResponseFormat_Validate(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestResponseFormat_JSONRoundTrip(t *testing.T) {
 	tests := []struct {
 		name string
@@ -226,7 +226,7 @@ func TestResponseFormat_JSONRoundTrip(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAgentRequest_WithResponseFormat_Validate(t *testing.T) {
 	validSchema := map[string]any{
 		"type":                 "object",
@@ -322,7 +322,7 @@ func TestAgentRequest_WithResponseFormat_Validate(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAgentRequest_ResponseFormat_JSONOmitEmpty(t *testing.T) {
 	req := agentic.AgentRequest{
 		RequestID: "req-1",
@@ -340,7 +340,7 @@ func TestAgentRequest_ResponseFormat_JSONOmitEmpty(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAgentRequest_ResponseFormat_JSONIncludesWhenSet(t *testing.T) {
 	req := agentic.AgentRequest{
 		RequestID: "req-1",

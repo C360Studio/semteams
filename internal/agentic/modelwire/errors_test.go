@@ -3,7 +3,7 @@ package wire
 import "testing"
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDecodeError_StandardEnvelope(t *testing.T) {
 	t.Parallel()
 	body := []byte(`{"error":{"message":"bad input","type":"invalid_request_error","code":"missing_field","param":"messages"}}`)
@@ -14,7 +14,7 @@ func TestDecodeError_StandardEnvelope(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDecodeError_ArrayWrapped(t *testing.T) {
 	t.Parallel()
 	body := []byte(`[{"error":{"code":400,"message":"thought_signature missing","status":"INVALID_ARGUMENT"}}]`)
@@ -25,7 +25,7 @@ func TestDecodeError_ArrayWrapped(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDecodeError_LeadingWhitespace(t *testing.T) {
 	t.Parallel()
 	body := []byte("\n\t  [{\"error\":{\"message\":\"x\"}}]\n")
@@ -36,7 +36,7 @@ func TestDecodeError_LeadingWhitespace(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDecodeError_BareErrorObject(t *testing.T) {
 	t.Parallel()
 	body := []byte(`{"message":"flat","type":"x","code":"y"}`)
@@ -47,7 +47,7 @@ func TestDecodeError_BareErrorObject(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDecodeError_EmptyBody(t *testing.T) {
 	t.Parallel()
 	err := DecodeError(502, nil)
@@ -60,7 +60,7 @@ func TestDecodeError_EmptyBody(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDecodeError_Garbage(t *testing.T) {
 	t.Parallel()
 	body := []byte(`<html><body>503 Service Unavailable</body></html>`)
@@ -74,7 +74,7 @@ func TestDecodeError_Garbage(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAPIError_ErrorString(t *testing.T) {
 	t.Parallel()
 	e := &APIError{StatusCode: 429, Type: "rate_limit_exceeded", Code: "rate_limit", Message: "slow down"}

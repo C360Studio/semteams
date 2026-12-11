@@ -36,7 +36,7 @@ func goldenLessonMultiset(rows []lessonPredicateObject) map[lessonPredicateObjec
 // former buildEmitLessonTriples produced (golden captured at 08660fc5).
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEmitLessonBuildsEntityTriples(t *testing.T) {
 	const lessonID = "acme.ops.lesson.agent.record.11111111-1111-5111-8111-111111111111"
 	const loopID = "acme.ops.agentic-loop.agent.execution.loop-ops-abc"

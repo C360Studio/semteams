@@ -21,7 +21,7 @@ func newTestRegistry(endpoints map[string]*model.EndpointConfig) *model.Registry
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestComponent_InputPorts(t *testing.T) {
 	comp := createTestComponent(t)
 
@@ -56,7 +56,7 @@ func TestComponent_InputPorts(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestComponent_OutputPorts(t *testing.T) {
 	comp := createTestComponent(t)
 
@@ -98,7 +98,7 @@ func TestComponent_OutputPorts(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestComponent_ConfigSchema(t *testing.T) {
 	comp := createTestComponent(t)
 
@@ -111,7 +111,7 @@ func TestComponent_ConfigSchema(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestComponent_Health_NotStarted(t *testing.T) {
 	comp := createTestComponent(t)
 
@@ -123,7 +123,7 @@ func TestComponent_Health_NotStarted(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNewComponent_ValidConfig(t *testing.T) {
 	config := agenticmodel.Config{
 		Ports: &component.PortConfig{
@@ -165,7 +165,7 @@ func TestNewComponent_ValidConfig(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNewComponent_MissingNATSClient(t *testing.T) {
 	config := agenticmodel.DefaultConfig()
 
@@ -199,7 +199,7 @@ func TestNewComponent_MissingNATSClient(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNewComponent_InvalidConfigJSON(t *testing.T) {
 	rawConfig := []byte(`{invalid json}`)
 
@@ -217,7 +217,7 @@ func TestNewComponent_InvalidConfigJSON(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNewComponent_MissingModelRegistry(t *testing.T) {
 	config := agenticmodel.DefaultConfig()
 
@@ -246,7 +246,7 @@ func TestNewComponent_MissingModelRegistry(t *testing.T) {
 // matches a capability name, the preferred endpoint from the chain is used.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestGetClientForRequest_CapabilityResolution(t *testing.T) {
 	registry := &model.Registry{
 		Endpoints: map[string]*model.EndpointConfig{
@@ -307,7 +307,7 @@ func TestGetClientForRequest_CapabilityResolution(t *testing.T) {
 // is a direct endpoint name (not a capability), it resolves correctly.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestGetClientForRequest_DirectEndpointFallback(t *testing.T) {
 	registry := &model.Registry{
 		Endpoints: map[string]*model.EndpointConfig{
@@ -342,7 +342,7 @@ func TestGetClientForRequest_DirectEndpointFallback(t *testing.T) {
 // fall through to the default endpoint.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestGetClientForRequest_DefaultFallback(t *testing.T) {
 	registry := &model.Registry{
 		Endpoints: map[string]*model.EndpointConfig{

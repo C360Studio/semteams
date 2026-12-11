@@ -14,7 +14,7 @@ import (
 )
 
 // upstream spec: semstreams agentic-loop / Loop-state authority has one port declaration (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopAuthorityRejectsRetiredJSONKey(t *testing.T) {
 	for _, value := range []string{`null`, `""`, `"AGENT_LOOPS"`, `"CUSTOM_LOOPS"`, `123`} {
 		t.Run(value, func(t *testing.T) {
@@ -46,7 +46,7 @@ func TestLoopAuthorityRejectsRetiredJSONKey(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-loop / Approval lifetime is bounded by loop-state authority (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func FuzzLoopAuthorityApprovalDuration(f *testing.F) {
 	const capNanos = int64(12 * time.Hour)
 	// The grammar emits signed integer nanosecond durations. Seeds reach both
@@ -70,7 +70,7 @@ func FuzzLoopAuthorityApprovalDuration(f *testing.F) {
 }
 
 // upstream spec: semstreams agentic-loop / Approval lifetime is bounded by loop-state authority (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopAuthorityApprovalTimeoutJSON(t *testing.T) {
 	for _, row := range []struct {
 		name, raw string
@@ -111,7 +111,7 @@ func TestLoopAuthorityApprovalTimeoutJSON(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-loop / Loop-state authority is acquired and observed before loop work (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopAuthorityStartRefusalPrecedesDependents(t *testing.T) {
 	d, err := NewComponent([]byte(`{}`), component.Dependencies{NATSClient: &natsclient.Client{}})
 	require.NoError(t, err)

@@ -212,7 +212,7 @@ func stampDeclaredPorts(t *testing.T, c *Component) {
 // process retained every conversation it had ever run.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTerminalReleaseClearsEveryPerLoopMap(t *testing.T) {
 	h := NewMessageHandler(DefaultConfig())
 	c := releaseTestComponent(t, h)
@@ -242,7 +242,7 @@ func TestTerminalReleaseClearsEveryPerLoopMap(t *testing.T) {
 // the thing that turns cleanup into a failure.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTerminalReleaseIsIdempotent(t *testing.T) {
 	h := NewMessageHandler(DefaultConfig())
 	c := releaseTestComponent(t, h)
@@ -270,7 +270,7 @@ func TestTerminalReleaseIsIdempotent(t *testing.T) {
 // — the input to the terminal graph write — could not be built at all.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTerminalReleaseHappensAfterTerminalReaders(t *testing.T) {
 	h := NewMessageHandler(DefaultConfig())
 	var logs strings.Builder
@@ -317,7 +317,7 @@ func TestTerminalReleaseHappensAfterTerminalReaders(t *testing.T) {
 // same declared drop line.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 //
 //revive:disable-next-line:function-length // carried from SemStreams 8b99efe9: one scenario's ordered steps and assertions; splitting it would scatter the causal sequence it proves
 func TestLateApprovalResponseForSettledLoopIsExpectedDrop(t *testing.T) {
@@ -435,7 +435,7 @@ func TestLateApprovalResponseForSettledLoopIsExpectedDrop(t *testing.T) {
 // metrics.go cannot pass silently — an operator's alert is keyed on the string.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLateToolResultForSettledLoopIsExpectedDrop(t *testing.T) {
 	ctx := context.Background()
 	h := NewMessageHandler(DefaultConfig())
@@ -520,7 +520,7 @@ func TestLateToolResultForSettledLoopIsExpectedDrop(t *testing.T) {
 // sibling one function away already emits — not merely quiet.
 //
 // upstream spec: semstreams agentic-loop / Per-loop in-process state is released at terminal, through the one release point (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLateModelResponseForSettledLoopIsExpectedDrop(t *testing.T) {
 	ctx := context.Background()
 	h := NewMessageHandler(DefaultConfig())
@@ -577,7 +577,7 @@ func TestLateModelResponseForSettledLoopIsExpectedDrop(t *testing.T) {
 // definition not terminal, so released loops can only ever contribute nothing.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestApprovalSweepUnaffectedByTerminalRelease(t *testing.T) {
 	h := NewMessageHandler(DefaultConfig())
 	c := releaseTestComponent(t, h)
@@ -621,7 +621,7 @@ func (k *settledLoopsKV) Get(_ context.Context, key string) (*natsclient.KVEntry
 // being pinned, not merely re-observed.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestSettledLoopResultReadableAfterRelease(t *testing.T) {
 	ctx := context.Background()
 	h := NewMessageHandler(DefaultConfig())

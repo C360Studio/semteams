@@ -32,7 +32,7 @@ import (
 )
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopCompletedEventDecisionRoundTrip(t *testing.T) {
 	t.Parallel()
 
@@ -85,7 +85,7 @@ func TestLoopCompletedEventDecisionRoundTrip(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIsUserFacingDecideActionTable(t *testing.T) {
 	t.Parallel()
 
@@ -119,7 +119,7 @@ func TestIsUserFacingDecideActionTable(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopCompletedEventValidateRejectsPresentDecisionWithEmptyActionOrReason(t *testing.T) {
 	t.Parallel()
 
@@ -166,7 +166,7 @@ func TestLoopCompletedEventValidateRejectsPresentDecisionWithEmptyActionOrReason
 // different vocabulary and are deliberately out of scope.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDecideToolNameHasOneDefinitionInNonTestSources(t *testing.T) {
 	t.Parallel()
 

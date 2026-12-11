@@ -134,7 +134,7 @@ func observeAuditLoss(t *testing.T, c *Component, loopID string) {
 // this class of test — the builder tests cannot see that far.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTerminalStampCarriesObservedAuditLoss_Integration(t *testing.T) {
 	t.Run("completion", func(t *testing.T) {
 		tc := natstest.NewTestClient(t, natstest.WithFastStartup())
@@ -217,7 +217,7 @@ func TestTerminalStampCarriesObservedAuditLoss_Integration(t *testing.T) {
 // predicate meaningless.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTerminalStampOmitsConditionWithoutObservedLoss_Integration(t *testing.T) {
 	tc := natstest.NewTestClient(t, natstest.WithFastStartup())
 	ctx := context.Background()
@@ -255,7 +255,7 @@ func TestTerminalStampOmitsConditionWithoutObservedLoss_Integration(t *testing.T
 // bucket that violates the AGENT_TRAJECTORIES contract.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestStartWithoutUsableTrajectoryBucketMarksEveryLoop_Integration(t *testing.T) {
 	tc := natstest.NewTestClient(t, natstest.WithKV())
 	ctx := context.Background()

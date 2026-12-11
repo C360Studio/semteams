@@ -30,7 +30,7 @@ data: [DONE]
 `
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestStream_BasicRecvAndAccumulate(t *testing.T) {
 	t.Parallel()
 	s := newStreamFromString(basicSSE)
@@ -63,7 +63,7 @@ func TestStream_BasicRecvAndAccumulate(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestStream_ToolCallAccumulation(t *testing.T) {
 	t.Parallel()
 	sse := `data: {"choices":[{"index":0,"delta":{"role":"assistant","tool_calls":[{"index":0,"id":"call_1","type":"function","function":{"name":"check_flight"}}]}}]}
@@ -109,7 +109,7 @@ data: [DONE]
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestStream_GeminiThoughtSignaturePreserved(t *testing.T) {
 	t.Parallel()
 	sse := `data: {"choices":[{"index":0,"delta":{"role":"assistant","tool_calls":[{"index":0,"id":"c1","type":"function","function":{"name":"f","arguments":"{}"},"extra_content":{"google":{"thought_signature":"SIG-A"}}}]}}]}
@@ -148,7 +148,7 @@ data: [DONE]
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestStream_LastWriterWinsOnExtras(t *testing.T) {
 	t.Parallel()
 	sse := `data: {"choices":[{"index":0,"delta":{"role":"assistant","tool_calls":[{"index":0,"id":"c1","function":{"name":"f"},"sig":"v1"}]}}]}
@@ -195,7 +195,7 @@ data: [DONE]
 // and assert the final marshaled message is identical.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestStream_PermutationRobust(t *testing.T) {
 	t.Parallel()
 	canonical := accumulateAll(t, basicSSE)
@@ -276,7 +276,7 @@ func (r *chunkedReader) Read(p []byte) (int, error) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestStream_ToolCallContinuationByID_NoIndex(t *testing.T) {
 	t.Parallel()
 	// Provider that emits index only on the opening frame; subsequent
@@ -317,7 +317,7 @@ data: [DONE]
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestStream_ToolCallContinuationNoIndexNoID(t *testing.T) {
 	t.Parallel()
 	// Provider that emits index AND id only on the opening frame.
@@ -359,7 +359,7 @@ data: [DONE]
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestStream_OnConflictSuppressesIdenticalRewrite(t *testing.T) {
 	t.Parallel()
 	// Provider that re-sends the same thought_signature on every
@@ -395,7 +395,7 @@ data: [DONE]
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestStream_DoneSentinelEnds(t *testing.T) {
 	t.Parallel()
 	s := newStreamFromString("data: [DONE]\n\n")
@@ -406,7 +406,7 @@ func TestStream_DoneSentinelEnds(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestStream_MalformedJSONReturnsError(t *testing.T) {
 	t.Parallel()
 	s := newStreamFromString("data: {not json}\n\n")

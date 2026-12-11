@@ -40,7 +40,7 @@ func todosArg(items ...map[string]any) map[string]any {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWriteTodosExecutor_ListTools(t *testing.T) {
 	e := newWriteTodosExecutor(&recordingTodoReconciler{})
 	tools := e.ListTools()
@@ -67,7 +67,7 @@ func TestWriteTodosExecutor_ListTools(t *testing.T) {
 // group reconcile carrying one deterministic JSON record triple per todo.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWriteTodosExecutor_HappyPath(t *testing.T) {
 	w := &recordingTodoReconciler{}
 	e := newWriteTodosExecutor(w)
@@ -172,7 +172,7 @@ func TestWriteTodosExecutor_HappyPath(t *testing.T) {
 // agent's way to "delete the list."
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWriteTodosExecutor_EmptyListClears(t *testing.T) {
 	w := &recordingTodoReconciler{}
 	e := newWriteTodosExecutor(w)
@@ -199,7 +199,7 @@ func TestWriteTodosExecutor_EmptyListClears(t *testing.T) {
 // touching the writer (LLM gets to self-correct).
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWriteTodosExecutor_ValidationRejection(t *testing.T) {
 	tests := []struct {
 		name    string
@@ -272,7 +272,7 @@ func TestWriteTodosExecutor_ValidationRejection(t *testing.T) {
 // dispatcher-layer bug rather than a self-correctable args mistake.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWriteTodosExecutor_MissingLoopIDIsInternal(t *testing.T) {
 	w := &recordingTodoReconciler{}
 	e := newWriteTodosExecutor(w)
@@ -294,7 +294,7 @@ func TestWriteTodosExecutor_MissingLoopIDIsInternal(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWriteTodosExecutor_ReconcileFailureClassification(t *testing.T) {
 	t.Parallel()
 
@@ -487,7 +487,7 @@ func TestWriteTodosExecutor_ReconcileFailureClassification(t *testing.T) {
 // than WriteTodosToolName.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWriteTodosExecutor_UnknownToolNameIsRoutingBug(t *testing.T) {
 	w := &recordingTodoReconciler{}
 	e := newWriteTodosExecutor(w)
@@ -511,7 +511,7 @@ func TestWriteTodosExecutor_UnknownToolNameIsRoutingBug(t *testing.T) {
 // "today, ish" tolerances.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWriteTodosExecutor_DeterministicClock(t *testing.T) {
 	w := &recordingTodoReconciler{}
 	e := newWriteTodosExecutor(w)
@@ -558,7 +558,7 @@ func TestWriteTodosExecutor_DeterministicClock(t *testing.T) {
 // LoopExecutionEntityID.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWriteTodosExecutor_MalformedLoopIDSurfacesAsInternal(t *testing.T) {
 	w := &recordingTodoReconciler{}
 	e := newWriteTodosExecutor(w)
@@ -592,7 +592,7 @@ func TestWriteTodosExecutor_MalformedLoopIDSurfacesAsInternal(t *testing.T) {
 // it changes the access semantics — this test catches the drift.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWriteTodos_CategoryIsCore(t *testing.T) {
 	if got := GetToolCategory("write_todos"); got != CategoryCore {
 		t.Errorf("write_todos category = %q, want %q (ADR-036 §First Instance — available to any role)",

@@ -8,7 +8,7 @@ import (
 )
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMessage_RoundTripPreservesExtras(t *testing.T) {
 	t.Parallel()
 	in := []byte(`{
@@ -65,7 +65,7 @@ func TestMessage_RoundTripPreservesExtras(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRequest_RoundTrip(t *testing.T) {
 	t.Parallel()
 	temp := 0.7
@@ -105,7 +105,7 @@ func TestRequest_RoundTrip(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestExtrasCollisionRejected(t *testing.T) {
 	t.Parallel()
 	m := Message{
@@ -124,7 +124,7 @@ func TestExtrasCollisionRejected(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestContentPolymorphism(t *testing.T) {
 	t.Parallel()
 
@@ -163,7 +163,7 @@ func TestContentPolymorphism(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestResponse_ExtrasRoundTrip(t *testing.T) {
 	t.Parallel()
 	in := []byte(`{
@@ -200,7 +200,7 @@ func TestResponse_ExtrasRoundTrip(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func FuzzMessage_Unmarshal(f *testing.F) {
 	seeds := []string{
 		`{"role":"user","content":"x"}`,
@@ -220,7 +220,7 @@ func FuzzMessage_Unmarshal(f *testing.F) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func FuzzRequest_Unmarshal(f *testing.F) {
 	seeds := []string{
 		`{"model":"x","messages":[]}`,

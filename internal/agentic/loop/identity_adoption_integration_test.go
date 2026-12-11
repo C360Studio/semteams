@@ -64,7 +64,7 @@ func fillContextAboveCompactThreshold(t *testing.T, h *MessageHandler, loopID st
 // read them as the same request and re-apply a response the loop moved past.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestModelResponseRedeliveredToAReplacementProcess(t *testing.T) {
 	client := newLoopNATS(t)
 

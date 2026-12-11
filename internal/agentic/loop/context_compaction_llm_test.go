@@ -40,7 +40,7 @@ func (m *mockSummarizer) Summarize(_ context.Context, messages []agentic.ChatMes
 // and do not redeclare it here.
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCompactor_Compact_WithLLMSummarizer(t *testing.T) {
 	config := agenticloop.DefaultContextConfig()
 	mock := &mockSummarizer{summary: "LLM-generated summary of the conversation"}
@@ -76,7 +76,7 @@ func TestCompactor_Compact_WithLLMSummarizer(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCompactor_Compact_SummarizerError_FallsBack(t *testing.T) {
 	config := agenticloop.DefaultContextConfig()
 	mock := &mockSummarizer{err: errors.New("LLM service timeout")}
@@ -108,7 +108,7 @@ func TestCompactor_Compact_SummarizerError_FallsBack(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCompactor_Compact_SummaryBudgetClamping(t *testing.T) {
 	tests := []struct {
 		name          string
@@ -163,7 +163,7 @@ func TestCompactor_Compact_SummaryBudgetClamping(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCompactor_Compact_NilSummarizer_UsesStub(t *testing.T) {
 	config := agenticloop.DefaultContextConfig()
 	// No WithSummarizer option — backward-compatible nil summarizer path
@@ -193,7 +193,7 @@ func TestCompactor_Compact_NilSummarizer_UsesStub(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCompactor_Compact_ModelFieldSet_WithLLMSummarizer(t *testing.T) {
 	config := agenticloop.DefaultContextConfig()
 
@@ -218,7 +218,7 @@ func TestCompactor_Compact_ModelFieldSet_WithLLMSummarizer(t *testing.T) {
 // TestNewLLMSummarizer_NilLogger verifies that a nil logger is replaced with slog.Default().
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNewLLMSummarizer_NilLogger(t *testing.T) {
 	client := &mockLLMClient{
 		response: &agenticloop.SummaryResponse{Content: "summary"},

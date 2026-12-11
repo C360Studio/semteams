@@ -14,7 +14,7 @@ import (
 // processor/agentic-dispatch/component.go:285-291), so consumer policy metrics
 // and startup logs are attributed to dispatch, not the loop (#455).
 //
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestConsumersNameDispatchAsOwner(t *testing.T) {
 	discoverable, err := NewComponent([]byte(`{}`), componentDependenciesForCausalTest())
 	if err != nil {

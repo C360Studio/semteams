@@ -60,7 +60,7 @@ func createTestComponentForLifecycle() component.LifecycleComponent {
 // TestAgenticModel_ComprehensiveLifecycle runs the complete lifecycle test suite
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAgenticModel_ComprehensiveLifecycle(t *testing.T) {
 	owner := createTestComponentForLifecycle()
 	if err := owner.Start(t.Context()); err != nil {

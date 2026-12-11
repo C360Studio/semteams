@@ -17,7 +17,7 @@ import (
 // outstanding" — the fail-open shape I1 exists to close.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestPublishedRequestIDSurvivesTheDurableRoundTrip(t *testing.T) {
 	t.Parallel()
 
@@ -39,7 +39,7 @@ func TestPublishedRequestIDSurvivesTheDurableRoundTrip(t *testing.T) {
 // record into its own struct: an unset field writes no key at all.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestPublishedRequestIDIsOmittedWhenUnset(t *testing.T) {
 	t.Parallel()
 
@@ -61,7 +61,7 @@ func TestPublishedRequestIDIsOmittedWhenUnset(t *testing.T) {
 // response for that request as "no request outstanding".
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTransitionToKeepsTheOutstandingRequest(t *testing.T) {
 	t.Parallel()
 
@@ -87,7 +87,7 @@ func TestTransitionToKeepsTheOutstandingRequest(t *testing.T) {
 // adopted during recovery, must still validate.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestValidateIgnoresTheOutstandingRequest(t *testing.T) {
 	t.Parallel()
 

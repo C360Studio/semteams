@@ -29,7 +29,7 @@ func approvalRegistry(t *testing.T) *payloadregistry.Registry {
 const approvalFixtureLoopID = "3f2504e0-4f89-41d3-9a0c-0305e82c3301"
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestApprovalPendingEvent_Validate(t *testing.T) {
 	t.Parallel()
 
@@ -92,7 +92,7 @@ func TestApprovalPendingEvent_Validate(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestApprovalResponse_Validate(t *testing.T) {
 	t.Parallel()
 
@@ -195,7 +195,7 @@ func TestApprovalResponse_Validate(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestApprovalPendingEvent_BaseMessageRoundTrip(t *testing.T) {
 	t.Parallel()
 
@@ -240,7 +240,7 @@ func TestApprovalPendingEvent_BaseMessageRoundTrip(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestApprovalResponse_BaseMessageRoundTrip(t *testing.T) {
 	t.Parallel()
 
@@ -304,7 +304,7 @@ func TestApprovalResponse_BaseMessageRoundTrip(t *testing.T) {
 }
 
 // upstream spec: semstreams entity-id-contract / A loop instance token is a framework-minted UUID (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 // Scenario: every remaining loop-token carrier refuses a non-canonical token.
 func TestApprovalPendingEventRefusesNonCanonicalLoopID(t *testing.T) {
 	t.Parallel()
@@ -335,7 +335,7 @@ func TestApprovalPendingEventRefusesNonCanonicalLoopID(t *testing.T) {
 }
 
 // upstream spec: semstreams entity-id-contract / A loop instance token is a framework-minted UUID (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 // Scenario: every remaining loop-token carrier refuses a non-canonical token.
 func TestApprovalResponseRefusesNonCanonicalLoopID(t *testing.T) {
 	t.Parallel()
@@ -362,7 +362,7 @@ func TestApprovalResponseRefusesNonCanonicalLoopID(t *testing.T) {
 }
 
 // upstream spec: semstreams entity-id-contract / A loop instance token is a framework-minted UUID (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 // Scenario: every remaining loop-token carrier refuses a non-canonical token —
 // "no payload type carrying a loop token remains whose validation accepts every
 // input".

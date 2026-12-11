@@ -70,7 +70,7 @@ func (m *mockPersonaManager) List(_ context.Context) (map[string]*persona.Person
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestPersonaExecutor_ListToolsShape(t *testing.T) {
 	t.Parallel()
 	e := NewPersonaExecutor(newMockPersonaManager())
@@ -94,7 +94,7 @@ func TestPersonaExecutor_ListToolsShape(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestPersonaExecutor_CreateAndGet(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
@@ -136,7 +136,7 @@ func TestPersonaExecutor_CreateAndGet(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestPersonaExecutor_CreateRejectsInvalid(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
@@ -156,7 +156,7 @@ func TestPersonaExecutor_CreateRejectsInvalid(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestPersonaExecutor_Delete(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
@@ -186,7 +186,7 @@ func TestPersonaExecutor_Delete(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestPersonaExecutor_ListEmptyAndPopulated(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
@@ -211,7 +211,7 @@ func TestPersonaExecutor_ListEmptyAndPopulated(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestPersonaExecutor_UnknownToolFails(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
@@ -243,7 +243,7 @@ func (m *errorPersonaManager) List(_ context.Context) (map[string]*persona.Perso
 // from Execute. LLMs see a clean message and can retry.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestPersonaExecutor_TransportErrorsSurfaceAsToolErrors(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()

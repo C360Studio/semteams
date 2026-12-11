@@ -74,7 +74,7 @@ func recordedArguments(t *testing.T, result HandlerResult) (evidence, step map[s
 // modify → approval persisted → transient state lost → cold result recovery.
 //
 // upstream spec: semstreams agentic-loop / Full trajectory evidence uses the registered Store (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAColdRecoveredApprovedCallRecordsNoDispatchArguments(t *testing.T) {
 	_, result := modifiedApprovalResult(t, true)
 
@@ -90,7 +90,7 @@ func TestAColdRecoveredApprovedCallRecordsNoDispatchArguments(t *testing.T) {
 // loop cold to apply the answer — still knows and records what it sent.
 //
 // upstream spec: semstreams agentic-loop / Full trajectory evidence uses the registered Store (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAColdApprovedCallStillRecordsItsModifiedArguments(t *testing.T) {
 	modified, result := modifiedApprovalResult(t, false)
 

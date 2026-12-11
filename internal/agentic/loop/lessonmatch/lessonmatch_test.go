@@ -28,7 +28,7 @@ func idsOf(included []MatchedLesson) []string {
 // --- Eligibility: scope matching + segment boundaries ---
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMatch_Eligibility(t *testing.T) {
 	tests := []struct {
 		name      string
@@ -118,7 +118,7 @@ func TestMatch_Eligibility(t *testing.T) {
 // --- Exclusions: only active is eligible ---
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMatch_ExcludesNonActiveStatus(t *testing.T) {
 	scope := Scope{Tags: []string{"ops"}}
 	for _, status := range []string{"proposed", "retired", "superseded", "", "ACTIVE", "unknown"} {
@@ -136,7 +136,7 @@ func TestMatch_ExcludesNonActiveStatus(t *testing.T) {
 // --- Ordering: severity DESC → created-at DESC → entity-ID ASC ---
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMatch_OrderingBySeverity(t *testing.T) {
 	scope := Scope{Tags: []string{"ops"}}
 	// Same created-at, differing severity; supply out of order.
@@ -155,7 +155,7 @@ func TestMatch_OrderingBySeverity(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMatch_OrderingByCreatedAtWithinSeverity(t *testing.T) {
 	scope := Scope{Tags: []string{"ops"}}
 	ls := []Lesson{
@@ -173,7 +173,7 @@ func TestMatch_OrderingByCreatedAtWithinSeverity(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMatch_OrderingTiebreakByEntityID(t *testing.T) {
 	scope := Scope{Tags: []string{"ops"}}
 	// Identical severity AND created-at ⇒ entity-ID ASC decides.
@@ -192,7 +192,7 @@ func TestMatch_OrderingTiebreakByEntityID(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMatch_MissingOrUnparseableCreatedAtSortsLast(t *testing.T) {
 	scope := Scope{Tags: []string{"ops"}}
 	ls := []Lesson{
@@ -214,7 +214,7 @@ func TestMatch_MissingOrUnparseableCreatedAtSortsLast(t *testing.T) {
 // --- Bounds: K ceiling, byte budget, matched-vs-included counts ---
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMatch_KCeiling(t *testing.T) {
 	scope := Scope{Tags: []string{"ops"}}
 	ls := makeN(30, "info", "tag:ops")
@@ -242,7 +242,7 @@ func TestMatch_KCeiling(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMatch_ByteBudget(t *testing.T) {
 	scope := Scope{Tags: []string{"ops"}}
 	// Five 100-byte injection forms, all critical, distinct created-at so order
@@ -270,7 +270,7 @@ func TestMatch_ByteBudget(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMatch_MatchedVsIncludedObservable(t *testing.T) {
 	scope := Scope{Tags: []string{"ops"}}
 	ls := makeN(15, "info", "tag:ops")
@@ -289,7 +289,7 @@ func TestMatch_MatchedVsIncludedObservable(t *testing.T) {
 // --- Empty / no-match ---
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMatch_EmptyCandidates(t *testing.T) {
 	got := Match(nil, Scope{Tags: []string{"ops"}}, Opts{})
 	if got.MatchedCount != 0 || got.IncludedCount != 0 || len(got.Included) != 0 {
@@ -298,7 +298,7 @@ func TestMatch_EmptyCandidates(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMatch_NoScopeMatchYieldsEmpty(t *testing.T) {
 	ls := makeN(5, "critical", "tag:researcher")
 	got := Match(ls, Scope{Tags: []string{"ops"}}, Opts{})
@@ -310,7 +310,7 @@ func TestMatch_NoScopeMatchYieldsEmpty(t *testing.T) {
 // --- Determinism: identical inputs → identical output ---
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMatch_DeterministicAcrossCalls(t *testing.T) {
 	scope := Scope{Tags: []string{"ops"}, EntityIDs: []string{"c360.ops.robotics.gcs.drone.001"}}
 	// Mixed severities, created-ats, and scope-key kinds; input order shuffled.

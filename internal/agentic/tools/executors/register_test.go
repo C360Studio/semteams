@@ -23,7 +23,7 @@ import (
 // return nil so RegisterBuiltins doesn't aggregate a spurious error.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegisterRules_NilManagerSkips(t *testing.T) {
 	t.Parallel()
 	reg := agentictools.NewExecutorRegistry()
@@ -36,7 +36,7 @@ func TestRegisterRules_NilManagerSkips(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegisterPersonas_NilManagerSkips(t *testing.T) {
 	t.Parallel()
 	reg := agentictools.NewExecutorRegistry()
@@ -55,7 +55,7 @@ func TestRegisterPersonas_NilManagerSkips(t *testing.T) {
 // surface the collision in its returned error.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegisterBuiltins_DuplicateNameAggregatesError(t *testing.T) {
 	t.Parallel()
 	reg := agentictools.NewExecutorRegistry()
@@ -104,7 +104,7 @@ func (e *registerTestStubExecutor) Execute(_ context.Context, call agentic.ToolC
 // fire independently of NATSClient nil-ness.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegisterBuiltins_NilNATSClientSkipsStatefulTools(t *testing.T) {
 	t.Parallel()
 	reg := agentictools.NewExecutorRegistry()
@@ -136,7 +136,7 @@ func TestRegisterBuiltins_NilNATSClientSkipsStatefulTools(t *testing.T) {
 // at boot rather than silently dropping registrations.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegisterBuiltins_NilRegistryErrors(t *testing.T) {
 	t.Parallel()
 	if err := RegisterBuiltins(context.Background(), nil, ToolDependencies{}); err == nil {
@@ -154,7 +154,7 @@ func (noOpPredicateReconciler) Reconcile(
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegisterWriteTodosRequiresProjectionClient(t *testing.T) {
 	t.Parallel()
 	registry := agentictools.NewExecutorRegistry()
@@ -169,7 +169,7 @@ func TestRegisterWriteTodosRequiresProjectionClient(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegisterWriteTodosUsesProjectionCapability(t *testing.T) {
 	t.Parallel()
 	registry := agentictools.NewExecutorRegistry()
@@ -187,7 +187,7 @@ func TestRegisterWriteTodosUsesProjectionCapability(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegisterBuiltins_WriteTodosRequiresMutationClient(t *testing.T) {
 	t.Parallel()
 	registry := agentictools.NewExecutorRegistry()
@@ -205,7 +205,7 @@ func TestRegisterBuiltins_WriteTodosRequiresMutationClient(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegisterBuiltins_WriteTodosUsesMutationClient(t *testing.T) {
 	t.Parallel()
 	registry := agentictools.NewExecutorRegistry()
@@ -223,7 +223,7 @@ func TestRegisterBuiltins_WriteTodosUsesMutationClient(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegisterBuiltins_SkipWriteTodosDoesNotRequireMutationClient(t *testing.T) {
 	t.Parallel()
 	registry := agentictools.NewExecutorRegistry()
@@ -295,7 +295,7 @@ func (m *recordingRuleManager) ListRules(_ context.Context) (map[string]rule.Def
 // is empty.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegisterBuiltins_SkipBuiltins_BashOmitted(t *testing.T) {
 	t.Parallel()
 	reg := agentictools.NewExecutorRegistry()
@@ -333,7 +333,7 @@ func TestRegisterBuiltins_SkipBuiltins_BashOmitted(t *testing.T) {
 // is atomic over an executor's full ListTools().
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegisterBuiltins_SkipBuiltins_MultiToolGroup(t *testing.T) {
 	t.Parallel()
 	// NATS-required tools skip when NATSClient is nil, so pass a non-nil
@@ -364,7 +364,7 @@ func TestRegisterBuiltins_SkipBuiltins_MultiToolGroup(t *testing.T) {
 // everything else registers as usual.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegisterBuiltins_SkipBuiltins_MultipleNames(t *testing.T) {
 	t.Parallel()
 	reg := agentictools.NewExecutorRegistry()
@@ -393,7 +393,7 @@ func TestRegisterBuiltins_SkipBuiltins_MultipleNames(t *testing.T) {
 // operators can self-correct without grepping.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegisterBuiltins_SkipBuiltins_UnknownNameErrors(t *testing.T) {
 	t.Parallel()
 	reg := agentictools.NewExecutorRegistry()
@@ -421,7 +421,7 @@ func TestRegisterBuiltins_SkipBuiltins_UnknownNameErrors(t *testing.T) {
 // pre-feature call (all builtins register).
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegisterBuiltins_SkipBuiltins_EmptyNoOp(t *testing.T) {
 	t.Parallel()
 	reg := agentictools.NewExecutorRegistry()
@@ -455,7 +455,7 @@ func TestRegisterBuiltins_SkipBuiltins_EmptyNoOp(t *testing.T) {
 // change worth flagging at PR review.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuiltinGroupKeys_Stability(t *testing.T) {
 	t.Parallel()
 	want := []string{
@@ -485,7 +485,7 @@ func TestBuiltinGroupKeys_Stability(t *testing.T) {
 // in the query_* family remain, governed by per-role allowlists.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuiltins_EmitLessonWriteOnly_NoLessonSearchTool(t *testing.T) {
 	t.Parallel()
 
@@ -506,7 +506,7 @@ func TestBuiltins_EmitLessonWriteOnly_NoLessonSearchTool(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCoreToolGroupsExcludeProductAndCapabilityTools(t *testing.T) {
 	t.Parallel()
 	for _, forbidden := range []string{"github", "research_graph"} {
@@ -548,7 +548,7 @@ var retiredFlowToolNames = []string{
 // (composition-validation).
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestToolRegistryHasNoFlowTools(t *testing.T) {
 	t.Parallel()
 	reg := agentictools.NewExecutorRegistry()

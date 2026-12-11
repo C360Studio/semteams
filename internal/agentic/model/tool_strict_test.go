@@ -16,7 +16,7 @@ import (
 // version (go-openai v1.41+), different field. See ADR-035.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildChatRequest_ToolStrict_True_PropagatesToWire(t *testing.T) {
 	server, getCaptured := captureRequestServer(t)
 	defer server.Close()
@@ -69,7 +69,7 @@ func TestBuildChatRequest_ToolStrict_True_PropagatesToWire(t *testing.T) {
 // see no behavior change; their tools serialize identically to before.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildChatRequest_ToolStrict_False_OmitsFieldOnWire(t *testing.T) {
 	server, getCaptured := captureRequestServer(t)
 	defer server.Close()
@@ -107,7 +107,7 @@ func TestBuildChatRequest_ToolStrict_False_OmitsFieldOnWire(t *testing.T) {
 // the tool whose schema satisfies the strict-mode subset.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildChatRequest_ToolStrict_MixedTools_IndependentPerTool(t *testing.T) {
 	server, getCaptured := captureRequestServer(t)
 	defer server.Close()

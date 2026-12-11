@@ -28,7 +28,7 @@ func newBuildTaskTestComponent() *Component {
 // loop run-orphaned and unrecognisable as a reply.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildTaskMessage_PropagatesResumableReplyAnchors(t *testing.T) {
 	t.Parallel()
 	c := newBuildTaskTestComponent()
@@ -58,7 +58,7 @@ func TestBuildTaskMessage_PropagatesResumableReplyAnchors(t *testing.T) {
 // reply marker, so an ordinary continuation is never mis-stamped as a reply.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildTaskMessage_OrdinarySubmissionCarriesNoAnchors(t *testing.T) {
 	t.Parallel()
 	c := newBuildTaskTestComponent()

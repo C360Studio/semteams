@@ -273,7 +273,7 @@ func reasonOf(t *testing.T, s *MilestoneSubscriber, data []byte) (natsclient.Del
 // an event that was never read.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMilestoneDecodeFailureTerminatesAndCounts(t *testing.T) {
 	t.Parallel()
 	var logs strings.Builder
@@ -313,7 +313,7 @@ func TestMilestoneDecodeFailureTerminatesAndCounts(t *testing.T) {
 // cannot pass both halves.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMilestoneFanoutAcksOnlyWhenEveryHandlerReturnsNil(t *testing.T) {
 	t.Parallel()
 	runEntityID := agentic.ChainExecutionEntityID("acme", "ops", "unit-run")
@@ -352,7 +352,7 @@ func TestMilestoneFanoutAcksOnlyWhenEveryHandlerReturnsNil(t *testing.T) {
 // handler that is not ready yet gets the delivery back after the lane's delay.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMilestoneFanoutRetriesOnTransientHandlerError(t *testing.T) {
 	t.Parallel()
 	sub := quietSubscriber(&stubRunReader{err: lifecycle.ErrEntityNotFound}, stubTripleReader{}, "acme")
@@ -376,7 +376,7 @@ func TestMilestoneFanoutRetriesOnTransientHandlerError(t *testing.T) {
 // terminates THAT delivery instead of latching the lane for one bad message.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMilestoneFanoutTerminatesOnAllInvalid(t *testing.T) {
 	t.Parallel()
 	sub := quietSubscriber(&stubRunReader{err: lifecycle.ErrEntityNotFound}, stubTripleReader{}, "acme")
@@ -402,7 +402,7 @@ func TestMilestoneFanoutTerminatesOnAllInvalid(t *testing.T) {
 // the cause reaches DeliveryFatal.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMilestoneFanoutQuarantinesOnHandlerPanic(t *testing.T) {
 	t.Parallel()
 	var secondRan atomic.Bool
@@ -433,7 +433,7 @@ func TestMilestoneFanoutQuarantinesOnHandlerPanic(t *testing.T) {
 // error WORDING.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMilestoneFanoutQuarantinesOnUnclassifiedHandlerError(t *testing.T) {
 	t.Parallel()
 	const unclassified = "commit timeout after write"
@@ -462,7 +462,7 @@ func TestMilestoneFanoutQuarantinesOnUnclassifiedHandlerError(t *testing.T) {
 // sentinel identity, and an explicit class outranks everything.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestClassifyHandlerOutcomeReadsTheClassNotTheWording(t *testing.T) {
 	t.Parallel()
 	// The exact substring set errs.IsTransient scans for (pkg/errs/errs.go).
@@ -530,7 +530,7 @@ func TestClassifyHandlerOutcomeReadsTheClassNotTheWording(t *testing.T) {
 // retries until a later Create writes the phase triple, and then acknowledges.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMilestoneNotManagedEntityRetriesThenAcksAfterCreate(t *testing.T) {
 	t.Parallel()
 	runEntityID := agentic.ChainExecutionEntityID("acme", "ops", "late-run")
@@ -572,7 +572,7 @@ func TestMilestoneNotManagedEntityRetriesThenAcksAfterCreate(t *testing.T) {
 // silently drop every milestone this process ever sees.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMilestoneUnregisteredWorkflowQuarantinesAndLatches(t *testing.T) {
 	t.Parallel()
 	unregistered := lifecycle.NewManager(nil, slog.New(slog.NewTextHandler(discard{}, nil)))
@@ -598,7 +598,7 @@ func TestMilestoneUnregisteredWorkflowQuarantinesAndLatches(t *testing.T) {
 // delivery no matter how often it is replayed.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMilestoneResolutionInvalidTerminates(t *testing.T) {
 	t.Parallel()
 	// The poisoned loop entity, as the authority would really answer it: its
@@ -672,7 +672,7 @@ func TestMilestoneResolutionInvalidTerminates(t *testing.T) {
 // latches for an operator instead of being dropped.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMilestoneResolutionFatalQuarantines(t *testing.T) {
 	t.Parallel()
 	sub := quietSubscriber(
@@ -699,7 +699,7 @@ func TestMilestoneResolutionFatalQuarantines(t *testing.T) {
 // the lane's finite MaxDeliver rather than being dropped.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMilestoneNilReaderAndProjectionFailuresRetry(t *testing.T) {
 	t.Parallel()
 	// The nil exact reader is produced by the REAL Manager: a test-mode Manager
@@ -750,7 +750,7 @@ func TestMilestoneNilReaderAndProjectionFailuresRetry(t *testing.T) {
 // the counter has to move exactly once so a rate is a rate.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMilestoneNonAckDecisionsLogOnceAndCountOnce(t *testing.T) {
 	t.Parallel()
 	var logs strings.Builder
@@ -801,7 +801,7 @@ func TestMilestoneNonAckDecisionsLogOnceAndCountOnce(t *testing.T) {
 // DeliveryWork underneath it.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMilestoneRefusedDeliveryIsNotLoggedAsASettlementFailure(t *testing.T) {
 	t.Parallel()
 	var logs strings.Builder

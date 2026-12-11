@@ -60,7 +60,7 @@ const minimumClassifiedTools = 28
 // it reaches no discovery catalog and is deliberately out of scope.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEveryFrameworkToolDeclaresAnEffect(t *testing.T) {
 	// frameworkcapabilities/graphresearch was not absorbed into SemTeams.
 	dirs := []string{".", "executors"}

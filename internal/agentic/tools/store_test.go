@@ -11,7 +11,7 @@ import (
 )
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestInMemoryToolCallStore_Store(t *testing.T) {
 	store := NewInMemoryToolCallStore()
 
@@ -42,7 +42,7 @@ func TestInMemoryToolCallStore_Store(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestInMemoryToolCallStore_Close(t *testing.T) {
 	store := NewInMemoryToolCallStore()
 
@@ -56,7 +56,7 @@ func TestInMemoryToolCallStore_Close(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestInMemoryToolCallStore_Reset(t *testing.T) {
 	store := NewInMemoryToolCallStore()
 
@@ -85,7 +85,7 @@ func TestInMemoryToolCallStore_Reset(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestKVToolCallStore_Reset(t *testing.T) {
 	// Test Reset state transitions without actual NATS connection
 	store := NewKVToolCallStore(nil, "test-bucket")

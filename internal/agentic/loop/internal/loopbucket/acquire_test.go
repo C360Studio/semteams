@@ -63,7 +63,7 @@ func (m *authorityManager) CreateKeyValue(ctx context.Context, cfg jetstream.Key
 }
 
 // upstream spec: semstreams agentic-loop / Loop-state authority is acquired and observed before loop work (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAcquireOwnerTypedPathsAndObservedPolicy(t *testing.T) {
 	cause := errors.New("I/O failed")
 	for _, row := range []struct {

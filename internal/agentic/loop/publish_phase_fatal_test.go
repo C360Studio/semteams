@@ -27,7 +27,7 @@ import (
 // real stream and lives in TestIntegrationPartialPublishQuarantinesRatherThanRetrying.
 //
 // upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestPublishPhaseFailureLeavesPersistHandlerResultFatalClassified(t *testing.T) {
 	t.Parallel()
 
@@ -76,7 +76,7 @@ func TestPublishPhaseFailureLeavesPersistHandlerResultFatalClassified(t *testing
 // arm — or were deleted — this settles Terminate instead of Quarantine.
 //
 // upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHeartbeatWorkMapsFatalToQuarantineAheadOfPermanentAndRetry(t *testing.T) {
 	t.Parallel()
 

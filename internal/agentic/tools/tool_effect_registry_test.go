@@ -43,7 +43,7 @@ func def(name string, effect agentic.ToolEffect) agentic.ToolDefinition {
 // than no rejection at all.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegisterExecutor_RejectsUnknownEffect(t *testing.T) {
 	t.Parallel()
 
@@ -73,7 +73,7 @@ func TestRegisterExecutor_RejectsUnknownEffect(t *testing.T) {
 // while declaring something invalid is not.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegisterExecutor_AcceptsUndeclaredEffect(t *testing.T) {
 	t.Parallel()
 
@@ -99,7 +99,7 @@ func TestRegisterExecutor_AcceptsUndeclaredEffect(t *testing.T) {
 //     validated at registration.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegistryListTools_NormalizesEffect(t *testing.T) {
 	t.Parallel()
 
@@ -196,7 +196,7 @@ func TestRegistryListTools_NormalizesEffect(t *testing.T) {
 // Paginated today.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEffectSurvivesRegistrationThroughDiscovery(t *testing.T) {
 	t.Parallel()
 

@@ -58,7 +58,7 @@ func requireLoopTimedOut(t *testing.T, a coldApproval) {
 // the answer is acknowledged — whatever the human decided.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAColdApprovalAnswerForAnExpiredLoopSettlesTheTimeout(t *testing.T) {
 	for _, decision := range approvalDecisions {
 		t.Run(decision, func(t *testing.T) {
@@ -80,7 +80,7 @@ func TestAColdApprovalAnswerForAnExpiredLoopSettlesTheTimeout(t *testing.T) {
 // defect: nothing on it read the loop's deadline.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAWarmApprovalAnswerForAnExpiredLoopSettlesTheTimeout(t *testing.T) {
 	for _, decision := range approvalDecisions {
 		t.Run(decision, func(t *testing.T) {
@@ -109,7 +109,7 @@ func TestAWarmApprovalAnswerForAnExpiredLoopSettlesTheTimeout(t *testing.T) {
 // loop's deadline has passed.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAnApprovalForAnExpiredLoopDispatchesNothing(t *testing.T) {
 	for _, decision := range approvalDecisions {
 		t.Run(decision, func(t *testing.T) {
@@ -143,7 +143,7 @@ func TestAnApprovalForAnExpiredLoopDispatchesNothing(t *testing.T) {
 // dropped the failure, leaving memory terminal and the record gated.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTheApprovalSweepSettlesAnExpiredLoopOnItsTimeout(t *testing.T) {
 	a := newColdApproval(t, nil, func(e *agentic.LoopEntity) {
 		e.TimeoutAt = time.Now().Add(-time.Minute)
@@ -167,7 +167,7 @@ func TestTheApprovalSweepSettlesAnExpiredLoopOnItsTimeout(t *testing.T) {
 // answers for a terminal that is not durable.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAnExpiredApprovalSettlesOnWhatItsTerminalCommitReturns(t *testing.T) {
 	t.Run("a lost compare-and-swap on the record is retried", func(t *testing.T) {
 		a := newColdApproval(t, nil, func(e *agentic.LoopEntity) {
@@ -221,7 +221,7 @@ func TestAnExpiredApprovalSettlesOnWhatItsTerminalCommitReturns(t *testing.T) {
 // loop settles on that answer rather than being applied.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestASweepTimeoutWhosePublishFailedSettlesOnTheNextAnswer(t *testing.T) {
 	a := newColdApproval(t, nil, func(e *agentic.LoopEntity) {
 		e.TimeoutAt = time.Now().Add(-time.Minute)

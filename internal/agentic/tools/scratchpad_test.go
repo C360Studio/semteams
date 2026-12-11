@@ -24,7 +24,7 @@ func newScratchpadExecutor(pub TriplePublisher) *ScratchpadExecutor {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestScratchpadExecutor_ListTools(t *testing.T) {
 	e := newScratchpadExecutor(&recordingPublisher{})
 	tools := e.ListTools()
@@ -52,7 +52,7 @@ func TestScratchpadExecutor_ListTools(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestScratchpadExecutor_HappyPath_EmitsFourTriples(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := newScratchpadExecutor(pub)
@@ -137,7 +137,7 @@ func TestScratchpadExecutor_HappyPath_EmitsFourTriples(t *testing.T) {
 // retains all four triples per call.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestScratchpadExecutor_AppendOnlyAcrossCalls(t *testing.T) {
 	ids := []string{"id-1", "id-2"}
 	idx := 0
@@ -222,7 +222,7 @@ func (p *atomicBatchFailurePublisher) Append(_ context.Context, triples []messag
 // behavior reappears.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestScratchpadExecutor_UsesBatchPath(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := newScratchpadExecutor(pub)
@@ -251,7 +251,7 @@ func TestScratchpadExecutor_UsesBatchPath(t *testing.T) {
 // it asserts "zero land, error surfaces."
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestScratchpadExecutor_BatchFailure_LeavesNoOrphans(t *testing.T) {
 	pub := &atomicBatchFailurePublisher{failWith: errors.New("nats degraded")}
 	e := NewScratchpadExecutor(pub, types.PlatformMeta{Org: "acme", Platform: "ops"})
@@ -272,7 +272,7 @@ func TestScratchpadExecutor_BatchFailure_LeavesNoOrphans(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestScratchpadExecutor_RejectsEmptyText(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := newScratchpadExecutor(pub)
@@ -291,7 +291,7 @@ func TestScratchpadExecutor_RejectsEmptyText(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestScratchpadExecutor_RejectsMissingText(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := newScratchpadExecutor(pub)
@@ -304,7 +304,7 @@ func TestScratchpadExecutor_RejectsMissingText(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestScratchpadExecutor_RejectsNonStringText(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := newScratchpadExecutor(pub)
@@ -317,7 +317,7 @@ func TestScratchpadExecutor_RejectsNonStringText(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestScratchpadExecutor_MissingLoopIDIsInternal(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := newScratchpadExecutor(pub)
@@ -339,7 +339,7 @@ func TestScratchpadExecutor_MissingLoopIDIsInternal(t *testing.T) {
 // the graph is the audit/recovery contract for this tool.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestScratchpadExecutor_PublishFailureSurfacesAsNetworkError(t *testing.T) {
 	pub := &recordingPublisher{err: errors.New("nats degraded")}
 	e := newScratchpadExecutor(pub)
@@ -355,7 +355,7 @@ func TestScratchpadExecutor_PublishFailureSurfacesAsNetworkError(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestScratchpadExecutor_WrongNameIsRoutingBug(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := newScratchpadExecutor(pub)

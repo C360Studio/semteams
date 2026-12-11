@@ -251,7 +251,7 @@ func seamErrorContent(t *testing.T, rec *httptest.ResponseRecorder) string {
 }
 
 // upstream spec: semstreams agentic-dispatch / One gate admits every request that names an existing loop (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 // Every seam that accepts a loop token refuses a non-canonical one through the
 // shared gate: same message, same single named log constant, one counted
 // refusal labelled with that seam. Enumerating the seams rather than testing
@@ -272,7 +272,7 @@ func TestEverySeamRefusesThroughTheGate(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-dispatch / One gate admits every request that names an existing loop (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 // I3 at the seam level: a refusal moves the counter exactly once, labelled with
 // the seam it arrived on — never twice because a seam counted its own answer on
 // top of the gate's.
@@ -289,7 +289,7 @@ func TestRefusalIsCountedExactlyOncePerSeam(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-dispatch / The ownership model binds the user lane, and approval is deliberately not owner-scoped (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 // The defect #1227 reports: a second holder of the token takes over the loop.
 func TestSecondHolderCannotContinueAnotherUsersLoop(t *testing.T) {
 	c, sink, rec := newSeamTestComponent(t)
@@ -307,7 +307,7 @@ func TestSecondHolderCannotContinueAnotherUsersLoop(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-dispatch / The ownership model binds the user lane, and approval is deliberately not owner-scoped (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 // I4: a refused continuation leaves the exact recorded owner and route unchanged.
 func TestRefusedContinuationDoesNotRepointOwnership(t *testing.T) {
 	c, _, _ := newSeamTestComponent(t)
@@ -327,7 +327,7 @@ func TestRefusedContinuationDoesNotRepointOwnership(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-dispatch / The ownership model binds the user lane, and approval is deliberately not owner-scoped (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 // cancel admits a non-owner on the cancel-any list. The default list is empty,
 // so this is the configured-operator case, and it is the ONLY way a non-owner
 // cancels someone else's loop. The /cancel command is the one seam that asks
@@ -360,7 +360,7 @@ func TestCancelAnyAdmitsNonOwnerCancel(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-dispatch / The ownership model binds the user lane, and approval is deliberately not owner-scoped (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 // Approval is deliberately NOT owner-scoped: a second-party reviewer is the
 // entire point of an approval. A change that "fixes" this by adding an owner
 // check removes the capability, and this test is what fails when it does.
@@ -386,7 +386,7 @@ func TestApprovalIsNotOwnerScoped(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-dispatch / The ownership model binds the user lane, and approval is deliberately not owner-scoped (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 // The approve permission has been advertised in configuration and read by no
 // call site. This is the test that makes it load-bearing.
 func TestApprovalRefusedForCallerOutsideApproveList(t *testing.T) {
@@ -406,7 +406,7 @@ func TestApprovalRefusedForCallerOutsideApproveList(t *testing.T) {
 // pass on a gate that refused every approval.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestApprovalDefaultAdmitsEveryone(t *testing.T) {
 	c, _, _ := newSeamTestComponent(t)
 	require.Equal(t, []string{"*"}, c.config.Permissions.Approve,
@@ -425,7 +425,7 @@ func TestApprovalDefaultAdmitsEveryone(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-dispatch / The ownership model binds the user lane, and approval is deliberately not owner-scoped (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 // A settled loop cannot be continued, and no new loop is minted under its
 // token — the silent fork #1227 reports. The exact terminal authority refuses it.
 func TestAttachToTerminalLoopIsRefused(t *testing.T) {
@@ -447,7 +447,7 @@ func TestAttachToTerminalLoopIsRefused(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-dispatch / The ownership model binds the user lane, and approval is deliberately not owner-scoped (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 // A system-lane loop carries no user owner and is never owner-checked, because
 // it never traverses this gate: the rule engine's agent-publish action builds a
 // task with no loop id and publishes it straight to agent.task.*. The property
@@ -496,7 +496,7 @@ func TestSystemLaneLoopIsNotOwnerChecked(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-dispatch / The gate is not authorization, and the spec says so (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 // Identity on this plane is asserted by the caller and verified by nothing. A
 // client that claims the owner's identity passes every check in the capability.
 // This test exists so the limit is recorded in the suite and not only in prose.
@@ -521,7 +521,7 @@ func TestAssertedIdentityIsNotVerified(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-dispatch / A refused or unpublishable submission leaves no tracked loop and no moved gauge (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 // #1225 on the channel lane: a task that fails payload validation inside the
 // marshal used to be a logged bare return, leaving the submitter with no answer
 // at all.
@@ -543,7 +543,7 @@ func TestValidationFailureAnswersChannelSubmitter(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-dispatch / A refused or unpublishable submission leaves no tracked loop and no moved gauge (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 // The same failure on the HTTP lane, where the client is already waiting on a
 // synchronous body that used to say "Failed to create task. Please try again."
 func TestValidationFailureAnswersHTTPSubmitter(t *testing.T) {
@@ -562,7 +562,7 @@ func TestValidationFailureAnswersHTTPSubmitter(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-dispatch / Dispatch is exclusively an edge gateway (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 // I5: a submission that publishes no task leaves authority unchanged. Both refusal classes are covered
 // — refused at the gate, and refused by the task's own validation — because the
 // leak #1225 reports happened between them.
@@ -620,7 +620,7 @@ func TestFailedSubmissionLeavesAuthorityAndTaskCountUnchanged(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-dispatch / Dispatch is exclusively an edge gateway (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestPublishFailureAnswersAndCountsWithoutClaimingTaskSubmission(t *testing.T) {
 	c, _, rec := newSeamTestComponent(t)
 
@@ -638,7 +638,7 @@ func TestPublishFailureAnswersAndCountsWithoutClaimingTaskSubmission(t *testing.
 // once, which is why this enumerates rather than sampling.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEveryRefusalCodeMapsToAnHTTPStatus(t *testing.T) {
 	want := map[string]int{
 		codeLoopTokenInvalid:  http.StatusBadRequest,
@@ -663,7 +663,7 @@ func TestEveryRefusalCodeMapsToAnHTTPStatus(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-dispatch / Loop existence and ownership come from durable authority alone (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 // The two read seams answer from the same exact authority as admission.
 func TestReadSeamsAnswerFromTheDurableRecordAfterReplacement(t *testing.T) {
 	arrange := func(c *Component) {
@@ -707,7 +707,7 @@ func TestReadSeamsAnswerFromTheDurableRecordAfterReplacement(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-dispatch / Loop existence and ownership come from durable authority alone (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 // /status reports the state the gate READ. It used to print a hardcoded
 // "running" for anything the merged facts did not report settled, while
 // persistedLoopFacts had read record.State and thrown it away — so a user asking
@@ -776,7 +776,7 @@ func TestStatusReportsTheRecordedStateNotAFabricatedRunning(t *testing.T) {
 // recorded age rather than shown the age of its last write under that word.
 //
 // upstream spec: semstreams agentic-dispatch / Loop existence and ownership come from durable authority alone (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestStatusReportsIterationProgressAndAgeFromTheRecord(t *testing.T) {
 	t.Run("a record with a start time reports both", func(t *testing.T) {
 		c, _, _ := newSeamTestComponent(t)
@@ -829,7 +829,7 @@ func TestStatusReportsIterationProgressAndAgeFromTheRecord(t *testing.T) {
 // ticked; the citation named it before anything wrote it.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopEndpointsRefuseNonCanonicalPathToken(t *testing.T) {
 	t.Run("GET /loops/{id}", func(t *testing.T) {
 		c, _, rec := newSeamTestComponent(t)
@@ -869,7 +869,7 @@ func TestLoopEndpointsRefuseNonCanonicalPathToken(t *testing.T) {
 // not a client contract; they go to the log line with the request's own id.
 //
 // upstream spec: semstreams agentic-dispatch / Dispatch uses one authority-backed current-state projection (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestUnavailableLoopViewAnswersWithoutFrameworkInternals(t *testing.T) {
 	const internalPrefix = "Component.currentLoopSnapshot"
 

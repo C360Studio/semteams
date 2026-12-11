@@ -15,7 +15,7 @@ import (
 // the package metrics singleton.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEmitLessonExecutor_RejectionCounterReasons(t *testing.T) {
 	tests := []struct {
 		name    string
@@ -105,7 +105,7 @@ func TestEmitLessonExecutor_RejectionCounterReasons(t *testing.T) {
 // rejects (not one of the four contract gates) are NOT counted.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEmitLessonExecutor_UncountedRejectsHaveNoReason(t *testing.T) {
 	cases := []struct {
 		name   string
@@ -139,7 +139,7 @@ func TestEmitLessonExecutor_UncountedRejectsHaveNoReason(t *testing.T) {
 // counter advances (before/after delta is robust to other tests touching it).
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEmitLessonExecutor_RejectionCounterWiresToPrometheus(t *testing.T) {
 	// Initialise the singleton against the default registry (metricsOnce makes
 	// this idempotent across the package's tests).

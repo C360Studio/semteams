@@ -28,7 +28,7 @@ import (
 // triples and published the event with COMPLETE_<loopID> never written.
 //
 // upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegrationTerminalFailureRecordPrecedesItsPublication(t *testing.T) {
 	timedOutLoop := func(
 		t *testing.T,

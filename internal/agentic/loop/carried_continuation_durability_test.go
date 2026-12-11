@@ -29,7 +29,7 @@ import (
 // survives a quarantine is what was written to KV.
 //
 // upstream spec: semstreams agentic-loop / A logical model request has one deterministic identity (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestQuarantinedCarryWritesNoRecordAndLeavesTheTurnUncarried(t *testing.T) {
 	c, bucket, loopID, first := loopWithADeferredTurn(t)
 

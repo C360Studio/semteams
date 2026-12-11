@@ -76,7 +76,7 @@ func newMockExecutor(pattern, permission string, requireLoop bool) *mockCommandE
 // TestRegisterCommand_Success tests successful command registration
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegisterCommand_Success(t *testing.T) {
 	ClearGlobalCommands()
 	defer ClearGlobalCommands()
@@ -94,7 +94,7 @@ func TestRegisterCommand_Success(t *testing.T) {
 // TestRegisterCommand_MultipleCommands tests registering multiple commands
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegisterCommand_MultipleCommands(t *testing.T) {
 	ClearGlobalCommands()
 	defer ClearGlobalCommands()
@@ -125,7 +125,7 @@ func TestRegisterCommand_MultipleCommands(t *testing.T) {
 // TestRegisterCommand_DuplicateName tests that duplicate registration fails
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegisterCommand_DuplicateName(t *testing.T) {
 	ClearGlobalCommands()
 	defer ClearGlobalCommands()
@@ -146,7 +146,7 @@ func TestRegisterCommand_DuplicateName(t *testing.T) {
 // TestRegisterCommand_Concurrent tests thread-safety of registration
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegisterCommand_Concurrent(t *testing.T) {
 	ClearGlobalCommands()
 	defer ClearGlobalCommands()
@@ -192,7 +192,7 @@ func TestRegisterCommand_Concurrent(t *testing.T) {
 // TestRegisterCommand_ConcurrentDifferentNames tests concurrent registration of different commands
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegisterCommand_ConcurrentDifferentNames(t *testing.T) {
 	ClearGlobalCommands()
 	defer ClearGlobalCommands()
@@ -221,7 +221,7 @@ func TestRegisterCommand_ConcurrentDifferentNames(t *testing.T) {
 // TestListRegisteredCommands_Empty tests listing when no commands are registered
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestListRegisteredCommands_Empty(t *testing.T) {
 	ClearGlobalCommands()
 	defer ClearGlobalCommands()
@@ -234,7 +234,7 @@ func TestListRegisteredCommands_Empty(t *testing.T) {
 // TestListRegisteredCommands_ReturnsCopy tests that returned map is a copy
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestListRegisteredCommands_ReturnsCopy(t *testing.T) {
 	ClearGlobalCommands()
 	defer ClearGlobalCommands()
@@ -262,7 +262,7 @@ func TestListRegisteredCommands_ReturnsCopy(t *testing.T) {
 // TestListRegisteredCommands_ConcurrentAccess tests thread-safety of listing
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestListRegisteredCommands_ConcurrentAccess(t *testing.T) {
 	ClearGlobalCommands()
 	defer ClearGlobalCommands()
@@ -294,7 +294,7 @@ func TestListRegisteredCommands_ConcurrentAccess(t *testing.T) {
 // TestClearGlobalCommands tests clearing all commands
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestClearGlobalCommands(t *testing.T) {
 	ClearGlobalCommands()
 	defer ClearGlobalCommands()
@@ -320,7 +320,7 @@ func TestClearGlobalCommands(t *testing.T) {
 // TestClearGlobalCommands_AllowsReregistration tests re-registration after clear
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestClearGlobalCommands_AllowsReregistration(t *testing.T) {
 	ClearGlobalCommands()
 	defer ClearGlobalCommands()
@@ -345,7 +345,7 @@ func TestClearGlobalCommands_AllowsReregistration(t *testing.T) {
 // TestCommandExecutor_ConfigReturnsExpectedConfig tests that Config() returns correct configuration
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCommandExecutor_ConfigReturnsExpectedConfig(t *testing.T) {
 	tests := []struct {
 		name        string
@@ -375,7 +375,7 @@ func TestCommandExecutor_ConfigReturnsExpectedConfig(t *testing.T) {
 // TestCommandExecutor_ExecuteCalledWithCorrectContext tests that Execute receives CommandContext
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCommandExecutor_ExecuteCalledWithCorrectContext(t *testing.T) {
 	executor := newMockExecutor(`^/test$`, "", false)
 
@@ -410,7 +410,7 @@ func TestCommandExecutor_ExecuteCalledWithCorrectContext(t *testing.T) {
 // TestCommandExecutor_ExecuteWithNilContext tests that Execute validates context
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCommandExecutor_ExecuteWithNilContext(t *testing.T) {
 	executor := newMockExecutor(`^/test$`, "", false)
 
@@ -431,7 +431,7 @@ func TestCommandExecutor_ExecuteWithNilContext(t *testing.T) {
 // TestCommandExecutor_ExecuteWithNilCommandContext tests that Execute validates CommandContext
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCommandExecutor_ExecuteWithNilCommandContext(t *testing.T) {
 	executor := newMockExecutor(`^/test$`, "", false)
 
@@ -451,7 +451,7 @@ func TestCommandExecutor_ExecuteWithNilCommandContext(t *testing.T) {
 // TestCommandExecutor_ExecuteReturnsError tests error handling in Execute
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCommandExecutor_ExecuteReturnsError(t *testing.T) {
 	executor := newMockExecutor(`^/test$`, "", false)
 	executor.execErr = assert.AnError
@@ -474,7 +474,7 @@ func TestCommandExecutor_ExecuteReturnsError(t *testing.T) {
 // TestCommandContext_HasPermissionFunction tests CommandContext permission checking
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCommandContext_HasPermissionFunction(t *testing.T) {
 	tests := []struct {
 		name       string
@@ -510,7 +510,7 @@ func TestCommandContext_HasPermissionFunction(t *testing.T) {
 // TestGlobalCommands_ComponentIntegration tests that global commands are loaded by Component
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestGlobalCommands_ComponentIntegration(t *testing.T) {
 	ClearGlobalCommands()
 	defer ClearGlobalCommands()
@@ -528,7 +528,7 @@ func TestGlobalCommands_ComponentIntegration(t *testing.T) {
 // TestGlobalCommands_ComponentLoadsMultiple tests that component loads multiple global commands
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestGlobalCommands_ComponentLoadsMultiple(t *testing.T) {
 	ClearGlobalCommands()
 	defer ClearGlobalCommands()
@@ -557,7 +557,7 @@ func TestGlobalCommands_ComponentLoadsMultiple(t *testing.T) {
 // TestGlobalCommands_RegisteredAfterBuiltins tests registration order
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestGlobalCommands_RegisteredAfterBuiltins(t *testing.T) {
 	// This test documents the requirement that global commands
 	// should be loaded AFTER built-in commands in Component.NewComponent()
@@ -574,7 +574,7 @@ func TestGlobalCommands_RegisteredAfterBuiltins(t *testing.T) {
 // TestCommandContext_AllFieldsAvailable tests that CommandContext provides all required services
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCommandContext_AllFieldsAvailable(t *testing.T) {
 	// Create a CommandContext with all fields populated
 	cmdCtx := &CommandContext{
@@ -600,7 +600,7 @@ func TestCommandContext_AllFieldsAvailable(t *testing.T) {
 // TestCommandContext_RespectsContext tests that CommandContext respects context cancellation
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCommandContext_RespectsContext(t *testing.T) {
 	executor := newMockExecutor(`^/test$`, "", false)
 
@@ -627,7 +627,7 @@ func TestCommandContext_RespectsContext(t *testing.T) {
 // TestRegisterCommand_NilExecutor tests that nil executor is rejected
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegisterCommand_NilExecutor(t *testing.T) {
 	ClearGlobalCommands()
 	defer ClearGlobalCommands()
@@ -642,7 +642,7 @@ func TestRegisterCommand_NilExecutor(t *testing.T) {
 // TestRegisterCommand_EmptyName tests that empty name is rejected
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegisterCommand_EmptyName(t *testing.T) {
 	ClearGlobalCommands()
 	defer ClearGlobalCommands()

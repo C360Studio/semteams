@@ -57,7 +57,7 @@ func (m *mockExecutor) GetCalls() []agentic.ToolCall {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRecordingExecutor_ExecuteAndRecord(t *testing.T) {
 	store := NewInMemoryToolCallStore()
 	executor := newMockExecutor()
@@ -90,7 +90,7 @@ func TestRecordingExecutor_ExecuteAndRecord(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRecordingExecutor_ListTools(t *testing.T) {
 	store := NewInMemoryToolCallStore()
 	executor := newMockExecutor()
@@ -103,7 +103,7 @@ func TestRecordingExecutor_ListTools(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRecordingExecutor_GracefulShutdown(t *testing.T) {
 	store := NewInMemoryToolCallStore()
 	executor := newMockExecutor()
@@ -128,7 +128,7 @@ func TestRecordingExecutor_GracefulShutdown(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRecordingExecutor_BufferFull(t *testing.T) {
 	// Create a store that blocks on Store
 	blockingStore := &blockingStore{
@@ -197,7 +197,7 @@ func (b *blockingStore) Close() error {
 // projection, which already silently dropped Strict and Paginated.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRecordingExecutor_ListToolsPreservesEffect(t *testing.T) {
 	store := NewInMemoryToolCallStore()
 	executor := newMockExecutor()

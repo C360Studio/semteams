@@ -20,7 +20,7 @@ import (
 // the wire.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestToolResult_ResultHint_JSONRoundTrip(t *testing.T) {
 	tests := []struct {
 		name string
@@ -70,7 +70,7 @@ func TestToolResult_ResultHint_JSONRoundTrip(t *testing.T) {
 // (Error documents the failure, ResultHint advises recovery).
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestToolResult_ResultHint_ComposesWithError(t *testing.T) {
 	original := agentic.ToolResult{
 		CallID:     "call-compose-test",
@@ -104,7 +104,7 @@ func TestToolResult_ResultHint_ComposesWithError(t *testing.T) {
 // the new Paginated bool flag on ToolDefinition.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestToolDefinition_Paginated_JSONRoundTrip(t *testing.T) {
 	tests := []struct {
 		name       string
@@ -153,7 +153,7 @@ func TestToolDefinition_Paginated_JSONRoundTrip(t *testing.T) {
 // changes and need e2e + downstream coordination.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMetadataKeys_AreStableStrings(t *testing.T) {
 	cases := map[string]string{
 		"MetadataKeyHasMore":    agentic.MetadataKeyHasMore,

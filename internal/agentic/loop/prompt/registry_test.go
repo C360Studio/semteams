@@ -15,7 +15,7 @@ import (
 // step 3b relies on for KV-backed personas.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegistry_Upsert_ReplaceById(t *testing.T) {
 	reg := NewRegistry()
 	reg.Add(Fragment{ID: "role-researcher", Category: CategoryRole, Content: "STATIC original"})
@@ -41,7 +41,7 @@ func TestRegistry_Upsert_ReplaceById(t *testing.T) {
 // that uses Upsert exclusively instead of Add.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegistry_Upsert_AppendWhenNew(t *testing.T) {
 	reg := NewRegistry()
 	reg.Upsert(Fragment{ID: "new-fragment", Category: CategorySystem, Content: "FRESH"})
@@ -56,7 +56,7 @@ func TestRegistry_Upsert_AppendWhenNew(t *testing.T) {
 // replaced in place.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegistry_UpsertAll(t *testing.T) {
 	reg := NewRegistry()
 	reg.AddAll([]Fragment{
@@ -87,7 +87,7 @@ func TestRegistry_UpsertAll(t *testing.T) {
 // matching role.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegistry_Upsert_OverridesDefaults(t *testing.T) {
 	reg := NewRegistry()
 	reg.AddAll(DefaultFragments())
@@ -111,7 +111,7 @@ func TestRegistry_Upsert_OverridesDefaults(t *testing.T) {
 // test.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegistry_Upsert_ThreadSafe(_ *testing.T) {
 	reg := NewRegistry()
 	var wg sync.WaitGroup

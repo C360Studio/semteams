@@ -20,7 +20,7 @@ import (
 )
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_WriteTodosExecutorReconcilesCompleteGroup(t *testing.T) {
 	ctx := context.Background()
 	client := graphMutationTestClient(t)

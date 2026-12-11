@@ -116,7 +116,7 @@ func publishTaskBurst(t *testing.T, natsClient *natsclient.Client, subject, loop
 // scenario the code does not have.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_InFlight_OutstandingWork(t *testing.T) {
 	natsClient := getSharedNATSClient(t)
 	ctx, cancel := context.WithTimeout(context.Background(), 120*time.Second)
@@ -192,7 +192,7 @@ func TestIntegration_InFlight_OutstandingWork(t *testing.T) {
 // would answer with a real number, so that case cannot pass by luck or timing.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_InFlight_DeploymentsAreAddressedSeparately(t *testing.T) {
 	natsClient := getSharedNATSClient(t)
 	ctx, cancel := context.WithTimeout(context.Background(), 120*time.Second)
@@ -252,7 +252,7 @@ func TestIntegration_InFlight_DeploymentsAreAddressedSeparately(t *testing.T) {
 // rather than message text.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_InFlightQuery(t *testing.T) {
 	natsClient := getSharedNATSClient(t)
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)

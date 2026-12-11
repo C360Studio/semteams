@@ -11,7 +11,7 @@ import (
 // hardcoded by the package.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandlers_OutputSubjects_DefaultsMatchPriorHardcode(t *testing.T) {
 	cfg := DefaultConfig()
 	loopID := "loop-abc"
@@ -42,7 +42,7 @@ func TestHandlers_OutputSubjects_DefaultsMatchPriorHardcode(t *testing.T) {
 // subject namespace) sees their override flow through to the publish subject.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandlers_OutputSubjects_PortOverrides(t *testing.T) {
 	ports := []component.PortDefinition{
 		{Name: "agent.request", Config: component.JetStreamPort{Subjects: []string{"agent.ops.request.*"}, StreamName: "AGENT_OPS"}},
@@ -73,7 +73,7 @@ func TestHandlers_OutputSubjects_PortOverrides(t *testing.T) {
 // because the tool-dispatch subject key is the tool name, not the loop.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandlers_OutputSubjects_ToolExecute(t *testing.T) {
 	cfg := DefaultConfig()
 	got, err := component.ResolveSubject(cfg.Ports.Outputs, "tool.execute", "web_search")

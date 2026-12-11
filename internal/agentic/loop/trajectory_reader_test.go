@@ -16,7 +16,7 @@ import (
 )
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectoryResponseContainsNoCompletenessMachinery(t *testing.T) {
 	bucket := &trajectoryTestBucket{values: make(map[string][]byte)}
 	loopID := "loop-observed-only"
@@ -34,7 +34,7 @@ func TestTrajectoryResponseContainsNoCompletenessMachinery(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectoryReaderUsesVisibleFactsAndCausalOrder(t *testing.T) {
 	bucket := &trajectoryTestBucket{values: make(map[string][]byte)}
 	loopID := "loop-restarted"
@@ -75,7 +75,7 @@ func TestTrajectoryReaderUsesVisibleFactsAndCausalOrder(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectoryReaderReportsTerminalAbsenceWithoutInference(t *testing.T) {
 	bucket := &trajectoryTestBucket{values: make(map[string][]byte)}
 	loopID := "loop-with-complete-adjacent-state"
@@ -90,7 +90,7 @@ func TestTrajectoryReaderReportsTerminalAbsenceWithoutInference(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectoryReaderReturnsEvidenceReferencesWithoutBodies(t *testing.T) {
 	loopID := "loop-evidence"
 	bucket := &trajectoryTestBucket{values: make(map[string][]byte)}
@@ -113,7 +113,7 @@ func TestTrajectoryReaderReturnsEvidenceReferencesWithoutBodies(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectoryReaderRejectsStoredEvidenceMetadataDriftWithoutHydration(t *testing.T) {
 	loopID := "loop-invalid-evidence-metadata"
 	body := []byte(`{"schema_version":"v1","kind":"tool.completed","body":{"result":"full"}}`)
@@ -156,7 +156,7 @@ func TestTrajectoryReaderRejectsStoredEvidenceMetadataDriftWithoutHydration(t *t
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectoryReaderRejectsEmptyAndMismatchedPrefixes(t *testing.T) {
 	reader := newTrajectoryReader(&trajectoryTestBucket{values: make(map[string][]byte)})
 	_, err := reader.read(context.Background(), agentic.TrajectoryQueryRequest{LoopID: "missing"}, 1<<20)
@@ -173,7 +173,7 @@ func TestTrajectoryReaderRejectsEmptyAndMismatchedPrefixes(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectoryQueryHandlerServesKVWithoutManagerState(t *testing.T) {
 	bucket := &trajectoryTestBucket{values: make(map[string][]byte)}
 	loopID := "loop-handler-restart"

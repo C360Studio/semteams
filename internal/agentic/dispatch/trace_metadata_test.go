@@ -16,7 +16,7 @@ import (
 // value for the wedge-investigation use case semspec described.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestStampTraceIDFromCtx_Stamps(t *testing.T) {
 	const want = "0af7651916cd43dd8448eb211c80319c"
 	tc := &natsclient.TraceContext{TraceID: want}
@@ -39,7 +39,7 @@ func TestStampTraceIDFromCtx_Stamps(t *testing.T) {
 // crash, no empty-string poisoning of the metadata map.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestStampTraceIDFromCtx_NoCtxTrace_NoOp(t *testing.T) {
 	task := &agentic.TaskMessage{}
 	stampTraceIDFromCtx(context.Background(), task)
@@ -56,7 +56,7 @@ func TestStampTraceIDFromCtx_NoCtxTrace_NoOp(t *testing.T) {
 // an empty trace_id key.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestStampTraceIDFromCtx_EmptyTraceID_NoOp(t *testing.T) {
 	ctx := natsclient.ContextWithTrace(context.Background(), &natsclient.TraceContext{})
 
@@ -75,7 +75,7 @@ func TestStampTraceIDFromCtx_EmptyTraceID_NoOp(t *testing.T) {
 // the dispatch helper, and that value must survive.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestStampTraceIDFromCtx_DoesNotClobberExplicit(t *testing.T) {
 	const explicit = "explicit-parent-trace"
 	const fromCtx = "0af7651916cd43dd8448eb211c80319c"
@@ -104,7 +104,7 @@ func TestStampTraceIDFromCtx_DoesNotClobberExplicit(t *testing.T) {
 // initialised before the trace_id write.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestStampTraceIDFromCtx_InitialisesNilMetadata(t *testing.T) {
 	tc := &natsclient.TraceContext{TraceID: "abc"}
 	ctx := natsclient.ContextWithTrace(context.Background(), tc)

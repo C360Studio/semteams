@@ -16,7 +16,7 @@ import (
 // silent data-loss migration rather than the removal of a dead surface.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopEntity_DecodesRecordsCarryingRemovedPauseKeys(t *testing.T) {
 	t.Parallel()
 

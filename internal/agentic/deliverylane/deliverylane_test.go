@@ -138,7 +138,7 @@ func latchedAdmission(t *testing.T, onRefused func(string)) *Admission {
 // the one buffered cause.
 //
 // upstream spec: semstreams jetstream-consumer-policy / control loss shuts down through the existing exact owner (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLatchClosesOnFirstOwnerStopAndIgnoresEveryLaterResult(t *testing.T) {
 	var recorded []natsclient.DeliveryResult
 	admission := NewAdmission(func(result natsclient.DeliveryResult) {
@@ -186,7 +186,7 @@ func TestLatchClosesOnFirstOwnerStopAndIgnoresEveryLaterResult(t *testing.T) {
 // below only hold because no Stop competes with them.
 //
 // upstream spec: semstreams jetstream-consumer-policy / control loss shuts down through the existing exact owner (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHealthWriterCompletesBeforeTheResultIsBuffered(t *testing.T) {
 	entered := make(chan struct{})
 	release := make(chan struct{})
@@ -225,7 +225,7 @@ func TestHealthWriterCompletesBeforeTheResultIsBuffered(t *testing.T) {
 // observer's fatal arm and every Stop-side call.
 //
 // upstream spec: semstreams jetstream-consumer-policy / control loss shuts down through the existing exact owner (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDrainHappensAtMostOnceAcrossObserverAndStop(t *testing.T) {
 	admission := NewAdmission(nil, nil)
 	handle := newFakeHandle()
@@ -260,7 +260,7 @@ func TestDrainHappensAtMostOnceAcrossObserverAndStop(t *testing.T) {
 // declarer exists to receive it.
 //
 // upstream spec: semstreams jetstream-consumer-policy / control loss shuts down through the existing exact owner (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestClosedLaneTouchesNothingOnARefusedDelivery(t *testing.T) {
 	admission := latchedAdmission(t, nil)
 	var workRuns atomic.Int32
@@ -300,7 +300,7 @@ func TestClosedLaneTouchesNothingOnARefusedDelivery(t *testing.T) {
 // why the first fatal alone is not the signal.
 //
 // upstream spec: semstreams jetstream-consumer-policy / control loss shuts down through the existing exact owner (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRefusalDeclarerSeesEverySubjectExactlyOnce(t *testing.T) {
 	var declared []string
 	admission := latchedAdmission(t, func(subject string) { declared = append(declared, subject) })
@@ -334,7 +334,7 @@ func TestRefusalDeclarerSeesEverySubjectExactlyOnce(t *testing.T) {
 // a Stop that joins every binding cannot block on a lane that never observed.
 //
 // upstream spec: semstreams jetstream-consumer-policy / control loss shuts down through the existing exact owner (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDoneIsClosedWhenNoObserverRan(t *testing.T) {
 	binding := NewBinding(newFakeHandle())
 	select {
@@ -348,7 +348,7 @@ func TestDoneIsClosedWhenNoObserverRan(t *testing.T) {
 // without draining, and Done closes either way.
 //
 // upstream spec: semstreams jetstream-consumer-policy / control loss shuts down through the existing exact owner (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestObserverExitsOnCancellationWithoutDraining(t *testing.T) {
 	admission := NewAdmission(nil, nil)
 	handle := newFakeHandle()
@@ -372,7 +372,7 @@ func TestObserverExitsOnCancellationWithoutDraining(t *testing.T) {
 // the owner, never a nil error and never an unwound NATS callback.
 //
 // upstream spec: semstreams jetstream-consumer-policy / settlement-only delivery decisions use one shared interpreter (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestSettleQuarantinesPanickingWorkWithTheOwnerNamedCause(t *testing.T) {
 	admission := NewAdmission(nil, nil)
 	msg := deliveredMsg("governance.request")
@@ -395,7 +395,7 @@ func TestSettleQuarantinesPanickingWorkWithTheOwnerNamedCause(t *testing.T) {
 // admission by itself.
 //
 // upstream spec: semstreams jetstream-consumer-policy / settlement-only delivery decisions use one shared interpreter (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTerminalMethodErrorAloneKeepsTheLaneOpen(t *testing.T) {
 	var recorded atomic.Int32
 	admission := NewAdmission(func(natsclient.DeliveryResult) { recorded.Add(1) }, nil)
@@ -418,7 +418,7 @@ func TestTerminalMethodErrorAloneKeepsTheLaneOpen(t *testing.T) {
 // latched settlement lane from running work again.
 //
 // upstream spec: semstreams jetstream-consumer-policy / control loss shuts down through the existing exact owner (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestSettleRefusesWithoutInvokingWork(t *testing.T) {
 	admission := latchedAdmission(t, nil)
 	msg := deliveredMsg("governance.request")
@@ -442,7 +442,7 @@ func TestSettleRefusesWithoutInvokingWork(t *testing.T) {
 // attempted no terminal method as a settlement failure.
 //
 // upstream spec: semstreams jetstream-consumer-policy / settlement-only delivery decisions use one shared interpreter (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestSettleRefusalReturnsAZeroResultWhoseErrIsNonNil(t *testing.T) {
 	admission := latchedAdmission(t, nil)
 	msg := deliveredMsg("user.message")
@@ -464,7 +464,7 @@ func TestSettleRefusalReturnsAZeroResultWhoseErrIsNonNil(t *testing.T) {
 // nil reaction fails at wiring rather than at the first fatal.
 //
 // upstream spec: semstreams jetstream-consumer-policy / control loss shuts down through the existing exact owner (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestObserveRefusesNilReact(t *testing.T) {
 	binding := NewBinding(newFakeHandle())
 	require.PanicsWithValue(t, "deliverylane: Observe requires a non-nil react", func() {
@@ -481,7 +481,7 @@ func TestObserveRefusesNilReact(t *testing.T) {
 // consumed and settled through it, and its owner-stop result latches the lane.
 //
 // upstream spec: semstreams jetstream-consumer-policy / shared settlement remains stateless and heartbeat-specific (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestConsumeRunsTheTypedHeartbeatPathAndLatchesItsResult(t *testing.T) {
 	var workRuns atomic.Int32
 	policy := heartbeatPolicy(t, func(context.Context, []byte) (natsclient.DeliveryDecision, error) {

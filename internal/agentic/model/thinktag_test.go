@@ -8,7 +8,7 @@ import (
 )
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestExtractThinkBlocks_NoTagPassesThrough(t *testing.T) {
 	t.Parallel()
 
@@ -24,7 +24,7 @@ func TestExtractThinkBlocks_NoTagPassesThrough(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestExtractThinkBlocks_SingleBlock(t *testing.T) {
 	t.Parallel()
 
@@ -40,7 +40,7 @@ func TestExtractThinkBlocks_SingleBlock(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestExtractThinkBlocks_EmptyThenNonemptyBlockNoLeadingSeparator(t *testing.T) {
 	t.Parallel()
 
@@ -58,7 +58,7 @@ func TestExtractThinkBlocks_EmptyThenNonemptyBlockNoLeadingSeparator(t *testing.
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestExtractThinkBlocks_NonemptyThenEmptyBlockNoTrailingSeparator(t *testing.T) {
 	t.Parallel()
 
@@ -74,7 +74,7 @@ func TestExtractThinkBlocks_NonemptyThenEmptyBlockNoTrailingSeparator(t *testing
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestExtractThinkBlocks_SurroundingSpacesCollapse(t *testing.T) {
 	t.Parallel()
 
@@ -93,7 +93,7 @@ func TestExtractThinkBlocks_SurroundingSpacesCollapse(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestExtractThinkBlocks_AdjacentNoSpacesPreserved(t *testing.T) {
 	t.Parallel()
 
@@ -109,7 +109,7 @@ func TestExtractThinkBlocks_AdjacentNoSpacesPreserved(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestExtractThinkBlocks_MultipleBlocksWithSpaces(t *testing.T) {
 	t.Parallel()
 
@@ -125,7 +125,7 @@ func TestExtractThinkBlocks_MultipleBlocksWithSpaces(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestExtractThinkBlocks_MultipleBlocks(t *testing.T) {
 	t.Parallel()
 
@@ -142,7 +142,7 @@ func TestExtractThinkBlocks_MultipleBlocks(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestExtractThinkBlocks_MultilineBlock(t *testing.T) {
 	t.Parallel()
 
@@ -159,7 +159,7 @@ func TestExtractThinkBlocks_MultilineBlock(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestExtractThinkBlocks_EmptyBlock(t *testing.T) {
 	t.Parallel()
 
@@ -175,7 +175,7 @@ func TestExtractThinkBlocks_EmptyBlock(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestExtractThinkBlocks_UnmatchedOpenTagPreserved(t *testing.T) {
 	t.Parallel()
 
@@ -195,7 +195,7 @@ func TestExtractThinkBlocks_UnmatchedOpenTagPreserved(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestExtractThinkBlocks_WhitespaceTrimmed(t *testing.T) {
 	t.Parallel()
 
@@ -211,7 +211,7 @@ func TestExtractThinkBlocks_WhitespaceTrimmed(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestExtractThinkBlocks_HotPathNoAllocation(t *testing.T) {
 	t.Parallel()
 
@@ -232,7 +232,7 @@ func TestExtractThinkBlocks_HotPathNoAllocation(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestExtractThinkBlocksFromResponse_Nil(t *testing.T) {
 	t.Parallel()
 
@@ -242,7 +242,7 @@ func TestExtractThinkBlocksFromResponse_Nil(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestExtractThinkBlocksFromResponse_NoChoices(t *testing.T) {
 	t.Parallel()
 
@@ -255,7 +255,7 @@ func TestExtractThinkBlocksFromResponse_NoChoices(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestExtractThinkBlocksFromResponse_ExtractsInlineTags(t *testing.T) {
 	t.Parallel()
 
@@ -282,7 +282,7 @@ func TestExtractThinkBlocksFromResponse_ExtractsInlineTags(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestExtractThinkBlocksFromResponse_PreservesExistingReasoningContent(t *testing.T) {
 	t.Parallel()
 
@@ -314,7 +314,7 @@ func TestExtractThinkBlocksFromResponse_PreservesExistingReasoningContent(t *tes
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestExtractThinkBlocksFromResponse_MultipleChoices(t *testing.T) {
 	t.Parallel()
 

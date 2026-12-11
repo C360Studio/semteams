@@ -39,7 +39,7 @@ func drawID(t *rapid.T, label string) ID {
 // recovery compare a retained request's identity against the record's
 // published_request_id for equality instead of comparing bodies.
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestPropParseRoundTripsEveryMintedName(t *testing.T) {
 	t.Parallel()
 	rapid.Check(t, func(t *rapid.T) {
@@ -60,7 +60,7 @@ func TestPropParseRoundTripsEveryMintedName(t *testing.T) {
 // holds for every pair, and it is transitive) and must agree with the direction
 // the loop advances — every request Next mints sorts after the one it followed.
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestPropCompareIsATotalOrderConsistentWithNext(t *testing.T) {
 	t.Parallel()
 	rapid.Check(t, func(t *rapid.T) {
@@ -102,7 +102,7 @@ func TestPropCompareIsATotalOrderConsistentWithNext(t *testing.T) {
 // of valid inputs only proves the accept path.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func FuzzParseNeverPanicsAndRoundTrips(f *testing.F) {
 	for _, seed := range []string{
 		"loop:req:1:0",

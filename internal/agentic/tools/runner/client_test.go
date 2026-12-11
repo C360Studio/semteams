@@ -15,7 +15,7 @@ import (
 // rename would break their server-side enforcement.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCreateWorktree_WireFormat_ReadOnlyPaths(t *testing.T) {
 	var captured struct {
 		TaskID        string   `json:"task_id"`
@@ -62,7 +62,7 @@ func TestCreateWorktree_WireFormat_ReadOnlyPaths(t *testing.T) {
 // servers that don't recognize the field don't see an unexpected key.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCreateWorktree_WireFormat_ZeroOptsOmitsField(t *testing.T) {
 	var raw map[string]any
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

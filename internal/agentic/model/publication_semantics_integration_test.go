@@ -14,7 +14,7 @@ import (
 )
 
 // upstream spec: semstreams agentic-model / Model response publication is durably at-least-once (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegrationModelResponsePublicationMayRepeat(t *testing.T) {
 	ctx := t.Context()
 	tc := natstest.NewTestClient(t, natstest.WithStreams(

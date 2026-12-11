@@ -9,7 +9,7 @@ import (
 )
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDefaultConfig(t *testing.T) {
 	config := DefaultConfig()
 
@@ -36,7 +36,7 @@ func TestDefaultConfig(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopsBucketFromPortsObservesTheDeclaredBinding(t *testing.T) {
 	t.Run("bound to a non-default bucket", func(t *testing.T) {
 		ports := *DefaultConfig().Ports
@@ -61,7 +61,7 @@ func TestLoopsBucketFromPortsObservesTheDeclaredBinding(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestConfig_Validate(t *testing.T) {
 	tests := []struct {
 		name    string
@@ -103,7 +103,7 @@ func TestConfig_Validate(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestPermissions_Defaults(t *testing.T) {
 	config := DefaultConfig()
 
@@ -122,7 +122,7 @@ func TestPermissions_Defaults(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestPortDefinitions(t *testing.T) {
 	config := DefaultConfig()
 
@@ -145,7 +145,7 @@ func TestPortDefinitions(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestPortDefinitions_Subjects(t *testing.T) {
 	config := DefaultConfig()
 

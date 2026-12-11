@@ -24,7 +24,7 @@ import (
 var sliceF2FormerNames = []string{"search_graph", "summarize_graph"}
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestSliceF2FrameworkWrapperSurfaceIsDeleted(t *testing.T) {
 	toolsDir := sliceF2ToolsDir(t)
 	executorDir := filepath.Join(toolsDir, "executors")
@@ -67,7 +67,7 @@ func TestSliceF2FrameworkWrapperSurfaceIsDeleted(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestSliceF2DeletedSkipKeysFailClosed(t *testing.T) {
 	for _, name := range sliceF2FormerNames {
 		t.Run(name, func(t *testing.T) {
@@ -87,7 +87,7 @@ func TestSliceF2DeletedSkipKeysFailClosed(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestSliceF2PermissiveAllowedToolsDoNotCreateDeletedExecutors(t *testing.T) {
 	for _, allowed := range [][]string{nil, []string{}} {
 		registry := agentictools.NewExecutorRegistry()
@@ -147,7 +147,7 @@ func (e *sliceF2LocalExecutor) Execute(_ context.Context, call agentic.ToolCall)
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestSliceF2LocalFormerNameUsesExistingPrecedence(t *testing.T) {
 	for _, name := range sliceF2FormerNames {
 		t.Run(name, func(t *testing.T) {

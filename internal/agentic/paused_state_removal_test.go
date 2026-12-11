@@ -18,7 +18,7 @@ import (
 // a paused value can still arrive through.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestPausedIsRefusedAtTheExportedTransition(t *testing.T) {
 	t.Parallel()
 
@@ -36,7 +36,7 @@ func TestPausedIsRefusedAtTheExportedTransition(t *testing.T) {
 // vocabulary is refused, which is why no reserved enum or alias survives.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestUndefinedStatesAreRefusedAtTheExportedTransition(t *testing.T) {
 	t.Parallel()
 
@@ -64,7 +64,7 @@ func TestUndefinedStatesAreRefusedAtTheExportedTransition(t *testing.T) {
 // state.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestPausedIsRefusedEvenWhenTheEntityAlreadyHoldsIt(t *testing.T) {
 	t.Parallel()
 
@@ -85,7 +85,7 @@ func TestPausedIsRefusedEvenWhenTheEntityAlreadyHoldsIt(t *testing.T) {
 // exception carries it through.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestPersistedPausedRecordFailsValidation(t *testing.T) {
 	t.Parallel()
 

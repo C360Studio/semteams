@@ -25,7 +25,7 @@ func correlatedDispatchTestCall(call agentic.ToolCall) agentic.ToolCall {
 // publish.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDispatchToolCall_StampsLoopID(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 	loopID, err := handler.loopManager.CreateLoop("task-1", "general", "m", 20)
@@ -71,7 +71,7 @@ func TestDispatchToolCall_StampsLoopID(t *testing.T) {
 // to a worktree DIFFERENT from its current loop.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDispatchToolCall_PreservesExplicitMetadata(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 	loopID, err := handler.loopManager.CreateLoop("task-1", "general", "m", 20)
@@ -118,7 +118,7 @@ func TestDispatchToolCall_PreservesExplicitMetadata(t *testing.T) {
 // guards that surface.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDispatchToolCall_ApprovalRedispatchStampsLoopID(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 	loopID, err := handler.loopManager.CreateLoop("task-approve", "general", "m", 20)
@@ -166,7 +166,7 @@ func TestDispatchToolCall_ApprovalRedispatchStampsLoopID(t *testing.T) {
 // hit, since concurrent flows queue tail calls.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDispatchToolCall_DequeuedCallStampsLoopID(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 	loopID, err := handler.loopManager.CreateLoop("task-queue", "general", "m", 20)
@@ -219,7 +219,7 @@ func TestDispatchToolCall_DequeuedCallStampsLoopID(t *testing.T) {
 // configured. Drives the production marshal path end-to-end.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDispatchToolCall_StampsRunAnchor(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 	handler.SetPlatform(types.PlatformMeta{Org: "acme", Platform: "ops"})
@@ -274,7 +274,7 @@ func TestDispatchToolCall_StampsRunAnchor(t *testing.T) {
 // run-scoped triples to a nonexistent chain entity.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDispatchToolCall_StandaloneLoopNoRunAnchor(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 	handler.SetPlatform(types.PlatformMeta{Org: "acme", Platform: "ops"})
@@ -314,7 +314,7 @@ func TestDispatchToolCall_StandaloneLoopNoRunAnchor(t *testing.T) {
 // run_id plus its own platform identity.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDispatchToolCall_RunIDWithoutPlatformOmitsEntityID(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 	// Intentionally NO SetPlatform — org/platform are empty.
@@ -355,7 +355,7 @@ func TestDispatchToolCall_RunIDWithoutPlatformOmitsEntityID(t *testing.T) {
 // the run anchor fails loudly instead of regressing silently.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDispatchToolCall_RunAnchorOverwritesCallerValue(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 	handler.SetPlatform(types.PlatformMeta{Org: "acme", Platform: "ops"})
@@ -408,7 +408,7 @@ func TestDispatchToolCall_RunAnchorOverwritesCallerValue(t *testing.T) {
 // moving the stamp out of dispatchToolCall regresses with a failing test.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDispatchToolCall_ApprovalRedispatchStampsRunAnchor(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 	handler.SetPlatform(types.PlatformMeta{Org: "acme", Platform: "ops"})
@@ -449,7 +449,7 @@ func TestDispatchToolCall_ApprovalRedispatchStampsRunAnchor(t *testing.T) {
 // run anchor must land there too.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDispatchToolCall_DequeuedCallStampsRunAnchor(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 	handler.SetPlatform(types.PlatformMeta{Org: "acme", Platform: "ops"})

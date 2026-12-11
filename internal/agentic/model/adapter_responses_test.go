@@ -10,7 +10,7 @@ import (
 // TestOpenAIResponsesAdapter_Name pins the provider identifier.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestOpenAIResponsesAdapter_Name(t *testing.T) {
 	a := &OpenAIResponsesAdapter{}
 	if a.Name() != "openai" {
@@ -25,7 +25,7 @@ func TestOpenAIResponsesAdapter_Name(t *testing.T) {
 // Opaque, and the first summary text as SummaryText.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestOpenAIResponsesAdapter_CaptureReasoningRecords(t *testing.T) {
 	a := &OpenAIResponsesAdapter{}
 	resp := &responses.Response{
@@ -76,7 +76,7 @@ func TestOpenAIResponsesAdapter_CaptureReasoningRecords(t *testing.T) {
 // graceful handling of nil input.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestOpenAIResponsesAdapter_CaptureReasoningRecords_NilResp(t *testing.T) {
 	a := &OpenAIResponsesAdapter{}
 	if got := a.CaptureReasoningRecords(nil); got != nil {
@@ -89,7 +89,7 @@ func TestOpenAIResponsesAdapter_CaptureReasoningRecords_NilResp(t *testing.T) {
 // encrypted_content, and a summary part when SummaryText is set.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestOpenAIResponsesAdapter_EchoReasoningRecords(t *testing.T) {
 	a := &OpenAIResponsesAdapter{}
 	records := []agentic.ReasoningRecord{
@@ -131,7 +131,7 @@ func TestOpenAIResponsesAdapter_EchoReasoningRecords(t *testing.T) {
 // a different wire shape and surface on a different request path.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestOpenAIResponsesAdapter_EchoReasoningRecords_FiltersOtherProviders(t *testing.T) {
 	a := &OpenAIResponsesAdapter{}
 	records := []agentic.ReasoningRecord{
@@ -162,7 +162,7 @@ func TestOpenAIResponsesAdapter_EchoReasoningRecords_FiltersOtherProviders(t *te
 // (the safe default for any Responses-compat surface).
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestResponsesAdapterFor_Defaults(t *testing.T) {
 	cases := []string{"openai", "unknown", ""}
 	for _, p := range cases {
@@ -182,7 +182,7 @@ func TestResponsesAdapterFor_Defaults(t *testing.T) {
 // when present).
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestOpenAIResponsesAdapter_RoundTrip(t *testing.T) {
 	a := &OpenAIResponsesAdapter{}
 	original := &responses.Response{

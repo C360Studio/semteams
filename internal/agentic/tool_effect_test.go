@@ -26,7 +26,7 @@ func toolEffectRegistry(t *testing.T) *payloadregistry.Registry {
 // happened to spell its permissive default differently.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestToolEffect_Canonical(t *testing.T) {
 	t.Parallel()
 
@@ -65,7 +65,7 @@ func TestToolEffect_Canonical(t *testing.T) {
 // register silently.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestToolEffect_Known(t *testing.T) {
 	t.Parallel()
 
@@ -100,7 +100,7 @@ func TestToolEffect_Known(t *testing.T) {
 // unknown rather than being mistaken for a classification.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestToolDefinition_EffectJSONRoundTrip(t *testing.T) {
 	t.Parallel()
 
@@ -173,7 +173,7 @@ func TestToolDefinition_EffectJSONRoundTrip(t *testing.T) {
 // silently change behavior.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestToolDefinition_AbsentEffectOmitsTheKey(t *testing.T) {
 	t.Parallel()
 
@@ -199,7 +199,7 @@ func TestToolDefinition_AbsentEffectOmitsTheKey(t *testing.T) {
 // requires Parameters and registration deliberately does not.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestToolDefinition_ValidateRejectsUnknownEffect(t *testing.T) {
 	t.Parallel()
 

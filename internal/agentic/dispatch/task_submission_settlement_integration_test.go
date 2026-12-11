@@ -45,7 +45,7 @@ import (
 // recovered, and the count that is not.
 //
 // upstream spec: semstreams agentic-dispatch / Every dispatch durable input settles through its owner (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegrationPublishedTaskWithFailedResponseQuarantines(t *testing.T) {
 	newComponent := func(t *testing.T) (*Component, *natstest.TestClient) {
 		t.Helper()
@@ -156,7 +156,7 @@ func TestIntegrationPublishedTaskWithFailedResponseQuarantines(t *testing.T) {
 // where a redelivery beats the loop's settlement.
 //
 // upstream spec: semstreams agentic-dispatch / Every dispatch durable input settles through its owner (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegrationPublishedCancelWithFailedResponseRetries(t *testing.T) {
 	const cancelLoopID = "0e0b3f52-6f4a-4c6f-9c3f-1f2d3a4b5c6d"
 
@@ -276,7 +276,7 @@ func TestIntegrationPublishedCancelWithFailedResponseRetries(t *testing.T) {
 // unchanged — that is the whole reason this lane observes rather than settles.
 //
 // upstream spec: semstreams agentic-dispatch / Every dispatch durable input settles through its owner (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegrationHTTPSubmissionResponseFailureNamesItsOwnLane(t *testing.T) {
 	tc := natstest.NewTestClient(t, natstest.WithStreams(
 		natstest.TestStreamConfig{Name: "AGENT", Subjects: []string{"agent.>"}},
@@ -357,7 +357,7 @@ func TestIntegrationHTTPSubmissionResponseFailureNamesItsOwnLane(t *testing.T) {
 // signalled. It is a belt-and-braces guard on the Retry branch.
 //
 // upstream spec: semstreams agentic-dispatch / Every dispatch durable input settles through its owner (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegrationBareCancelWithFailedResponseQuarantines(t *testing.T) {
 	const (
 		loopA = "0e0b3f52-6f4a-4c6f-9c3f-1f2d3a4b5c6d"

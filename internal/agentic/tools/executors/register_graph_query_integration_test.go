@@ -71,7 +71,7 @@ func registerGraphQueryTools(ctx context.Context, t *testing.T, client *natsclie
 // provisioned it, then working reads with NO re-registration.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_GraphQueryTools_LazyBindSurvivesCleanBoot(t *testing.T) {
 	ctx := context.Background()
 	tc := natstest.NewTestClient(t, natstest.WithKV())
@@ -131,7 +131,7 @@ func TestIntegration_GraphQueryTools_LazyBindSurvivesCleanBoot(t *testing.T) {
 // create through the catalog seam.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_RegisterBuiltins_GraphQueryNeverCreatesEntityStates(t *testing.T) {
 	ctx := context.Background()
 	tc := natstest.NewTestClient(t, natstest.WithKV())
@@ -162,7 +162,7 @@ func TestIntegration_RegisterBuiltins_GraphQueryNeverCreatesEntityStates(t *test
 // acquisition, and the tool path never creates at all.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_EntityStatesHistory_NoLongerDecidedByBootOrder(t *testing.T) {
 	entityStatesSpec, ok := kvcatalog.SpecFor(graph.BucketEntityStates)
 	require.True(t, ok)
@@ -222,7 +222,7 @@ func TestIntegration_EntityStatesHistory_NoLongerDecidedByBootOrder(t *testing.T
 // is never returned as success.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_QueryByType_ListsFromEntityStates(t *testing.T) {
 	ctx := context.Background()
 	tc := natstest.NewTestClient(t, natstest.WithKV())

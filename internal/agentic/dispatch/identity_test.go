@@ -9,7 +9,7 @@ import (
 )
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIdentityFromRequest_CtxWins(t *testing.T) {
 	r := httptest.NewRequest("POST", "/loops/loop-1/approval", nil)
 	r = r.WithContext(WithIdentity(r.Context(), "alice@example.com"))
@@ -19,7 +19,7 @@ func TestIdentityFromRequest_CtxWins(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIdentityFromRequest_BodyFallback(t *testing.T) {
 	r := httptest.NewRequest("POST", "/loops/loop-1/approval", nil)
 	// No ctx identity set.
@@ -29,7 +29,7 @@ func TestIdentityFromRequest_BodyFallback(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIdentityFromRequest_DefaultFallback(t *testing.T) {
 	r := httptest.NewRequest("POST", "/loops/loop-1/approval", nil)
 
@@ -45,7 +45,7 @@ func TestIdentityFromRequest_DefaultFallback(t *testing.T) {
 // the body value with the default.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIdentityFromRequest_EmptyCtxFallsThroughToBody(t *testing.T) {
 	r := httptest.NewRequest("POST", "/loops/loop-1/approval", nil)
 	r = r.WithContext(WithIdentity(r.Context(), ""))
@@ -59,7 +59,7 @@ func TestIdentityFromRequest_EmptyCtxFallsThroughToBody(t *testing.T) {
 // stash a string under a context key called "identity" or similar.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIdentityFromRequest_ForeignCtxKeyIgnored(t *testing.T) {
 	type otherPackageKey struct{}
 
@@ -84,7 +84,7 @@ func TestIdentityFromRequest_ForeignCtxKeyIgnored(t *testing.T) {
 // escalation-shaped surprise this test catches.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIdentityFromRequest_BodyEmptyDoesNotInheritCtxBody(t *testing.T) {
 	r := httptest.NewRequest("POST", "/loops/loop-1/approval", nil)
 	r = r.WithContext(WithIdentity(r.Context(), "ctx-authenticated-user"))
@@ -95,7 +95,7 @@ func TestIdentityFromRequest_BodyEmptyDoesNotInheritCtxBody(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWithIdentity_Roundtrip(t *testing.T) {
 	ctx := context.Background()
 	ctx = WithIdentity(ctx, "dave")

@@ -11,7 +11,7 @@ import (
 )
 
 // upstream spec: semstreams agentic-dispatch / Dispatch uses one authority-backed current-state projection (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestColdLoopWirePreservesPendingExecutionEcho(t *testing.T) {
 	comp := newTestComponent(t)
 	pending := &agentic.PendingApprovalState{
@@ -55,7 +55,7 @@ func TestColdLoopWirePreservesPendingExecutionEcho(t *testing.T) {
 // LoopState.String() conversion.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopFromEntity_RoundTrip(t *testing.T) {
 	entity := agentic.LoopEntity{
 		ID:            "loop-abc",
@@ -135,7 +135,7 @@ func TestLoopFromEntity_RoundTrip(t *testing.T) {
 // omitempty-drop from the wire) when the loop is not part of a run.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopRunFields_EmptyRunIDOmitted(t *testing.T) {
 	got := loopFromEntity(&agentic.LoopEntity{ID: "loop-x", State: agentic.LoopStateExecuting, MaxIterations: 5}, "c360", "ops")
 	if got.RunID != "" || got.RunEntityID != "" {
@@ -154,7 +154,7 @@ func TestLoopRunFields_EmptyRunIDOmitted(t *testing.T) {
 // real terminal event (the event carries both; no derivation needed here).
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopFromCompletion_RunFields(t *testing.T) {
 	event := agentic.LoopCompletedEvent{
 		LoopID:      "loop-child",
@@ -184,7 +184,7 @@ func TestLoopFromCompletion_RunFields(t *testing.T) {
 // fields intact, including the parent_loop→parent_loop_id tag normalisation.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopFromCompletion_CompletedEvent(t *testing.T) {
 	event := agentic.LoopCompletedEvent{
 		LoopID:       "loop-done",
@@ -243,7 +243,7 @@ func TestLoopFromCompletion_CompletedEvent(t *testing.T) {
 // specifically that Error and Prompt survive and that parent_loop is normalised.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopFromCompletion_FailedEvent(t *testing.T) {
 	event := agentic.LoopFailedEvent{
 		LoopID:       "loop-fail",
@@ -295,7 +295,7 @@ func TestLoopFromCompletion_FailedEvent(t *testing.T) {
 // LoopID/TaskID/Outcome and zero-fill the rest cleanly rather than erroring.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopFromCompletion_CancelledEvent(t *testing.T) {
 	event := agentic.LoopCancelledEvent{
 		LoopID:      "loop-cancel",
@@ -340,7 +340,7 @@ func TestLoopFromCompletion_CancelledEvent(t *testing.T) {
 // byte sequences that cannot be decoded or yield no loop_id.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopFromCompletion_InvalidPayload(t *testing.T) {
 	cases := []struct {
 		name string
@@ -365,7 +365,7 @@ func TestLoopFromCompletion_InvalidPayload(t *testing.T) {
 // intentional omission of ParentLoopID (not tracked in LoopInfo today).
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopFromInfo_Projection(t *testing.T) {
 	approval := &PendingApprovalInfo{
 		CallID:      "call-1",

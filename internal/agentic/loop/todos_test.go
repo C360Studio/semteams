@@ -38,7 +38,7 @@ func (fn exactTodoReaderFunc) ReadExactEntity(ctx context.Context, id string) (*
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNATSTodoReaderOnlyTreatsEntityNotFoundAsEmpty(t *testing.T) {
 	for _, tt := range []struct {
 		name      string
@@ -61,7 +61,7 @@ func TestNATSTodoReaderOnlyTreatsEntityNotFoundAsEmpty(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestReconstructTodos_HappyPath(t *testing.T) {
 	now := time.Date(2026, 5, 9, 12, 0, 0, 0, time.UTC)
 	items := []TodoState{
@@ -98,7 +98,7 @@ func TestReconstructTodos_HappyPath(t *testing.T) {
 // don't bleed in and an empty triple slice yields nil.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestReconstructTodos_EmptyAndIrrelevant(t *testing.T) {
 	if got := ReconstructTodos(nil); got != nil {
 		t.Errorf("nil triples → got %v, want nil", got)
@@ -114,7 +114,7 @@ func TestReconstructTodos_EmptyAndIrrelevant(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNATSTodoReaderRejectsMalformedCompleteList(t *testing.T) {
 	now := time.Date(2026, 5, 9, 12, 0, 0, 0, time.UTC)
 	valid := todoRecordTriple(0, "ok", "valid", "pending", now)
@@ -154,7 +154,7 @@ func TestNATSTodoReaderRejectsMalformedCompleteList(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNATSTodoReaderRejectsDuplicateIDsAndPositions(t *testing.T) {
 	now := time.Date(2026, 5, 9, 12, 0, 0, 0, time.UTC)
 	tests := []struct {
@@ -198,7 +198,7 @@ func todoRecordTriple(position int, id, content, status string, updatedAt time.T
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildTodoStateMessage_FormatAndStatusMarkers(t *testing.T) {
 	msg := BuildTodoStateMessage([]TodoState{
 		{ID: "1", Content: "done thing", Status: "completed", Position: 0},
@@ -223,7 +223,7 @@ func TestBuildTodoStateMessage_FormatAndStatusMarkers(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildTodoStateMessage_EmptyReturnsZeroValue(t *testing.T) {
 	msg := BuildTodoStateMessage(nil)
 	if msg.Role != "" || msg.Content != "" {
@@ -250,7 +250,7 @@ func (f *fakeTodoReader) ReadTodos(_ context.Context, _ string) ([]TodoState, er
 // working-list block (in that order).
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMessageHandler_PrependIterationContext_TodoBlock(t *testing.T) {
 	h := &MessageHandler{
 		config:   Config{},
@@ -283,7 +283,7 @@ func TestMessageHandler_PrependIterationContext_TodoBlock(t *testing.T) {
 // prepends only the budget message and doesn't crash.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMessageHandler_PrependIterationContext_NoTodoReader(t *testing.T) {
 	h := &MessageHandler{
 		config:   Config{},
@@ -303,7 +303,7 @@ func TestMessageHandler_PrependIterationContext_NoTodoReader(t *testing.T) {
 // block.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMessageHandler_PrependIterationContext_EmptyTodos(t *testing.T) {
 	h := &MessageHandler{
 		config:     Config{},
@@ -326,7 +326,7 @@ func TestMessageHandler_PrependIterationContext_EmptyTodos(t *testing.T) {
 // retries.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMessageHandler_PrependIterationContext_ReadFailure_FailsOpen(t *testing.T) {
 	h := &MessageHandler{
 		config:     Config{},
@@ -341,7 +341,7 @@ func TestMessageHandler_PrependIterationContext_ReadFailure_FailsOpen(t *testing
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMessageHandler_TodoReadFailureLogLevel(t *testing.T) {
 	tests := []struct {
 		name      string
@@ -391,7 +391,7 @@ func TestMessageHandler_TodoReadFailureLogLevel(t *testing.T) {
 // helper returns the budget message only.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMessageHandler_PrependIterationContext_MissingPlatformSkipsRead(t *testing.T) {
 	h := &MessageHandler{
 		config: Config{},

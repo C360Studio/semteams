@@ -9,7 +9,7 @@ import (
 )
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectoryManager_StartTrajectory(t *testing.T) {
 	manager := agenticloop.NewTrajectoryManager()
 
@@ -50,7 +50,7 @@ func TestTrajectoryManager_StartTrajectory(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectoryManager_AddStep(t *testing.T) {
 	manager := agenticloop.NewTrajectoryManager()
 
@@ -100,7 +100,7 @@ func TestTrajectoryManager_AddStep(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectoryManager_AddStep_Multiple(t *testing.T) {
 	manager := agenticloop.NewTrajectoryManager()
 
@@ -166,7 +166,7 @@ func TestTrajectoryManager_AddStep_Multiple(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectoryManager_GetTrajectory(t *testing.T) {
 	manager := agenticloop.NewTrajectoryManager()
 
@@ -188,7 +188,7 @@ func TestTrajectoryManager_GetTrajectory(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectoryManager_GetTrajectory_NonExistent(t *testing.T) {
 	manager := agenticloop.NewTrajectoryManager()
 
@@ -199,7 +199,7 @@ func TestTrajectoryManager_GetTrajectory_NonExistent(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectoryManager_MultipleLoops(t *testing.T) {
 	manager := agenticloop.NewTrajectoryManager()
 
@@ -242,7 +242,7 @@ func TestTrajectoryManager_MultipleLoops(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectoryManager_AddStep_NonExistentLoop(t *testing.T) {
 	manager := agenticloop.NewTrajectoryManager()
 
@@ -261,7 +261,7 @@ func TestTrajectoryManager_AddStep_NonExistentLoop(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectoryManager_ConcurrentAccess(t *testing.T) {
 	manager := agenticloop.NewTrajectoryManager()
 
@@ -305,7 +305,7 @@ func TestTrajectoryManager_ConcurrentAccess(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectoryStep_ModelCall(t *testing.T) {
 	step := agentic.TrajectoryStep{
 		Timestamp: time.Now(),
@@ -324,7 +324,7 @@ func TestTrajectoryStep_ModelCall(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectoryStep_ToolCall(t *testing.T) {
 	step := agentic.TrajectoryStep{
 		Timestamp: time.Now(),
@@ -343,7 +343,7 @@ func TestTrajectoryStep_ToolCall(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectoryStep_InvalidType(t *testing.T) {
 	step := agentic.TrajectoryStep{
 		Timestamp: time.Now(),
@@ -357,7 +357,7 @@ func TestTrajectoryStep_InvalidType(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectory_TokenTotals(t *testing.T) {
 	manager := agenticloop.NewTrajectoryManager()
 
@@ -409,7 +409,7 @@ func TestTrajectory_TokenTotals(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectory_CompactionExcludedFromTokenTotals(t *testing.T) {
 	manager := agenticloop.NewTrajectoryManager()
 
@@ -457,7 +457,7 @@ func TestTrajectory_CompactionExcludedFromTokenTotals(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectory_DurationAccumulation(t *testing.T) {
 	manager := agenticloop.NewTrajectoryManager()
 

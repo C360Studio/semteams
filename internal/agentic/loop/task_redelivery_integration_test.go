@@ -75,7 +75,7 @@ func birthWhosePublishNeverLanded(
 // retained message's Nats-Msg-Id. No message body is compared.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTaskRedeliveredToAReplacementLeavesOneFirstRequest(t *testing.T) {
 	client := newLoopNATS(t)
 
@@ -147,7 +147,7 @@ func TestTaskRedeliveredToAReplacementLeavesOneFirstRequest(t *testing.T) {
 // of it.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestATaskRedeliveredOverAProgressedFirstBatchIsNotRepublished(t *testing.T) {
 	client := newLoopNATS(t)
 
@@ -270,7 +270,7 @@ func TestATaskRedeliveredOverAProgressedFirstBatchIsNotRepublished(t *testing.T)
 // proof.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestATaskRedeliveredOverADispatchedFirstBatchIsAcknowledged(t *testing.T) {
 	client := newLoopNATS(t)
 
@@ -408,7 +408,7 @@ func (b *refusesFirstCreate) Create(
 // acknowledged.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestABirthWhoseRecordWriteFailedIsFinishedByItsRetry(t *testing.T) {
 	client := newLoopNATS(t)
 
@@ -490,7 +490,7 @@ func TestABirthWhoseRecordWriteFailedIsFinishedByItsRetry(t *testing.T) {
 // production writes.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestATaskRedeliveredAfterItsFirstIterationRetriedIsNotRepublished(t *testing.T) {
 	client := newLoopNATS(t)
 
@@ -597,7 +597,7 @@ func TestATaskRedeliveredAfterItsFirstIterationRetriedIsNotRepublished(t *testin
 // the record's own TimeoutAt — rather than by rewriting the record.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAColdR1ReconstructionKeepsTheRecordsDeadline(t *testing.T) {
 	client := newLoopNATS(t)
 
@@ -721,7 +721,7 @@ func TestAColdR1ReconstructionKeepsTheRecordsDeadline(t *testing.T) {
 // production writes.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAColdContinuationForALoopNoProcessHoldsIsRefused(t *testing.T) {
 	client := newLoopNATS(t)
 

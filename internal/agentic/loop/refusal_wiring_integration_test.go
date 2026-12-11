@@ -35,7 +35,7 @@ import (
 // before the first delivery latches the lane, and the drained handle flushes it.
 //
 // upstream spec: semstreams jetstream-consumer-policy / control loss shuts down through the existing exact owner (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegrationSettlementLaneDeclaresBufferedRefusal(t *testing.T) {
 	const lane = "agent.approval_response"
 	tc := natstest.NewTestClient(t, natstest.WithJetStream(), natstest.WithStreams(
@@ -93,7 +93,7 @@ func TestIntegrationSettlementLaneDeclaresBufferedRefusal(t *testing.T) {
 // answers with owner stop.
 //
 // upstream spec: semstreams jetstream-consumer-policy / control loss shuts down through the existing exact owner (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegrationHeartbeatLaneDeclaresRefusalAfterLatch(t *testing.T) {
 	const lane = "agent.task"
 	tc := natstest.NewTestClient(t, natstest.WithJetStream(), natstest.WithStreams(

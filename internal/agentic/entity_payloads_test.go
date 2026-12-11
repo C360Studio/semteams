@@ -118,7 +118,7 @@ func assertRoundTrip[T any](t *testing.T, original *T, decoded message.Payload) 
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopExecutionEntity_RoundTrip(t *testing.T) {
 	entity := fullLoopExecution()
 	assertRoundTrip(t, entity, decodeThroughProductionDecoder(t, entity))
@@ -126,7 +126,7 @@ func TestLoopExecutionEntity_RoundTrip(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAgentLessonEntity_RoundTrip(t *testing.T) {
 	entity := fullLesson()
 	assertRoundTrip(t, entity, decodeThroughProductionDecoder(t, entity))
@@ -134,7 +134,7 @@ func TestAgentLessonEntity_RoundTrip(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestOpsDiagnosisEntity_RoundTrip(t *testing.T) {
 	entity := fullDiagnosis()
 	assertRoundTrip(t, entity, decodeThroughProductionDecoder(t, entity))
@@ -142,7 +142,7 @@ func TestOpsDiagnosisEntity_RoundTrip(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestModelEndpointEntity_RoundTrip(t *testing.T) {
 	entity := fullModelEndpoint()
 	assertRoundTrip(t, entity, decodeThroughProductionDecoder(t, entity))
@@ -150,7 +150,7 @@ func TestModelEndpointEntity_RoundTrip(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWebObservationEntity_RoundTrip(t *testing.T) {
 	for _, tool := range []agentic.WebObservationTool{agentic.WebObservationToolHTTPRequest, agentic.WebObservationToolWebSearch} {
 		t.Run(string(tool), func(t *testing.T) {
@@ -171,7 +171,7 @@ func TestWebObservationEntity_RoundTrip(t *testing.T) {
 // but not from the contract fails naming the predicate.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegisteredContractMatchesTriples(t *testing.T) {
 	reg := payloadsettest.NewWithSubset(t, agentic.RegisterPayloads)
 	contracts := reg.Contracts()
@@ -234,7 +234,7 @@ func assertGoldenTriples(t *testing.T, entityID string, got []message.Triple, wa
 // field zero (the five zero-gates; bool/int/float64 objects).
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestModelEndpointEntityMatchesBuilder(t *testing.T) {
 	const entityID = "acme.ops.model-registry.agent.endpoint.gpt4o"
 	const source = "agentic-loop"
@@ -269,7 +269,7 @@ func TestModelEndpointEntityMatchesBuilder(t *testing.T) {
 // Confidence on every triple.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestOpsDiagnosisEntityMatchesBuilder(t *testing.T) {
 	const entityID = "acme.ops.diagnosis.ops.finding.550e8400-e29b-41d4-a716-446655440000"
 	const source = "ops-emit-diagnosis"
@@ -308,7 +308,7 @@ func TestOpsDiagnosisEntityMatchesBuilder(t *testing.T) {
 // (source agent-web-search, six) at 08660fc5 — zero values included.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWebObservationEntityMatchesToolBuilders(t *testing.T) {
 	entityID, canonical, err := agentic.TryWebObservationEntityID(payloadTestOrg, payloadTestPlatform, "https://example.com/path?q=1")
 	require.NoError(t, err)
@@ -385,7 +385,7 @@ func TestWebObservationEntityMatchesToolBuilders(t *testing.T) {
 // and a query.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWebObservationEntityIDAgreesWithRawURLIdentity(t *testing.T) {
 	for _, raw := range []string{
 		"HTTPS://User:Secret@Example.COM:443/Docs/A%20B/c%2Fd/?q=x%26y&z=1#frag",

@@ -40,7 +40,7 @@ func (f *fakeStarter) Start(_ context.Context, _ *natsclient.Client, _ agentrun.
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMilestoneServiceStartRetainsPartialCleanupReturnedWithError(t *testing.T) {
 	startErr := errors.New("second durable consumer failed")
 	f := &fakeStarter{startErr: startErr}
@@ -66,7 +66,7 @@ func TestMilestoneServiceStartRetainsPartialCleanupReturnedWithError(t *testing.
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMilestoneServiceStartRejectsInvalidContextWithoutConsumingAuthority(t *testing.T) {
 	tests := []struct {
 		name string
@@ -96,7 +96,7 @@ func TestMilestoneServiceStartRejectsInvalidContextWithoutConsumingAuthority(t *
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMilestoneServiceRunningStopFailureIsTerminalWithoutReplay(t *testing.T) {
 	f := &fakeStarter{}
 	stopErr := errors.New("native closure failed")
@@ -140,7 +140,7 @@ func (f *blockingMilestoneStarter) Start(
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMilestoneServiceStopWaitsForStartFinalizationOutsideLocks(t *testing.T) {
 	f := &blockingMilestoneStarter{
 		startEntered: make(chan struct{}),
@@ -180,7 +180,7 @@ func newTestMilestoneService(f *fakeStarter) *Service {
 // aborting boot when there are no agentic components.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMilestoneService_Start_RunsAndStops(t *testing.T) {
 	t.Parallel()
 	f := &fakeStarter{}
@@ -199,7 +199,7 @@ func TestMilestoneService_Start_RunsAndStops(t *testing.T) {
 // Start does not leave the service phantom-Running.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMilestoneService_Start_ErrorForwardedAndRollsBack(t *testing.T) {
 	t.Parallel()
 	f := &fakeStarter{startErr: errors.New("consumer boom")}
@@ -215,7 +215,7 @@ func TestMilestoneService_Start_ErrorForwardedAndRollsBack(t *testing.T) {
 // and does NOT re-invoke the subscriber.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMilestoneService_ReentrancyGuard(t *testing.T) {
 	t.Parallel()
 	f := &fakeStarter{}
@@ -232,7 +232,7 @@ func TestMilestoneService_ReentrancyGuard(t *testing.T) {
 // at most once across repeated Stop calls.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMilestoneService_Stop_Idempotent(t *testing.T) {
 	t.Parallel()
 	f := &fakeStarter{}
@@ -248,7 +248,7 @@ func TestMilestoneService_Stop_Idempotent(t *testing.T) {
 // service is a clean no-op (nil stop func guarded).
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMilestoneService_StopBeforeStart_NoPanic(t *testing.T) {
 	t.Parallel()
 	f := &fakeStarter{}
@@ -263,7 +263,7 @@ func TestMilestoneService_StopBeforeStart_NoPanic(t *testing.T) {
 // before returning one), so Stop is a no-op and does not panic.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMilestoneService_StopAfterFailedStart_NoPanic(t *testing.T) {
 	t.Parallel()
 	f := &fakeStarter{startErr: errors.New("boom")}

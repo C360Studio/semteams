@@ -60,7 +60,7 @@ func failurePayload(t *testing.T, ev *agentic.LoopFailedEvent) []byte {
 }
 
 // upstream spec: semstreams agentic-dispatch / Dispatch is exclusively an edge gateway (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleAgentCompleteDeliversResultWithoutAdvancingLoopAuthority(t *testing.T) {
 	c, sink := newCompletionTestComponent(t)
 	const loopID = admissionLoopA
@@ -90,7 +90,7 @@ func TestHandleAgentCompleteDeliversResultWithoutAdvancingLoopAuthority(t *testi
 }
 
 // upstream spec: semstreams agentic-dispatch / Dispatch is exclusively an edge gateway (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleAgentCompleteDoesNotOverwritePersistedTerminalState(t *testing.T) {
 	c, sink := newCompletionTestComponent(t)
 	const loopID = admissionLoopB
@@ -117,7 +117,7 @@ func TestHandleAgentCompleteDoesNotOverwritePersistedTerminalState(t *testing.T)
 }
 
 // upstream spec: semstreams agentic-dispatch / Dispatch is exclusively an edge gateway (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleAgentFailedDeliversErrorWithoutAdvancingLoopAuthority(t *testing.T) {
 	c, sink := newCompletionTestComponent(t)
 	const loopID = admissionLoopA

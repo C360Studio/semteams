@@ -15,7 +15,7 @@ import (
 // presence (or absence) is the contract being tested here.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNewComponent_ApprovalFilter_NonEmptyList(t *testing.T) {
 	config := DefaultConfig()
 	config.ApprovalRequired = []string{"bash", "delete_rule"}
@@ -39,7 +39,7 @@ func TestNewComponent_ApprovalFilter_NonEmptyList(t *testing.T) {
 // proceeds without an approval gate.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNewComponent_ApprovalFilter_EmptyList(t *testing.T) {
 	config := DefaultConfig()
 	config.ApprovalRequired = nil

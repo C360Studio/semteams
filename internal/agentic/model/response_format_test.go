@@ -36,7 +36,7 @@ func captureRequestServer(t *testing.T) (*httptest.Server, func() map[string]any
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildChatRequest_ResponseFormatNil_OmitsField(t *testing.T) {
 	server, getCaptured := captureRequestServer(t)
 	defer server.Close()
@@ -62,7 +62,7 @@ func TestBuildChatRequest_ResponseFormatNil_OmitsField(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildChatRequest_ResponseFormatJSONSchema_WireShape(t *testing.T) {
 	server, getCaptured := captureRequestServer(t)
 	defer server.Close()
@@ -138,7 +138,7 @@ func TestBuildChatRequest_ResponseFormatJSONSchema_WireShape(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildChatRequest_ResponseFormatJSONObject_WireShape(t *testing.T) {
 	server, getCaptured := captureRequestServer(t)
 	defer server.Close()
@@ -175,7 +175,7 @@ func TestBuildChatRequest_ResponseFormatJSONObject_WireShape(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildChatRequest_ResponseFormatSchemaMarshalFailure_DropsSchema(t *testing.T) {
 	server, getCaptured := captureRequestServer(t)
 	defer server.Close()
@@ -222,7 +222,7 @@ func TestBuildChatRequest_ResponseFormatSchemaMarshalFailure_DropsSchema(t *test
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildChatRequest_ResponseFormatStrictFalse_PreservedOnWire(t *testing.T) {
 	server, getCaptured := captureRequestServer(t)
 	defer server.Close()

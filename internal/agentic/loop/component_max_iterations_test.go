@@ -19,7 +19,7 @@ import (
 // "max_iterations" in an unrelated error's Error() string).
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestFailureReasonForHandlerError(t *testing.T) {
 	tests := []struct {
 		name string

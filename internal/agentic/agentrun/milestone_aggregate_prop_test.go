@@ -44,7 +44,7 @@ func expectedAggregate(outcomes []milestoneOutcome) milestoneOutcome {
 }
 
 // upstream spec: semstreams agent-run-milestones / milestone fanout settles as one replay-safe unit (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMilestoneAggregateIsPureOverOrderedOutcomes(t *testing.T) {
 	t.Parallel()
 	rapid.Check(t, func(t *rapid.T) {

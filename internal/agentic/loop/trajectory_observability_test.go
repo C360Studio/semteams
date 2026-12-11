@@ -17,7 +17,7 @@ import (
 )
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectoryAuditFailureLatchesDegradedHealth(t *testing.T) {
 	c := &Component{logger: slog.New(slog.NewTextHandler(io.Discard, nil)), metrics: getMetrics(nil), started: true, startTime: time.Now()}
 	c.reportTrajectoryAuditFailure(trajectoryAuditFailure{
@@ -51,7 +51,7 @@ func newAuditFailure(loopID string, stage trajectoryAuditStage, reason trajector
 // log — never from the counter and never by re-evaluating a predicate.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectoryAuditFailureMarksObservingLoop(t *testing.T) {
 	c := &Component{logger: slog.New(slog.NewTextHandler(io.Discard, nil)), metrics: getMetrics(nil), started: true, startTime: time.Now()}
 
@@ -75,7 +75,7 @@ func TestTrajectoryAuditFailureMarksObservingLoop(t *testing.T) {
 // single terminal triple asserted in the builder tests.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectoryAuditFailureMultipleStagesMarkOnce(t *testing.T) {
 	c := &Component{logger: slog.New(slog.NewTextHandler(io.Discard, nil)), metrics: getMetrics(nil), started: true, startTime: time.Now()}
 
@@ -117,7 +117,7 @@ func TestTrajectoryAuditFailureMultipleStagesMarkOnce(t *testing.T) {
 // mark normally as they occur.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectoryAuditFailureWithoutLoopIDMarksNothing(t *testing.T) {
 	c := &Component{logger: slog.New(slog.NewTextHandler(io.Discard, nil)), metrics: getMetrics(nil), started: true, startTime: time.Now()}
 
@@ -140,7 +140,7 @@ func TestTrajectoryAuditFailureWithoutLoopIDMarksNothing(t *testing.T) {
 // cleanup into another failure.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopAuditLossReleaseIsIdempotent(t *testing.T) {
 	var loss loopAuditLoss
 
@@ -161,7 +161,7 @@ func TestLoopAuditLossReleaseIsIdempotent(t *testing.T) {
 // the marker has never seen, including ones that do not exist yet.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopAuditLossAllLoopsCoversUnseenLoops(t *testing.T) {
 	var loss loopAuditLoss
 
@@ -184,7 +184,7 @@ func TestLoopAuditLossAllLoopsCoversUnseenLoops(t *testing.T) {
 // for the loops that follow.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopAuditLossReleaseDoesNotClearAllLoops(t *testing.T) {
 	var loss loopAuditLoss
 
@@ -251,7 +251,7 @@ func (b *orphanUnwindBucket) WatchFiltered(ctx context.Context, keys []string, _
 // which the late report is not.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestOrphanedAuditAttemptDoesNotRemarkReleasedLoop(t *testing.T) {
 	const loopID = "loop-orphan"
 	bucket := &orphanUnwindBucket{entered: make(chan struct{}, 1), unwind: make(chan struct{})}
@@ -338,7 +338,7 @@ func TestOrphanedAuditAttemptDoesNotRemarkReleasedLoop(t *testing.T) {
 // only one for which "late" makes the answer WRONG rather than tardy.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLateAuditFailureReachesEverySinkExceptTheMark(t *testing.T) {
 	var logs bytes.Buffer
 	c := &Component{
@@ -395,7 +395,7 @@ func TestLateAuditFailureReachesEverySinkExceptTheMark(t *testing.T) {
 // stage or reason, is what suppresses the mark.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestOnTimeAuditFailureMarksAndReachesEverySink(t *testing.T) {
 	c := &Component{
 		logger:    slog.New(slog.NewTextHandler(io.Discard, nil)),
@@ -436,7 +436,7 @@ func TestOnTimeAuditFailureMarksAndReachesEverySink(t *testing.T) {
 // holds the class, not the one site that motivated it.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestInBudgetAuditFailureMarksItsLoopThroughEmit(t *testing.T) {
 	const loopID = "loop-in-budget"
 

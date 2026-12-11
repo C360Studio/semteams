@@ -28,7 +28,7 @@ func capabilityRegistry() *model.Registry {
 // resolved cm.modelLimit directly (internal test package).
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestResolveModelLimit_CapabilityResolvesToEndpoint(t *testing.T) {
 	reg := capabilityRegistry()
 
@@ -84,7 +84,7 @@ func TestResolveModelLimit_CapabilityResolvesToEndpoint(t *testing.T) {
 // a capability — must resolve to its endpoint's provider, not return "".
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestResolveProvider_ResolvesCapability(t *testing.T) {
 	reg := capabilityRegistry()
 

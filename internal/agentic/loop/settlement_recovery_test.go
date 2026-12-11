@@ -62,7 +62,7 @@ func deliverResponse(t *testing.T, c *Component, response agentic.AgentResponse)
 // response lane's half of #1330's classification (design § 5.2).
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAReplacementClassifiesAResponseAgainstTheRecordNotItsOwnMints(t *testing.T) {
 	const loopID = "8c2a4d1e-6f30-4b52-9d87-0a1b2c3d4e5f"
 	published := looprequest.ID{LoopID: loopID, Iteration: 2, Retry: 0}.String()
@@ -183,7 +183,7 @@ func TestAReplacementClassifiesAResponseAgainstTheRecordNotItsOwnMints(t *testin
 // turn.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestColdResponseIsClassifiedAgainstTheAdoptedRecord(t *testing.T) {
 	const loopID = "d2f9c304-4e6f-4c7d-a081-3f4e5d6c7082"
 	retained := looprequest.ID{LoopID: loopID, Iteration: 3, Retry: 0}.String()

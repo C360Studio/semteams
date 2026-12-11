@@ -11,7 +11,7 @@ import (
 )
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleSignalMessage_Cancel(t *testing.T) {
 	// Create handler with default config
 	config := DefaultConfig()
@@ -55,7 +55,7 @@ func TestHandleSignalMessage_Cancel(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCannotCancelTerminalLoop(t *testing.T) {
 	config := DefaultConfig()
 	handler := NewMessageHandler(config)
@@ -80,7 +80,7 @@ func TestCannotCancelTerminalLoop(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestSignalJSON(t *testing.T) {
 	signal := agentic.UserSignal{
 		SignalID:    "sig-123",
@@ -107,7 +107,7 @@ func TestSignalJSON(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNewLoopStates(t *testing.T) {
 	// Verify new states work correctly
 	tests := []struct {

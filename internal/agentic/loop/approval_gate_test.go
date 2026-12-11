@@ -17,7 +17,7 @@ import (
 // open and beta.19 closes.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 //
 //revive:disable-next-line:function-length // carried from SemStreams 8b99efe9: one scenario's ordered steps and assertions; splitting it would scatter the causal sequence it proves
 func TestHandleToolResult_ApprovalGated(t *testing.T) {
@@ -145,7 +145,7 @@ func TestHandleToolResult_ApprovalGated(t *testing.T) {
 // the next agent.request — the resume path will drain them later.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleToolResult_AwaitingApprovalAbsorbsSiblings(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	ctx := context.Background()
@@ -232,7 +232,7 @@ func TestHandleToolResult_AwaitingApprovalAbsorbsSiblings(t *testing.T) {
 // first one sees this one. Before, the awaiting branch returned with no echo.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestARedeliveredGatedResultReEchoesItsGate(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	ctx := context.Background()

@@ -38,7 +38,7 @@ func (c *observedContext) Done() <-chan struct{} {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLifecycleContextAndStopBeforeStartImmutability(t *testing.T) {
 	c := &Component{}
 	ended, cancel := context.WithCancel(t.Context())
@@ -61,7 +61,7 @@ func TestLifecycleContextAndStopBeforeStartImmutability(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 //
 //revive:disable-next-line:function-length // carried from SemStreams 8b99efe9: one scenario's ordered steps and assertions; splitting it would scatter the causal sequence it proves
 func TestLifecycleCausalStartStopRollbackRetention(t *testing.T) {
@@ -143,7 +143,7 @@ func TestLifecycleCausalStartStopRollbackRetention(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLifecycleRunningDeadlineIsTerminalNoReplay(t *testing.T) {
 	runCtx, cancelRun := context.WithCancel(t.Context())
 	h := &causalHandle{closed: make(chan struct{}), closedCalls: make(chan struct{}, 2)}
@@ -168,7 +168,7 @@ func TestLifecycleRunningDeadlineIsTerminalNoReplay(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLifecycleCleanupClosesModelClientsOutsideLockAndRetainsOnlyFailures(t *testing.T) {
 	first := &Client{}
 	second := &Client{}

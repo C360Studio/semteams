@@ -23,7 +23,7 @@ import (
 // precisely why the refusal's home is preflight, upstream of it.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNonUUIDLoopIDIsTerminatedAtIntake(t *testing.T) {
 	configJSON, err := json.Marshal(DefaultConfig())
 	if err != nil {
@@ -101,7 +101,7 @@ func TestNonUUIDLoopIDIsTerminatedAtIntake(t *testing.T) {
 // wire path is accepted and creates its loop.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCanonicalLoopIDPassesIntake(t *testing.T) {
 	configJSON, err := json.Marshal(DefaultConfig())
 	if err != nil {

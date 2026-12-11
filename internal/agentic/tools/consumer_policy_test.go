@@ -10,7 +10,7 @@ import (
 )
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAgenticToolsConsumerPolicyOwnsMaxAckPending(t *testing.T) {
 	for _, requested := range []int{0, 4, -1} {
 		t.Run(fmt.Sprintf("requested_%d", requested), func(t *testing.T) {

@@ -96,7 +96,7 @@ func configDocument(t *testing.T, cfg *config.Config) map[string]any {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestValidateCompositionToolReturnsFindings(t *testing.T) {
 	compReg := compositionTestRegistry(t)
 	tools := compositionToolRegistry(t, compReg)
@@ -139,7 +139,7 @@ func TestValidateCompositionToolReturnsFindings(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCompositionGraphToolReturnsMermaid(t *testing.T) {
 	compReg := compositionTestRegistry(t)
 	tools := compositionToolRegistry(t, compReg)
@@ -167,7 +167,7 @@ func TestCompositionGraphToolReturnsMermaid(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestListComponentsCarriesPorts(t *testing.T) {
 	compReg := compositionTestRegistry(t)
 	tools := compositionToolRegistry(t, compReg)

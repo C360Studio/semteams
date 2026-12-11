@@ -33,7 +33,7 @@ func newRunIDTestDecoder(t *testing.T) *message.Decoder {
 // --- TaskMessage RunID ---
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTaskMessage_RunID_RoundTrip(t *testing.T) {
 	t.Parallel()
 	task := agentic.TaskMessage{
@@ -52,7 +52,7 @@ func TestTaskMessage_RunID_RoundTrip(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTaskMessage_RunID_OmittedWhenEmpty(t *testing.T) {
 	t.Parallel()
 	task := agentic.TaskMessage{
@@ -69,7 +69,7 @@ func TestTaskMessage_RunID_OmittedWhenEmpty(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTaskMessage_RunID_PreservesOtherFields(t *testing.T) {
 	t.Parallel()
 	task := agentic.TaskMessage{
@@ -92,7 +92,7 @@ func TestTaskMessage_RunID_PreservesOtherFields(t *testing.T) {
 // --- LoopEntity RunID ---
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopEntity_RunID_RoundTrip(t *testing.T) {
 	t.Parallel()
 	entity := agentic.LoopEntity{
@@ -115,7 +115,7 @@ func TestLoopEntity_RunID_RoundTrip(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopEntity_RunID_OmittedWhenEmpty(t *testing.T) {
 	t.Parallel()
 	entity := agentic.LoopEntity{
@@ -136,7 +136,7 @@ func TestLoopEntity_RunID_OmittedWhenEmpty(t *testing.T) {
 // --- LoopCreatedEvent RunID+RunEntityID production wire round-trip ---
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopCreatedEvent_RunID_ProductionWireRoundTrip(t *testing.T) {
 	t.Parallel()
 	ev := &agentic.LoopCreatedEvent{
@@ -163,7 +163,7 @@ func TestLoopCreatedEvent_RunID_ProductionWireRoundTrip(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopCreatedEvent_RunID_OmittedWhenEmpty(t *testing.T) {
 	t.Parallel()
 	ev := &agentic.LoopCreatedEvent{
@@ -184,7 +184,7 @@ func TestLoopCreatedEvent_RunID_OmittedWhenEmpty(t *testing.T) {
 // --- LoopCompletedEvent RunID+RunEntityID production wire round-trip ---
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopCompletedEvent_RunID_ProductionWireRoundTrip(t *testing.T) {
 	t.Parallel()
 	ev := &agentic.LoopCompletedEvent{
@@ -211,7 +211,7 @@ func TestLoopCompletedEvent_RunID_ProductionWireRoundTrip(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopCompletedEvent_RunID_OmittedWhenEmpty(t *testing.T) {
 	t.Parallel()
 	ev := &agentic.LoopCompletedEvent{
@@ -232,7 +232,7 @@ func TestLoopCompletedEvent_RunID_OmittedWhenEmpty(t *testing.T) {
 // --- LoopFailedEvent RunID+RunEntityID production wire round-trip ---
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopFailedEvent_RunID_ProductionWireRoundTrip(t *testing.T) {
 	t.Parallel()
 	ev := &agentic.LoopFailedEvent{
@@ -260,7 +260,7 @@ func TestLoopFailedEvent_RunID_ProductionWireRoundTrip(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopFailedEvent_RunID_OmittedWhenEmpty(t *testing.T) {
 	t.Parallel()
 	ev := &agentic.LoopFailedEvent{
@@ -282,7 +282,7 @@ func TestLoopFailedEvent_RunID_OmittedWhenEmpty(t *testing.T) {
 // --- LoopCancelledEvent RunID+RunEntityID+ParentLoopID production wire round-trip ---
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopCancelledEvent_RunID_ProductionWireRoundTrip(t *testing.T) {
 	t.Parallel()
 	ev := &agentic.LoopCancelledEvent{
@@ -310,7 +310,7 @@ func TestLoopCancelledEvent_RunID_ProductionWireRoundTrip(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopCancelledEvent_ParentLoopID_JSONTagMatchesFailedEvent(t *testing.T) {
 	t.Parallel()
 	// Verify JSON tag is "parent_loop" (matching LoopFailedEvent, not "parent_loop_id").
@@ -337,7 +337,7 @@ func TestLoopCancelledEvent_ParentLoopID_JSONTagMatchesFailedEvent(t *testing.T)
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopCancelledEvent_RunID_OmittedWhenEmpty(t *testing.T) {
 	t.Parallel()
 	ev := &agentic.LoopCancelledEvent{

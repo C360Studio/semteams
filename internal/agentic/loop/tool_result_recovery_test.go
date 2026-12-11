@@ -87,7 +87,7 @@ func deliverToolResult(t *testing.T, c *Component, result agentic.ToolResult) (*
 // classification runs at component entry, where nothing has been touched yet.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRedeliveredToolResultIsClassifiedBeforeTheHandlerTouchesIt(t *testing.T) {
 	t.Run("a result for an older request is acknowledged without effect", func(t *testing.T) {
 		c, h, loopID := warmToolLane(t)
@@ -183,7 +183,7 @@ func TestRedeliveredToolResultIsClassifiedBeforeTheHandlerTouchesIt(t *testing.T
 // storm into one acknowledgement.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestColdToolResultIsClassifiedAgainstTheAdoptedRecord(t *testing.T) {
 	const loopID = "b0f7a1e2-2c4d-4a5b-8e6f-1d2c3b4a5e60"
 	retained := looprequest.ID{LoopID: loopID, Iteration: 3, Retry: 0}.String()
@@ -239,7 +239,7 @@ func TestColdToolResultIsClassifiedAgainstTheAdoptedRecord(t *testing.T) {
 // line saying the guard did not run.
 //
 // upstream spec: semstreams agentic-loop / A loop absent from process memory is settled from its record (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestASkippedClassificationSaysSoInTheLog(t *testing.T) {
 	const loopID = "6d5e4f3a-2b1c-4098-8877-665544332211"
 	const executionID = "execution-orphan-route"

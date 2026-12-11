@@ -37,7 +37,7 @@ func mutateEnvelope(t *testing.T, data []byte, mutate func(map[string]any)) []by
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDecodeProductionTerminalMatrix(t *testing.T) {
 	at := time.Unix(1_700_000_100, 0).UTC()
 	tests := []struct {
@@ -63,7 +63,7 @@ func TestDecodeProductionTerminalMatrix(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDecodeRejectsInvalidEnvelopeAndPayload(t *testing.T) {
 	at := time.Unix(1_700_000_100, 0).UTC()
 	valid := terminalEnvelope(t, &agentic.LoopCompletedEvent{LoopID: "loop-1", TaskID: "task-1", Outcome: agentic.OutcomeSuccess, CompletedAt: at})
@@ -94,7 +94,7 @@ func TestDecodeRejectsInvalidEnvelopeAndPayload(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDecodeRejectsEveryZeroTerminalTimestamp(t *testing.T) {
 	tests := []message.Payload{
 		&agentic.LoopCompletedEvent{LoopID: "loop-1", TaskID: "task-1", Outcome: agentic.OutcomeSuccess},
@@ -109,7 +109,7 @@ func TestDecodeRejectsEveryZeroTerminalTimestamp(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDecodeRejectsNilDecoderAndRegisteredNonterminal(t *testing.T) {
 	_, err := Decode(nil, []byte(`{}`))
 	require.Error(t, err)
@@ -122,7 +122,7 @@ func TestDecodeRejectsNilDecoderAndRegisteredNonterminal(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDecodeRejectsEveryCategoryOutcomeCollision(t *testing.T) {
 	at := time.Unix(1_700_000_100, 0).UTC()
 	for _, outcome := range []string{agentic.OutcomeFailed, agentic.OutcomeCancelled, agentic.OutcomeTruncated, "complete", ""} {

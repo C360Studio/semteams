@@ -40,7 +40,7 @@ func correlatedIntegrationToolCall(call agentic.ToolCall) agentic.ToolCall {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegrationPostEffectCreateFailureIsAmbiguousAndLeavesNoAuthority(t *testing.T) {
 	testClient := natstest.NewTestClient(t, natstest.WithJetStream(), natstest.WithStreams(
 		natstest.TestStreamConfig{Name: "AMBIGUOUS_CREATE", Subjects: []string{"tool.result.>"}},
@@ -78,7 +78,7 @@ func TestIntegrationPostEffectCreateFailureIsAmbiguousAndLeavesNoAuthority(t *te
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegrationExecutorPanicCompletesWithCorrelatedInternalResult(t *testing.T) {
 	testClient := natstest.NewTestClient(t, natstest.WithJetStream(), natstest.WithStreams(
 		natstest.TestStreamConfig{Name: "PANIC_RESULT", Subjects: []string{"tool.result.>"}},
@@ -116,7 +116,7 @@ func TestIntegrationExecutorPanicCompletesWithCorrelatedInternalResult(t *testin
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegrationConcurrentReplicasConvergeOnOneCompletedOutcome(t *testing.T) {
 	testClient := natstest.NewTestClient(t, natstest.WithJetStream())
 	ctx := t.Context()
@@ -181,7 +181,7 @@ func TestIntegrationConcurrentReplicasConvergeOnOneCompletedOutcome(t *testing.T
 const ackReplayStopBudget = 5 * time.Second
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegrationAckFailureRestartReplaysWithoutSecondExecution(t *testing.T) {
 	testClient := natstest.NewTestClient(t, natstest.WithJetStream(), natstest.WithStreams(
 		natstest.TestStreamConfig{Name: "TOOL_ACK_REPLAY", Subjects: []string{"tool.execute.>", "tool.result.>"}},
@@ -268,7 +268,7 @@ func TestIntegrationAckFailureRestartReplaysWithoutSecondExecution(t *testing.T)
 }
 
 // upstream spec: semstreams agentic-tools / Tool-result publication is durably at-least-once (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegrationResultPublishFailureRestartReplaysStoredOutcome(t *testing.T) {
 	testClient := natstest.NewTestClient(t, natstest.WithJetStream(), natstest.WithStreams(
 		natstest.TestStreamConfig{Name: "TOOL_PUBLISH_REPLAY", Subjects: []string{"tool.execute.>"}},
@@ -390,7 +390,7 @@ func TestIntegrationResultPublishFailureRestartReplaysStoredOutcome(t *testing.T
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegrationLowMaxPayloadStoresAndPublishesCompactAuthority(t *testing.T) {
 	ctx := t.Context()
 	testClient := natstest.NewTestClient(t,

@@ -37,7 +37,7 @@ func requirePublishable(t *testing.T, payload message.Payload) {
 // argument parser used to own (ADR-080 decision 3) into the payload contract.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAgentLessonEntityRejectsMalformed(t *testing.T) {
 	requirePublishable(t, fullLesson())
 	cases := []struct {
@@ -91,7 +91,7 @@ func TestAgentLessonEntityRejectsMalformed(t *testing.T) {
 // confidence of 2 validated and marshalled.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestOpsDiagnosisEntityRejectsMalformed(t *testing.T) {
 	requirePublishable(t, fullDiagnosis())
 	requireUnpublishable(t, &agentic.OpsDiagnosisEntity{Org: "acme", Platform: "ops", ID: "finding-1", Confidence: 2}, "finding")
@@ -125,7 +125,7 @@ func TestOpsDiagnosisEntityRejectsMalformed(t *testing.T) {
 // any requests_per_minute are boot-accepted configuration and stay valid.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestModelEndpointEntityRejectsMalformed(t *testing.T) {
 	requirePublishable(t, fullModelEndpoint())
 	// The relaxation is guarded, not merely absent (archive-check correction):
@@ -165,7 +165,7 @@ func TestModelEndpointEntityRejectsMalformed(t *testing.T) {
 // required model or prompt; each fact is emitted only when present).
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopExecutionEntityRejectsMalformed(t *testing.T) {
 	requirePublishable(t, fullLoopExecution())
 	cases := []struct {
@@ -190,7 +190,7 @@ func TestLoopExecutionEntityRejectsMalformed(t *testing.T) {
 // contracts into the payload, beyond the tool discriminator.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWebObservationEntityRejectsMalformed(t *testing.T) {
 	requirePublishable(t, fullWebObservation(agentic.WebObservationToolHTTPRequest))
 	requirePublishable(t, fullWebObservation(agentic.WebObservationToolWebSearch))

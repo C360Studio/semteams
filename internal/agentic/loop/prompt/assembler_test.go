@@ -9,7 +9,7 @@ import (
 )
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAssemble_DefaultFragments(t *testing.T) {
 	reg := NewRegistry()
 	reg.AddAll(DefaultFragments())
@@ -28,7 +28,7 @@ func TestAssemble_DefaultFragments(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAssemble_RoleFiltering(t *testing.T) {
 	reg := NewRegistry()
 	reg.AddAll(DefaultFragments())
@@ -61,7 +61,7 @@ func TestAssemble_RoleFiltering(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAssemble_CategoryOrdering(t *testing.T) {
 	reg := NewRegistry()
 	reg.Add(Fragment{ID: "c-constraints", Category: CategoryConstraints, Content: "CONSTRAINTS"})
@@ -79,7 +79,7 @@ func TestAssemble_CategoryOrdering(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAssemble_IterationBudget(t *testing.T) {
 	reg := NewRegistry()
 	reg.AddAll(DefaultFragments())
@@ -111,7 +111,7 @@ func TestAssemble_IterationBudget(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAssemble_ChildAgentConstraint(t *testing.T) {
 	reg := NewRegistry()
 	reg.AddAll(DefaultFragments())
@@ -132,7 +132,7 @@ func TestAssemble_ChildAgentConstraint(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAssemble_ConditionGating(t *testing.T) {
 	reg := NewRegistry()
 	reg.Add(Fragment{
@@ -154,7 +154,7 @@ func TestAssemble_ConditionGating(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAssemble_EmptyContentSkipped(t *testing.T) {
 	reg := NewRegistry()
 	reg.Add(Fragment{ID: "empty", Category: CategorySystem, Content: ""})
@@ -166,7 +166,7 @@ func TestAssemble_EmptyContentSkipped(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAssemble_ContentFuncOverridesContent(t *testing.T) {
 	reg := NewRegistry()
 	reg.Add(Fragment{
@@ -184,7 +184,7 @@ func TestAssemble_ContentFuncOverridesContent(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegistry_ThreadSafe(_ *testing.T) {
 	reg := NewRegistry()
 	done := make(chan struct{})

@@ -19,7 +19,7 @@ import (
 )
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestPreflightDecodedTaskLineageIdentitySemantics(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
@@ -78,7 +78,7 @@ func TestPreflightDecodedTaskLineageIdentitySemantics(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestPreflightDecodedTaskRejectsMalformedLineageWithoutLoopCreation(t *testing.T) {
 	t.Parallel()
 	component := newLineagePreflightComponent()
@@ -103,7 +103,7 @@ func TestPreflightDecodedTaskRejectsMalformedLineageWithoutLoopCreation(t *testi
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestPreflightGeneratedIdentityPreservesHandleTaskDedup(t *testing.T) {
 	t.Parallel()
 	component := newLineagePreflightComponent()
@@ -137,7 +137,7 @@ func TestPreflightGeneratedIdentityPreservesHandleTaskDedup(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestInvalidDecodedLineageTerminatesOnceAndHasNoBusinessSideEffects(t *testing.T) {
 	configJSON, err := json.Marshal(DefaultConfig())
 	if err != nil {
@@ -207,7 +207,7 @@ func TestInvalidDecodedLineageTerminatesOnceAndHasNoBusinessSideEffects(t *testi
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTransientLineageWriteNAKsThenResumesPendingSpawnOnRedelivery(t *testing.T) {
 	configJSON, err := json.Marshal(DefaultConfig())
 	if err != nil {

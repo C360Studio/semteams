@@ -44,7 +44,7 @@ func (e *mockEntry) Value() []byte    { return e.value }
 func (e *mockEntry) Revision() uint64 { return e.revision }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestGraphQueryExecutor_ListTools(t *testing.T) {
 	kv := newMockKVGetter()
 	executor := NewGraphQueryExecutor(kv)
@@ -88,7 +88,7 @@ func TestGraphQueryExecutor_ListTools(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestGraphQueryExecutor_QueryEntity_Success(t *testing.T) {
 	kv := newMockKVGetter()
 	executor := NewGraphQueryExecutor(kv)
@@ -152,7 +152,7 @@ func TestGraphQueryExecutor_QueryEntity_Success(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestGraphQueryExecutor_QueryEntity_NotFound(t *testing.T) {
 	kv := newMockKVGetter()
 	executor := NewGraphQueryExecutor(kv)
@@ -184,7 +184,7 @@ func TestGraphQueryExecutor_QueryEntity_NotFound(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestGraphQueryExecutor_QueryEntity_MissingEntityID(t *testing.T) {
 	kv := newMockKVGetter()
 	executor := NewGraphQueryExecutor(kv)
@@ -206,7 +206,7 @@ func TestGraphQueryExecutor_QueryEntity_MissingEntityID(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestGraphQueryExecutor_QueryEntity_EmptyEntityID(t *testing.T) {
 	kv := newMockKVGetter()
 	executor := NewGraphQueryExecutor(kv)
@@ -230,7 +230,7 @@ func TestGraphQueryExecutor_QueryEntity_EmptyEntityID(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestGraphQueryExecutor_UnknownTool(t *testing.T) {
 	kv := newMockKVGetter()
 	executor := NewGraphQueryExecutor(kv)
@@ -254,7 +254,7 @@ func TestGraphQueryExecutor_UnknownTool(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestGraphQueryExecutor_NonJSONAuthoritativeStateRequiresReset(t *testing.T) {
 	kv := newMockKVGetter()
 	executor := NewGraphQueryExecutor(kv)

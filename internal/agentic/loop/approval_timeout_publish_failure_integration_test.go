@@ -45,7 +45,7 @@ import (
 // is the half a replacement recovers from.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAnApprovalTimeoutWhosePublicationFailedLeavesTheRecordAsItWas(t *testing.T) {
 	client := newLoopNATS(t)
 	c, handler := startLoopProcess(t, client, DefaultConfig())

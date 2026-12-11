@@ -118,7 +118,7 @@ func cancelCommandMessage(t *testing.T, content string) []byte {
 // proven-refusal conjunct flips the third subtest.
 //
 // upstream spec: semstreams agentic-dispatch / Every dispatch durable input settles through its owner (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBareCancelWithUnconfirmedSignalQuarantines(t *testing.T) {
 	t.Run("an ambiguous failure on a resolved target quarantines", func(t *testing.T) {
 		// ErrNoStreamResponse is the ambiguity in its purest form: no responder

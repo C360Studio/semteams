@@ -121,7 +121,7 @@ func TestEnsureServiceManagerConfigUsesSemTeamsAPIIdentity(t *testing.T) {
 	}
 }
 
-// spec: openspec/changes/semengine-swap/specs/runtime-composition/spec.md#Requirement: Stored rules apply before components start
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Stored rules apply before components start
 func TestRunUntilShutdownLogsSemTeamsShutdownComplete(t *testing.T) {
 	var buf bytes.Buffer
 	origDefault := slog.Default()

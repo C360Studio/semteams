@@ -30,7 +30,7 @@ func (m *mockLLMClient) Model() string { return "mock-model" }
 func (m *mockLLMClient) Close() error  { return nil }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLLMSummarizer_Summarize(t *testing.T) {
 	messages := []agentic.ChatMessage{
 		{Role: "user", Content: "What is the capital of France?"},
@@ -71,7 +71,7 @@ func TestLLMSummarizer_Summarize(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLLMSummarizer_Summarize_Error(t *testing.T) {
 	client := &mockLLMClient{
 		err: errors.New("upstream LLM unavailable"),
@@ -96,7 +96,7 @@ func TestLLMSummarizer_Summarize_Error(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestFormatMessagesForSummary_Roles(t *testing.T) {
 	// Access via the Summarize path — use a capturing mock to inspect UserPrompt.
 	client := &mockLLMClient{
@@ -127,7 +127,7 @@ func TestFormatMessagesForSummary_Roles(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestFormatMessagesForSummary_ToolCalls(t *testing.T) {
 	client := &mockLLMClient{
 		response: &agenticloop.SummaryResponse{Content: "ok"},

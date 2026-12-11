@@ -166,7 +166,7 @@ func (canaryExecutor) Execute(context.Context, agentic.ToolCall) (agentic.ToolRe
 // looked" — the failure mode this program keeps finding in its own guards.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAgentToolsCannotMintPredicates_CanaryFires(t *testing.T) {
 	t.Parallel()
 
@@ -192,7 +192,7 @@ func TestAgentToolsCannotMintPredicates_CanaryFires(t *testing.T) {
 // remembering to update a list.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAgentToolsCannotMintPredicates(t *testing.T) {
 	t.Parallel()
 

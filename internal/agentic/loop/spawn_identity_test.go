@@ -47,7 +47,7 @@ func loopIDFromEntityID(entityID, org, platform string) string {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildSpawnIdentityTriples_RequiredFields(t *testing.T) {
 	loopEntityID := "acme.ops.agentic-loop.agent.execution.spawn-001"
 	task := &agentic.TaskMessage{
@@ -96,7 +96,7 @@ func TestBuildSpawnIdentityTriples_RequiredFields(t *testing.T) {
 // substitutions continue to resolve to a navigable entity reference.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildSpawnIdentityTriples_StampsParent(t *testing.T) {
 	loopEntityID := "acme.ops.agentic-loop.agent.execution.child-001"
 	task := &agentic.TaskMessage{
@@ -126,7 +126,7 @@ func TestBuildSpawnIdentityTriples_StampsParent(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildSpawnIdentityTriples_OptionalFieldsPresentWhenSet(t *testing.T) {
 	loopEntityID := "acme.ops.agentic-loop.agent.execution.spawn-full"
 	task := &agentic.TaskMessage{
@@ -166,7 +166,7 @@ func TestBuildSpawnIdentityTriples_OptionalFieldsPresentWhenSet(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildSpawnIdentityTriples_OptionalFieldsOmittedWhenEmpty(t *testing.T) {
 	loopEntityID := "acme.ops.agentic-loop.agent.execution.spawn-minimal"
 	task := &agentic.TaskMessage{
@@ -201,7 +201,7 @@ func TestBuildSpawnIdentityTriples_OptionalFieldsOmittedWhenEmpty(t *testing.T) 
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildSpawnIdentityTriples_LongPromptTruncated(t *testing.T) {
 	loopEntityID := "acme.ops.agentic-loop.agent.execution.spawn-long-prompt"
 
@@ -236,7 +236,7 @@ func TestBuildSpawnIdentityTriples_LongPromptTruncated(t *testing.T) {
 // this test.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildSpawnIdentityTriples_SharedTimestamp(t *testing.T) {
 	task := &agentic.TaskMessage{
 		TaskID:       "task-shared-ts",
@@ -267,7 +267,7 @@ func TestBuildSpawnIdentityTriples_SharedTimestamp(t *testing.T) {
 // a vocab-defined predicate gets added but the entity doesn't emit it.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildSpawnIdentityTriples_TripleCountWithFullTask(t *testing.T) {
 	task := &agentic.TaskMessage{
 		TaskID:       "task-count",
@@ -295,7 +295,7 @@ func TestBuildSpawnIdentityTriples_TripleCountWithFullTask(t *testing.T) {
 // Sanity check: now-vs-past timestamps are sensible (not zero).
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildSpawnIdentityTriples_TimestampPopulated(t *testing.T) {
 	task := &agentic.TaskMessage{TaskID: "task-ts", Role: "researcher"}
 	triples := buildSpawnTriples("acme.ops.agentic-loop.agent.execution.spawn-ts", task, "acme", "ops")
@@ -317,7 +317,7 @@ func TestBuildSpawnIdentityTriples_TimestampPopulated(t *testing.T) {
 // with the bare RunID string when TaskMessage.RunID is set (ADR-053 D7).
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildSpawnIdentityTriples_StampsRunID(t *testing.T) {
 	loopEntityID := "acme.ops.agentic-loop.agent.execution.child-run-001"
 	task := &agentic.TaskMessage{
@@ -360,7 +360,7 @@ func TestBuildSpawnIdentityTriples_StampsRunID(t *testing.T) {
 // carry a zero-value triple.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildSpawnIdentityTriples_OmitsRunIDWhenEmpty(t *testing.T) {
 	loopEntityID := "acme.ops.agentic-loop.agent.execution.solo-loop"
 	task := &agentic.TaskMessage{
@@ -386,7 +386,7 @@ func TestBuildSpawnIdentityTriples_OmitsRunIDWhenEmpty(t *testing.T) {
 // which reads agent.loop.run as a bare id and rebuilds the chain entity ID.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildSpawnIdentityTriples_RunIDIsNotEntityID(t *testing.T) {
 	loopEntityID := "acme.ops.agentic-loop.agent.execution.child-run-002"
 	task := &agentic.TaskMessage{
@@ -423,7 +423,7 @@ func TestBuildSpawnIdentityTriples_RunIDIsNotEntityID(t *testing.T) {
 // the reply (ADR-053 §4b-2 clarification resume).
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildSpawnIdentityTriples_StampsReplyTo(t *testing.T) {
 	loopEntityID := "acme.ops.agentic-loop.agent.execution.reply-001"
 	task := &agentic.TaskMessage{
@@ -457,7 +457,7 @@ func TestBuildSpawnIdentityTriples_StampsReplyTo(t *testing.T) {
 // continuation must not be mis-marked as a reply.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildSpawnIdentityTriples_OmitsReplyToWhenEmpty(t *testing.T) {
 	loopEntityID := "acme.ops.agentic-loop.agent.execution.non-reply"
 	task := &agentic.TaskMessage{
@@ -476,7 +476,7 @@ func TestBuildSpawnIdentityTriples_OmitsReplyToWhenEmpty(t *testing.T) {
 // test to include RunID — all triples in one batch share the same timestamp.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildSpawnIdentityTriples_SharedTimestamp_WithRunID(t *testing.T) {
 	task := &agentic.TaskMessage{
 		TaskID:       "task-shared-ts-run",

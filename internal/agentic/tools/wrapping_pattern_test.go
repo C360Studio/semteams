@@ -60,7 +60,7 @@ func (w *wrappingExecutor) Execute(ctx context.Context, call agentic.ToolCall) (
 // fresh and disposed with the test.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWrappingPattern_TransformsResult(t *testing.T) {
 	t.Parallel()
 
@@ -91,7 +91,7 @@ func TestWrappingPattern_TransformsResult(t *testing.T) {
 // claiming the same tool name) now surface immediately.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWrappingPattern_DuplicateRegistrationErrors(t *testing.T) {
 	t.Parallel()
 
@@ -124,7 +124,7 @@ func TestWrappingPattern_DuplicateRegistrationErrors(t *testing.T) {
 //     implementation — the component-local registration is isolated.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWrappingPattern_LocalBeatsShared(t *testing.T) {
 	t.Parallel()
 

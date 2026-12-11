@@ -13,7 +13,7 @@ import (
 )
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestComponentRejectsRetiredTrajectoryConfiguration(t *testing.T) {
 	for _, field := range []string{
 		"content_bucket", "trajectory_detail", "trajectory_cache_ttl",
@@ -30,7 +30,7 @@ func TestComponentRejectsRetiredTrajectoryConfiguration(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestComponentRejectsIncompleteTrajectoryPortOverrides(t *testing.T) {
 	tests := []json.RawMessage{
 		json.RawMessage(`{"ports":{"inputs":[{"name":"trajectory_query","required":true,"config":{"kind":"nats-request","subject":"tenant.agentic.query.trajectory"}}]}}`),
@@ -44,7 +44,7 @@ func TestComponentRejectsIncompleteTrajectoryPortOverrides(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestComponentAcceptsCompleteIsolatedTrajectoryQueryOverride(t *testing.T) {
 	raw := json.RawMessage(`{"ports":{"inputs":[{"name":"trajectory_query","required":true,"config":{"kind":"nats-request","subject":"tenant.agentic.query.trajectory","interface":{"type":"agentic.query","version":"v1"}}}]}}`)
 	discoverable, err := agenticloop.NewComponent(raw, component.Dependencies{})
@@ -64,7 +64,7 @@ func TestComponentAcceptsCompleteIsolatedTrajectoryQueryOverride(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestComponent_InputPorts(t *testing.T) {
 	comp := createComponentForTest(t)
 
@@ -127,7 +127,7 @@ func TestComponent_InputPorts(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestComponent_OutputPorts(t *testing.T) {
 	comp := createComponentForTest(t)
 
@@ -197,7 +197,7 @@ func TestComponent_OutputPorts(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestComponent_KVPorts(t *testing.T) {
 	comp := createComponentForTest(t)
 
@@ -230,7 +230,7 @@ func TestComponent_KVPorts(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestComponent_ConfigSchema(t *testing.T) {
 	comp := createComponentForTest(t)
 
@@ -288,7 +288,7 @@ func TestComponent_ConfigSchema(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestComponent_Health_NotStarted(t *testing.T) {
 	comp := createComponentForTest(t)
 
@@ -300,7 +300,7 @@ func TestComponent_Health_NotStarted(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNewComponent_ValidConfig(t *testing.T) {
 	config := agenticloop.DefaultConfig()
 	config.MaxIterations = 25
@@ -325,7 +325,7 @@ func TestNewComponent_ValidConfig(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNewComponent_MissingNATSClient(t *testing.T) {
 	config := agenticloop.DefaultConfig()
 
@@ -350,7 +350,7 @@ func TestNewComponent_MissingNATSClient(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNewComponent_InvalidConfigJSON(t *testing.T) {
 	rawConfig := []byte(`{invalid json}`)
 
@@ -368,7 +368,7 @@ func TestNewComponent_InvalidConfigJSON(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNewComponent_InvalidMaxIterations(t *testing.T) {
 	config := agenticloop.DefaultConfig()
 	config.MaxIterations = 0 // Invalid
@@ -392,7 +392,7 @@ func TestNewComponent_InvalidMaxIterations(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNewComponent_InvalidTimeout(t *testing.T) {
 	config := agenticloop.DefaultConfig()
 	config.Timeout = "invalid"
@@ -416,7 +416,7 @@ func TestNewComponent_InvalidTimeout(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNewComponent_EmptyBucketNames(t *testing.T) {
 	// Invalid external bytes must reach the production decoder; the canonical
 	// Go encoder correctly refuses to construct this malformed declaration.
@@ -439,7 +439,7 @@ func TestNewComponent_EmptyBucketNames(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNewComponent_CustomMaxIterations(t *testing.T) {
 	tests := []struct {
 		name          string
@@ -505,7 +505,7 @@ func TestNewComponent_CustomMaxIterations(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNewComponent_CustomBucketNames(t *testing.T) {
 	config := agenticloop.DefaultConfig()
 	config.Ports = &component.PortConfig{Outputs: []component.PortDefinition{{Name: "loops", Config: component.KVWritePort{Bucket: "CUSTOM_LOOPS"}}}}
@@ -540,7 +540,7 @@ func TestNewComponent_CustomBucketNames(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNewComponent_VariousTimeouts(t *testing.T) {
 	tests := []struct {
 		name    string
@@ -611,7 +611,7 @@ func TestNewComponent_VariousTimeouts(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestComponent_Lifecycle(t *testing.T) {
 	comp := createComponentForTest(t)
 
@@ -640,7 +640,7 @@ func TestComponent_Lifecycle(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestComponent_StopWithTimeout(t *testing.T) {
 	comp := createComponentForTest(t)
 

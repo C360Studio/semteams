@@ -63,7 +63,7 @@ func testPlatform() types.PlatformMeta {
 // the canonical "additive, opt-in" guarantee.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWebSearchExecutor_NilPublisher_NoEmission(t *testing.T) {
 	e := NewWebSearchExecutor("test-key") // no options
 	if e.publisher != nil {
@@ -79,7 +79,7 @@ func TestWebSearchExecutor_NilPublisher_NoEmission(t *testing.T) {
 // set lands: 6 per URL entity + 1 loop back-link per result.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWebSearchExecutor_EmitObservations_HappyPath(t *testing.T) {
 	clock := time.Date(2026, 5, 11, 14, 22, 0, 0, time.UTC)
 	pub := &recordingPublisher{}
@@ -167,7 +167,7 @@ func TestWebSearchExecutor_EmitObservations_HappyPath(t *testing.T) {
 // contract.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWebSearchExecutor_EmitObservations_PublishFailure_ContinuesBatch(t *testing.T) {
 	pub := &recordingPublisher{failOn: 2, failWith: errors.New("nats degraded")}
 	e := NewWebSearchExecutor("test-key",
@@ -195,7 +195,7 @@ func TestWebSearchExecutor_EmitObservations_PublishFailure_ContinuesBatch(t *tes
 // the URL-side entities have nothing to back-link to.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWebSearchExecutor_EmitObservations_MissingLoopID_Skips(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := NewWebSearchExecutor("test-key",
@@ -218,7 +218,7 @@ func TestWebSearchExecutor_EmitObservations_MissingLoopID_Skips(t *testing.T) {
 // pre-emission behavior is preserved when no publisher is wired.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHTTPRequestExecutor_NilPublisher_NoEmission(t *testing.T) {
 	e := NewHTTPRequestExecutor() // no options
 	if e.publisher != nil {
@@ -231,7 +231,7 @@ func TestHTTPRequestExecutor_NilPublisher_NoEmission(t *testing.T) {
 // (7 URL-side + 1 loop back-link) and the truncated flag rides through.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHTTPRequestExecutor_EmitObservation_HappyPath(t *testing.T) {
 	clock := time.Date(2026, 5, 11, 14, 22, 0, 0, time.UTC)
 	pub := &recordingPublisher{}
@@ -288,7 +288,7 @@ func TestHTTPRequestExecutor_EmitObservation_HappyPath(t *testing.T) {
 // the structural fact even though WebText is rule-opaque.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHTTPRequestExecutor_EmitObservation_TruncatedFlag(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := NewHTTPRequestExecutor(
@@ -317,7 +317,7 @@ func TestHTTPRequestExecutor_EmitObservation_TruncatedFlag(t *testing.T) {
 // confirms log+continue when a per-triple publish fails.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHTTPRequestExecutor_EmitObservation_PublishFailure_ContinuesBatch(t *testing.T) {
 	pub := &recordingPublisher{failOn: 2, failWith: errors.New("nats degraded")}
 	e := NewHTTPRequestExecutor(
@@ -341,7 +341,7 @@ func TestHTTPRequestExecutor_EmitObservation_PublishFailure_ContinuesBatch(t *te
 // loses the audit trail.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHTTPRequestExecutor_EmitObservation_MissingLoopID_Skips(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := NewHTTPRequestExecutor(
@@ -369,7 +369,7 @@ func TestHTTPRequestExecutor_EmitObservation_MissingLoopID_Skips(t *testing.T) {
 // integration-tier mock publisher inspects ctx.Err().
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWebSearchExecutor_EmitObservations_CancelledCtx_StillEmits(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := NewWebSearchExecutor("test-key",
@@ -392,7 +392,7 @@ func TestWebSearchExecutor_EmitObservations_CancelledCtx_StillEmits(t *testing.T
 // docstrings but never property-tested. This locks it in.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWebSearchExecutor_EmitObservations_DedupsAcrossCalls(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := NewWebSearchExecutor("test-key",
@@ -425,7 +425,7 @@ func TestWebSearchExecutor_EmitObservations_DedupsAcrossCalls(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWebSearchExecutor_EmitObservations_ObservationPrecedesBacklink(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := NewWebSearchExecutor("test-key",
@@ -444,7 +444,7 @@ func TestWebSearchExecutor_EmitObservations_ObservationPrecedesBacklink(t *testi
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHTTPRequestExecutor_EmitObservation_ObservationPrecedesBacklink(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := NewHTTPRequestExecutor(
@@ -469,7 +469,7 @@ func TestHTTPRequestExecutor_EmitObservation_ObservationPrecedesBacklink(t *test
 // land.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWebSearchExecutor_EmitObservations_MalformedURL_Skips_Result(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := NewWebSearchExecutor("test-key",

@@ -84,7 +84,7 @@ func requireCanonicalUUID(t *testing.T, token, what string) {
 // never sees.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNonUUIDReplyToHTTPGetsSynchronousError(t *testing.T) {
 	t.Parallel()
 	c, _ := newLoopTokenTestComponent()
@@ -107,7 +107,7 @@ func TestNonUUIDReplyToHTTPGetsSynchronousError(t *testing.T) {
 // sendResponse. Same refusal, same named field, different delivery.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNonUUIDReplyToChannelGetsErrorResponse(t *testing.T) {
 	t.Parallel()
 	c, sink := newLoopTokenTestComponent()
@@ -128,7 +128,7 @@ func TestNonUUIDReplyToChannelGetsErrorResponse(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-dispatch / The shared view separates current authority from activity (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAutoContinueRefusesMalformedCurrentLoop(t *testing.T) {
 	source := newFakeActivitySource()
 	hooks := newActivityHookChans()
@@ -160,7 +160,7 @@ func TestAutoContinueRefusesMalformedCurrentLoop(t *testing.T) {
 // it at the submission seam gives the caller the offending field before task publication.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNonUUIDRunIDHTTPGetsSynchronousError(t *testing.T) {
 	t.Parallel()
 	c, _ := newLoopTokenTestComponent()
@@ -184,7 +184,7 @@ func TestNonUUIDRunIDHTTPGetsSynchronousError(t *testing.T) {
 // returned, leaving the submitter with no answer at all.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNonUUIDInReplyToChannelGetsErrorResponse(t *testing.T) {
 	t.Parallel()
 	c, sink := newLoopTokenTestComponent()
@@ -203,7 +203,7 @@ func TestNonUUIDInReplyToChannelGetsErrorResponse(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-dispatch / Dispatch task redelivery recovers the committed LoopID (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestPrepareNewDispatchTaskMintsCanonicalUUID(t *testing.T) {
 	c, _ := newLoopTokenTestComponent()
 	msg := newLoopTokenUserMessage()

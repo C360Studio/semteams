@@ -14,7 +14,7 @@ import (
 // text from the hintMessages registry.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDecorateContentWithHint(t *testing.T) {
 	tests := []struct {
 		name             string
@@ -90,7 +90,7 @@ func TestDecorateContentWithHint(t *testing.T) {
 // graceful fallback when neither is present.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDecorateContentWithPagination(t *testing.T) {
 	tests := []struct {
 		name          string
@@ -195,7 +195,7 @@ func TestDecorateContentWithPagination(t *testing.T) {
 // where TooLarge AND has_more both fire on the same result.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDecoration_ComposesHintAndPagination(t *testing.T) {
 	content := "some result body"
 	withHint := decorateContentWithHint(content, agentic.HintTooLarge)

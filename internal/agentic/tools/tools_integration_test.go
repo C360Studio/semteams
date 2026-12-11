@@ -128,7 +128,7 @@ func (m *integrationMockExecutor) ListTools() []agentic.ToolDefinition {
 // TestIntegration_ToolExecution tests basic tool execution and result publishing
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_ToolExecution(t *testing.T) {
 	natsClient := getSharedNATSClient(t)
 
@@ -233,7 +233,7 @@ func TestIntegration_ToolExecution(t *testing.T) {
 // TestIntegration_ToolAllowedList tests that disallowed tools return errors
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_ToolAllowedList(t *testing.T) {
 	natsClient := getSharedNATSClient(t)
 
@@ -350,7 +350,7 @@ func TestIntegration_ToolAllowedList(t *testing.T) {
 // "not allowed" rejection — while "decide" under the same metadata executes.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_AdvertisedToolsEnforced(t *testing.T) {
 	natsClient := getSharedNATSClient(t)
 
@@ -464,7 +464,7 @@ func TestIntegration_AdvertisedToolsEnforced(t *testing.T) {
 // TestIntegration_ToolTimeout tests that long-running tools are cancelled
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_ToolTimeout(t *testing.T) {
 	natsClient := getSharedNATSClient(t)
 
@@ -571,7 +571,7 @@ func TestIntegration_ToolTimeout(t *testing.T) {
 // call produces its exact correlated result without inferring execution overlap.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_MultipleToolCallsProduceAllResults(t *testing.T) {
 	natsClient := getSharedNATSClient(t)
 
@@ -694,7 +694,7 @@ func TestIntegration_MultipleToolCallsProduceAllResults(t *testing.T) {
 // TestIntegration_ToolListRequestReply tests tool.list request/reply for tool discovery
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_ToolListRequestReply(t *testing.T) {
 	testClient := natstest.NewTestClient(t,
 		natstest.WithJetStream(),
@@ -805,7 +805,7 @@ func TestIntegration_ToolListRequestReply(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_ToolListDefaultDoesNotServeLegacySubject(t *testing.T) {
 	testClient := natstest.NewTestClient(t,
 		natstest.WithJetStream(),
@@ -850,7 +850,7 @@ func TestIntegration_ToolListDefaultDoesNotServeLegacySubject(t *testing.T) {
 // local registrations.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_SharedRegistryTools(t *testing.T) {
 	natsClient := getSharedNATSClient(t)
 
@@ -926,7 +926,7 @@ func TestIntegration_SharedRegistryTools(t *testing.T) {
 // deps-injected shared registry can be executed by the component.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_SharedRegistryExecution(t *testing.T) {
 	natsClient := getSharedNATSClient(t)
 

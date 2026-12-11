@@ -140,7 +140,7 @@ func statusTriple(entityID, status string) message.Triple {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLessonProjectionContractMatchesCanonicalAndReturnsIndependentSnapshots(t *testing.T) {
 	canonicalJSON := marshalProjectionContract(t, agentic.LessonContract())
 	assertContractJSON(t, "initial public snapshot", canonicalJSON, LessonProjectionContract())
@@ -210,7 +210,7 @@ func mutateProjectionContractSlices(t *testing.T, contract *projection.Contract)
 // --- Promotion happy path: proposed→active when all evidence exists ---
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLessonCurator_Promote_HappyPath(t *testing.T) {
 	w := newFakeLessonReplacer()
 	w.birth(testLessonID, statusTriple(testLessonID, lessonBornStatus))
@@ -239,7 +239,7 @@ func TestLessonCurator_Promote_HappyPath(t *testing.T) {
 // --- Promotion REFUSED + stays proposed when a cited evidence entity is missing ---
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLessonCurator_Promote_RefusedWhenEvidenceMissing(t *testing.T) {
 	w := newFakeLessonReplacer()
 	w.birth(testLessonID, statusTriple(testLessonID, lessonBornStatus))
@@ -268,7 +268,7 @@ func TestLessonCurator_Promote_RefusedWhenEvidenceMissing(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLessonCurator_Promote_LessonNotFound(t *testing.T) {
 	w := newFakeLessonReplacer()
 	r := newFakeLessonReader() // no evidence entry ⇒ lesson absent
@@ -284,7 +284,7 @@ func TestLessonCurator_Promote_LessonNotFound(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLessonCurator_Promote_RejectsMalformedID(t *testing.T) {
 	c := NewLessonCurator(newFakeLessonReplacer(), newFakeLessonReader(), nil)
 	if err := c.Promote(context.Background(), "not-an-entity-id"); err == nil {
@@ -295,7 +295,7 @@ func TestLessonCurator_Promote_RejectsMalformedID(t *testing.T) {
 // --- Re-promoting stays single-valued (idempotent-ish; no append) ---
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLessonCurator_Promote_TwiceStaysSingleValued(t *testing.T) {
 	w := newFakeLessonReplacer()
 	w.birth(testLessonID, statusTriple(testLessonID, lessonBornStatus))
@@ -318,7 +318,7 @@ func TestLessonCurator_Promote_TwiceStaysSingleValued(t *testing.T) {
 // --- Retirement: status→retired + retired-at ---
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLessonCurator_Retire(t *testing.T) {
 	w := newFakeLessonReplacer()
 	w.birth(testLessonID, statusTriple(testLessonID, lessonStatusActive))
@@ -338,7 +338,7 @@ func TestLessonCurator_Retire(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLessonCurator_Retire_NoEvidenceCheck(t *testing.T) {
 	// Retirement must not consult the reader; a reader that errors on every call
 	// proves retirement never resolves evidence.
@@ -357,7 +357,7 @@ func TestLessonCurator_Retire_NoEvidenceCheck(t *testing.T) {
 // --- Supersession: status→superseded + superseded-by ---
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLessonCurator_Supersede(t *testing.T) {
 	w := newFakeLessonReplacer()
 	w.birth(testLessonID, statusTriple(testLessonID, lessonStatusActive))
@@ -381,7 +381,7 @@ func TestLessonCurator_Supersede(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLessonCurator_TransitionsClearMutuallyExclusiveSiblings(t *testing.T) {
 	w := newFakeLessonReplacer()
 	w.birth(testLessonID,
@@ -409,7 +409,7 @@ func TestLessonCurator_TransitionsClearMutuallyExclusiveSiblings(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLessonCurator_Supersede_RejectsMalformedByID(t *testing.T) {
 	w := newFakeLessonReplacer()
 	w.birth(testLessonID, statusTriple(testLessonID, lessonStatusActive))
@@ -427,7 +427,7 @@ func TestLessonCurator_Supersede_RejectsMalformedByID(t *testing.T) {
 // --- Writer errors surface (must-exist and transport) ---
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLessonCurator_Retire_MustExistSurfaces(t *testing.T) {
 	w := newFakeLessonReplacer() // entity never born
 	c := NewLessonCurator(w, newFakeLessonReader(), nil)
@@ -441,7 +441,7 @@ func TestLessonCurator_Retire_MustExistSurfaces(t *testing.T) {
 // the contract the registry holds for agentic.agent_lesson.v1 — one table.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLessonProjectionContractIsTheRegisteredContract(t *testing.T) {
 	reg := payloadsettest.NewWithSubset(t, agentic.RegisterPayloads)
 	registered, ok := reg.GetRegistration(agentic.AgentLessonMessageType())

@@ -28,7 +28,7 @@ import (
 // rule.ActionExecutor.Execute (processor/rule/actions.go:1683 at 8b99efe9)
 // published, wrote through its TripleMutator, and minted, with only the
 // time-derived task_id removed. The recorder program is in
-// openspec/changes/semengine-swap/notes/3.2.md; it imports the frozen module
+// openspec/changes/archive/2026-12-11-semengine-swap/notes/3.2.md; it imports the frozen module
 // and so lives outside this repository.
 const publishAgentFidelityDir = "../fixtures/publish-agent-fidelity"
 

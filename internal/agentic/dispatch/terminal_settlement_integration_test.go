@@ -26,7 +26,7 @@ import (
 )
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegrationTerminalSettlementRestartRouteStableDedupAndUnlimitedAttempts(t *testing.T) {
 	ctx := t.Context()
 	tc := natstest.NewTestClient(t,
@@ -96,7 +96,7 @@ func TestIntegrationTerminalSettlementRestartRouteStableDedupAndUnlimitedAttempt
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegrationUnlimitedAttemptsDoNotPreventAgeOrCapacityEviction(t *testing.T) {
 	ctx := t.Context()
 	tc := natstest.NewTestClient(t, natstest.WithJetStream())
@@ -129,7 +129,7 @@ func TestIntegrationUnlimitedAttemptsDoNotPreventAgeOrCapacityEviction(t *testin
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegrationPersistedLoopMalformedJSONAndIDMismatchArePermanent(t *testing.T) {
 	ctx := t.Context()
 	tc := natstest.NewTestClient(t, natstest.WithKVBuckets(defaultAgentLoopsBucket(t)))
@@ -166,7 +166,7 @@ func TestIntegrationPersistedLoopMalformedJSONAndIDMismatchArePermanent(t *testi
 // classification — a state outside the vocabulary never becomes valid — and no
 // new one is invented for it.
 // upstream spec: semstreams agentic-dispatch / Loop existence and ownership come from durable authority alone (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegrationPersistedInvalidStateIsPermanent(t *testing.T) {
 	ctx := t.Context()
 	tc := natstest.NewTestClient(t, natstest.WithKVBuckets(defaultAgentLoopsBucket(t)))
@@ -224,7 +224,7 @@ const (
 )
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegrationInvalidTerminalIsTerminated(t *testing.T) {
 	ctx := t.Context()
 	tc := natstest.NewTestClient(t,
@@ -254,7 +254,7 @@ func TestIntegrationInvalidTerminalIsTerminated(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegrationProductionCallbackRetriesMissingRouteThenAcksAfterPubAck(t *testing.T) {
 	ctx := t.Context()
 	tc := natstest.NewTestClient(t,
@@ -330,7 +330,7 @@ func TestIntegrationProductionCallbackRetriesMissingRouteThenAcksAfterPubAck(t *
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegrationProductionCallbackFirstDispositionAfterOwnRecordLoss(t *testing.T) {
 	for _, loss := range []string{"delete", "purge", "ttl_expiry"} {
 		t.Run(loss, func(t *testing.T) {
@@ -475,7 +475,7 @@ func TestIntegrationProductionCallbackFirstDispositionAfterOwnRecordLoss(t *test
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegrationProductionCallbackUnknownPublishQuarantinesExactLane(t *testing.T) {
 	ctx := t.Context()
 	tc := natstest.NewTestClient(t,
@@ -556,7 +556,7 @@ func TestIntegrationProductionCallbackUnknownPublishQuarantinesExactLane(t *test
 // reachable only if this lane's Observe call ran.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegrationProductionCallbackUnknownPublishQuarantinesExactFailedLane(t *testing.T) {
 	ctx := t.Context()
 	tc := natstest.NewTestClient(t,
@@ -636,7 +636,7 @@ func TestIntegrationProductionCallbackUnknownPublishQuarantinesExactFailedLane(t
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegrationProductionCallbackShutdownUsesSemanticRetry(t *testing.T) {
 	ctx, cancel := context.WithCancel(t.Context())
 	tc := natstest.NewTestClient(t,

@@ -29,7 +29,7 @@ import (
 // carrying the builtin set with its registered type.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWebObservationBirthIsRegistered(t *testing.T) {
 	ctx := context.Background()
 	tc := natstest.NewTestClient(t,

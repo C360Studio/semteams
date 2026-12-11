@@ -74,7 +74,7 @@ func requireRefusal(t *testing.T, c *Component, err error, wantCode, wantReason,
 }
 
 // upstream spec: semstreams agentic-dispatch / One gate admits every request that names an existing loop (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 // I1: a malformed token is refused with the form reason whatever the loop's
 // existence or ownership. Both later checks would ALSO refuse this request, so
 // the test only passes if form runs first.
@@ -96,7 +96,7 @@ func TestFormRefusalPrecedesExistenceRefusal(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-dispatch / One gate admits every request that names an existing loop (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 // I2: an absent loop is refused as absent whatever the requester. The requester
 // owns no such loop, so the ownership check would ALSO refuse.
 func TestExistenceRefusalPrecedesOwnershipRefusal(t *testing.T) {
@@ -117,7 +117,7 @@ func TestExistenceRefusalPrecedesOwnershipRefusal(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-dispatch / One gate admits every request that names an existing loop (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 // I3: each refusal emitted by the exact-authority gate moves exactly one series
 // by exactly one and produces one diagnostic log.
 func TestGateRefusalIsCountedExactlyOnce(t *testing.T) {
@@ -220,7 +220,7 @@ func TestGateRefusalIsCountedExactlyOnce(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-dispatch / Loop existence and ownership come from durable authority alone (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestContinuationAfterReplacementIsAdmittedFromDurableRecord(t *testing.T) {
 	c := admissionTestComponent(t)
 	// A replacement process needs only the exact current authority.
@@ -244,7 +244,7 @@ func TestContinuationAfterReplacementIsAdmittedFromDurableRecord(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-dispatch / Loop existence and ownership come from durable authority alone (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 // Scenario: "a loop this process admitted before, whose record is now gone, is not found".
 //
 // This test used to cite "a live loop with no durable record is admitted from
@@ -274,7 +274,7 @@ func TestPreviouslyObservedLoopWithoutDurableRecordIsRefused(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-dispatch / Loop existence and ownership come from durable authority alone (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestUnreadableDurableRecordRefusesTransient(t *testing.T) {
 	c := admissionTestComponent(t)
 	c.loadPersistedLoopFn = func(context.Context, string) (*agentic.LoopEntity, error) {
@@ -295,7 +295,7 @@ func TestUnreadableDurableRecordRefusesTransient(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-dispatch / Loop existence and ownership come from durable authority alone (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestPriorAdmissionDoesNotBypassADurableReadFailure(t *testing.T) {
 	c := admissionTestComponent(t)
 	withPersistedLoops(c, map[string]*agentic.LoopEntity{admissionLoopA: {
@@ -319,7 +319,7 @@ func TestPriorAdmissionDoesNotBypassADurableReadFailure(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-dispatch / Loop existence and ownership come from durable authority alone (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCurrentOwnerReplacesPreviouslyObservedOwner(t *testing.T) {
 	c := admissionTestComponent(t)
 	records := map[string]*agentic.LoopEntity{admissionLoopA: {
@@ -350,7 +350,7 @@ func TestCurrentOwnerReplacesPreviouslyObservedOwner(t *testing.T) {
 // decides.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestGateOwnershipModel(t *testing.T) {
 	const owner = "user-a"
 
@@ -424,7 +424,7 @@ func TestGateOwnershipModel(t *testing.T) {
 // the gate still admits the owner's own cancel.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestGateDoesNotConsultCancelOwn(t *testing.T) {
 	c := admissionTestComponent(t)
 	c.config.Permissions.CancelOwn = false
@@ -440,7 +440,7 @@ func TestGateDoesNotConsultCancelOwn(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-dispatch / Loop existence and ownership come from durable authority alone (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 // Terminal authority refuses continuation, but remains readable and controllable.
 func TestGateTerminalAuthorityRefusesContinuation(t *testing.T) {
 	for _, state := range []agentic.LoopState{
@@ -472,7 +472,7 @@ func TestGateTerminalAuthorityRefusesContinuation(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-dispatch / Loop existence and ownership come from durable authority alone (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestGateReportsExactCurrentStateWithoutMutatingAuthority(t *testing.T) {
 	for _, state := range []agentic.LoopState{
 		agentic.LoopStateExecuting, agentic.LoopStateAwaitingApproval,
@@ -500,7 +500,7 @@ func TestGateReportsExactCurrentStateWithoutMutatingAuthority(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-dispatch / Loop existence and ownership come from durable authority alone (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestGateRefusesInvalidCurrentAuthorityBeforeOwnership(t *testing.T) {
 	for _, tc := range []struct {
 		name   string
@@ -534,7 +534,7 @@ func TestGateRefusesInvalidCurrentAuthorityBeforeOwnership(t *testing.T) {
 // This is the "one home" property the mapper exists for.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopAdmissionMetricReasonHasOneHomePerCode(t *testing.T) {
 	want := map[string]string{
 		codeLoopTokenInvalid:   reasonFormMalformed,

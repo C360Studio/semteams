@@ -36,7 +36,7 @@ func (*contextCapturingGovernanceDispatcher) HandleVerdict(string, string, Verdi
 func (*contextCapturingGovernanceDispatcher) Mode() string { return "enforce" }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleModelResponsePropagatesContextToGovernance(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 	loopID, err := handler.loopManager.CreateLoop("task-context", "general", "m", 20)
@@ -96,7 +96,7 @@ func TestHandleModelResponsePropagatesContextToGovernance(t *testing.T) {
 // handlers.go:813 (empty-name) and :840 (filter rejection).
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestSynthesizeToolFailure_StoresResultWithProvidedName(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 	loopID, err := handler.loopManager.CreateLoop("task-1", "general", "m", 20)
@@ -137,7 +137,7 @@ func TestSynthesizeToolFailure_StoresResultWithProvidedName(t *testing.T) {
 // the name; pulls from the tracker).
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestSynthesizeToolFailure_FallsBackToTrackedName(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 	loopID, err := handler.loopManager.CreateLoop("task-1", "general", "m", 20)
@@ -161,7 +161,7 @@ func TestSynthesizeToolFailure_FallsBackToTrackedName(t *testing.T) {
 // when neither caller nor tracker has the name.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestSynthesizeToolFailure_UnknownToolFallback(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 	loopID, err := handler.loopManager.CreateLoop("task-1", "general", "m", 20)
@@ -185,7 +185,7 @@ func TestSynthesizeToolFailure_UnknownToolFallback(t *testing.T) {
 // from leaving orphan tool_calls in KV-persisted context.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDrainPendingToolFailures_StoresSynthForEveryPending(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 	loopID, err := handler.loopManager.CreateLoop("task-1", "general", "m", 20)
@@ -239,7 +239,7 @@ func TestDrainPendingToolFailures_StoresSynthForEveryPending(t *testing.T) {
 // loops calling failLoop).
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDrainPendingToolFailures_NoOpWhenEmpty(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 	loopID, err := handler.loopManager.CreateLoop("task-1", "general", "m", 20)
@@ -259,7 +259,7 @@ func TestDrainPendingToolFailures_NoOpWhenEmpty(t *testing.T) {
 // loop doesn't leak queue state into a future restart.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDrainPendingToolFailures_ClearsQueuedCalls(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 	loopID, err := handler.loopManager.CreateLoop("task-1", "general", "m", 20)
@@ -289,7 +289,7 @@ func TestDrainPendingToolFailures_ClearsQueuedCalls(t *testing.T) {
 // instead of failing the loop terminal.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTryDispatchOrSynthesize_ForcedMarshalFailure(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 	loopID, err := handler.loopManager.CreateLoop("task-1", "general", "m", 20)
@@ -338,7 +338,7 @@ func TestTryDispatchOrSynthesize_ForcedMarshalFailure(t *testing.T) {
 // synth path doesn't fire on the no-error case.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTryDispatchOrSynthesize_HappyPath(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 	loopID, err := handler.loopManager.CreateLoop("task-1", "general", "m", 20)
@@ -380,7 +380,7 @@ func TestTryDispatchOrSynthesize_HappyPath(t *testing.T) {
 // orphan tool_calls and 400 the model API on any replay.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestFailLoop_DrainsPendingTools(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 	loopID, err := handler.loopManager.CreateLoop("task-1", "general", "m", 20)
@@ -435,7 +435,7 @@ func TestFailLoop_DrainsPendingTools(t *testing.T) {
 // coverage is left to model_integration_test.go in C4.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCancelLoop_AfterDrain_PreservesPairs(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 	loopID, err := handler.loopManager.CreateLoop("task-1", "general", "m", 20)
@@ -477,7 +477,7 @@ func TestCancelLoop_AfterDrain_PreservesPairs(t *testing.T) {
 // handleToolsComplete call.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMaxIterations_DrainsPendingTools(t *testing.T) {
 	cfg := DefaultConfig()
 	handler := NewMessageHandler(cfg)
@@ -557,7 +557,7 @@ func TestMaxIterations_DrainsPendingTools(t *testing.T) {
 // (entity/cm captured beforehand) to force the non-sentinel branch.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleToolsComplete_NonExhaustionIncrementErrorPropagates(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 	ctx := context.Background()
@@ -606,7 +606,7 @@ func TestHandleToolsComplete_NonExhaustionIncrementErrorPropagates(t *testing.T)
 // with all-synth results in tow rather than the loop dying terminal.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleToolCallResponse_AllDispatchesFail(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 	loopID, err := handler.loopManager.CreateLoop("task-1", "general", "m", 20)
@@ -655,7 +655,7 @@ func TestHandleToolCallResponse_AllDispatchesFail(t *testing.T) {
 // (false, nil) so the caller falls through to AllToolsComplete.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDispatchedFromQueue_AllFailingDispatchesReturnsFalseNoError(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 	loopID, err := handler.loopManager.CreateLoop("task-1", "general", "m", 20)
@@ -696,7 +696,7 @@ func TestDispatchedFromQueue_AllFailingDispatchesReturnsFalseNoError(t *testing.
 // loop-not-found error up; callers should treat this as fatal.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestSynthesizeToolFailure_LoopNotFoundReturnsError(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 
@@ -717,7 +717,7 @@ func TestSynthesizeToolFailure_LoopNotFoundReturnsError(t *testing.T) {
 // correct, this audit is the belt-and-suspenders.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRepairToolPairs_StripsOrphanFromInjectedContext(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 	loopID, err := handler.loopManager.CreateLoop("task-1", "general", "m", 20)
@@ -779,7 +779,7 @@ func TestRepairToolPairs_StripsOrphanFromInjectedContext(t *testing.T) {
 // no allocations, no warning logged.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRepairToolPairs_NoOpOnWellFormedContext(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 	loopID, err := handler.loopManager.CreateLoop("task-1", "general", "m", 20)
@@ -852,7 +852,7 @@ func deliverTask(t *testing.T, c *Component, task agentic.TaskMessage) (*loopDel
 // acknowledged without effect rather than republished).
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTaskRedeliveredToAProcessWithNoMemoryOfItsLoop(t *testing.T) {
 	const loopID = "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d"
 	task := agentic.TaskMessage{

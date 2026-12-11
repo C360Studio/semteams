@@ -19,7 +19,7 @@ import (
 // server, decodes a documented Response envelope, and returns it.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestClient_Responses_SuccessfulCall(t *testing.T) {
 	var capturedBody string
 	var capturedAuth string
@@ -111,7 +111,7 @@ func TestClient_Responses_SuccessfulCall(t *testing.T) {
 // standard error envelope per ADR-051 ("Same envelope shape").
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestClient_Responses_APIError(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -156,7 +156,7 @@ func TestClient_Responses_APIError(t *testing.T) {
 // TestNewClient_Validation pins the config validation surface.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNewClient_Validation(t *testing.T) {
 	if _, err := responses.NewClient(responses.ClientConfig{}); err == nil {
 		t.Error("NewClient with empty config: expected error, got nil")
@@ -172,7 +172,7 @@ func TestNewClient_Validation(t *testing.T) {
 // TestClient_Responses_NilRequest pins the explicit nil-request guard.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestClient_Responses_NilRequest(t *testing.T) {
 	c, _ := responses.NewClient(responses.ClientConfig{
 		BaseURL:    "http://unused",
@@ -188,7 +188,7 @@ func TestClient_Responses_NilRequest(t *testing.T) {
 // ResponsesURL takes precedence over BaseURL when set.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestClient_Responses_ResponsesURLOverride(t *testing.T) {
 	var capturedPath string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -217,7 +217,7 @@ func TestClient_Responses_ResponsesURLOverride(t *testing.T) {
 // propagation.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestClient_Responses_ExtraHeaders(t *testing.T) {
 	var capturedXFoo string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -250,7 +250,7 @@ func TestClient_Responses_ExtraHeaders(t *testing.T) {
 // fields with the same names.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRequest_OmitsZeroValues(t *testing.T) {
 	in := &responses.Request{
 		Model: "gpt-5.5",

@@ -78,7 +78,7 @@ func newGeminiLiveClient(t *testing.T) *agenticmodel.Client {
 // and expect the second call to succeed.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestGemini3x_ThoughtSignature_RoundTrip(t *testing.T) {
 	client := newGeminiLiveClient(t)
 	// Per-turn timeout (each ChatCompletion call gets the full budget,
@@ -207,7 +207,7 @@ func TestGemini3x_ThoughtSignature_RoundTrip(t *testing.T) {
 // contract assertion under production-realistic conditions.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestGemini3x_ThoughtSignature_ParallelToolCalls_RoundTrip(t *testing.T) {
 	client := newGeminiLiveClient(t)
 	ctx := context.Background()

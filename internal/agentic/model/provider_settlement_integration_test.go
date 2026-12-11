@@ -202,7 +202,7 @@ func (r *blockingRetainedResponseReader) ReadRetainedResponse(
 // block on release and fail the same way, never panic on a closed channel.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBlockingRetainedResponseReaderToleratesARedelivery(t *testing.T) {
 	reader := &blockingRetainedResponseReader{entered: make(chan struct{}), release: make(chan struct{})}
 	close(reader.release)
@@ -221,7 +221,7 @@ func TestBlockingRetainedResponseReaderToleratesARedelivery(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-model / Request delivery settles only on its own response (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegrationMatchingRetainedResponseSkipsProviderAndAcknowledgesSource(t *testing.T) {
 	tc := newProviderSettlementNATS(t)
 	var calls atomic.Int32
@@ -248,7 +248,7 @@ func TestIntegrationMatchingRetainedResponseSkipsProviderAndAcknowledgesSource(t
 }
 
 // upstream spec: semstreams agentic-model / Model response publication is durably at-least-once (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegrationTypedAbsenceInvokesProviderAndPubAckPrecedesSourceAck(t *testing.T) {
 	tc := newProviderSettlementNATS(t)
 	var calls atomic.Int32
@@ -271,7 +271,7 @@ func TestIntegrationTypedAbsenceInvokesProviderAndPubAckPrecedesSourceAck(t *tes
 }
 
 // upstream spec: semstreams agentic-model / Model response publication is durably at-least-once (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegrationProviderErrorPubAckPrecedesSourceAck(t *testing.T) {
 	tc := newProviderSettlementNATS(t)
 	var calls atomic.Int32
@@ -313,7 +313,7 @@ func TestIntegrationProviderErrorPubAckPrecedesSourceAck(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-model / Request delivery settles only on its own response (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegrationRetainedResponseRequestIDConflictQuarantinesWithoutProvider(t *testing.T) {
 	tc := newProviderSettlementNATS(t)
 	var calls atomic.Int32
@@ -341,7 +341,7 @@ func TestIntegrationRetainedResponseRequestIDConflictQuarantinesWithoutProvider(
 }
 
 // upstream spec: semstreams agentic-model / Request delivery settles only on its own response (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegrationRetainedResponseLookupFailureRetriesWithoutProvider(t *testing.T) {
 	tc := newProviderSettlementNATS(t)
 	var calls atomic.Int32
@@ -365,7 +365,7 @@ func TestIntegrationRetainedResponseLookupFailureRetriesWithoutProvider(t *testi
 
 // upstream spec: semstreams agentic-model / Request delivery settles only on its own response (8b99efe9)
 // upstream spec: semstreams agentic-model / Started markers do not claim invocation certainty (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegrationPreProviderReplacementSeesAbsenceAndInvokesOnce(t *testing.T) {
 	tc := newProviderSettlementNATS(t)
 	var calls atomic.Int32
@@ -452,7 +452,7 @@ func TestIntegrationPreProviderReplacementSeesAbsenceAndInvokesOnce(t *testing.T
 
 // upstream spec: semstreams agentic-model / Model response publication is durably at-least-once (8b99efe9)
 // upstream spec: semstreams agentic-model / Started markers do not claim invocation certainty (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegrationPostProviderPrePubAckReplacementMayInvokeAgain(t *testing.T) {
 	tc := newProviderSettlementNATS(t)
 	var calls atomic.Int32
@@ -531,7 +531,7 @@ func TestIntegrationPostProviderPrePubAckReplacementMayInvokeAgain(t *testing.T)
 }
 
 // upstream spec: semstreams agentic-model / Request delivery settles only on its own response (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 //
 // A request naming an endpoint the registry cannot resolve fails before any
 // provider call. The delivery still settles on a durable response — the error
@@ -577,7 +577,7 @@ func TestIntegrationEndpointResolutionFailurePublishesErrorBeforeSourceAck(t *te
 }
 
 // upstream spec: semstreams agentic-model / Request delivery settles only on its own response (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 //
 // The #1328 acceptance half that does not depend on a duplicate window: a
 // second publish of the SAME deterministic RequestID, arriving as its own

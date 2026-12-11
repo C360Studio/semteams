@@ -38,7 +38,7 @@ import (
 // configured 12h wait stays the production one.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAReplacementReArmsNoApprovalDeadline(t *testing.T) {
 	client := newLoopNATS(t)
 	predecessor, handler := startLoopProcess(t, client, DefaultConfig())

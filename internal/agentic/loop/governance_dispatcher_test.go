@@ -33,7 +33,7 @@ func governanceTestCall(id, name string) agentic.ToolCall {
 }
 
 // upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestGovernanceDispatcherHandleVerdictDeclaresDeliveryOutcome(t *testing.T) {
 	t.Parallel()
 
@@ -103,7 +103,7 @@ func (m *mockVerdictPublisher) Published() []publishedVerdict {
 // --- disabled mode --------------------------------------------------
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDispatcher_DisabledModePassThroughNoPublish(t *testing.T) {
 	t.Parallel()
 
@@ -126,7 +126,7 @@ func TestDispatcher_DisabledModePassThroughNoPublish(t *testing.T) {
 // --- audit mode -----------------------------------------------------
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDispatcher_AuditModePublishesAndPassesThrough(t *testing.T) {
 	t.Parallel()
 
@@ -193,7 +193,7 @@ func unwrapProposedFromBaseMessage(t *testing.T, data []byte) ProposedToolCallPa
 // Surface as a Warn, return Approved as if nothing happened.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDispatcher_AuditModeIgnoresPublishFailure(t *testing.T) {
 	t.Parallel()
 
@@ -209,7 +209,7 @@ func TestDispatcher_AuditModeIgnoresPublishFailure(t *testing.T) {
 // --- enforce mode ---------------------------------------------------
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDispatcher_EnforceModeWaitsForApproveVerdict(t *testing.T) {
 	t.Parallel()
 
@@ -241,7 +241,7 @@ func TestDispatcher_EnforceModeWaitsForApproveVerdict(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDispatcher_EnforceModeRejectsOnDenyVerdict(t *testing.T) {
 	t.Parallel()
 
@@ -275,7 +275,7 @@ func TestDispatcher_EnforceModeRejectsOnDenyVerdict(t *testing.T) {
 // rules can't become silent approve.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDispatcher_EnforceModeFailsClosedOnTimeout(t *testing.T) {
 	t.Parallel()
 
@@ -306,7 +306,7 @@ func TestDispatcher_EnforceModeFailsClosedOnTimeout(t *testing.T) {
 // the same order the model emitted them.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDispatcher_EnforceModeMixedVerdictsPreserveOrder(t *testing.T) {
 	t.Parallel()
 
@@ -352,7 +352,7 @@ func TestDispatcher_EnforceModeMixedVerdictsPreserveOrder(t *testing.T) {
 // degrades to fail-closed gracefully rather than wedging the loop.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDispatcher_EnforceModePartialPublishFailure(t *testing.T) {
 	t.Parallel()
 
@@ -391,7 +391,7 @@ func TestDispatcher_EnforceModePartialPublishFailure(t *testing.T) {
 // This is the canonical subscribe-before-publish race in process form.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDispatcher_EnforceModeVerdictBeforeSelectArrival(t *testing.T) {
 	t.Parallel()
 
@@ -421,7 +421,7 @@ func TestDispatcher_EnforceModeVerdictBeforeSelectArrival(t *testing.T) {
 // Debug and returns. Pins the no-leak invariant.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDispatcher_EnforceModeLateVerdictIsNoOp(t *testing.T) {
 	t.Parallel()
 
@@ -478,7 +478,7 @@ func (m *mockDispatcherMetrics) Verdicts() []recordedVerdict {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDispatcher_EnforceModeRecordsApprovedVerdictMetric(t *testing.T) {
 	t.Parallel()
 
@@ -506,7 +506,7 @@ func TestDispatcher_EnforceModeRecordsApprovedVerdictMetric(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDispatcher_EnforceModeRecordsTimeoutVerdictMetric(t *testing.T) {
 	t.Parallel()
 
@@ -532,7 +532,7 @@ func TestDispatcher_EnforceModeRecordsTimeoutVerdictMetric(t *testing.T) {
 // subscribe-before-publish race-fix regressed.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDispatcher_LateVerdictIncrementsMissingWaiterMetric(t *testing.T) {
 	t.Parallel()
 
@@ -559,7 +559,7 @@ func TestDispatcher_LateVerdictIncrementsMissingWaiterMetric(t *testing.T) {
 // --- subject parsing -------------------------------------------------
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDecisionFromVerdictSubject(t *testing.T) {
 	t.Parallel()
 
@@ -591,7 +591,7 @@ func TestDecisionFromVerdictSubject(t *testing.T) {
 // parser per shape.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestVerdictPayload_EffectiveAccessors(t *testing.T) {
 	t.Parallel()
 
@@ -674,7 +674,7 @@ func TestVerdictPayload_EffectiveAccessors(t *testing.T) {
 // --- config validation -----------------------------------------------
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestToolCallGovernanceConfigValidate(t *testing.T) {
 	t.Parallel()
 
@@ -707,7 +707,7 @@ func TestToolCallGovernanceConfigValidate(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestToolCallGovernanceConfigEnsureDefaults(t *testing.T) {
 	t.Parallel()
 
@@ -718,7 +718,7 @@ func TestToolCallGovernanceConfigEnsureDefaults(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestToolCallGovernanceConfigIsEnabled(t *testing.T) {
 	t.Parallel()
 
@@ -729,7 +729,7 @@ func TestToolCallGovernanceConfigIsEnabled(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestToolCallGovernanceConfigIsEnforcing(t *testing.T) {
 	t.Parallel()
 

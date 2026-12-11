@@ -68,7 +68,7 @@ func dispatchedToolExecute(t *testing.T, handler *agenticloop.MessageHandler, lo
 // can enforce the advertised set per loop.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDispatch_StampsAdvertisedToolsFromCache(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	loopID := startLoopWithTools(t, handler, "task-adv-stamp", advertisedTestTools())
@@ -87,7 +87,7 @@ func TestDispatch_StampsAdvertisedToolsFromCache(t *testing.T) {
 // value on the ToolCall must never defeat the control by widening the set.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDispatch_OverwritesCallerAdvertisedTools(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	loopID := startLoopWithTools(t, handler, "task-adv-overwrite", advertisedTestTools()[:1]) // only "decide"
@@ -114,7 +114,7 @@ func TestDispatch_OverwritesCallerAdvertisedTools(t *testing.T) {
 // its global allowlist.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDispatch_NoCachedTools_NoAdvertisedKey(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	loopID := startLoopWithTools(t, handler, "task-adv-none", nil)
@@ -135,7 +135,7 @@ func TestDispatch_NoCachedTools_NoAdvertisedKey(t *testing.T) {
 // a fail-open exactly when the operator gated the tool (ADR-067 §2 bug class).
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestApprovedCall_CarriesAdvertisedTools(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	loopID := startLoopWithTools(t, handler, "task-adv-approve", advertisedTestTools())

@@ -16,7 +16,7 @@ import (
 // registry ordering still works downstream.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestPersona_ToFragment(t *testing.T) {
 	p := &Persona{
 		ID:          "role-researcher",
@@ -43,7 +43,7 @@ func TestPersona_ToFragment(t *testing.T) {
 // category is added to prompt/types.go this test is a cheap guard.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestPersona_ToFragment_CategoryValues(t *testing.T) {
 	cases := []struct {
 		stored int
@@ -68,7 +68,7 @@ func TestPersona_ToFragment_CategoryValues(t *testing.T) {
 // UpsertAll into a prompt.Registry a clean no-op.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestManager_Fragments_Nil(t *testing.T) {
 	var m *Manager
 

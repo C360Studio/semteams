@@ -30,7 +30,7 @@ func newEmitDiagnosisExecutor(publisher TriplePublisher) *EmitDiagnosisExecutor 
 // no-partial-finding contract.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEmitDiagnosisExecutor_BirthsFindingEntity(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := newEmitDiagnosisExecutor(pub)
@@ -74,7 +74,7 @@ func validEmitDiagnosisCall() agentic.ToolCall {
 // and optional fields correctly.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEmitDiagnosisExecutor_ListTools(t *testing.T) {
 	e := newEmitDiagnosisExecutor(&recordingPublisher{})
 	tools := e.ListTools()
@@ -102,7 +102,7 @@ func TestEmitDiagnosisExecutor_ListTools(t *testing.T) {
 // entity ID in Metadata.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEmitDiagnosisExecutor_HappyPath(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := newEmitDiagnosisExecutor(pub)
@@ -196,7 +196,7 @@ func TestEmitDiagnosisExecutor_HappyPath(t *testing.T) {
 // required finding field surfaces ToolErrorInvalidArgs without publishing.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEmitDiagnosisExecutor_MissingFinding(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := newEmitDiagnosisExecutor(pub)
@@ -226,7 +226,7 @@ func TestEmitDiagnosisExecutor_MissingFinding(t *testing.T) {
 // required string field.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEmitDiagnosisExecutor_MissingRecommendation(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := newEmitDiagnosisExecutor(pub)
@@ -250,7 +250,7 @@ func TestEmitDiagnosisExecutor_MissingRecommendation(t *testing.T) {
 // confidence surfaces ToolErrorInvalidArgs.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEmitDiagnosisExecutor_MissingConfidence(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := newEmitDiagnosisExecutor(pub)
@@ -274,7 +274,7 @@ func TestEmitDiagnosisExecutor_MissingConfidence(t *testing.T) {
 // non-numeric confidence value (e.g. string) surfaces ToolErrorInvalidArgs.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEmitDiagnosisExecutor_NonNumericConfidence(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := newEmitDiagnosisExecutor(pub)
@@ -299,7 +299,7 @@ func TestEmitDiagnosisExecutor_NonNumericConfidence(t *testing.T) {
 // on the confidence field.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEmitDiagnosisExecutor_ConfidenceOutOfRange(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := newEmitDiagnosisExecutor(pub)
@@ -336,7 +336,7 @@ func TestEmitDiagnosisExecutor_ConfidenceOutOfRange(t *testing.T) {
 // array surfaces ToolErrorInvalidArgs.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEmitDiagnosisExecutor_EmptyEvidence(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := newEmitDiagnosisExecutor(pub)
@@ -361,7 +361,7 @@ func TestEmitDiagnosisExecutor_EmptyEvidence(t *testing.T) {
 // evidence key surfaces ToolErrorInvalidArgs.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEmitDiagnosisExecutor_MissingEvidence(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := newEmitDiagnosisExecutor(pub)
@@ -386,7 +386,7 @@ func TestEmitDiagnosisExecutor_MissingEvidence(t *testing.T) {
 // observed_role is absent no triple is emitted for that predicate.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEmitDiagnosisExecutor_ObservedRoleOmitted(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := newEmitDiagnosisExecutor(pub)
@@ -427,7 +427,7 @@ func TestEmitDiagnosisExecutor_ObservedRoleOmitted(t *testing.T) {
 // severity is omitted the executor emits an "info" severity triple.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEmitDiagnosisExecutor_SeverityDefaultsToInfo(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := newEmitDiagnosisExecutor(pub)
@@ -465,7 +465,7 @@ func TestEmitDiagnosisExecutor_SeverityDefaultsToInfo(t *testing.T) {
 // "low"; clamping lets the finding land rather than bouncing.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEmitDiagnosisExecutor_SeverityInvalidClampsToInfo(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := newEmitDiagnosisExecutor(pub)
@@ -502,7 +502,7 @@ func TestEmitDiagnosisExecutor_SeverityInvalidClampsToInfo(t *testing.T) {
 // StopLoop stays false so the model sees the failure and can retry.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEmitDiagnosisExecutor_PublisherFailure(t *testing.T) {
 	pub := &recordingPublisher{err: errors.New("nats broken")}
 	e := newEmitDiagnosisExecutor(pub)
@@ -523,7 +523,7 @@ func TestEmitDiagnosisExecutor_PublisherFailure(t *testing.T) {
 // produce exactly 5 distinct evidence triples.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEmitDiagnosisExecutor_MultiEvidence(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := newEmitDiagnosisExecutor(pub)
@@ -571,7 +571,7 @@ func TestEmitDiagnosisExecutor_MultiEvidence(t *testing.T) {
 // TestEmitDiagnosisExecutor_UnknownTool verifies routing protection.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEmitDiagnosisExecutor_UnknownTool(t *testing.T) {
 	e := newEmitDiagnosisExecutor(&recordingPublisher{})
 	res, err := e.Execute(context.Background(), agentic.ToolCall{
@@ -593,7 +593,7 @@ func TestEmitDiagnosisExecutor_UnknownTool(t *testing.T) {
 // {org}.{platform}.diagnosis.ops.finding.{uuid} shape.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEmitDiagnosisExecutor_DiagnosisEntityIDShape(t *testing.T) {
 	e := NewEmitDiagnosisExecutor(
 		&recordingPublisher{},
@@ -643,7 +643,7 @@ func TestEmitDiagnosisExecutor_DiagnosisEntityIDShape(t *testing.T) {
 // else).
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEmitDiagnosisExecutor_LoopEntityBacklink(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := NewEmitDiagnosisExecutor(

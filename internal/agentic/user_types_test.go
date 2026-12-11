@@ -10,7 +10,7 @@ import (
 )
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestUserMessage_Validate(t *testing.T) {
 	tests := []struct {
 		name    string
@@ -106,7 +106,7 @@ func TestUserMessage_Validate(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestUserMessage_JSONRoundTrip(t *testing.T) {
 	original := UserMessage{
 		MessageID:   "msg-123",
@@ -145,7 +145,7 @@ func TestUserMessage_JSONRoundTrip(t *testing.T) {
 const signalFixtureLoopID = "3f2504e0-4f89-41d3-9a0c-0305e82c3301"
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestUserSignal_Validate(t *testing.T) {
 	tests := []struct {
 		name    string
@@ -278,7 +278,7 @@ func TestUserSignal_Validate(t *testing.T) {
 }
 
 // upstream spec: semstreams entity-id-contract / A loop instance token is a framework-minted UUID (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 // Scenario: every remaining loop-token carrier refuses a non-canonical token.
 //
 // A control signal is the one lane on which a client-authored token used to
@@ -304,7 +304,7 @@ func TestUserSignalRefusesNonCanonicalLoopID(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestUserSignal_JSONRoundTrip(t *testing.T) {
 	original := UserSignal{
 		SignalID:    "sig-123",
@@ -331,7 +331,7 @@ func TestUserSignal_JSONRoundTrip(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestUserResponse_Validate(t *testing.T) {
 	tests := []struct {
 		name    string
@@ -432,7 +432,7 @@ func TestUserResponse_Validate(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestUserResponse_JSONRoundTrip(t *testing.T) {
 	original := UserResponse{
 		ResponseID:  "resp-123",
@@ -468,7 +468,7 @@ func TestUserResponse_JSONRoundTrip(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestSignalTypeConstants(t *testing.T) {
 	// Verify all signal types are valid
 	// Cancel is the whole vocabulary: it is the only verb the loop's signal
@@ -496,7 +496,7 @@ func TestSignalTypeConstants(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestResponseTypeConstants(t *testing.T) {
 	// Verify all response types are valid
 	validTypes := []string{
@@ -518,7 +518,7 @@ func TestResponseTypeConstants(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTaskMessage_Validate(t *testing.T) {
 	tests := []struct {
 		name    string
@@ -696,7 +696,7 @@ func TestTaskMessage_Validate(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTaskMessageValidateRelatedLoopsMetadata(t *testing.T) {
 	base := TaskMessage{TaskID: "task-123", Role: "general", Model: "gpt-4", Prompt: "test"}
 	tests := []struct {
@@ -726,7 +726,7 @@ func TestTaskMessageValidateRelatedLoopsMetadata(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTaskMessage_JSONRoundTrip(t *testing.T) {
 	original := TaskMessage{
 		LoopID: "loop-abc",
@@ -751,7 +751,7 @@ func TestTaskMessage_JSONRoundTrip(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTaskMessage_Tools_JSONRoundTrip(t *testing.T) {
 	original := TaskMessage{
 		TaskID: "task-tools",
@@ -796,7 +796,7 @@ func TestTaskMessage_Tools_JSONRoundTrip(t *testing.T) {
 // must round-trip with the Type / Schema / Name / Strict fields intact.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTaskMessage_ResponseFormat_JSONRoundTrip(t *testing.T) {
 	t.Run("JSONSchema strict mode", func(t *testing.T) {
 		rf := NewJSONSchemaFormat("decision", map[string]any{
@@ -880,7 +880,7 @@ func TestTaskMessage_ResponseFormat_JSONRoundTrip(t *testing.T) {
 // the LLM client and produce confusing 400s.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTaskMessage_ResponseFormat_ValidatePropagates(t *testing.T) {
 	task := TaskMessage{
 		TaskID: "task-bad-rf",
@@ -905,7 +905,7 @@ func TestTaskMessage_ResponseFormat_ValidatePropagates(t *testing.T) {
 // identically we break product-layer role scoping.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTaskMessage_Tools_NilVsEmptyPreserved(t *testing.T) {
 	// Nil → `"tools": null` (field present, value null). Unmarshals back
 	// to nil so the loop falls through to discovery.
@@ -937,7 +937,7 @@ func TestTaskMessage_Tools_NilVsEmptyPreserved(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTaskMessage_BackwardCompat_OldJSON(t *testing.T) {
 	// JSON without the new fields — should deserialize cleanly
 	oldJSON := `{"task_id":"t1","role":"general","model":"fast","prompt":"hello"}`
@@ -958,7 +958,7 @@ func TestTaskMessage_BackwardCompat_OldJSON(t *testing.T) {
 // exact int through the pointer.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTaskMessage_MaxIterations_JSONRoundTrip(t *testing.T) {
 	t.Run("nil omits field via omitempty", func(t *testing.T) {
 		original := TaskMessage{
@@ -1037,7 +1037,7 @@ func nonCanonicalLoopTokens() map[string]string {
 // never predicts.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTaskMessageRefusesNonUUIDLoopID(t *testing.T) {
 	t.Parallel()
 
@@ -1078,7 +1078,7 @@ func TestTaskMessageRefusesNonUUIDLoopID(t *testing.T) {
 // when the derivation fails. Validating them here is what closes that class.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTaskMessageRefusesNonCanonicalLoopTokenFields(t *testing.T) {
 	t.Parallel()
 

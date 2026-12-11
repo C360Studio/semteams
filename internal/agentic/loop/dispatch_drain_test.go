@@ -112,7 +112,7 @@ func failEveryQueuedDispatch(t *testing.T, h *MessageHandler, loopID string) {
 // inside it, at 66 it does not.
 //
 // upstream spec: semstreams agentic-loop / A logical model request has one deterministic identity (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEveryQueuedCallIsAnsweredWhenAllOfThemFailToDispatch(t *testing.T) {
 	for _, batch := range []int{20, 65, 66, 70} {
 		t.Run(fmt.Sprintf("%d_calls", batch), func(t *testing.T) {

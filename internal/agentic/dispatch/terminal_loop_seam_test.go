@@ -86,7 +86,7 @@ func loopCompletionEnvelope(t *testing.T, loopAction, loopReason string) []byte 
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestSettleAgentTerminalConsumesARealLoopDecideCompletion(t *testing.T) {
 	t.Run("reply decision is delivered to the resolved origin", func(t *testing.T) {
 		c := terminalTestComponent(t)

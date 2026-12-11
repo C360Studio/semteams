@@ -32,7 +32,7 @@ func (p *lifecycleProbe) StopAll(ctx context.Context) error {
 	return p.stopError
 }
 
-// spec: openspec/changes/semengine-swap/specs/runtime-composition/spec.md#Requirement: Stored rules apply before components start
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Stored rules apply before components start
 func TestShutdownKeepsStartAuthorityLiveAndBoundsStop(t *testing.T) {
 	p := &lifecycleProbe{signal: make(chan struct{})}
 	if err := runUntilShutdown(t.Context(), p, nil, p.signal, time.Second); err != nil {
@@ -46,7 +46,7 @@ func TestShutdownKeepsStartAuthorityLiveAndBoundsStop(t *testing.T) {
 	}
 }
 
-// spec: openspec/changes/semengine-swap/specs/runtime-composition/spec.md#Requirement: Stored rules apply before components start
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Stored rules apply before components start
 func TestShutdownPropagatesFailure(t *testing.T) {
 	want := errors.New("join failed")
 	p := &lifecycleProbe{signal: make(chan struct{}), stopError: want}
@@ -55,7 +55,7 @@ func TestShutdownPropagatesFailure(t *testing.T) {
 	}
 }
 
-// spec: openspec/changes/semengine-swap/specs/runtime-composition/spec.md#Requirement: Stored rules apply before components start
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Stored rules apply before components start
 func TestStartupFailureDoesNotWaitForSignal(t *testing.T) {
 	want := errors.New("readiness refused")
 	p := &lifecycleProbe{signal: make(chan struct{}), startError: want}
@@ -77,7 +77,7 @@ func (r *ruleProbe) Stop(ctx context.Context) error {
 	return r.stopErr
 }
 
-// spec: openspec/changes/semengine-swap/specs/runtime-composition/spec.md#Requirement: Stored rules apply before components start
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Stored rules apply before components start
 func TestShutdownStopsRulesFirstAndStillStopsServices(t *testing.T) {
 	for _, tc := range []struct {
 		name     string

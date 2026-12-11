@@ -129,7 +129,7 @@ func requireLaneIntact(t *testing.T, c *Component, handles map[string]*causalCon
 // a redelivery and has no refusal to publish.
 //
 // upstream spec: semstreams agentic-dispatch / Every dispatch durable input settles through its owner (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAmbiguousCommandTargetIsAnsweredBeforeSettling(t *testing.T) {
 	t.Run("the refusal is published and the delivery settles on it", func(t *testing.T) {
 		published := make([]agentic.UserResponse, 0, 1)
@@ -223,7 +223,7 @@ func newAmbiguousHTTPRoute(t *testing.T) *Component {
 // adopter registers into.
 //
 // upstream spec: semstreams agentic-dispatch / Dispatch uses one authority-backed current-state projection (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCommandsThatConsumeNoTargetRunUnderRouteAmbiguity(t *testing.T) {
 	t.Run("bus /loops lists the competing loops", func(t *testing.T) {
 		published := make([]agentic.UserResponse, 0, 1)
@@ -310,7 +310,7 @@ func TestCommandsThatConsumeNoTargetRunUnderRouteAmbiguity(t *testing.T) {
 // resolver, and never again by a caller. The HTTP lane also keeps its 409.
 //
 // upstream spec: semstreams agentic-dispatch / Every dispatch durable input settles through its owner (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRouteAmbiguityRefusalIsAnsweredAndMeteredOnTheRouteSeam(t *testing.T) {
 	t.Run("the delivery lane answers and meters the refusal once", func(t *testing.T) {
 		published := make([]agentic.UserResponse, 0, 1)

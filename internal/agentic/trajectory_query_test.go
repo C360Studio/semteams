@@ -7,7 +7,7 @@ import (
 )
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestSortTrajectoryFactsUsesCausalOrderNotArrival(t *testing.T) {
 	facts := []TrajectoryFactV1{
 		{AttemptID: "z", AttemptOrdinal: 1, CausalIteration: 2, CausalPhase: TrajectoryPhaseModelResult, CausalOrdinal: 0},
@@ -21,7 +21,7 @@ func TestSortTrajectoryFactsUsesCausalOrderNotArrival(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectoryPageCarriesOnlyFactMetadataReferencesAndContinuation(t *testing.T) {
 	page := TrajectoryPage{
 		SchemaVersion:    TrajectorySchemaV1,

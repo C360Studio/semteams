@@ -60,7 +60,7 @@ func providerSettlementComponent(t *testing.T, reader retainedResponseEvidenceRe
 }
 
 // upstream spec: semstreams agentic-model / Request delivery settles only on its own response (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 //
 // An undecodable request names no RequestID, so no response can be addressed to
 // it and no redelivery can decode it either. The only honest settlement is
@@ -78,7 +78,7 @@ func TestUnparseableRequestTerminatesWithoutRetainedLookup(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-model / Request delivery settles only on its own response (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMatchingRetainedResponseAcknowledgesWithoutProviderWork(t *testing.T) {
 	req := providerSettlementRequest()
 	response := agentic.AgentResponse{
@@ -103,7 +103,7 @@ func TestMatchingRetainedResponseAcknowledgesWithoutProviderWork(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-model / Request delivery settles only on its own response (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRetainedResponseCorrelationConflictQuarantinesBeforeProviderWork(t *testing.T) {
 	req := providerSettlementRequest()
 	tests := []struct {
@@ -152,7 +152,7 @@ func TestRetainedResponseCorrelationConflictQuarantinesBeforeProviderWork(t *tes
 }
 
 // upstream spec: semstreams agentic-model / Request delivery settles only on its own response (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRetainedResponseLookupFailureRetriesBeforeProviderWork(t *testing.T) {
 	req := providerSettlementRequest()
 	lookupErr := errors.New("retained response unavailable")
@@ -168,7 +168,7 @@ func TestRetainedResponseLookupFailureRetriesBeforeProviderWork(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-model / Request delivery settles only on its own response (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTypedRetainedResponseAbsencePermitsProviderPath(t *testing.T) {
 	req := providerSettlementRequest()
 	reader := &stubRetainedResponseReader{}

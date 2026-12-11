@@ -101,7 +101,7 @@ func requireEnforcedMetadata(t *testing.T, call agentic.ToolCall, lane string) {
 // against.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestARebuiltLoopDispatchesWithItsTaskEnforcementMetadata(t *testing.T) {
 	client := newLoopNATS(t)
 

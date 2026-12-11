@@ -25,7 +25,7 @@ func drive(acc *streamAccumulator, deltas []string) (chunkContent, chunkReasonin
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRouteDelta_TagFullyWithinSingleDelta(t *testing.T) {
 	t.Parallel()
 
@@ -47,7 +47,7 @@ func TestRouteDelta_TagFullyWithinSingleDelta(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRouteDelta_OpenTagSplitAcrossBoundary(t *testing.T) {
 	t.Parallel()
 
@@ -64,7 +64,7 @@ func TestRouteDelta_OpenTagSplitAcrossBoundary(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRouteDelta_CloseTagSplitAcrossBoundary(t *testing.T) {
 	t.Parallel()
 
@@ -81,7 +81,7 @@ func TestRouteDelta_CloseTagSplitAcrossBoundary(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRouteDelta_ByteByByteDeltas(t *testing.T) {
 	t.Parallel()
 
@@ -109,7 +109,7 @@ func TestRouteDelta_ByteByByteDeltas(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRouteDelta_EmptyThinkBlock(t *testing.T) {
 	t.Parallel()
 
@@ -125,7 +125,7 @@ func TestRouteDelta_EmptyThinkBlock(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRouteDelta_UnmatchedOpenTagFlushedAtStreamEnd(t *testing.T) {
 	t.Parallel()
 
@@ -161,7 +161,7 @@ func TestRouteDelta_UnmatchedOpenTagFlushedAtStreamEnd(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRouteDelta_PartialCloseTagAtEOFInsideThinkFlushedAsReasoning(t *testing.T) {
 	t.Parallel()
 
@@ -206,7 +206,7 @@ func TestRouteDelta_PartialCloseTagAtEOFInsideThinkFlushedAsReasoning(t *testing
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRouteDelta_InThinkAtEOFWithEmptyPendingTagStillWarns(t *testing.T) {
 	t.Parallel()
 
@@ -239,7 +239,7 @@ func TestRouteDelta_InThinkAtEOFWithEmptyPendingTagStillWarns(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRouteDelta_TrailingPartialTagOutsideThinkPreservedAsContent(t *testing.T) {
 	t.Parallel()
 
@@ -265,7 +265,7 @@ func TestRouteDelta_TrailingPartialTagOutsideThinkPreservedAsContent(t *testing.
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRouteDelta_MultipleThinkBlocks(t *testing.T) {
 	t.Parallel()
 
@@ -281,7 +281,7 @@ func TestRouteDelta_MultipleThinkBlocks(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRouteDelta_NoThinkPassesContentThroughUnchanged(t *testing.T) {
 	t.Parallel()
 
@@ -297,7 +297,7 @@ func TestRouteDelta_NoThinkPassesContentThroughUnchanged(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRouteDelta_ChannelReasoningStillSurfacedAlongsideInline(t *testing.T) {
 	t.Parallel()
 
@@ -324,7 +324,7 @@ func TestRouteDelta_ChannelReasoningStillSurfacedAlongsideInline(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestPeelPartial_Suffixes(t *testing.T) {
 	t.Parallel()
 

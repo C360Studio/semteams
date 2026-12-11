@@ -126,7 +126,7 @@ func stringSlice(t *testing.T, raw any) []string {
 // the identical `count: 0` with nothing to tell them apart.
 //
 // upstream spec: semstreams agentic-tools / Direct graph-read tools classify an empty result and show the vocabulary they observed (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestQueryRelationships_FilteredAbsenceIsClassified(t *testing.T) {
 	defer vocabulary.SnapshotRegistry()()
 	vocabulary.Register("agent.lineage.parent", vocabulary.WithDescription("the loop that spawned this one"))
@@ -193,7 +193,7 @@ func TestQueryRelationships_FilteredAbsenceIsClassified(t *testing.T) {
 // at the model dressed as an edge.
 //
 // upstream spec: semstreams agentic-tools / Direct graph-read tools classify an empty result and show the vocabulary they observed (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestQueryRelationships_LiteralObjectsAreNotRelationships(t *testing.T) {
 	kv := newMockKVGetter()
 	kv.Put(fixtureDroneOne, entityFixture(t, fixtureDroneOne,
@@ -250,7 +250,7 @@ func stringSliceOfField(t *testing.T, raw any, field string) []string {
 // names instead of guessing at a spelling.
 //
 // upstream spec: semstreams agentic-tools / Direct graph-read tools classify an empty result and show the vocabulary they observed (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestQueryRelationships_PredicatesPresentCarriesRegistryMetadata(t *testing.T) {
 	defer vocabulary.SnapshotRegistry()()
 	vocabulary.Register("robotics.fleet.member",
@@ -295,7 +295,7 @@ func TestQueryRelationships_PredicatesPresentCarriesRegistryMetadata(t *testing.
 // would have said "nothing exists" when the truth is "this tool cannot see it".
 //
 // upstream spec: semstreams agentic-tools / query_relationships serves the direction it can read and names the owner of the one it cannot (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestQueryRelationships_UnservedDirectionIsRefused(t *testing.T) {
 	kv := newMockKVGetter()
 	kv.Put(fixtureDroneOne, entityFixture(t, fixtureDroneOne,
@@ -382,7 +382,7 @@ func listerFixture(t *testing.T) (*GraphQueryExecutor, *mockKVLister) {
 // answers for real, at all three arities of the right-anchored grammar.
 //
 // upstream spec: semstreams agentic-tools / query_by_type lists entity identities by the ADR-102 type segment through the existing filtered key listing (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestQueryByType_ListsIDsByTypeSegment(t *testing.T) {
 	tests := []struct {
 		name        string
@@ -456,7 +456,7 @@ func TestQueryByType_ListsIDsByTypeSegment(t *testing.T) {
 // executor's own work. The mock returns scan order; the result must not.
 //
 // upstream spec: semstreams agentic-tools / query_by_type lists entity identities by the ADR-102 type segment through the existing filtered key listing (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestQueryByType_SortsUnsortedListerOutput(t *testing.T) {
 	executor, lister := listerFixture(t)
 	require.NotEqual(t, sortedCopy(lister.keys), lister.keys,
@@ -485,7 +485,7 @@ func sortedCopy(in []string) []string {
 // continue.
 //
 // upstream spec: semstreams agentic-tools / query_by_type lists entity identities by the ADR-102 type segment through the existing filtered key listing (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestQueryByType_PageOneSetsHasMoreAndCursor(t *testing.T) {
 	executor, _ := listerFixture(t)
 	result, err := executor.Execute(context.Background(), agentic.ToolCall{
@@ -516,7 +516,7 @@ func TestQueryByType_PageOneSetsHasMoreAndCursor(t *testing.T) {
 // the pages partition the match exactly once.
 //
 // upstream spec: semstreams agentic-tools / query_by_type lists entity identities by the ADR-102 type segment through the existing filtered key listing (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestQueryByType_CursorContinuesWithoutRepeats(t *testing.T) {
 	executor, _ := listerFixture(t)
 
@@ -562,7 +562,7 @@ func TestQueryByType_CursorContinuesWithoutRepeats(t *testing.T) {
 // alongside a non-zero `matched`, with no hint and no error at all.
 //
 // upstream spec: semstreams agentic-tools / query_by_type lists entity identities by the ADR-102 type segment through the existing filtered key listing (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestQueryByType_RejectsUndecodableCursor(t *testing.T) {
 	cases := map[string]string{
 		"not base64 at all":                   "not base64 url!!",
@@ -625,7 +625,7 @@ func TestQueryByType_RejectsUndecodableCursor(t *testing.T) {
 // refusal rather than a silent zero, and never at the cost of a full key scan.
 //
 // upstream spec: semstreams agentic-tools / query_by_type lists entity identities by the ADR-102 type segment through the existing filtered key listing (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestQueryByType_RejectsNonSegmentTokens(t *testing.T) {
 	cases := map[string]string{
 		"bare wildcard":     "*",
@@ -655,7 +655,7 @@ func TestQueryByType_RejectsNonSegmentTokens(t *testing.T) {
 // signal ("nothing of that type exists") the tool never established.
 //
 // upstream spec: semstreams agentic-tools / query_by_type lists entity identities by the ADR-102 type segment through the existing filtered key listing (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestQueryByType_WithoutKeyListerIsLoud(t *testing.T) {
 	kv := newMockKVGetter()
 	var _ KVGetter = kv
@@ -678,7 +678,7 @@ func TestQueryByType_WithoutKeyListerIsLoud(t *testing.T) {
 // fails the call. The alternative — an empty result — is the fail-open shape.
 //
 // upstream spec: semstreams agentic-tools / query_by_type lists entity identities by the ADR-102 type segment through the existing filtered key listing (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestQueryByType_ListerFailureIsNotAnEmptyListing(t *testing.T) {
 	executor, lister := listerFixture(t)
 	lister.err = errors.New("kv unavailable")
@@ -698,7 +698,7 @@ func TestQueryByType_ListerFailureIsNotAnEmptyListing(t *testing.T) {
 // result reports as the complete match.
 //
 // upstream spec: semstreams agentic-tools / query_by_type lists entity identities by the ADR-102 type segment through the existing filtered key listing (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestQueryByType_NonCanonicalKeyFailsClosed(t *testing.T) {
 	lister := &mockKVLister{
 		mockKVGetter: newMockKVGetter(),
@@ -753,7 +753,7 @@ const fixtureNeighborDepth = float64(1)
 // false negative is not.
 //
 // upstream spec: semstreams agentic-tools / query_neighbors bounds its content by a model-facing budget and reports unresolved targets (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestQueryNeighbors_DefaultDepthReturnsDirectNeighbors(t *testing.T) {
 	kv := newMockKVGetter()
 	kv.Put(fixtureSiteOne, entityFixture(t, fixtureSiteOne,
@@ -787,7 +787,7 @@ func TestQueryNeighbors_DefaultDepthReturnsDirectNeighbors(t *testing.T) {
 // advertised and inert.
 //
 // upstream spec: semstreams agentic-tools / query_neighbors bounds its content by a model-facing budget and reports unresolved targets (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestQueryNeighbors_FilterTypeReadsIDSegment(t *testing.T) {
 	kv := newMockKVGetter()
 	kv.Put(fixtureSiteOne, entityFixture(t, fixtureSiteOne,
@@ -864,7 +864,7 @@ func TestQueryNeighbors_FilterTypeReadsIDSegment(t *testing.T) {
 // fails the call.
 //
 // upstream spec: semstreams agentic-tools / query_neighbors bounds its content by a model-facing budget and reports unresolved targets (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestQueryNeighbors_UnresolvedTargetsAreReported(t *testing.T) {
 	const missing = "acme.test.gcs.environmental.temperature.gone"
 	kv := newMockKVGetter()
@@ -949,7 +949,7 @@ func TestQueryNeighbors_UnresolvedTargetsAreReported(t *testing.T) {
 // input.
 //
 // upstream spec: semstreams agentic-tools / query_neighbors bounds its content by a model-facing budget and reports unresolved targets (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestQueryNeighbors_AbsentSourceIsNotAnEmptyNeighborhood(t *testing.T) {
 	executor := NewGraphQueryExecutor(newMockKVGetter())
 	result, err := executor.Execute(context.Background(), agentic.ToolCall{
@@ -1000,7 +1000,7 @@ func neighborBudgetFixture(t *testing.T) (*GraphQueryExecutor, []string) {
 // cap — it does not predict a limit it would get wrong.
 //
 // upstream spec: semstreams agentic-tools / query_neighbors bounds its content by a model-facing budget and reports unresolved targets (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestQueryNeighbors_BudgetTruncatesWithHint(t *testing.T) {
 	executor, targets := neighborBudgetFixture(t)
 
@@ -1066,7 +1066,7 @@ func neighborWideFixture(t *testing.T) (*GraphQueryExecutor, []string, int) {
 // failure the budget exists to prevent, at a rarer input.
 //
 // upstream spec: semstreams agentic-tools / query_neighbors bounds its content by a model-facing budget and reports unresolved targets (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestQueryNeighbors_OverBudgetIsAlwaysSignalled(t *testing.T) {
 	const wideTargets = 2000
 	kv := newMockKVGetter()
@@ -1105,7 +1105,7 @@ func TestQueryNeighbors_OverBudgetIsAlwaysSignalled(t *testing.T) {
 // bytes can be reported as inside a budget it is ~50% outside of.
 //
 // upstream spec: semstreams agentic-tools / query_neighbors bounds its content by a model-facing budget and reports unresolved targets (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestQueryNeighbors_BudgetMetersTheEmittedResult(t *testing.T) {
 	executor, targets, rawTotal := neighborWideFixture(t)
 
@@ -1137,7 +1137,7 @@ func TestQueryNeighbors_BudgetMetersTheEmittedResult(t *testing.T) {
 // for a token that does not exist.
 //
 // upstream spec: semstreams agentic-tools / query_neighbors bounds its content by a model-facing budget and reports unresolved targets (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestQueryNeighbors_NeverAnnouncesContinuation(t *testing.T) {
 	executor, _ := neighborBudgetFixture(t)
 	result, err := executor.Execute(context.Background(), agentic.ToolCall{
@@ -1170,7 +1170,7 @@ func TestQueryNeighbors_NeverAnnouncesContinuation(t *testing.T) {
 // wrong result set two tools down.
 //
 // upstream spec: semstreams agentic-tools / query_by_type lists entity identities by the ADR-102 type segment through the existing filtered key listing (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildTypePattern_RightAnchorsSegments(t *testing.T) {
 	cases := map[string]string{
 		"temperature":                   "*.*.*.*.temperature.*",

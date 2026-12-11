@@ -65,7 +65,7 @@ func storedTodoTripleCount(ctx context.Context, t *testing.T, client *natsclient
 // destroying the working list.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_TodoWriteReadRoundTrip(t *testing.T) {
 	ctx := context.Background()
 
@@ -192,7 +192,7 @@ func integrationTodoRecordTriple(
 // iteration would emit a Debug log line.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_FreshLoopReturnsEmptyList(t *testing.T) {
 	ctx := context.Background()
 

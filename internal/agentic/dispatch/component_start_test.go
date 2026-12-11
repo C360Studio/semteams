@@ -27,7 +27,7 @@ func newTestRegistry() model.RegistryReader {
 // TestComponent_Start_NilContext verifies that Start rejects nil context
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestComponent_Start_NilContext(t *testing.T) {
 	config := DefaultConfig()
 	rawConfig, err := json.Marshal(config)
@@ -54,7 +54,7 @@ func TestComponent_Start_NilContext(t *testing.T) {
 // TestComponent_Start_CancelledContext verifies that Start rejects cancelled context
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestComponent_Start_CancelledContext(t *testing.T) {
 	config := DefaultConfig()
 	rawConfig, err := json.Marshal(config)

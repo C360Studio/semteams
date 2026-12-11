@@ -14,7 +14,7 @@ import (
 // or in Extras, nothing is dropped or invented.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestFixtures_RoundTrip(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
@@ -59,7 +59,7 @@ func TestFixtures_RoundTrip(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestFixtures_GeminiSignaturePreservedThroughResponse(t *testing.T) {
 	t.Parallel()
 	raw, err := os.ReadFile(filepath.Join("testdata", "response_gemini_thought_signature.json"))
@@ -92,7 +92,7 @@ func TestFixtures_GeminiSignaturePreservedThroughResponse(t *testing.T) {
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestFixtures_ErrorEnvelopes(t *testing.T) {
 	t.Parallel()
 	for _, name := range []string{"error_object.json", "error_array_wrapped.json"} {

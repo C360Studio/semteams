@@ -51,7 +51,7 @@ func propResult(fatal bool, cause string) natsclient.DeliveryResult {
 // that same first cause.
 //
 // upstream spec: semstreams jetstream-consumer-policy / control loss shuts down through the existing exact owner (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestPropFirstOwnerStopResultWins(t *testing.T) {
 	rapid.Check(t, func(rt *rapid.T) {
 		history := rapid.SliceOfN(rapid.Bool(), 0, 6).Draw(rt, "ownerStopAtStep")

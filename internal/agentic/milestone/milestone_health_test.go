@@ -92,7 +92,7 @@ func TestMilestoneServiceHealthReportsDeliveryFatal(t *testing.T) {
 // loudly instead.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMilestoneServiceHealthReadsTheProductionSubscriber(t *testing.T) {
 	subscriber := agentrun.NewMilestoneSubscriber(nil, nil, "acme", "ops", nil)
 	svc := NewService(subscriber, nil, agentrun.StartConfig{StreamName: agentrun.AgentStreamName}, nil)

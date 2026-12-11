@@ -67,7 +67,7 @@ func newApprovalProbeComponent(t *testing.T, approvalRequired []string) *Compone
 // non-read_only tool. If that ever lands unintentionally, this fails.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestApprovalFilter_IsBlindToEffect_ThroughTheComponent(t *testing.T) {
 	t.Parallel()
 

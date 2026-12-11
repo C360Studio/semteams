@@ -74,7 +74,7 @@ func newAdvertisedTestComponent(t *testing.T) interface {
 // distinct from the global-allowlist rejection.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestExecute_AdvertisedTools_RejectsUnadvertised(t *testing.T) {
 	executor := newAdvertisedTestComponent(t)
 
@@ -104,7 +104,7 @@ func TestExecute_AdvertisedTools_RejectsUnadvertised(t *testing.T) {
 // call with NO advertised-set key is admitted (global allowlist only).
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestExecute_AdvertisedTools_AbsentAdmits(t *testing.T) {
 	executor := newAdvertisedTestComponent(t)
 
@@ -124,7 +124,7 @@ func TestExecute_AdvertisedTools_AbsentAdmits(t *testing.T) {
 // set is admitted (still subject to the global allowlist).
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestExecute_AdvertisedTools_AdvertisedAdmits(t *testing.T) {
 	executor := newAdvertisedTestComponent(t)
 
@@ -148,7 +148,7 @@ func TestExecute_AdvertisedTools_AdvertisedAdmits(t *testing.T) {
 // a malformed value on a security control must not degrade to permissive.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestExecute_AdvertisedTools_PresentButEmptyRejects(t *testing.T) {
 	for _, tc := range []struct {
 		name string
@@ -184,7 +184,7 @@ func TestExecute_AdvertisedTools_PresentButEmptyRejects(t *testing.T) {
 // loop advertised it — the per-loop set narrows, never widens.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestExecute_AdvertisedTools_GlobalCheckStillApplies(t *testing.T) {
 	executor := newAdvertisedTestComponent(t)
 
@@ -213,7 +213,7 @@ func TestExecute_AdvertisedTools_GlobalCheckStillApplies(t *testing.T) {
 // rejects an unadvertised tool on the decoded call.
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestExecute_AdvertisedTools_EnforcesAfterWireRoundTrip(t *testing.T) {
 	call := &agentic.ToolCall{
 		ID:     "call-wire",

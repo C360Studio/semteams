@@ -40,7 +40,7 @@ func approveAnswer(t *testing.T, gate *agentic.PendingApprovalState, loopID stri
 }
 
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAnApprovedCallsResultIsAppliedByAProcessThatDoesNotHoldTheLoop(t *testing.T) {
 	client := newLoopNATS(t)
 	predecessor, handler := startLoopProcess(t, client, DefaultConfig())
@@ -80,7 +80,7 @@ func TestAnApprovedCallsResultIsAppliedByAProcessThatDoesNotHoldTheLoop(t *testi
 // suppresses, so no second result is coming: the first one must not be lost.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAnApprovedResultThatOutrunsTheApprovalsRecordConverges(t *testing.T) {
 	client := newLoopNATS(t)
 	predecessor, handler := startLoopProcess(t, client, DefaultConfig())
@@ -127,7 +127,7 @@ func TestAnApprovedResultThatOutrunsTheApprovalsRecordConverges(t *testing.T) {
 // ApprovalPendingEvent, read back off the stream, and is acknowledged.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAColdGatedResultReEchoesItsGateOnTheStream(t *testing.T) {
 	client := newLoopNATS(t)
 	predecessor, handler := startLoopProcess(t, client, DefaultConfig())
@@ -158,7 +158,7 @@ func TestAColdGatedResultReEchoesItsGateOnTheStream(t *testing.T) {
 // counted on the stream, and is acknowledged.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAWarmGatedResultReEchoesItsGateThroughTheLane(t *testing.T) {
 	client := newLoopNATS(t)
 	holder, handler := startLoopProcess(t, client, DefaultConfig())
@@ -190,7 +190,7 @@ func TestAWarmGatedResultReEchoesItsGateThroughTheLane(t *testing.T) {
 // record already holds is applied work.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAWarmGatedResultRedeliveredAfterItsApprovalIsAcknowledged(t *testing.T) {
 	client := newLoopNATS(t)
 	holder, handler := startLoopProcess(t, client, DefaultConfig())
@@ -225,7 +225,7 @@ func TestAWarmGatedResultRedeliveredAfterItsApprovalIsAcknowledged(t *testing.T)
 // result that merely shares the gate's identity does not.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAWarmResultThatIsNotAGateDoesNotReEchoIt(t *testing.T) {
 	client := newLoopNATS(t)
 	holder, handler := startLoopProcess(t, client, DefaultConfig())
