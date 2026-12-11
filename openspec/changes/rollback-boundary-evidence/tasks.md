@@ -3,7 +3,6 @@
 ## 1. Approval
 
 - [ ] 1.1 Approve `proposal.md` and `design.md` by filling `Approved-by: <name> (<YYYY-MM-DD>) sha256:<12 hex>` with the digest `task spec:queue` prints, removing this hold in the same edit. Touches no gate file, so a judge may rule it under hold-my-beer. (Reopened: the first approval, Judged-by at `sha256:ee6f9e128c94`, covered the tests-only proposal; the seam revision needs a new one.) (Reopened again 2026-12-11: the owner's closure decision changed the last proposal decision bullet, so the approval at `sha256:8414ae7c3ed8` no longer matches.)
-  Hold: OPEN-Q proposal awaits owner approval
 
 ## 2. Inventory
 
