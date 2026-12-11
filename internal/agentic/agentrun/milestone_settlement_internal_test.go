@@ -814,7 +814,7 @@ func TestMilestoneRefusedDeliveryIsNotLoggedAsASettlementFailure(t *testing.T) {
 		panic("product handler exploded")
 	}))
 	admission := sub.newLaneAdmission(milestoneLaneComplete)
-	callback := sub.consumeLane(milestoneLaneComplete, milestonePolicyFor(t, sub, milestoneLaneComplete), admission)
+	callback := sub.consumeLane(t.Context(), milestoneLaneComplete, milestonePolicyFor(t, sub, milestoneLaneComplete), admission)
 
 	// First delivery latches the lane.
 	first := &settlementMsg{data: terminalBytes(t, "latching-loop", ""), subject: "agent.complete.x", delivered: 1}
@@ -880,4 +880,73 @@ func decisionLogLines(t *testing.T, raw string) []map[string]any {
 		}
 	}
 	return lines
+}
+
+// TestMilestoneCallbackEndsWithRunContext pins #457: a milestone callback's
+// context ends when the subscriber's run context ends, as on frozen SemStreams,
+// even though SemEngine hands the callback a context it does not derive from
+// the run context. The oracle is the handler's own view of its context and the
+// terminal method the fake message records: a handler cancelled mid-work is a
+// Transient outcome, so the delivery is Naked with the lane's retry delay.
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+func TestMilestoneCallbackEndsWithRunContext(t *testing.T) {
+	t.Parallel()
+	const bound = 10 * time.Second
+
+	for _, tc := range []struct {
+		name string
+		// end ends one of the two contexts while the handler is blocked.
+		end func(cancelRun, cancelMsg context.CancelFunc)
+	}{
+		{name: "run context ends", end: func(cancelRun, _ context.CancelFunc) { cancelRun() }},
+		{name: "message context still ends it", end: func(_, cancelMsg context.CancelFunc) { cancelMsg() }},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			started := make(chan error, 1)
+			ended := make(chan error, 1)
+			sub := quietSubscriber(&stubRunReader{err: lifecycle.ErrEntityNotFound}, stubTripleReader{}, "acme")
+			sub.AddHandler(handlerFunc(func(ctx context.Context, _ LoopTerminalEvent, _ *AgentRun) error {
+				started <- ctx.Err()
+				<-ctx.Done()
+				ended <- ctx.Err()
+				return ctx.Err()
+			}))
+			runCtx, cancelRun := context.WithCancel(t.Context())
+			defer cancelRun()
+			msgCtx, cancelMsg := context.WithCancel(t.Context())
+			defer cancelMsg()
+			callback := sub.consumeLane(runCtx, milestoneLaneComplete,
+				milestonePolicyFor(t, sub, milestoneLaneComplete), sub.newLaneAdmission(milestoneLaneComplete))
+
+			msg := &settlementMsg{data: terminalBytes(t, "cancelled-loop", ""), subject: "agent.complete.x", delivered: 1}
+			returned := make(chan struct{})
+			go func() {
+				defer close(returned)
+				callback(msgCtx, msg)
+			}()
+
+			select {
+			case err := <-started:
+				require.NoError(t, err, "the handler starts on a live context")
+			case <-time.After(bound):
+				t.Fatal("handler never started")
+			}
+			tc.end(cancelRun, cancelMsg)
+			select {
+			case err := <-ended:
+				require.ErrorIs(t, err, context.Canceled)
+			case <-time.After(bound):
+				t.Fatal("ending the context did not reach the in-flight handler")
+			}
+			select {
+			case <-returned:
+			case <-time.After(bound):
+				t.Fatal("callback did not return after its handler did")
+			}
+			assert.Equal(t, int32(1), msg.naks.Load(), "a cancelled handler is a Transient outcome")
+			assert.Equal(t, []time.Duration{milestoneRetryDelay}, msg.nakDelays)
+			assert.Zero(t, msg.acks.Load()+msg.terms.Load())
+		})
+	}
 }

@@ -255,13 +255,25 @@ func (s *MilestoneSubscriber) observeDecision(lane string, decided milestoneDeci
 // consumeLane is the NATS callback for one milestone lane: exactly one admitted
 // delivery through the typed heartbeat path, with the lane's admission latch
 // deciding whether any local work runs at all.
+//
+// Each delivery runs on a context that ends when either msgCtx or runCtx does.
+// SemEngine parents msgCtx on a client-owned root, not on the setup ctx
+// (semengine natsclient/stream.go:563 at v0.1.0-alpha.16), so without runCtx
+// neither Start's ctx nor the owner's cancel would reach an in-flight callback
+// as it did on frozen SemStreams (natsclient/stream.go:525 at 8b99efe9) (#457).
+// msgCtx still contributes its trace values, its per-message timeout and the
+// client's Close.
 func (s *MilestoneSubscriber) consumeLane(
+	runCtx context.Context,
 	lane string,
 	policy natsclient.HeartbeatDeliveryPolicy,
 	admission *deliverylane.Admission,
 ) func(context.Context, jetstream.Msg) {
 	return func(msgCtx context.Context, msg jetstream.Msg) {
-		result, admitted := deliverylane.Consume(msgCtx, msg, policy, admission)
+		ctx, cancel := context.WithCancel(msgCtx)
+		defer cancel()
+		defer context.AfterFunc(runCtx, cancel)()
+		result, admitted := deliverylane.Consume(ctx, msg, policy, admission)
 		// Early return, not a conjunct: a refused delivery returns the zero
 		// result, whose Err() is non-nil by construction, so every branch below
 		// must be unreachable on refusal — including ones added later.
