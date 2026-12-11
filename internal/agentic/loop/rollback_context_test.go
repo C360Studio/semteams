@@ -99,7 +99,12 @@ func TestLifecycleFailedStartRollbackRunsUnderStartContextAndClears(t *testing.T
 	if errors.Is(startErr, context.Canceled) {
 		t.Fatalf("Start error = %v: rollback ran under the cancelled parent", startErr)
 	}
-	got := <-observed
+	var got seen
+	select { // a Start that skipped its rollback never reaches the cleanup wait
+	case got = <-observed:
+	case <-time.After(10 * time.Second):
+		t.Fatal("failed Start returned without running its rollback")
+	}
 	if got.value != "start" || got.err != nil || !got.ok {
 		t.Fatalf("rollback context: value=%v err=%v hasDeadline=%v", got.value, got.err, got.ok)
 	}
