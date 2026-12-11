@@ -87,6 +87,8 @@ func terminalReasonSnapshot(c *Component) map[string]float64 {
 	return values
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestSettleAgentTerminalPublishesStableSuccessWithOptionalUserID(t *testing.T) {
 	c := terminalTestComponent(t)
 	at := time.Unix(1_700_000_500, 0).UTC()
@@ -122,6 +124,8 @@ func TestSettleAgentTerminalPublishesStableSuccessWithOptionalUserID(t *testing.
 	require.Equal(t, before, *persisted, "terminal delivery does not mutate authority")
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestSettleAgentTerminalProjectsCancellationFromCompletionLane(t *testing.T) {
 	c := terminalTestComponent(t)
 	at := time.Unix(1_700_000_600, 0).UTC()
@@ -139,6 +143,8 @@ func TestSettleAgentTerminalProjectsCancellationFromCompletionLane(t *testing.T)
 	require.Equal(t, at, got.Timestamp)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestSettleAgentTerminalProjectsFailureResponse(t *testing.T) {
 	c := terminalTestComponent(t)
 	at := time.Unix(1_700_000_650, 0).UTC()
@@ -165,6 +171,8 @@ func TestSettleAgentTerminalProjectsFailureResponse(t *testing.T) {
 	require.Equal(t, "session-f", got.ChannelID)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestReconcileTerminalRouteFieldWise(t *testing.T) {
 	event := agentterminalEvent("terminal-user", "", "channel-id")
 	persisted := &agentic.LoopEntity{ChannelType: "slack", UserID: "terminal-user"}
@@ -191,6 +199,8 @@ func TestReconcileTerminalRouteFieldWise(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestSettleAgentTerminalDispositionClasses(t *testing.T) {
 	valid := &agentic.LoopCompletedEvent{LoopID: "35f24ee8-8bb9-4dc4-bc8e-000000000004", TaskID: "task-d", Outcome: agentic.OutcomeSuccess, CompletedAt: time.Now()}
 
@@ -244,7 +254,7 @@ var errReadUnavailable = errors.New("read unavailable")
 // synthetic id and its terminal never reached the response publish.
 //
 // upstream spec: semstreams agentic-dispatch / Dispatch uses one authority-backed current-state projection (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestSettleAgentTerminalRefusesNonCanonicalLoopIDBeforeReadingAuthority(t *testing.T) {
 	const synthetic = "e2e-dispatch-replacement-unknown-publish-1"
 	c := terminalTestComponent(t)
@@ -276,6 +286,8 @@ func TestSettleAgentTerminalRefusesNonCanonicalLoopIDBeforeReadingAuthority(t *t
 	requireOneTerminalReason(t, c, "routing_malformed", before)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleTerminalDeliveryDecisionMatrix(t *testing.T) {
 	valid := &agentic.LoopCompletedEvent{LoopID: "35f24ee8-8bb9-4dc4-bc8e-000000000005", TaskID: "task-decision", Outcome: agentic.OutcomeSuccess, CompletedAt: time.Now()}
 
@@ -407,6 +419,8 @@ func TestHandleTerminalDeliveryDecisionMatrix(t *testing.T) {
 	})
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestSettleAgentTerminalRecordsExactlyOneFixedDisposition(t *testing.T) {
 	valid := &agentic.LoopCompletedEvent{
 		LoopID: "35f24ee8-8bb9-4dc4-bc8e-000000000006", TaskID: "task-m", Outcome: agentic.OutcomeSuccess, CompletedAt: time.Now(),
@@ -494,7 +508,7 @@ func TestSettleAgentTerminalRecordsExactlyOneFixedDisposition(t *testing.T) {
 }
 
 // upstream spec: semstreams jetstream-consumer-policy / delivery work returns a validated decision/error tuple (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTerminalDeliveryClassificationFailsClosedOnUnclassifiedError(t *testing.T) {
 	ordinary := fmt.Errorf("settle terminal: %w", errors.New("boom"))
 

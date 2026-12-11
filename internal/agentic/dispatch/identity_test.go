@@ -8,6 +8,8 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIdentityFromRequest_CtxWins(t *testing.T) {
 	r := httptest.NewRequest("POST", "/loops/loop-1/approval", nil)
 	r = r.WithContext(WithIdentity(r.Context(), "alice@example.com"))
@@ -16,6 +18,8 @@ func TestIdentityFromRequest_CtxWins(t *testing.T) {
 	assert.Equal(t, "alice@example.com", got, "ctx-supplied identity must win over body")
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIdentityFromRequest_BodyFallback(t *testing.T) {
 	r := httptest.NewRequest("POST", "/loops/loop-1/approval", nil)
 	// No ctx identity set.
@@ -24,6 +28,8 @@ func TestIdentityFromRequest_BodyFallback(t *testing.T) {
 	assert.Equal(t, "bob", got, "body fallback used when ctx empty")
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIdentityFromRequest_DefaultFallback(t *testing.T) {
 	r := httptest.NewRequest("POST", "/loops/loop-1/approval", nil)
 
@@ -37,6 +43,9 @@ func TestIdentityFromRequest_DefaultFallback(t *testing.T) {
 // as "ctx not set" and fall through to body. Otherwise middleware
 // that explicitly sets WithIdentity(ctx, "") would silently override
 // the body value with the default.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIdentityFromRequest_EmptyCtxFallsThroughToBody(t *testing.T) {
 	r := httptest.NewRequest("POST", "/loops/loop-1/approval", nil)
 	r = r.WithContext(WithIdentity(r.Context(), ""))
@@ -48,6 +57,9 @@ func TestIdentityFromRequest_EmptyCtxFallsThroughToBody(t *testing.T) {
 // TestIdentityFromRequest_ForeignCtxKeyIgnored confirms the typed
 // context key prevents collisions with other packages that might
 // stash a string under a context key called "identity" or similar.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIdentityFromRequest_ForeignCtxKeyIgnored(t *testing.T) {
 	type otherPackageKey struct{}
 
@@ -70,6 +82,9 @@ func TestIdentityFromRequest_ForeignCtxKeyIgnored(t *testing.T) {
 // ctx), but the precedence shape should never invert. If a future
 // refactor makes body=="" silently inherit ctx, that's a privilege-
 // escalation-shaped surprise this test catches.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIdentityFromRequest_BodyEmptyDoesNotInheritCtxBody(t *testing.T) {
 	r := httptest.NewRequest("POST", "/loops/loop-1/approval", nil)
 	r = r.WithContext(WithIdentity(r.Context(), "ctx-authenticated-user"))
@@ -79,6 +94,8 @@ func TestIdentityFromRequest_BodyEmptyDoesNotInheritCtxBody(t *testing.T) {
 		"empty body falls through to ctx (not the other way around)")
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWithIdentity_Roundtrip(t *testing.T) {
 	ctx := context.Background()
 	ctx = WithIdentity(ctx, "dave")

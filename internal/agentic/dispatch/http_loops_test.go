@@ -64,6 +64,8 @@ func newCurrentLoopTestComponent(t *testing.T, records ...*agentic.LoopEntity) *
 	return c
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleListLoops(t *testing.T) {
 	comp := newCurrentLoopTestComponent(t, &agentic.LoopEntity{
 		ID:            seamTestLoopA,
@@ -160,6 +162,8 @@ func TestHandleListLoops(t *testing.T) {
 	})
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleGetLoop(t *testing.T) {
 	comp := newTestComponent(t)
 
@@ -222,6 +226,8 @@ func TestHandleGetLoop(t *testing.T) {
 	})
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleActivityStream_NoClient(t *testing.T) {
 	// The activity stream requires a NATS client with a KV bucket.
 	// Full SSE flow testing requires integration tests.
@@ -230,6 +236,8 @@ func TestHandleActivityStream_NoClient(t *testing.T) {
 	t.Skip("Requires integration test with real NATS infrastructure")
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestActivityEventSerialization(t *testing.T) {
 	loop := &Loop{
 		LoopID: "loop-123",
@@ -261,6 +269,9 @@ func TestActivityEventSerialization(t *testing.T) {
 // eventType triple that handleActivityStream emits onto the /activity wire.
 // Locking the function prevents handler refactors from silently regressing
 // the correlation without a failing test.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestActivityEventTypeAndID(t *testing.T) {
 	const bare = "loop_abc123"
 
@@ -342,6 +353,9 @@ func TestActivityEventTypeAndID(t *testing.T) {
 // This is a regression test for gh#226: previously LoopID was set from
 // entry.Key() so terminal events carried "COMPLETE_<id>" in the envelope
 // while data.loop_id held the bare "<id>".
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestActivityEventLoopIDCorrelation(t *testing.T) {
 	const bareID = "loop_abc123"
 	const taskID = "task-1"

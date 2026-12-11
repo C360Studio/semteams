@@ -15,6 +15,9 @@ import (
 // TestConsumerName_WithSuffix confirms ConsumerNameSuffix is appended to
 // the base name. This is the mechanism that lets two dispatches coexist
 // in one process without colliding on JetStream consumer names.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestConsumerName_WithSuffix(t *testing.T) {
 	c := &Component{config: Config{ConsumerNameSuffix: "ops"}}
 	got := c.consumerName("agentic-dispatch-user-message")
@@ -26,6 +29,9 @@ func TestConsumerName_WithSuffix(t *testing.T) {
 
 // TestConsumerName_EmptySuffix_ReturnsBase is the backward-compat guarantee —
 // existing deployments with no suffix configured must keep today's consumer names.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestConsumerName_EmptySuffix_ReturnsBase(t *testing.T) {
 	c := &Component{config: Config{ConsumerNameSuffix: ""}}
 	got := c.consumerName("agentic-dispatch-user-message")
@@ -37,6 +43,9 @@ func TestConsumerName_EmptySuffix_ReturnsBase(t *testing.T) {
 
 // TestConsumerName_MultipleInstancesDistinct documents the multi-instance
 // invariant: two components with different suffixes produce different names.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestConsumerName_MultipleInstancesDistinct(t *testing.T) {
 	a := &Component{config: Config{ConsumerNameSuffix: "ops"}}
 	b := &Component{config: Config{ConsumerNameSuffix: "research"}}
@@ -46,6 +55,8 @@ func TestConsumerName_MultipleInstancesDistinct(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestInputPortBindingUsesResolvedPort(t *testing.T) {
 	port, err := (component.PortDefinition{Name: "agent.complete", Config: component.JetStreamPort{StreamName: "OPS_AGENT", Subjects: []string{"agent.complete.*"}}}).Resolve(component.DirectionInput)
 	if err != nil {
@@ -61,6 +72,8 @@ func TestInputPortBindingUsesResolvedPort(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestInputPortBindingRejectsMissingPort(t *testing.T) {
 	c := &Component{}
 	if _, _, err := c.inputPortBinding("agent.complete"); err == nil {
@@ -68,6 +81,8 @@ func TestInputPortBindingRejectsMissingPort(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestResolveAndWaitForSubscriptionBindingsUsesOnlyDistinctResolvedStreams(t *testing.T) {
 	definitions := []component.PortDefinition{
 		{Name: "user.message", Config: component.JetStreamPort{StreamName: "TENANT_USER", Subjects: []string{"tenant.user.message.>"}}},
@@ -109,6 +124,9 @@ func TestResolveAndWaitForSubscriptionBindingsUsesOnlyDistinctResolvedStreams(t 
 // TestUserResponseSubject_UsesOutputPortDef confirms the publish path
 // resolves via ResolveSubject + the user.response output port definition,
 // matching today's "user.response.{type}.{id}" shape.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestUserResponseSubject_UsesOutputPortDef(t *testing.T) {
 	outputs := []component.PortDefinition{
 		{Name: "user.response", Config: component.JetStreamPort{Subjects: []string{"user.response.>"}, StreamName: "USER"}},
@@ -126,6 +144,9 @@ func TestUserResponseSubject_UsesOutputPortDef(t *testing.T) {
 // TestUserResponseSubject_OverriddenPort confirms an override (e.g., a
 // product that routes user responses onto a role-specific stream subject)
 // takes effect. This is the semspec/semteams multi-role escape hatch.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestUserResponseSubject_OverriddenPort(t *testing.T) {
 	outputs := []component.PortDefinition{
 		{Name: "user.response", Config: component.JetStreamPort{Subjects: []string{"user.response.ops.>"}, StreamName: "USER_OPS"}},
@@ -141,6 +162,9 @@ func TestUserResponseSubject_OverriddenPort(t *testing.T) {
 }
 
 // TestLoopInfoRoleFromAuthority checks the existing role projection without a tracker.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopInfoRoleFromAuthority(t *testing.T) {
 	for _, role := range []string{"coordinator", "ops"} {
 		got := loopInfoFromEntity(&agentic.LoopEntity{ID: "l1", TaskID: "t1", Role: role, UserID: "u1"}, time.Time{})
@@ -153,6 +177,9 @@ func TestLoopInfoRoleFromAuthority(t *testing.T) {
 // TestLoopInfo_RoleField_Serialized confirms Role lands in the JSON that
 // HTTP /loops returns. Uses json tag "role,omitempty" so unset roles don't
 // clutter old clients' responses.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopInfo_RoleField_Serialized(t *testing.T) {
 	info := &LoopInfo{LoopID: "l1", TaskID: "t1", Role: "research", UserID: "u1"}
 	data, err := json.Marshal(info)
@@ -171,6 +198,9 @@ func TestLoopInfo_RoleField_Serialized(t *testing.T) {
 // TestLoopInfo_RoleField_OmitEmpty confirms an empty role does NOT appear
 // in the JSON. Backward-compat for clients that haven't learned about the
 // field yet.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopInfo_RoleField_OmitEmpty(t *testing.T) {
 	info := &LoopInfo{LoopID: "l1", TaskID: "t1"}
 	data, err := json.Marshal(info)

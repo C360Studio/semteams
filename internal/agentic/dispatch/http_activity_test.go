@@ -434,6 +434,9 @@ func delEntryAt(key string, rev uint64, created time.Time) fakeActivityEntry {
 // TestActivityStream_OneWatcherManyClients is the #579 proof: N concurrent
 // SSE clients are served replay + live events by exactly ONE AGENT_LOOPS
 // watcher, and disconnects release their subscriptions.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestActivityStream_OneWatcherManyClients(t *testing.T) {
 	src := newFakeActivitySource()
 	hooks := newActivityHookChans()
@@ -478,6 +481,9 @@ func TestActivityStream_OneWatcherManyClients(t *testing.T) {
 // connected → retry directive → snapshot replay → sync_complete → live
 // events, with today's event names, payload shapes, and type derivation
 // (revision 1 → loop_created, revision > 1 → loop_updated).
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestActivityStream_ReplayThenLiveOrdering(t *testing.T) {
 	src := newFakeActivitySource()
 	hooks := newActivityHookChans()
@@ -534,6 +540,9 @@ func TestActivityStream_ReplayThenLiveOrdering(t *testing.T) {
 // loop_completed with the bare loop id and the terminal payload decoded by
 // the production projection; KV deletes emit loop_deleted with no data —
 // both identical to the per-client watcher wire.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestActivityStream_CompletionAndDeleteEvents(t *testing.T) {
 	src := newFakeActivitySource()
 	hooks := newActivityHookChans()
@@ -575,6 +584,9 @@ func TestActivityStream_CompletionAndDeleteEvents(t *testing.T) {
 // value surfaces on the existing SSE error path for the affected key only —
 // the connection stays open, later keys keep flowing, and a late attacher
 // sees the sticky poison surfaced during its replay.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestActivityStream_PoisonIsPerKeyNonTerminal(t *testing.T) {
 	src := newFakeActivitySource()
 	hooks := newActivityHookChans()
@@ -617,6 +629,9 @@ func TestActivityStream_PoisonIsPerKeyNonTerminal(t *testing.T) {
 // error and ends their connections (never a silently frozen stream); the
 // NEXT attach restarts the view, re-bootstraps from a fresh watcher, and
 // serves a coherent snapshot.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestActivityStream_WatcherLossFailsClosedThenRestartsOnAttach(t *testing.T) {
 	src := newFakeActivitySource()
 	hooks := newActivityHookChans()
@@ -656,6 +671,9 @@ func TestActivityStream_WatcherLossFailsClosedThenRestartsOnAttach(t *testing.T)
 // only that client's drain loop. The view keeps applying, the fast client
 // keeps receiving at view rate, and the slow client converges to current
 // state (coalesced) once released — it is never disconnected for slowness.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestActivityStream_SlowClientDoesNotStallPeers(t *testing.T) {
 	src := newFakeActivitySource()
 	hooks := newActivityHookChans()
@@ -700,6 +718,9 @@ func TestActivityStream_SlowClientDoesNotStallPeers(t *testing.T) {
 // (and no injected source) the endpoint degrades per request with today's
 // bucket-access SSE error — view laziness keeps AGENT_LOOPS absence a
 // request-time condition, not a boot failure.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestActivityStream_NilNATSClientDegradesPerRequest(t *testing.T) {
 	comp := newTestComponent(t) // natsClient nil, no activityViewSource
 	t.Cleanup(comp.stopActivityView)
@@ -718,6 +739,9 @@ func TestActivityStream_NilNATSClientDegradesPerRequest(t *testing.T) {
 // COMPLETE_ keys decode terminal payloads, the record carries the entry's
 // authoritative KV write time (meta.Created), and only genuinely malformed
 // payloads poison (err != nil).
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDecodeActivityRecord(t *testing.T) {
 	comp := newTestComponent(t)
 	created := time.Date(2026, 7, 10, 8, 0, 0, 0, time.UTC)
@@ -763,6 +787,9 @@ func TestDecodeActivityRecord(t *testing.T) {
 // — for snapshot replay, live upserts, AND delete markers — and replayed
 // events after a view re-bootstrap still carry the ORIGINAL write times, not
 // the bootstrap time.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestActivityStream_TimestampIsKVWriteTime(t *testing.T) {
 	tReplay := time.Date(2026, 7, 2, 3, 4, 5, 0, time.UTC)
 	tLive := time.Date(2026, 7, 2, 6, 7, 8, 0, time.UTC)
@@ -819,6 +846,9 @@ func TestActivityStream_TimestampIsKVWriteTime(t *testing.T) {
 // telemetry lands on the component's Prometheus surface: staleness gauge,
 // applied-revision watermark, poison counter, subscriber gauge, and the
 // watcher-lost counter.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestActivityViewMetrics(t *testing.T) {
 	registry := metric.NewMetricsRegistry()
 	src := newFakeActivitySource()
@@ -855,6 +885,9 @@ func TestActivityViewMetrics(t *testing.T) {
 // TestComponentStopStopsActivityView: the component owns the shared view —
 // Stop terminates it, ending live SSE connections with the explicit terminal
 // error instead of a silent hang.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestComponentStopStopsActivityView(t *testing.T) {
 	src := newFakeActivitySource()
 	hooks := newActivityHookChans()
@@ -882,6 +915,9 @@ func TestComponentStopStopsActivityView(t *testing.T) {
 // newest state (G4 — current-state stream, not an event log). Proven by
 // feeding all writes before the first tick can fire: the client's total
 // activity frames for the key stay below the write count.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestActivityStreamCoalescesToViewRate(t *testing.T) {
 	src := newFakeActivitySource()
 	hooks := newActivityHookChans()

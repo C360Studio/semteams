@@ -32,7 +32,7 @@ import (
 // that call site's own declarer can move the counter under that lane's label.
 //
 // upstream spec: semstreams jetstream-consumer-policy / control loss shuts down through the existing exact owner (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegrationEveryLaneDeclaresBufferedRefusal(t *testing.T) {
 	rows := []struct {
 		lane    string

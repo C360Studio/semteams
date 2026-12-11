@@ -26,6 +26,9 @@ func newBuildTaskTestComponent() *Component {
 // so a reply's run anchor (RunID) and reply marker (InReplyTo) must reach the
 // TaskMessage. Before the fix the reply branch dropped both, leaving the resumed
 // loop run-orphaned and unrecognisable as a reply.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildTaskMessage_PropagatesResumableReplyAnchors(t *testing.T) {
 	t.Parallel()
 	c := newBuildTaskTestComponent()
@@ -53,6 +56,9 @@ func TestBuildTaskMessage_PropagatesResumableReplyAnchors(t *testing.T) {
 // TestBuildTaskMessage_OrdinarySubmissionCarriesNoAnchors pins the omitempty
 // contract: a fresh (non-reply) submission must not carry a run anchor or a
 // reply marker, so an ordinary continuation is never mis-stamped as a reply.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildTaskMessage_OrdinarySubmissionCarriesNoAnchors(t *testing.T) {
 	t.Parallel()
 	c := newBuildTaskTestComponent()

@@ -46,12 +46,16 @@ func emptyHandler() CommandHandler {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNewCommandRegistry(t *testing.T) {
 	registry := NewCommandRegistry()
 	require.NotNil(t, registry)
 	assert.Equal(t, 0, registry.Count())
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCommandRegistry_Register(t *testing.T) {
 	registry := NewCommandRegistry()
 
@@ -65,6 +69,8 @@ func TestCommandRegistry_Register(t *testing.T) {
 	assert.Equal(t, 1, registry.Count())
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCommandRegistry_Register_InvalidPattern(t *testing.T) {
 	registry := NewCommandRegistry()
 
@@ -77,6 +83,8 @@ func TestCommandRegistry_Register_InvalidPattern(t *testing.T) {
 	assert.Contains(t, err.Error(), "compile pattern")
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCommandRegistry_Register_Duplicate(t *testing.T) {
 	registry := NewCommandRegistry()
 
@@ -93,6 +101,8 @@ func TestCommandRegistry_Register_Duplicate(t *testing.T) {
 	assert.Contains(t, err.Error(), "already registered")
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCommandRegistry_Match(t *testing.T) {
 	registry := NewCommandRegistry()
 
@@ -127,6 +137,8 @@ func TestCommandRegistry_Match(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCommandRegistry_Match_MultipleGroups(t *testing.T) {
 	registry := NewCommandRegistry()
 
@@ -143,6 +155,8 @@ func TestCommandRegistry_Match_MultipleGroups(t *testing.T) {
 	assert.Equal(t, []string{"key", "value with spaces"}, args)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCommandRegistry_Get(t *testing.T) {
 	registry := NewCommandRegistry()
 
@@ -162,6 +176,8 @@ func TestCommandRegistry_Get(t *testing.T) {
 	assert.False(t, ok)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCommandRegistry_All(t *testing.T) {
 	registry := NewCommandRegistry()
 
@@ -180,6 +196,8 @@ func TestCommandRegistry_All(t *testing.T) {
 	assert.Contains(t, all, "help")
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCommandRegistry_Match_NoArgs(t *testing.T) {
 	registry := NewCommandRegistry()
 
@@ -197,6 +215,8 @@ func TestCommandRegistry_Match_NoArgs(t *testing.T) {
 	assert.Empty(t, args) // No capture groups, so empty args
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCommandRegistry_Permission(t *testing.T) {
 	registry := NewCommandRegistry()
 
@@ -213,6 +233,8 @@ func TestCommandRegistry_Permission(t *testing.T) {
 	assert.Equal(t, "admin", cmd.Config.Permission)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCommandRegistry_RequireLoop(t *testing.T) {
 	registry := NewCommandRegistry()
 
@@ -229,6 +251,8 @@ func TestCommandRegistry_RequireLoop(t *testing.T) {
 	assert.True(t, cmd.Config.RequireLoop)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCommandRegistry_HandlerExecution(t *testing.T) {
 	registry := NewCommandRegistry()
 

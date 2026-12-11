@@ -82,6 +82,9 @@ func requireCanonicalUUID(t *testing.T, token, what string) {
 // continuation token learns so in the response it is already waiting on, naming
 // the field it got wrong — not "Task submitted" followed by an async TERM it
 // never sees.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNonUUIDReplyToHTTPGetsSynchronousError(t *testing.T) {
 	t.Parallel()
 	c, _ := newLoopTokenTestComponent()
@@ -102,6 +105,9 @@ func TestNonUUIDReplyToHTTPGetsSynchronousError(t *testing.T) {
 // TestNonUUIDReplyToChannelGetsErrorResponse: the channel path has no
 // synchronous return, so its answer goes out on the response subject via
 // sendResponse. Same refusal, same named field, different delivery.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNonUUIDReplyToChannelGetsErrorResponse(t *testing.T) {
 	t.Parallel()
 	c, sink := newLoopTokenTestComponent()
@@ -122,7 +128,7 @@ func TestNonUUIDReplyToChannelGetsErrorResponse(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-dispatch / The shared view separates current authority from activity (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAutoContinueRefusesMalformedCurrentLoop(t *testing.T) {
 	source := newFakeActivitySource()
 	hooks := newActivityHookChans()
@@ -152,6 +158,9 @@ func TestAutoContinueRefusesMalformedCurrentLoop(t *testing.T) {
 // authors (HTTPMessageRequest.RunID, gh#256 resume anchor), so it reaches the
 // published task without ever passing through the continuation branch. Refusing
 // it at the submission seam gives the caller the offending field before task publication.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNonUUIDRunIDHTTPGetsSynchronousError(t *testing.T) {
 	t.Parallel()
 	c, _ := newLoopTokenTestComponent()
@@ -173,6 +182,9 @@ func TestNonUUIDRunIDHTTPGetsSynchronousError(t *testing.T) {
 // client-authored loop token, and the channel path is the one with no
 // synchronous return — before this refusal it logged the marshal error and
 // returned, leaving the submitter with no answer at all.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNonUUIDInReplyToChannelGetsErrorResponse(t *testing.T) {
 	t.Parallel()
 	c, sink := newLoopTokenTestComponent()
@@ -191,7 +203,7 @@ func TestNonUUIDInReplyToChannelGetsErrorResponse(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-dispatch / Dispatch task redelivery recovers the committed LoopID (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestPrepareNewDispatchTaskMintsCanonicalUUID(t *testing.T) {
 	c, _ := newLoopTokenTestComponent()
 	msg := newLoopTokenUserMessage()

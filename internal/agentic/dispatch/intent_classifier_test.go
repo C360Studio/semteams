@@ -26,6 +26,8 @@ func (m *mockIntentClassifier) Classify(_ context.Context, msg agentic.UserMessa
 	return &result, nil
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntentType_Constants(t *testing.T) {
 	// Verify intent types are distinct
 	types := []IntentType{IntentNewTask, IntentContinue, IntentSignal, IntentQuestion, IntentMeta}
@@ -36,6 +38,8 @@ func TestIntentType_Constants(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestExtractJSON(t *testing.T) {
 	tests := []struct {
 		name  string
@@ -77,6 +81,8 @@ func TestExtractJSON(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMockIntentClassifier_NewTask(t *testing.T) {
 	classifier := &mockIntentClassifier{
 		result: &ClassifiedIntent{
@@ -99,6 +105,8 @@ func TestMockIntentClassifier_NewTask(t *testing.T) {
 	assert.Equal(t, msg.Content, intent.Content)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMockIntentClassifier_ContinueWithLoop(t *testing.T) {
 	classifier := &mockIntentClassifier{
 		result: &ClassifiedIntent{
@@ -130,6 +138,8 @@ func TestMockIntentClassifier_ContinueWithLoop(t *testing.T) {
 	assert.Equal(t, "loop_abc12345", intent.LoopID)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMockIntentClassifier_Signal(t *testing.T) {
 	classifier := &mockIntentClassifier{
 		result: &ClassifiedIntent{
@@ -154,6 +164,8 @@ func TestMockIntentClassifier_Signal(t *testing.T) {
 	assert.Equal(t, "loop_xyz", intent.LoopID)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMockIntentClassifier_FallbackOnError(t *testing.T) {
 	classifier := &mockIntentClassifier{
 		err: assert.AnError,
@@ -175,6 +187,9 @@ func TestMockIntentClassifier_FallbackOnError(t *testing.T) {
 // constant resolves through the registry's standard fallback chain, so
 // unbound deployments still land on defaults.model — preserving the
 // pre-Phase-2 piggyback behavior.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNewLLMIntentClassifier_DefaultsToCapabilityConstant(t *testing.T) {
 	c := NewLLMIntentClassifier(nil, "", nil)
 	require.NotNil(t, c)
@@ -186,6 +201,9 @@ func TestNewLLMIntentClassifier_DefaultsToCapabilityConstant(t *testing.T) {
 // explicit modelName (endpoint or capability) overrides the default. This
 // is the existing escape hatch for deployments that want to point intent
 // classification at a specific endpoint by name.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNewLLMIntentClassifier_ExplicitModelNamePreserved(t *testing.T) {
 	c := NewLLMIntentClassifier(nil, "fast-classifier", nil)
 	require.NotNil(t, c)

@@ -24,7 +24,7 @@ func (r failingRetainedTaskEvidenceReader) ReadRetainedTask(
 }
 
 // upstream spec: semstreams agentic-dispatch / Dispatch task redelivery recovers the committed LoopID (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestUnreadableRetainedTaskEvidenceDoesNotMintOrRefuse(t *testing.T) {
 	c, sink, _ := newSeamTestComponent(t)
 	c.taskEvidence = failingRetainedTaskEvidenceReader{err: errors.New("retained read unavailable")}
@@ -50,7 +50,7 @@ func TestUnreadableRetainedTaskEvidenceDoesNotMintOrRefuse(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-dispatch / Dispatch task redelivery recovers the committed LoopID (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestInvalidUserMessageIdentityIsRejectedBeforeTaskIdentity(t *testing.T) {
 	c, _, _ := newSeamTestComponent(t)
 	msg := agentic.UserMessage{

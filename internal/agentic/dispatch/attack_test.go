@@ -17,6 +17,9 @@ import (
 )
 
 // TestAttack_RegisterCommand_RaceCondition tests concurrent registration and listing
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAttack_RegisterCommand_RaceCondition(t *testing.T) {
 	ClearGlobalCommands()
 	defer ClearGlobalCommands()
@@ -60,6 +63,9 @@ func TestAttack_RegisterCommand_RaceCondition(t *testing.T) {
 }
 
 // TestAttack_ClearGlobalCommands_RaceWithRegistration tests clearing during registration
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAttack_ClearGlobalCommands_RaceWithRegistration(t *testing.T) {
 	ClearGlobalCommands()
 	defer ClearGlobalCommands()
@@ -121,6 +127,9 @@ func TestAttack_ClearGlobalCommands_RaceWithRegistration(t *testing.T) {
 }
 
 // TestAttack_LoadGlobalCommands_NoGoroutineLeak tests component doesn't leak goroutines
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAttack_LoadGlobalCommands_NoGoroutineLeak(t *testing.T) {
 	ClearGlobalCommands()
 	defer ClearGlobalCommands()
@@ -154,6 +163,9 @@ func TestAttack_LoadGlobalCommands_NoGoroutineLeak(t *testing.T) {
 }
 
 // TestAttack_ClosureCapture_CorrectExecutorCalled tests that closure captures correct executor
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAttack_ClosureCapture_CorrectExecutorCalled(t *testing.T) {
 	ClearGlobalCommands()
 	defer ClearGlobalCommands()
@@ -188,6 +200,9 @@ func TestAttack_ClosureCapture_CorrectExecutorCalled(t *testing.T) {
 }
 
 // TestAttack_RegisterCommand_LargeNumberOfCommands tests registering many commands
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAttack_RegisterCommand_LargeNumberOfCommands(t *testing.T) {
 	ClearGlobalCommands()
 	defer ClearGlobalCommands()
@@ -224,6 +239,9 @@ func TestAttack_RegisterCommand_LargeNumberOfCommands(t *testing.T) {
 }
 
 // TestAttack_CommandContext_NilFields tests that executors handle nil fields gracefully
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAttack_CommandContext_NilFields(t *testing.T) {
 	executor := newMockExecutor(`^/test$`, "", false)
 
@@ -277,6 +295,9 @@ func TestAttack_CommandContext_NilFields(t *testing.T) {
 }
 
 // TestAttack_CancelledContext_InExecutor tests executor behavior with cancelled context
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAttack_CancelledContext_InExecutor(t *testing.T) {
 	executor := newMockExecutor(`^/test$`, "", false)
 
@@ -312,6 +333,9 @@ func TestAttack_CancelledContext_InExecutor(t *testing.T) {
 }
 
 // TestAttack_RegisterCommand_VeryLongName tests registration with extremely long name
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAttack_RegisterCommand_VeryLongName(t *testing.T) {
 	ClearGlobalCommands()
 	defer ClearGlobalCommands()
@@ -332,6 +356,9 @@ func TestAttack_RegisterCommand_VeryLongName(t *testing.T) {
 }
 
 // TestAttack_ListRegisteredCommands_MapMutation tests that external mutation doesn't affect registry
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAttack_ListRegisteredCommands_MapMutation(t *testing.T) {
 	ClearGlobalCommands()
 	defer ClearGlobalCommands()

@@ -21,7 +21,7 @@ import (
 )
 
 // upstream spec: semstreams agentic-dispatch / Dispatch uses one authority-backed current-state projection (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopOwnerLookupReturnsOnlyCurrentOwnerOrClassifiedRefusal(t *testing.T) {
 	for _, tc := range []struct {
 		name, id, code string
@@ -77,7 +77,7 @@ func TestLoopOwnerLookupReturnsOnlyCurrentOwnerOrClassifiedRefusal(t *testing.T)
 }
 
 // upstream spec: semstreams agentic-dispatch / Dispatch uses one authority-backed current-state projection (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHTTPProjectionRefusesHeldBootstrapBeforeRequestCancellation(t *testing.T) {
 	for _, endpoint := range []string{"list", "debug", "auto_continue"} {
 		t.Run(endpoint, func(t *testing.T) {
@@ -120,7 +120,7 @@ func TestHTTPProjectionRefusesHeldBootstrapBeforeRequestCancellation(t *testing.
 }
 
 // upstream spec: semstreams agentic-dispatch / Dispatch uses one authority-backed current-state projection (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func FuzzLoopOwnerLookup(f *testing.F) {
 	for _, seed := range []string{"", "authored", admissionLoopA, admissionLoopB,
 		"00000000-0000-0000-0000-000000000000", "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
@@ -151,7 +151,7 @@ func FuzzLoopOwnerLookup(f *testing.F) {
 }
 
 // upstream spec: semstreams agentic-dispatch / Dispatch uses one authority-backed current-state projection (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHTTPAutoContinueRefusesUnavailableOrAmbiguousViewWithoutEffects(t *testing.T) {
 	for _, ambiguous := range []bool{false, true} {
 		t.Run(map[bool]string{false: "unavailable", true: "ambiguous"}[ambiguous], func(t *testing.T) {

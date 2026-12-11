@@ -63,6 +63,8 @@ func putLoopRecord(t *testing.T, ctx context.Context, kv jetstream.KeyValue, rec
 	require.NoError(t, err)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Autoresearch returns use the run's authoritative origin
 func TestIntegrationWorkflowTerminalResolvesOriginFromAgentLoopsAfterRestart(t *testing.T) {
 	ctx := t.Context()
 	bucket := defaultAgentLoopsBucket(t)
@@ -153,6 +155,8 @@ func TestIntegrationWorkflowTerminalResolvesOriginFromAgentLoopsAfterRestart(t *
 	require.NoError(t, msg.Ack())
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Autoresearch returns use the run's authoritative origin
 func TestIntegrationDispatchPersistedLoopReadUsesDeclaredAgentLoopsPort(t *testing.T) {
 	ctx := t.Context()
 	const altBucket = "AGENT_LOOPS_ALT"

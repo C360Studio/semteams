@@ -19,6 +19,8 @@ import (
 // Metrics Creation Tests
 // ====================================================================================
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRouterMetrics_Creation(t *testing.T) {
 	// Create metrics registry
 	registry := metric.NewMetricsRegistry()
@@ -37,6 +39,8 @@ func TestRouterMetrics_Creation(t *testing.T) {
 	t.Log("All router metrics successfully created")
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRouterMetrics_NilRegistry(t *testing.T) {
 	// Test "nil input = nil feature" pattern
 	// The metrics should still be created but use default Prometheus registry
@@ -50,6 +54,8 @@ func TestRouterMetrics_NilRegistry(t *testing.T) {
 // Counter Tests - Messages Received by Channel Type
 // ====================================================================================
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRouterMetrics_RecordMessageReceived(t *testing.T) {
 	registry := metric.NewMetricsRegistry()
 	metrics := getMetrics(registry)
@@ -78,6 +84,8 @@ func TestRouterMetrics_RecordMessageReceived(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRouterMetrics_RecordMessageReceived_MultipleChannels(t *testing.T) {
 	registry := metric.NewMetricsRegistry()
 	metrics := getMetrics(registry)
@@ -99,6 +107,8 @@ func TestRouterMetrics_RecordMessageReceived_MultipleChannels(t *testing.T) {
 // Counter Tests - Commands Executed
 // ====================================================================================
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRouterMetrics_RecordCommandExecuted(t *testing.T) {
 	registry := metric.NewMetricsRegistry()
 	metrics := getMetrics(registry)
@@ -125,6 +135,8 @@ func TestRouterMetrics_RecordCommandExecuted(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRouterMetrics_RecordCommandExecuted_MultipleCommands(t *testing.T) {
 	registry := metric.NewMetricsRegistry()
 	metrics := getMetrics(registry)
@@ -147,6 +159,8 @@ func TestRouterMetrics_RecordCommandExecuted_MultipleCommands(t *testing.T) {
 // Counter Tests - Tasks Submitted
 // ====================================================================================
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRouterMetrics_RecordTaskSubmitted(t *testing.T) {
 	registry := metric.NewMetricsRegistry()
 	metrics := getMetrics(registry)
@@ -163,6 +177,9 @@ func TestRouterMetrics_RecordTaskSubmitted(t *testing.T) {
 }
 
 // TestRouterMetricsRetiresActiveLoopGauge preserves the registration boundary.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRouterMetricsRetiresActiveLoopGauge(t *testing.T) {
 	registry := metric.NewMetricsRegistry()
 	getMetrics(registry)
@@ -177,6 +194,8 @@ func TestRouterMetricsRetiresActiveLoopGauge(t *testing.T) {
 // Histogram Tests - Routing Duration
 // ====================================================================================
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRouterMetrics_RecordRoutingDuration(t *testing.T) {
 	registry := metric.NewMetricsRegistry()
 	metrics := getMetrics(registry)
@@ -198,6 +217,8 @@ func TestRouterMetrics_RecordRoutingDuration(t *testing.T) {
 	assert.Greater(t, sum, float64(0.15), "Sum should be at least 0.151 seconds")
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRouterMetrics_RecordRoutingDuration_ZeroValue(t *testing.T) {
 	registry := metric.NewMetricsRegistry()
 	metrics := getMetrics(registry)
@@ -215,6 +236,8 @@ func TestRouterMetrics_RecordRoutingDuration_ZeroValue(t *testing.T) {
 // Counter Tests - Completions Received by Status
 // ====================================================================================
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRouterMetrics_RecordCompletionReceived(t *testing.T) {
 	registry := metric.NewMetricsRegistry()
 	metrics := getMetrics(registry)
@@ -240,6 +263,8 @@ func TestRouterMetrics_RecordCompletionReceived(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRouterMetrics_RecordCompletionReceived_MultipleStatuses(t *testing.T) {
 	registry := metric.NewMetricsRegistry()
 	metrics := getMetrics(registry)
@@ -265,6 +290,8 @@ func TestRouterMetrics_RecordCompletionReceived_MultipleStatuses(t *testing.T) {
 // Integration Tests - Multiple Operations
 // ====================================================================================
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRouterMetrics_ConcurrentUpdates(t *testing.T) {
 	registry := metric.NewMetricsRegistry()
 	metrics := getMetrics(registry)

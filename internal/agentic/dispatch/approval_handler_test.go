@@ -21,7 +21,7 @@ import (
 const approvalTestExecutionID = "observed-pending-execution"
 
 // upstream spec: semstreams agentic-dispatch / Dispatch uses one authority-backed current-state projection (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 // An explicit approval reads current durable authority, including when the
 // original created/pending events have settled; there is no memory fallback.
 func TestHandleLoopApproval_CurrentAuthority(t *testing.T) {
@@ -142,6 +142,8 @@ func persistedLoopWithApproval(t *testing.T, loopID, callID string) *Component {
 	return comp
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleLoopApproval_MissingLoopID(t *testing.T) {
 	comp := newTestComponent(t)
 
@@ -155,6 +157,8 @@ func TestHandleLoopApproval_MissingLoopID(t *testing.T) {
 	assert.Equal(t, http.StatusBadRequest, rec.Code)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleLoopApproval_LoopNotFound(t *testing.T) {
 	comp := newTestComponent(t)
 
@@ -168,6 +172,8 @@ func TestHandleLoopApproval_LoopNotFound(t *testing.T) {
 	assert.Equal(t, http.StatusNotFound, rec.Code)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleLoopApproval_InvalidBody(t *testing.T) {
 	comp := persistedLoopWithApproval(t, seamTestLoopA, "call-001")
 
@@ -180,6 +186,8 @@ func TestHandleLoopApproval_InvalidBody(t *testing.T) {
 	assert.Equal(t, http.StatusBadRequest, rec.Code)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleLoopApproval_UnknownDecision(t *testing.T) {
 	comp := persistedLoopWithApproval(t, seamTestLoopA, "call-001")
 
@@ -203,6 +211,9 @@ func TestHandleLoopApproval_UnknownDecision(t *testing.T) {
 // approval already resolved), the handler must reject 409 rather
 // than try to publish with an empty CallID. 409 Conflict is the
 // REST-conventional "resource exists, wrong state for this op."
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleLoopApproval_NotAwaitingApproval(t *testing.T) {
 	comp := newTestComponent(t)
 	withPersistedLoops(comp, map[string]*agentic.LoopEntity{seamTestLoopB: {
@@ -229,6 +240,9 @@ func TestHandleLoopApproval_NotAwaitingApproval(t *testing.T) {
 // valid decisions through the validation gate. Without a NATS client
 // the publish step fails with 500 — but reaching that point proves
 // validation passed (which is what we're guarding here).
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleLoopApproval_DecisionValidation(t *testing.T) {
 	tests := []struct {
 		name       string
@@ -264,6 +278,9 @@ func TestHandleLoopApproval_DecisionValidation(t *testing.T) {
 // ("http-user") propagates through to the approval response. The
 // handler reaches the publish step (500 because no NATS client),
 // proving identity was resolved successfully.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleLoopApproval_BodyIdentityFallback(t *testing.T) {
 	comp := persistedLoopWithApproval(t, seamTestLoopA, "call-001")
 
@@ -287,6 +304,9 @@ func TestHandleLoopApproval_BodyIdentityFallback(t *testing.T) {
 // has been augmented with WithIdentity. Reaching publish (500) proves
 // the helper was consulted; the actual approver value is captured
 // indirectly via the identity helper unit tests.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleLoopApproval_CtxIdentityWinsOverBody(t *testing.T) {
 	comp := persistedLoopWithApproval(t, seamTestLoopA, "call-001")
 
@@ -307,6 +327,9 @@ func TestHandleLoopApproval_CtxIdentityWinsOverBody(t *testing.T) {
 // publish step. The frame-level wire shape (ApprovalResponse with
 // ModifiedArguments populated) is verified by the agentic package's
 // payload tests; this test just confirms the handler accepts the body.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleLoopApproval_ModifiedArgumentsAccepted(t *testing.T) {
 	comp := persistedLoopWithApproval(t, seamTestLoopA, "call-001")
 
@@ -329,6 +352,9 @@ func TestHandleLoopApproval_ModifiedArgumentsAccepted(t *testing.T) {
 // test asserts the corollary: a request that fails publish (no NATS
 // client → 500) must NOT clear the cache, leaving subsequent retries
 // able to succeed once NATS is available.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleLoopApproval_FailedPublishPreservesPendingApproval(t *testing.T) {
 	comp := persistedLoopWithApproval(t, seamTestLoopA, "call-001")
 	before, err := comp.loadPersistedLoop(context.Background(), seamTestLoopA)

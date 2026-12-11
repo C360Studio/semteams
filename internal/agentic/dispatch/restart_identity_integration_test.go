@@ -95,7 +95,7 @@ func restartIdentityTask(
 }
 
 // upstream spec: semstreams agentic-dispatch / Dispatch task redelivery recovers the committed LoopID (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 // This is the narrow committed-effect-before-source-ACK window. The 600 ms
 // source AckWait deliberately exceeds the 100 ms destination duplicate window
 // by 6x, so the second fetch supplies the wait instead of an arbitrary sleep.
@@ -255,7 +255,7 @@ func TestIntegrationUserMessageReplayAfterTaskCommitKeepsOneLogicalTask(t *testi
 }
 
 // upstream spec: semstreams agentic-dispatch / Dispatch task redelivery recovers the committed LoopID (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegrationUserMessageTaskMappingConflictQuarantines(t *testing.T) {
 	tests := []struct {
 		name       string
@@ -325,7 +325,7 @@ func TestIntegrationUserMessageTaskMappingConflictQuarantines(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-dispatch / Dispatch uses one authority-backed current-state projection (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 // Positive publication controls migrated from disconnected-client tracker tests:
 // the stored task and user response, not a speculative process entry, prove which
 // loop each production intake selected.

@@ -119,6 +119,8 @@ func captureResponse(t *testing.T, c *Component) func() (agentic.UserResponse, s
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Autoresearch returns use the run's authoritative origin
 func TestSettleAgentTerminalHandoffDecisionOnRoutedLoopPublishesNothing(t *testing.T) {
 	c := terminalTestComponent(t)
 	loader := newAncestryLoader(agentic.LoopEntity{
@@ -137,6 +139,8 @@ func TestSettleAgentTerminalHandoffDecisionOnRoutedLoopPublishesNothing(t *testi
 	requireOneTerminalReason(t, c, "handoff_settled", before)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Autoresearch returns use the run's authoritative origin
 func TestSettleAgentTerminalHandoffDecisionOnRouteLessLoopPublishesNothing(t *testing.T) {
 	c := terminalTestComponent(t)
 	loader := newAncestryLoader(
@@ -162,6 +166,8 @@ func TestSettleAgentTerminalHandoffDecisionOnRouteLessLoopPublishesNothing(t *te
 	requireOneTerminalReason(t, c, "handoff_settled", before)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Autoresearch returns use the run's authoritative origin
 func TestSettleAgentTerminalRespondDirectOnRoutedLoopPublishesResultWithReason(t *testing.T) {
 	c := terminalTestComponent(t)
 	loader := newAncestryLoader(agentic.LoopEntity{
@@ -187,6 +193,8 @@ func TestSettleAgentTerminalRespondDirectOnRoutedLoopPublishesResultWithReason(t
 	requireOneTerminalReason(t, c, "response_settled", before)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Autoresearch returns use the run's authoritative origin
 func TestSettleAgentTerminalAskUserDecisionPublishesPromptToOrigin(t *testing.T) {
 	c := terminalTestComponent(t)
 	loader := newAncestryLoader(
@@ -216,6 +224,8 @@ func TestSettleAgentTerminalAskUserDecisionPublishesPromptToOrigin(t *testing.T)
 	requireOneTerminalReason(t, c, "response_settled", before)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Autoresearch returns use the run's authoritative origin
 func TestSettleAgentTerminalUserFacingDecisionResolvesOriginByAncestry(t *testing.T) {
 	c := terminalTestComponent(t)
 	// Unthreaded chain: no RunID anywhere, three deep, authority reads only.
@@ -243,6 +253,8 @@ func TestSettleAgentTerminalUserFacingDecisionResolvesOriginByAncestry(t *testin
 	requireOneTerminalReason(t, c, "response_settled", before)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Autoresearch returns use the run's authoritative origin
 func TestSettleAgentTerminalMissingParentFallsBackToRunID(t *testing.T) {
 	t.Run("parent_key_absent", func(t *testing.T) {
 		c := terminalTestComponent(t)
@@ -334,6 +346,8 @@ func TestSettleAgentTerminalMissingParentFallsBackToRunID(t *testing.T) {
 	})
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Autoresearch returns use the run's authoritative origin
 func TestSettleAgentTerminalNoDecisionRouteLessLoopStaysRouteLess(t *testing.T) {
 	c := terminalTestComponent(t)
 	loader := newAncestryLoader(
@@ -358,6 +372,8 @@ func TestSettleAgentTerminalNoDecisionRouteLessLoopStaysRouteLess(t *testing.T) 
 	requireOneTerminalReason(t, c, "route_less_settled", before)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Autoresearch returns use the run's authoritative origin
 func TestSettleAgentTerminalReplyDecisionWithRouteLessRootSettlesRouteLess(t *testing.T) {
 	c := terminalTestComponent(t)
 	// A bus-submitted root: no parent, no run anchor, no route. There was no
@@ -377,6 +393,8 @@ func TestSettleAgentTerminalReplyDecisionWithRouteLessRootSettlesRouteLess(t *te
 	requireOneTerminalReason(t, c, "route_less_settled", before)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Autoresearch returns use the run's authoritative origin
 func TestSettleAgentTerminalUserFacingDecisionKeepsStableIdentityOnRedelivery(t *testing.T) {
 	c := terminalTestComponent(t)
 	loader := newAncestryLoader(
@@ -407,6 +425,8 @@ func TestSettleAgentTerminalUserFacingDecisionKeepsStableIdentityOnRedelivery(t 
 	require.Equal(t, []string{"http.origin-1", "http.origin-1"}, routes, "a redelivery reuses the same origin")
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Autoresearch returns use the run's authoritative origin
 func TestResolveOriginRouteBoundsHopsAndDetectsCycles(t *testing.T) {
 	t.Run("cycle", func(t *testing.T) {
 		c := terminalTestComponent(t)
@@ -453,6 +473,8 @@ func TestResolveOriginRouteBoundsHopsAndDetectsCycles(t *testing.T) {
 	})
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Autoresearch returns use the run's authoritative origin
 func TestResolveOriginRouteSettlesOriginUnresolvableOnlyAfterParentAndRunIDExhausted(t *testing.T) {
 	t.Run("absent_parent_and_absent_run_anchor", func(t *testing.T) {
 		c, logs := terminalTestComponentWithLog(t)
@@ -524,6 +546,8 @@ func TestResolveOriginRouteSettlesOriginUnresolvableOnlyAfterParentAndRunIDExhau
 	})
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Autoresearch returns use the run's authoritative origin
 func TestResolveOriginRouteTransientReadDelaysNak(t *testing.T) {
 	c := terminalTestComponent(t)
 	loader := newAncestryLoader(agentic.LoopEntity{
@@ -544,6 +568,8 @@ func TestResolveOriginRouteTransientReadDelaysNak(t *testing.T) {
 	requireOneTerminalReason(t, c, "routing_read_transient", before)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Autoresearch returns use the run's authoritative origin
 func TestResolveOriginRouteMalformedAncestorIsPermanent(t *testing.T) {
 	t.Run("malformed_record", func(t *testing.T) {
 		c := terminalTestComponent(t)
@@ -578,6 +604,8 @@ func TestResolveOriginRouteMalformedAncestorIsPermanent(t *testing.T) {
 	})
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Autoresearch returns use the run's authoritative origin
 func TestSettleAgentTerminalRouteLessRunRootContinuesToRoutedAncestor(t *testing.T) {
 	t.Run("routed ancestor above a route-less run root", func(t *testing.T) {
 		// A product-minted run can sit BELOW the loop that owns the channel:
@@ -640,6 +668,8 @@ func TestSettleAgentTerminalRouteLessRunRootContinuesToRoutedAncestor(t *testing
 	})
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Autoresearch returns use the run's authoritative origin
 func TestSettleAgentTerminalAskUserOnRoutedLoopPublishesPromptToItsOwnRoute(t *testing.T) {
 	// The 35f24ee8-8bb9-4dc4-bc8e-000000000017 shape of ask_user: the deciding loop owns the channel,
 	// so no ancestry is walked, and the projection is still a prompt.
@@ -687,6 +717,8 @@ func completionEnvelopeWithRawDecision(t *testing.T, event *agentic.LoopComplete
 	return spliced
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Autoresearch returns use the run's authoritative origin
 func TestSettleAgentTerminalMalformedPresentDecisionIsRejectedNeverAHandoff(t *testing.T) {
 	// A present decision with an empty field must be Termed by the fail-closed
 	// normalizer (C4), never silently classified as a handoff or as route-less.

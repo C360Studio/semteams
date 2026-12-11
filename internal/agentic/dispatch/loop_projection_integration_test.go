@@ -18,7 +18,7 @@ import (
 )
 
 // upstream spec: semstreams agentic-dispatch / The shared view separates current authority from activity (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 // This exercises real KV replay and the started dispatch control owner. The
 // records are native persisted fixtures, not a claimed agent conversation.
 func TestIntegrationMixedLoopBucketSharesOneCurrentView(t *testing.T) {
