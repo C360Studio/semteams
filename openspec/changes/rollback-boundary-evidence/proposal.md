@@ -23,7 +23,8 @@ Approving accepts the recommended option of each decision unless you name anothe
   cleanup it can finish later. The earlier live-bus test, which could not control the order of events, is removed.
 - **The same hook also proves the earlier rollback branch** that was recorded as unreachable: the test ends the
   start context while the first listener binds. No second hook is added.
-- **The pull request says `Addresses #287`, not `Closes`.** The issue makes closure the owner's `CONFIRM-CLOSE`.
+- **The pull request closes #287 when it merges.** The owner dropped the issue's separate close confirmation on
+  2026-12-11 (https://github.com/C360Studio/semteams/issues/287#issuecomment-7625634679).
 
 ## Why
 
