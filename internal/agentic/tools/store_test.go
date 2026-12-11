@@ -10,6 +10,8 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestInMemoryToolCallStore_Store(t *testing.T) {
 	store := NewInMemoryToolCallStore()
 
@@ -39,6 +41,8 @@ func TestInMemoryToolCallStore_Store(t *testing.T) {
 	assert.Equal(t, "trace-abc", records[0].Call.TraceID)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestInMemoryToolCallStore_Close(t *testing.T) {
 	store := NewInMemoryToolCallStore()
 
@@ -51,6 +55,8 @@ func TestInMemoryToolCallStore_Close(t *testing.T) {
 	assert.Contains(t, err.Error(), "closed")
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestInMemoryToolCallStore_Reset(t *testing.T) {
 	store := NewInMemoryToolCallStore()
 
@@ -78,6 +84,8 @@ func TestInMemoryToolCallStore_Reset(t *testing.T) {
 	assert.Equal(t, "call-2", records[0].Call.ID)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestKVToolCallStore_Reset(t *testing.T) {
 	// Test Reset state transitions without actual NATS connection
 	store := NewKVToolCallStore(nil, "test-bucket")

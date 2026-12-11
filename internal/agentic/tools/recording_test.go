@@ -56,6 +56,8 @@ func (m *mockExecutor) GetCalls() []agentic.ToolCall {
 	return append([]agentic.ToolCall{}, m.calls...)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRecordingExecutor_ExecuteAndRecord(t *testing.T) {
 	store := NewInMemoryToolCallStore()
 	executor := newMockExecutor()
@@ -87,6 +89,8 @@ func TestRecordingExecutor_ExecuteAndRecord(t *testing.T) {
 	assert.True(t, records[0].Duration > 0)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRecordingExecutor_ListTools(t *testing.T) {
 	store := NewInMemoryToolCallStore()
 	executor := newMockExecutor()
@@ -98,6 +102,8 @@ func TestRecordingExecutor_ListTools(t *testing.T) {
 	assert.Equal(t, "test_tool", tools[0].Name)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRecordingExecutor_GracefulShutdown(t *testing.T) {
 	store := NewInMemoryToolCallStore()
 	executor := newMockExecutor()
@@ -121,6 +127,8 @@ func TestRecordingExecutor_GracefulShutdown(t *testing.T) {
 	assert.Len(t, records, 10)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRecordingExecutor_BufferFull(t *testing.T) {
 	// Create a store that blocks on Store
 	blockingStore := &blockingStore{
@@ -187,6 +195,9 @@ func (b *blockingStore) Close() error {
 // Effect, and the loss would surface downstream as a catalog of "unknown" with
 // no failing test pointing at the wrapper. Same shape as the discovery
 // projection, which already silently dropped Strict and Paginated.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRecordingExecutor_ListToolsPreservesEffect(t *testing.T) {
 	store := NewInMemoryToolCallStore()
 	executor := newMockExecutor()

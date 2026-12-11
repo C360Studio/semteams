@@ -61,6 +61,9 @@ func testPlatform() types.PlatformMeta {
 // TestWebSearchExecutor_NilPublisher_NoEmission confirms the executor
 // behaves exactly as pre-emission code when no publisher is wired —
 // the canonical "additive, opt-in" guarantee.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWebSearchExecutor_NilPublisher_NoEmission(t *testing.T) {
 	e := NewWebSearchExecutor("test-key") // no options
 	if e.publisher != nil {
@@ -74,6 +77,9 @@ func TestWebSearchExecutor_NilPublisher_NoEmission(t *testing.T) {
 // TestWebSearchExecutor_EmitObservations_HappyPath drives the emission
 // helper directly with two synthetic results. Verifies the full triple
 // set lands: 6 per URL entity + 1 loop back-link per result.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWebSearchExecutor_EmitObservations_HappyPath(t *testing.T) {
 	clock := time.Date(2026, 5, 11, 14, 22, 0, 0, time.UTC)
 	pub := &recordingPublisher{}
@@ -159,6 +165,9 @@ func TestWebSearchExecutor_EmitObservations_HappyPath(t *testing.T) {
 // confirms a per-triple publish failure does not abort the rest of the
 // batch — graph emission is additive substrate, not the LLM-facing
 // contract.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWebSearchExecutor_EmitObservations_PublishFailure_ContinuesBatch(t *testing.T) {
 	pub := &recordingPublisher{failOn: 2, failWith: errors.New("nats degraded")}
 	e := NewWebSearchExecutor("test-key",
@@ -184,6 +193,9 @@ func TestWebSearchExecutor_EmitObservations_PublishFailure_ContinuesBatch(t *tes
 // TestWebSearchExecutor_EmitObservations_MissingLoopID_Skips ensures the
 // emission path declines cleanly when the tool call lacks a loop_id —
 // the URL-side entities have nothing to back-link to.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWebSearchExecutor_EmitObservations_MissingLoopID_Skips(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := NewWebSearchExecutor("test-key",
@@ -204,6 +216,9 @@ func TestWebSearchExecutor_EmitObservations_MissingLoopID_Skips(t *testing.T) {
 
 // TestHTTPRequestExecutor_NilPublisher_NoEmission confirms the
 // pre-emission behavior is preserved when no publisher is wired.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHTTPRequestExecutor_NilPublisher_NoEmission(t *testing.T) {
 	e := NewHTTPRequestExecutor() // no options
 	if e.publisher != nil {
@@ -214,6 +229,9 @@ func TestHTTPRequestExecutor_NilPublisher_NoEmission(t *testing.T) {
 // TestHTTPRequestExecutor_EmitObservation_HappyPath drives the emission
 // helper with a synthetic http.Response. Verifies all 8 triples land
 // (7 URL-side + 1 loop back-link) and the truncated flag rides through.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHTTPRequestExecutor_EmitObservation_HappyPath(t *testing.T) {
 	clock := time.Date(2026, 5, 11, 14, 22, 0, 0, time.UTC)
 	pub := &recordingPublisher{}
@@ -268,6 +286,9 @@ func TestHTTPRequestExecutor_EmitObservation_HappyPath(t *testing.T) {
 // TestHTTPRequestExecutor_EmitObservation_TruncatedFlag confirms the
 // truncated bool reflects what was passed in — operators can rely on
 // the structural fact even though WebText is rule-opaque.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHTTPRequestExecutor_EmitObservation_TruncatedFlag(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := NewHTTPRequestExecutor(
@@ -294,6 +315,9 @@ func TestHTTPRequestExecutor_EmitObservation_TruncatedFlag(t *testing.T) {
 
 // TestHTTPRequestExecutor_EmitObservation_PublishFailure_ContinuesBatch
 // confirms log+continue when a per-triple publish fails.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHTTPRequestExecutor_EmitObservation_PublishFailure_ContinuesBatch(t *testing.T) {
 	pub := &recordingPublisher{failOn: 2, failWith: errors.New("nats degraded")}
 	e := NewHTTPRequestExecutor(
@@ -315,6 +339,9 @@ func TestHTTPRequestExecutor_EmitObservation_PublishFailure_ContinuesBatch(t *te
 // confirms the helper bails when no loop_id is available; emitting
 // dangling URL entities with no back-link to the consuming agent
 // loses the audit trail.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHTTPRequestExecutor_EmitObservation_MissingLoopID_Skips(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := NewHTTPRequestExecutor(
@@ -340,6 +367,9 @@ func TestHTTPRequestExecutor_EmitObservation_MissingLoopID_Skips(t *testing.T) {
 // the inner path (publishes still flow because recordingPublisher
 // ignores ctx). For full E2E coverage of the Execute-level detach, the
 // integration-tier mock publisher inspects ctx.Err().
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWebSearchExecutor_EmitObservations_CancelledCtx_StillEmits(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := NewWebSearchExecutor("test-key",
@@ -360,6 +390,9 @@ func TestWebSearchExecutor_EmitObservations_CancelledCtx_StillEmits(t *testing.T
 // hashed entity ID converges across two emission batches with the same
 // URL. The reviewer flagged this invariant as stated in three places in
 // docstrings but never property-tested. This locks it in.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWebSearchExecutor_EmitObservations_DedupsAcrossCalls(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := NewWebSearchExecutor("test-key",
@@ -391,6 +424,8 @@ func TestWebSearchExecutor_EmitObservations_DedupsAcrossCalls(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWebSearchExecutor_EmitObservations_ObservationPrecedesBacklink(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := NewWebSearchExecutor("test-key",
@@ -408,6 +443,8 @@ func TestWebSearchExecutor_EmitObservations_ObservationPrecedesBacklink(t *testi
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHTTPRequestExecutor_EmitObservation_ObservationPrecedesBacklink(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := NewHTTPRequestExecutor(
@@ -430,6 +467,9 @@ func TestHTTPRequestExecutor_EmitObservation_ObservationPrecedesBacklink(t *test
 // Different results can have different validity (search providers
 // occasionally return relative URLs); the bad one is skipped, the rest
 // land.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWebSearchExecutor_EmitObservations_MalformedURL_Skips_Result(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := NewWebSearchExecutor("test-key",

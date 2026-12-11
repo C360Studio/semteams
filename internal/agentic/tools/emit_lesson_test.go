@@ -132,6 +132,9 @@ func factsOf(triples []message.Triple) map[string][]any {
 // --- Requirement: evidence-cited first-class entity with content-derived identity ---
 
 // Scenario: Evidence-cited lesson is created.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEmitLessonExecutor_CreatesLesson(t *testing.T) {
 	store := &recordingLessonStore{}
 	e := newEmitLessonExecutor(store)
@@ -211,6 +214,9 @@ func TestEmitLessonExecutor_CreatesLesson(t *testing.T) {
 
 // Scenario: Injection form within bound is accepted — detail and injection-form
 // persist as DISTINCT predicates.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEmitLessonExecutor_DetailAndInjectionFormDistinct(t *testing.T) {
 	store := &recordingLessonStore{}
 	e := newEmitLessonExecutor(store)
@@ -231,6 +237,9 @@ func TestEmitLessonExecutor_DetailAndInjectionFormDistinct(t *testing.T) {
 // Section 4 amendment: emit_lesson stamps an IMMUTABLE agent.lesson.created-at
 // birth triple (RFC3339 UTC) so the brief-assembly matcher has a replay-stable
 // ordering key. Exactly one, well-formed, not part of content-identity.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEmitLessonExecutor_StampsImmutableCreatedAt(t *testing.T) {
 	store := &recordingLessonStore{}
 	e := newEmitLessonExecutor(store)
@@ -255,6 +264,9 @@ func TestEmitLessonExecutor_StampsImmutableCreatedAt(t *testing.T) {
 }
 
 // Scenario: Re-emitting an identical lesson is idempotent.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEmitLessonExecutor_IdempotentReEmit(t *testing.T) {
 	store := &recordingLessonStore{}
 	e := newEmitLessonExecutor(store)
@@ -291,6 +303,9 @@ func TestEmitLessonExecutor_IdempotentReEmit(t *testing.T) {
 // FIX 2: an idempotent re-emit against an already-ACTIVE lesson reports the TRUE
 // persisted status (active), not the hardcoded born status — the result never
 // contradicts the graph.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEmitLessonExecutor_ReEmitReportsPersistedStatus(t *testing.T) {
 	store := &recordingLessonStore{}
 	e := newEmitLessonExecutor(store)
@@ -319,6 +334,9 @@ func TestEmitLessonExecutor_ReEmitReportsPersistedStatus(t *testing.T) {
 
 // FIX 2: a dedup whose read-back FAILS reports an unverified (empty) status and
 // created=false — honest, never a contradicting hardcoded "proposed".
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEmitLessonExecutor_ReEmitReadBackFailureReportsUnverified(t *testing.T) {
 	store := &recordingLessonStore{}
 	e := newEmitLessonExecutor(store)
@@ -346,6 +364,9 @@ func TestEmitLessonExecutor_ReEmitReadBackFailureReportsUnverified(t *testing.T)
 
 // Scenario: content-derived identity — reordered sets + refined non-identity
 // fields yield the SAME entity; a changed identity field yields a DIFFERENT one.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEmitLessonExecutor_ContentDerivedIdentity(t *testing.T) {
 	e := newEmitLessonExecutor(&recordingLessonStore{})
 
@@ -383,6 +404,9 @@ func TestEmitLessonExecutor_ContentDerivedIdentity(t *testing.T) {
 }
 
 // Scenario: Evidence-free lesson is rejected (empty AND malformed entry).
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEmitLessonExecutor_EvidenceRejects(t *testing.T) {
 	tests := []struct {
 		name     string
@@ -418,6 +442,9 @@ func TestEmitLessonExecutor_EvidenceRejects(t *testing.T) {
 // --- Requirement: bounded injection form (reject, never truncate) ---
 
 // Scenario: Oversized injection form is rejected instructively.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEmitLessonExecutor_InjectionFormBound(t *testing.T) {
 	store := &recordingLessonStore{}
 	e := newEmitLessonExecutor(store)
@@ -440,6 +467,9 @@ func TestEmitLessonExecutor_InjectionFormBound(t *testing.T) {
 }
 
 // Scenario: exactly-at-bound injection form is accepted (boundary, not truncated).
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEmitLessonExecutor_InjectionFormAtBoundAccepted(t *testing.T) {
 	store := &recordingLessonStore{}
 	e := newEmitLessonExecutor(store)
@@ -462,6 +492,9 @@ func TestEmitLessonExecutor_InjectionFormAtBoundAccepted(t *testing.T) {
 // --- Requirement: typed applies_to grammar with minimum specificity ---
 
 // Scenario: Untyped or over-broad scope key is rejected.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEmitLessonExecutor_AppliesToGrammar(t *testing.T) {
 	reject := []struct {
 		name  string
@@ -520,6 +553,9 @@ func TestEmitLessonExecutor_AppliesToGrammar(t *testing.T) {
 
 // FIX 3: control bytes in an identity field (which could otherwise smuggle the
 // canonical separators) are rejected instructively.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEmitLessonExecutor_RejectsControlBytesInIdentityFields(t *testing.T) {
 	cases := []struct {
 		name   string
@@ -557,6 +593,9 @@ func TestEmitLessonExecutor_RejectsControlBytesInIdentityFields(t *testing.T) {
 // into a downstream agent's brief (one line per lesson), so a newline or other
 // control byte — which could smuggle fake prompt scaffolding — is rejected
 // instructively and nothing is published.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEmitLessonExecutor_RejectsControlBytesInInjectionForm(t *testing.T) {
 	cases := []struct {
 		name string
@@ -592,6 +631,9 @@ func TestEmitLessonExecutor_RejectsControlBytesInInjectionForm(t *testing.T) {
 // --- Requirement: emit_lesson on the ops seam (StopLoop:false, per-loop cap) ---
 
 // Scenario: Multiple lessons from one ops loop.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEmitLessonExecutor_MultipleLessonsPerLoop(t *testing.T) {
 	store := &recordingLessonStore{}
 	e := newEmitLessonExecutor(store)
@@ -616,6 +658,9 @@ func TestEmitLessonExecutor_MultipleLessonsPerLoop(t *testing.T) {
 }
 
 // Scenario: Per-loop cap bounds runaway emission.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEmitLessonExecutor_PerLoopCap(t *testing.T) {
 	store := &recordingLessonStore{}
 	e := newEmitLessonExecutor(store)
@@ -654,6 +699,9 @@ func TestEmitLessonExecutor_PerLoopCap(t *testing.T) {
 }
 
 // Scenario: Attribution is derived, not supplied.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEmitLessonExecutor_DerivedAttribution(t *testing.T) {
 	t.Run("observed-role derived from loop-context metadata", func(t *testing.T) {
 		store := &recordingLessonStore{}
@@ -690,6 +738,8 @@ func TestEmitLessonExecutor_DerivedAttribution(t *testing.T) {
 
 // --- polarity/severity handling (severity clamps; polarity rejects) ---
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEmitLessonExecutor_SeverityClampsToInfo(t *testing.T) {
 	for _, sev := range []string{"", "medium", "urgent"} {
 		store := &recordingLessonStore{}
@@ -714,6 +764,8 @@ func TestEmitLessonExecutor_SeverityClampsToInfo(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEmitLessonExecutor_PolarityRejectsInvalid(t *testing.T) {
 	for _, pol := range []string{"", "neutral", "AVOID"} {
 		store := &recordingLessonStore{}
@@ -739,6 +791,8 @@ func TestEmitLessonExecutor_PolarityRejectsInvalid(t *testing.T) {
 
 // --- required-field validation + schema shape (intent only) ---
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEmitLessonExecutor_RequiredFields(t *testing.T) {
 	for _, field := range []string{"summary", "detail", "injection_form", "category"} {
 		t.Run("missing/"+field, func(t *testing.T) {
@@ -757,6 +811,8 @@ func TestEmitLessonExecutor_RequiredFields(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEmitLessonExecutor_ListTools(t *testing.T) {
 	e := newEmitLessonExecutor(&recordingLessonStore{})
 	tools := e.ListTools()
@@ -794,6 +850,8 @@ func TestEmitLessonExecutor_ListTools(t *testing.T) {
 
 // --- routing + wiring guards ---
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEmitLessonExecutor_UnknownTool(t *testing.T) {
 	e := newEmitLessonExecutor(&recordingLessonStore{})
 	res, err := e.Execute(context.Background(), agentic.ToolCall{
@@ -810,6 +868,8 @@ func TestEmitLessonExecutor_UnknownTool(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEmitLessonExecutor_MissingLoopID(t *testing.T) {
 	store := &recordingLessonStore{}
 	e := newEmitLessonExecutor(store)
@@ -829,6 +889,9 @@ func TestEmitLessonExecutor_MissingLoopID(t *testing.T) {
 
 // Publisher failure surfaces ToolErrorNetwork AND releases the per-loop budget
 // (a transient failure must not permanently burn cap budget).
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEmitLessonExecutor_PublisherFailureReleasesBudget(t *testing.T) {
 	store := &recordingLessonStore{createErr: errors.New("nats broken")}
 	e := newEmitLessonExecutor(store)
@@ -851,6 +914,8 @@ func TestEmitLessonExecutor_PublisherFailureReleasesBudget(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRequireSameLessonIdentity(t *testing.T) {
 	t.Parallel()
 	const lessonID = "acme.test.lesson.agent.record.11111111-1111-5111-8111-111111111111"

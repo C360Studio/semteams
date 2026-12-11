@@ -70,6 +70,8 @@ func (*deliveryOwnerHandle) Stop()                     {}
 func (h *deliveryOwnerHandle) Drain()                  { h.drains.Add(1) }
 func (h *deliveryOwnerHandle) Closed() <-chan struct{} { return h.closed }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDeliveryLaneBuffersFatalBeforeHandleAndRefusesLaterDelivery(t *testing.T) {
 	cause := errors.New("ambiguous effect")
 	policy, err := natsclient.ValidateHeartbeatDeliveryPolicy(t.Context(), natsclient.StreamConsumerConfig{}, time.Second,
@@ -128,6 +130,8 @@ func TestDeliveryLaneBuffersFatalBeforeHandleAndRefusesLaterDelivery(t *testing.
 	<-binding.Done()
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDeliveryMetadataFailureBuffersBeforeHandleAndDrainsExactOwner(t *testing.T) {
 	metadataCause := errors.New("metadata unavailable")
 	var workCalls atomic.Int32
@@ -170,6 +174,8 @@ func TestDeliveryMetadataFailureBuffersBeforeHandleAndDrainsExactOwner(t *testin
 	<-binding.Done()
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDeliveryLaneAllowsAlreadyAdmittedWorkToComplete(t *testing.T) {
 	slowEntered := make(chan struct{})
 	releaseSlow := make(chan struct{})
@@ -205,6 +211,8 @@ func TestDeliveryLaneAllowsAlreadyAdmittedWorkToComplete(t *testing.T) {
 	require.False(t, admission.Admit(), "new work closes after the first fatal result")
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDeliveryMethodErrorDoesNotCloseAdmission(t *testing.T) {
 	policy, err := natsclient.ValidateHeartbeatDeliveryPolicy(t.Context(), natsclient.StreamConsumerConfig{}, time.Second,
 		natsclient.ImmediateDeliveryRetry(), func(context.Context, []byte) (natsclient.DeliveryDecision, error) {
@@ -220,6 +228,8 @@ func TestDeliveryMethodErrorDoesNotCloseAdmission(t *testing.T) {
 	require.True(t, admission.Admit())
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestToolsDeliveryPolicyUsesExactTargetConfigurationBeforeAcquisition(t *testing.T) {
 	require.Equal(t, 5*time.Second, defaultToolsHeartbeatInterval)
 	require.Equal(t, 5*time.Minute, defaultToolsAckWait)

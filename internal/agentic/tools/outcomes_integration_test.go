@@ -39,6 +39,8 @@ func correlatedIntegrationToolCall(call agentic.ToolCall) agentic.ToolCall {
 	return call
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegrationPostEffectCreateFailureIsAmbiguousAndLeavesNoAuthority(t *testing.T) {
 	testClient := natstest.NewTestClient(t, natstest.WithJetStream(), natstest.WithStreams(
 		natstest.TestStreamConfig{Name: "AMBIGUOUS_CREATE", Subjects: []string{"tool.result.>"}},
@@ -75,6 +77,8 @@ func TestIntegrationPostEffectCreateFailureIsAmbiguousAndLeavesNoAuthority(t *te
 	assert.Contains(t, logs.String(), `"ambiguous_effect":true`)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegrationExecutorPanicCompletesWithCorrelatedInternalResult(t *testing.T) {
 	testClient := natstest.NewTestClient(t, natstest.WithJetStream(), natstest.WithStreams(
 		natstest.TestStreamConfig{Name: "PANIC_RESULT", Subjects: []string{"tool.result.>"}},
@@ -111,6 +115,8 @@ func TestIntegrationExecutorPanicCompletesWithCorrelatedInternalResult(t *testin
 		componentUnderTest.metrics.ambiguousRedeliveries.WithLabelValues(string(ambiguousCausePanic))))
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegrationConcurrentReplicasConvergeOnOneCompletedOutcome(t *testing.T) {
 	testClient := natstest.NewTestClient(t, natstest.WithJetStream())
 	ctx := t.Context()
@@ -174,6 +180,8 @@ func TestIntegrationConcurrentReplicasConvergeOnOneCompletedOutcome(t *testing.T
 // package timeout (#1370).
 const ackReplayStopBudget = 5 * time.Second
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegrationAckFailureRestartReplaysWithoutSecondExecution(t *testing.T) {
 	testClient := natstest.NewTestClient(t, natstest.WithJetStream(), natstest.WithStreams(
 		natstest.TestStreamConfig{Name: "TOOL_ACK_REPLAY", Subjects: []string{"tool.execute.>", "tool.result.>"}},
@@ -260,7 +268,7 @@ func TestIntegrationAckFailureRestartReplaysWithoutSecondExecution(t *testing.T)
 }
 
 // upstream spec: semstreams agentic-tools / Tool-result publication is durably at-least-once (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegrationResultPublishFailureRestartReplaysStoredOutcome(t *testing.T) {
 	testClient := natstest.NewTestClient(t, natstest.WithJetStream(), natstest.WithStreams(
 		natstest.TestStreamConfig{Name: "TOOL_PUBLISH_REPLAY", Subjects: []string{"tool.execute.>"}},
@@ -381,6 +389,8 @@ func TestIntegrationResultPublishFailureRestartReplaysStoredOutcome(t *testing.T
 	}, 5*time.Second, 50*time.Millisecond, "successful replay publication must permit request ACK")
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegrationLowMaxPayloadStoresAndPublishesCompactAuthority(t *testing.T) {
 	ctx := t.Context()
 	testClient := natstest.NewTestClient(t,

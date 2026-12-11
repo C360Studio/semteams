@@ -58,6 +58,9 @@ func (w *wrappingExecutor) Execute(ctx context.Context, call agentic.ToolCall) (
 // Test A: a wrapping executor registered in a local registry transforms the
 // inner executor's result. No global state involved — the registry is built
 // fresh and disposed with the test.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWrappingPattern_TransformsResult(t *testing.T) {
 	t.Parallel()
 
@@ -86,6 +89,9 @@ func TestWrappingPattern_TransformsResult(t *testing.T) {
 // Replaces the prior swallow-on-duplicate behaviour from the deleted
 // registerGlobal wrapper. Boot-time misconfigurations (two packages
 // claiming the same tool name) now surface immediately.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWrappingPattern_DuplicateRegistrationErrors(t *testing.T) {
 	t.Parallel()
 
@@ -116,6 +122,9 @@ func TestWrappingPattern_DuplicateRegistrationErrors(t *testing.T) {
 //     local-first dispatch invariant).
 //  2. The shared registry's own Execute still resolves the original
 //     implementation — the component-local registration is isolated.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWrappingPattern_LocalBeatsShared(t *testing.T) {
 	t.Parallel()
 

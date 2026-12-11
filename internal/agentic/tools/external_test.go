@@ -51,6 +51,9 @@ var droppedCanonicalFields = []string{
 // The fix when this fails is NOT to add the field to droppedCanonicalFields
 // reflexively — it is to decide, and to record the reason in the comment above
 // whichever list it joins.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDiscoveryProjection_CoversEveryCanonicalField(t *testing.T) {
 	canonical := reflect.TypeOf(agentic.ToolDefinition{})
 
@@ -110,6 +113,9 @@ func TestDiscoveryProjection_CoversEveryCanonicalField(t *testing.T) {
 // "unknown" rather than an absent key. A discovery consumer must never have to
 // distinguish "absent" from "unknown" — that is the rule the framework boundary
 // exists to absorb.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDiscoveryDTO_EffectIsAlwaysPresent(t *testing.T) {
 	field, ok := reflect.TypeOf(agentictools.ToolDefinition{}).FieldByName("Effect")
 	if !ok {

@@ -7,6 +7,8 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestApprovalFilter_ApprovesNormalTools(t *testing.T) {
 	filter := NewApprovalFilter([]string{"create_rule", "delete_rule"})
 
@@ -21,6 +23,8 @@ func TestApprovalFilter_ApprovesNormalTools(t *testing.T) {
 	assert.Empty(t, result.Rejected)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestApprovalFilter_RejectsApprovalRequired(t *testing.T) {
 	filter := NewApprovalFilter([]string{"create_rule"})
 
@@ -36,6 +40,8 @@ func TestApprovalFilter_RejectsApprovalRequired(t *testing.T) {
 	assert.Contains(t, result.Rejected[0].Reason, "create_rule")
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestApprovalFilter_MixedBatch(t *testing.T) {
 	filter := NewApprovalFilter([]string{"delete_rule"})
 
@@ -52,6 +58,8 @@ func TestApprovalFilter_MixedBatch(t *testing.T) {
 	assert.Equal(t, "delete_rule", result.Rejected[0].Call.Name)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestApprovalFilter_EmptyList(t *testing.T) {
 	filter := NewApprovalFilter(nil)
 
@@ -71,6 +79,9 @@ func TestApprovalFilter_EmptyList(t *testing.T) {
 // the explicit re-dispatch path: the loop sets ApprovedBy only after
 // receiving a valid ApprovalResponse, so the filter trusts it and
 // lets the call through.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestApprovalFilter_ApprovedByBypass(t *testing.T) {
 	filter := NewApprovalFilter([]string{"delete_rule"})
 
@@ -88,6 +99,9 @@ func TestApprovalFilter_ApprovedByBypass(t *testing.T) {
 // TestApprovalFilter_ApprovedByDoesNotAffectNonGatedTool verifies that
 // ApprovedBy on a tool that wasn't gated in the first place is a
 // no-op (it doesn't change behaviour).
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestApprovalFilter_ApprovedByDoesNotAffectNonGatedTool(t *testing.T) {
 	filter := NewApprovalFilter([]string{"delete_rule"})
 
@@ -104,6 +118,9 @@ func TestApprovalFilter_ApprovedByDoesNotAffectNonGatedTool(t *testing.T) {
 // TestApprovalFilter_MixedBatchWithBypass exercises a realistic mix:
 // one gated-but-approved call alongside a gated-and-not-yet-approved
 // call. The bypass passes; the unapproved one rejects.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestApprovalFilter_MixedBatchWithBypass(t *testing.T) {
 	filter := NewApprovalFilter([]string{"delete_rule", "create_rule"})
 
@@ -123,6 +140,9 @@ func TestApprovalFilter_MixedBatchWithBypass(t *testing.T) {
 // TestApprovalFilter_EmptyApprovedByStillGates makes sure we use a
 // non-empty check, not a "field exists" check — an empty string
 // must not be a sentinel for bypass.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestApprovalFilter_EmptyApprovedByStillGates(t *testing.T) {
 	filter := NewApprovalFilter([]string{"delete_rule"})
 
@@ -136,6 +156,8 @@ func TestApprovalFilter_EmptyApprovedByStillGates(t *testing.T) {
 	assert.Len(t, result.Rejected, 1)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIsApprovalRequired(t *testing.T) {
 	tests := []struct {
 		name   string

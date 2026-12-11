@@ -65,6 +65,9 @@ func newApprovalProbeComponent(t *testing.T, approvalRequired []string) *Compone
 // The mutation this must catch is the shape of the DEFERRED follow-up (gh#808):
 // rebuilding approvalFilter at registration from the configured names plus every
 // non-read_only tool. If that ever lands unintentionally, this fails.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestApprovalFilter_IsBlindToEffect_ThroughTheComponent(t *testing.T) {
 	t.Parallel()
 

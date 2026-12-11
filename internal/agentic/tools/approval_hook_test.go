@@ -13,6 +13,9 @@ import (
 // a non-nil ApprovalFilter when approval_required contains at least one tool name.
 // The filter is the gating mechanism between tool dispatch and NATS execution; its
 // presence (or absence) is the contract being tested here.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNewComponent_ApprovalFilter_NonEmptyList(t *testing.T) {
 	config := DefaultConfig()
 	config.ApprovalRequired = []string{"bash", "delete_rule"}
@@ -34,6 +37,9 @@ func TestNewComponent_ApprovalFilter_NonEmptyList(t *testing.T) {
 // TestNewComponent_ApprovalFilter_EmptyList verifies that NewComponent leaves
 // approvalFilter nil when approval_required is empty, meaning every tool call
 // proceeds without an approval gate.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNewComponent_ApprovalFilter_EmptyList(t *testing.T) {
 	config := DefaultConfig()
 	config.ApprovalRequired = nil

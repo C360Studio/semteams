@@ -16,6 +16,8 @@ import (
 	agentictools "github.com/c360studio/semteams/internal/agentic/tools"
 )
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestComponent_InputPorts(t *testing.T) {
 	comp := createTestComponent(t)
 
@@ -83,6 +85,8 @@ func TestComponent_InputPorts(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestComponent_OutputPorts(t *testing.T) {
 	comp := createTestComponent(t)
 
@@ -125,6 +129,8 @@ func TestComponent_OutputPorts(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestComponent_ConfigSchema(t *testing.T) {
 	comp := createTestComponent(t)
 
@@ -154,6 +160,8 @@ func TestComponent_ConfigSchema(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestComponent_Health_NotStarted(t *testing.T) {
 	comp := createTestComponent(t)
 
@@ -164,6 +172,8 @@ func TestComponent_Health_NotStarted(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNewComponent_ValidConfig(t *testing.T) {
 	config := agentictools.Config{
 		Ports: &component.PortConfig{
@@ -196,6 +206,8 @@ func TestNewComponent_ValidConfig(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNewComponent_MissingNATSClient(t *testing.T) {
 	config := agentictools.DefaultConfig()
 	config.AllowedTools = []string{"graph_query"}
@@ -220,6 +232,8 @@ func TestNewComponent_MissingNATSClient(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNewComponent_InvalidConfigJSON(t *testing.T) {
 	rawConfig := []byte(`{invalid json}`)
 
@@ -236,6 +250,8 @@ func TestNewComponent_InvalidConfigJSON(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNewComponent_InvalidTimeout(t *testing.T) {
 	config := agentictools.DefaultConfig()
 	config.Timeout = "invalid"
@@ -258,6 +274,8 @@ func TestNewComponent_InvalidTimeout(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestComponent_RegisterToolExecutor(t *testing.T) {
 	comp := createTestComponent(t)
 
@@ -291,6 +309,8 @@ func TestComponent_RegisterToolExecutor(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestComponent_RegisterToolExecutor_Multiple(t *testing.T) {
 	comp := createTestComponent(t)
 
@@ -325,6 +345,8 @@ func TestComponent_RegisterToolExecutor_Multiple(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestComponent_RegisterToolExecutor_Duplicate(t *testing.T) {
 	comp := createTestComponent(t)
 
@@ -361,6 +383,8 @@ func TestComponent_RegisterToolExecutor_Duplicate(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestComponent_ListRegisteredTools(t *testing.T) {
 	comp := createTestComponent(t)
 
@@ -424,6 +448,8 @@ func TestComponent_ListRegisteredTools(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestComponent_ToolExecutionWithAllowedList(t *testing.T) {
 	config := agentictools.DefaultConfig()
 	config.AllowedTools = []string{"graph_query", "file_read"}
@@ -506,6 +532,8 @@ func TestComponent_ToolExecutionWithAllowedList(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestComponent_EmptyAllowedList_AllowsAll(t *testing.T) {
 	config := agentictools.DefaultConfig()
 	config.AllowedTools = nil // nil or empty should allow all tools
@@ -567,6 +595,9 @@ func TestComponent_EmptyAllowedList_AllowsAll(t *testing.T) {
 // when the caller cancels the parent context mid-flight, the tool result is
 // tagged Timeout (cancellation is treated as a timeout for classification
 // purposes — the ops agent wants to know "didn't finish in time" either way).
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestComponent_Execute_ParentCancellationClassifiedAsTimeout(t *testing.T) {
 	config := agentictools.DefaultConfig()
 	config.Timeout = "10s" // Long enough that the inner timeout won't fire.
@@ -615,6 +646,9 @@ func TestComponent_Execute_ParentCancellationClassifiedAsTimeout(t *testing.T) {
 // configured per-call timeout fires, the returned ToolResult is tagged with
 // ErrorKind == ToolErrorTimeout so downstream graph writers emit the correct
 // agent.step.error_category predicate.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestComponent_Execute_TimeoutClassifiedAsTimeout(t *testing.T) {
 	config := agentictools.DefaultConfig()
 	config.Timeout = "50ms"

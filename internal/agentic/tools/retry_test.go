@@ -84,6 +84,9 @@ func successResult() agentic.ToolResult {
 
 // TestRetry_NoPolicyNoRetry verifies a tool without an entry in
 // ToolRetries runs exactly once even on a retryable error.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRetry_NoPolicyNoRetry(t *testing.T) {
 	exec := &scriptedExecutor{
 		toolName: "t",
@@ -105,6 +108,9 @@ func TestRetry_NoPolicyNoRetry(t *testing.T) {
 
 // TestRetry_SucceedsWithinBudget verifies that a transient timeout followed
 // by success yields the success result and records exactly one retry.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRetry_SucceedsWithinBudget(t *testing.T) {
 	exec := &scriptedExecutor{
 		toolName: "t",
@@ -129,6 +135,9 @@ func TestRetry_SucceedsWithinBudget(t *testing.T) {
 
 // TestRetry_BudgetExhausted verifies that repeated retryable failures
 // surface the final error kind after MaxAttempts.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRetry_BudgetExhausted(t *testing.T) {
 	exec := &scriptedExecutor{
 		toolName: "t",
@@ -159,6 +168,9 @@ func TestRetry_BudgetExhausted(t *testing.T) {
 // isn't in RetryOnKinds (e.g. ToolErrorInvalidArgs by default) are returned
 // immediately without retry — those need LLM feedback, not framework
 // retries.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRetry_NonRetryableKindPassesThrough(t *testing.T) {
 	exec := &scriptedExecutor{
 		toolName: "t",
@@ -183,6 +195,9 @@ func TestRetry_NonRetryableKindPassesThrough(t *testing.T) {
 
 // TestRetry_CustomKindsOverrideDefault verifies that an explicit
 // RetryOnKinds list replaces the default and retries only the listed kinds.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRetry_CustomKindsOverrideDefault(t *testing.T) {
 	exec := &scriptedExecutor{
 		toolName: "t",
@@ -215,6 +230,9 @@ func TestRetry_CustomKindsOverrideDefault(t *testing.T) {
 // TestRetry_RawErrorNotRetried verifies that an executor-level error with
 // no ErrorKind classification is NOT retried — that's a framework fault,
 // not a tool-level transient.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRetry_RawErrorNotRetried(t *testing.T) {
 	exec := &scriptedExecutor{
 		toolName: "t",
@@ -239,6 +257,9 @@ func TestRetry_RawErrorNotRetried(t *testing.T) {
 
 // TestEffectiveRetryPolicy_Defaults verifies the defaults applied when a
 // policy has partial or zero values.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEffectiveRetryPolicy_Defaults(t *testing.T) {
 	policies := map[string]RetryPolicy{
 		"bare": {MaxAttempts: 2}, // everything else zero
@@ -276,6 +297,9 @@ func TestEffectiveRetryPolicy_Defaults(t *testing.T) {
 }
 
 // TestBackoffFor_ExponentialCappedAtMax verifies the schedule and cap.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBackoffFor_ExponentialCappedAtMax(t *testing.T) {
 	policy := RetryPolicy{BackoffInitialMs: 100, BackoffMaxMs: 400}
 	tests := []struct {

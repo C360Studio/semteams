@@ -13,6 +13,9 @@ import (
 // ADR-080 writer gates increments the rejection counter with its own reason
 // label (task 4.4). A spy recorder captures reasons deterministically, free of
 // the package metrics singleton.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEmitLessonExecutor_RejectionCounterReasons(t *testing.T) {
 	tests := []struct {
 		name    string
@@ -100,6 +103,9 @@ func TestEmitLessonExecutor_RejectionCounterReasons(t *testing.T) {
 
 // TestEmitLessonExecutor_UncountedRejectsHaveNoReason proves input-hygiene
 // rejects (not one of the four contract gates) are NOT counted.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEmitLessonExecutor_UncountedRejectsHaveNoReason(t *testing.T) {
 	cases := []struct {
 		name   string
@@ -131,6 +137,9 @@ func TestEmitLessonExecutor_UncountedRejectsHaveNoReason(t *testing.T) {
 // TestEmitLessonExecutor_RejectionCounterWiresToPrometheus proves the default
 // recorder threads into the package metrics singleton so the real Prometheus
 // counter advances (before/after delta is robust to other tests touching it).
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEmitLessonExecutor_RejectionCounterWiresToPrometheus(t *testing.T) {
 	// Initialise the singleton against the default registry (metricsOnce makes
 	// this idempotent across the package's tests).

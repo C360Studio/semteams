@@ -18,6 +18,8 @@ import (
 	"github.com/nats-io/nats.go"
 )
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestStartDiscoverySubscriptionFailureIsTransientAndRestartable(t *testing.T) {
 	// SemEngine's natsclient has no SetConnection seam: a client that never
 	// connected stands in for the frozen nil connection.
@@ -59,6 +61,8 @@ func TestStartDiscoverySubscriptionFailureIsTransientAndRestartable(t *testing.T
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestStartLaterConsumerFailureRollsBackLocallyPreservesDurableAndRestarts(t *testing.T) {
 	testClient := natstest.NewTestClient(t,
 		natstest.WithJetStream(),

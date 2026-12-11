@@ -12,6 +12,8 @@ import (
 	agentictools "github.com/c360studio/semteams/internal/agentic/tools"
 )
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestConfig_JSONSerialization(t *testing.T) {
 	tests := []struct {
 		name   string
@@ -65,6 +67,8 @@ func TestConfig_JSONSerialization(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestConfig_Validate(t *testing.T) {
 	tests := []struct {
 		name    string
@@ -167,6 +171,8 @@ func TestConfig_Validate(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDefaultConfig(t *testing.T) {
 	cfg := agentictools.DefaultConfig()
 
@@ -269,6 +275,8 @@ func TestDefaultConfig(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestConfig_TimeoutParsing(t *testing.T) {
 	tests := []struct {
 		name      string

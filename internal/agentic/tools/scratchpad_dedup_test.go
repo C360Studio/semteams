@@ -25,6 +25,9 @@ import (
 // Identity is asserted through message.AppendIdentityKey, the same function the
 // server lane suppresses by, rather than a re-implementation that could agree
 // with the lane today and drift tomorrow.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestScratchpadExecutor_RepeatedCallsStayDistinctOnTheAddLane(t *testing.T) {
 	tests := []struct {
 		name       string

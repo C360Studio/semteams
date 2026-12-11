@@ -15,6 +15,8 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestOutcomeMetricVocabularyIsExactAndBounded(t *testing.T) {
 	m := newToolsMetrics()
 	for _, path := range []outcomePath{outcomePathNew, outcomePathReplay, outcomePathRejection, outcomePathCompact} {
@@ -72,6 +74,8 @@ func TestOutcomeMetricVocabularyIsExactAndBounded(t *testing.T) {
 		got["semstreams_agentic_tools_ambiguous_redeliveries_total"])
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAmbiguousShutdownAndHeartbeatTelemetry(t *testing.T) {
 	metrics := newToolsMetrics()
 	var logs bytes.Buffer

@@ -41,6 +41,9 @@ func def(name string, effect agentic.ToolEffect) agentic.ToolDefinition {
 // two-pass precisely so a later invalid definition cannot leave earlier names
 // committed, and a rejection that half-registered an executor would be worse
 // than no rejection at all.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegisterExecutor_RejectsUnknownEffect(t *testing.T) {
 	t.Parallel()
 
@@ -68,6 +71,9 @@ func TestRegisterExecutor_RejectsUnknownEffect(t *testing.T) {
 // TestRegisterExecutor_AcceptsUndeclaredEffect pins the other half of the
 // asymmetry: declaring nothing is legal (a producer need not classify itself),
 // while declaring something invalid is not.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegisterExecutor_AcceptsUndeclaredEffect(t *testing.T) {
 	t.Parallel()
 
@@ -91,6 +97,9 @@ func TestRegisterExecutor_AcceptsUndeclaredEffect(t *testing.T) {
 //   - The registry stores EXECUTORS and re-invokes ListTools() live on every
 //     aggregation, so a definition can differ at read time from the one
 //     validated at registration.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegistryListTools_NormalizesEffect(t *testing.T) {
 	t.Parallel()
 
@@ -185,6 +194,9 @@ func TestRegistryListTools_NormalizesEffect(t *testing.T) {
 // Component.ListTools → the tool.list response body. Each hop is a place the
 // value could be dropped, and the DTO hop already silently drops Strict and
 // Paginated today.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEffectSurvivesRegistrationThroughDiscovery(t *testing.T) {
 	t.Parallel()
 

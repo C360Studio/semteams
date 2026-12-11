@@ -71,6 +71,8 @@ func newDecideExecutorRestricted(publisher TriplePublisher, restricted ...string
 	return NewDecideExecutor(publisher, types.PlatformMeta{Org: "acme", Platform: "test"}, restricted)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDecideExecutor_ListTools(t *testing.T) {
 	e := newDecideExecutor(&recordingPublisher{})
 	tools := e.ListTools()
@@ -99,6 +101,9 @@ func TestDecideExecutor_ListTools(t *testing.T) {
 // AND coordinator.decision.reason being co-present on the loop entity;
 // pre-2026-05-13 per-triple emission could leave one without the other
 // on graph-ingest degradation, breaking deterministic rule routing.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDecideExecutor_UsesBatchPath(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := newDecideExecutor(pub)
@@ -137,6 +142,9 @@ func TestDecideExecutor_UsesBatchPath(t *testing.T) {
 // Future flows that need new action names enumerate them in the
 // persona/system prompt. Adding examples here re-opens the smoke-#7
 // drift class regardless of which specific names get leaked.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDecideExecutor_DescriptionDoesNotPreloadActions(t *testing.T) {
 	e := newDecideExecutor(&recordingPublisher{})
 	tools := e.ListTools()
@@ -202,6 +210,9 @@ func TestDecideExecutor_DescriptionDoesNotPreloadActions(t *testing.T) {
 // MetadataKeyDecideActionAllowlist) executes normally — triples are
 // published, StopLoop=true, payload returned. Allowlist enforcement is
 // silent on the happy path; only rejections produce error responses.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDecideExecutor_ActionAllowlist_Accepts(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := newDecideExecutor(pub)
@@ -239,6 +250,9 @@ func TestDecideExecutor_ActionAllowlist_Accepts(t *testing.T) {
 // without a third-party hint. This is the smoke-#7 fan_out scenario:
 // the planner persona enumerates "planned" but the LLM hallucinated
 // "fan_out"; allowlist gate rejects, LLM corrects.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDecideExecutor_ActionAllowlist_Rejects(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := newDecideExecutor(pub)
@@ -278,6 +292,9 @@ func TestDecideExecutor_ActionAllowlist_Rejects(t *testing.T) {
 // that a decide call without MetadataKeyDecideActionAllowlist (the
 // pre-F2 wire shape) accepts any action — back-compat for flows that
 // haven't adopted the allowlist field on their publish_agent rules.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDecideExecutor_ActionAllowlist_NoAllowlistMeansFreeform(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := newDecideExecutor(pub)
@@ -305,6 +322,9 @@ func TestDecideExecutor_ActionAllowlist_NoAllowlistMeansFreeform(t *testing.T) {
 // authors who set an empty array shouldn't be silently locked out of
 // every action). Symmetric with how task.Tools handles its nil-vs-empty
 // distinction.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDecideExecutor_ActionAllowlist_EmptyAllowlistMeansFreeform(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := newDecideExecutor(pub)
@@ -333,6 +353,9 @@ func TestDecideExecutor_ActionAllowlist_EmptyAllowlistMeansFreeform(t *testing.T
 // still has a restricted action structurally barred. Returns
 // ToolErrorInvalidArgs (so the loop iterates and the model re-picks), names
 // the action, and publishes no triples.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDecideExecutor_RestrictedAction_FrontDoorRejects(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := newDecideExecutorRestricted(pub, "ask_user")
@@ -364,6 +387,9 @@ func TestDecideExecutor_RestrictedAction_FrontDoorRejects(t *testing.T) {
 // TestDecideExecutor_RestrictedAction_TakesPrecedenceOverAllowlist proves
 // the restriction beats a per-task allowlist that WOULD admit the action.
 // This is the precedence semantics: forbidden ∪ off-allowlist both reject.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDecideExecutor_RestrictedAction_TakesPrecedenceOverAllowlist(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := newDecideExecutorRestricted(pub, "ask_user")
@@ -394,6 +420,9 @@ func TestDecideExecutor_RestrictedAction_TakesPrecedenceOverAllowlist(t *testing
 // emitted action ("Ask-User") cannot slip a restricted action, and a
 // config-side drift in the restriction list ("Ask-User") still bars the
 // canonical action ("ask_user"). Either way the gate holds.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDecideExecutor_RestrictedAction_NormalisedDriftStillRejected(t *testing.T) {
 	t.Run("drift in emitted action", func(t *testing.T) {
 		pub := &recordingPublisher{}
@@ -422,6 +451,9 @@ func TestDecideExecutor_RestrictedAction_NormalisedDriftStillRejected(t *testing
 // TestDecideExecutor_RestrictedAction_UnrelatedActionPasses confirms the
 // policy is surgical: an action NOT on the restriction list flows through
 // normally, publishing its triples and stopping the loop.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDecideExecutor_RestrictedAction_UnrelatedActionPasses(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := newDecideExecutorRestricted(pub, "ask_user")
@@ -452,6 +484,9 @@ func TestDecideExecutor_RestrictedAction_UnrelatedActionPasses(t *testing.T) {
 // TestDecideExecutor_RestrictedAction_EmptyPolicyIsPermissive locks the
 // gh#239 default: no restriction list ⇒ no behaviour change. An action that
 // would be barred under a policy flows through when the policy is empty.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDecideExecutor_RestrictedAction_EmptyPolicyIsPermissive(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := newDecideExecutorRestricted(pub) // empty restriction list
@@ -478,6 +513,9 @@ func TestDecideExecutor_RestrictedAction_EmptyPolicyIsPermissive(t *testing.T) {
 // precedence over SAP success: an emitted "ask-user" that SAP would coerce
 // to the allowlisted "ask_user" is still rejected, and the SAP-coercion
 // audit triple is NOT published (the action never reached the success path).
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDecideExecutor_RestrictedAction_BeatsSAPCoercion(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := newDecideExecutorRestricted(pub, "ask_user")
@@ -507,6 +545,9 @@ func TestDecideExecutor_RestrictedAction_BeatsSAPCoercion(t *testing.T) {
 // operator writes, decoded into the agentic-tools Config, then handed to
 // NewDecideExecutor, must enforce the gate. Guards the operator-configurable
 // surface per the JSON-round-trip discipline.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDecideExecutor_RestrictedDecideActions_ConfigRoundTrip(t *testing.T) {
 	const raw = `{"timeout":"60s","restricted_decide_actions":["ask_user"]}`
 
@@ -561,6 +602,9 @@ func TestDecideExecutor_RestrictedDecideActions_ConfigRoundTrip(t *testing.T) {
 // aren't asserted here — they're verified by separate
 // TestDecideExecutor_SAP_PrometheusCounter and end-to-end smoke
 // against operator dashboards.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDecideExecutor_SAP_CoercesAndSignalsLoudly(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := newDecideExecutor(pub)
@@ -622,6 +666,9 @@ func TestDecideExecutor_SAP_CoercesAndSignalsLoudly(t *testing.T) {
 // hot path is unaffected: when the LLM emits the canonical form
 // directly, no SAP signals fire and the result shape matches the
 // pre-beta.44 happy-path test exactly.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDecideExecutor_SAP_ExactMatchSkipsCoercionPath(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := newDecideExecutor(pub)
@@ -662,6 +709,9 @@ func TestDecideExecutor_SAP_ExactMatchSkipsCoercionPath(t *testing.T) {
 // 2026-05-05 design constraint: SAP is a runtime safety net for
 // expected drift, not a fuzzy-match layer that hides genuinely
 // broken outputs.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDecideExecutor_SAP_NoNormalisedMatchStillRejects(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := newDecideExecutor(pub)
@@ -693,6 +743,9 @@ func TestDecideExecutor_SAP_NoNormalisedMatchStillRejects(t *testing.T) {
 // TestNormaliseActionForSAP pins V1 normalisation rules so a future
 // expansion (Levenshtein, plural stripping, prefix elision) is a
 // loud test failure, not a silent semantic shift.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNormaliseActionForSAP(t *testing.T) {
 	tests := []struct{ in, want string }{
 		{"fan_out", "fan_out"},
@@ -722,6 +775,9 @@ func TestNormaliseActionForSAP(t *testing.T) {
 // Phase 1 added a third triple (CoordinatorDecisionSubtopics) on the
 // fan_out path so downstream rules can iterate via for_each without an
 // out-of-band read of the loop's Result.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDecideExecutor_HappyPath(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := newDecideExecutor(pub)
@@ -797,6 +853,9 @@ func TestDecideExecutor_HappyPath(t *testing.T) {
 // required action surfaces InvalidArgs and does NOT publish any triples.
 // The framework retry policy (Layer 1 tool_retries) then kicks in and
 // gives the model another chance to hit the schema.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDecideExecutor_MissingAction(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := newDecideExecutor(pub)
@@ -824,6 +883,9 @@ func TestDecideExecutor_MissingAction(t *testing.T) {
 }
 
 // TestDecideExecutor_MissingReason covers the other required field.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDecideExecutor_MissingReason(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := newDecideExecutor(pub)
@@ -843,6 +905,9 @@ func TestDecideExecutor_MissingReason(t *testing.T) {
 
 // TestDecideExecutor_SubtopicsWrongType verifies that non-string items in
 // the subtopics array fail validation cleanly.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDecideExecutor_SubtopicsWrongType(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := newDecideExecutor(pub)
@@ -865,6 +930,9 @@ func TestDecideExecutor_SubtopicsWrongType(t *testing.T) {
 // TestDecideExecutor_MissingLoopID verifies that a malformed call with no
 // loop_id surfaces an internal error rather than silently publishing to a
 // malformed entity ID.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDecideExecutor_MissingLoopID(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := newDecideExecutor(pub)
@@ -892,6 +960,9 @@ func TestDecideExecutor_MissingLoopID(t *testing.T) {
 // triple publication surfaces ToolErrorNetwork (NATS is a transport-level
 // failure) so the retry policy can react, and the loop is NOT terminated
 // (StopLoop stays false) so the model sees the failure in the next iteration.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDecideExecutor_PublisherFailure(t *testing.T) {
 	pub := &recordingPublisher{err: errors.New("nats broken")}
 	e := newDecideExecutor(pub)
@@ -917,6 +988,9 @@ func TestDecideExecutor_PublisherFailure(t *testing.T) {
 }
 
 // TestDecideExecutor_UnknownTool verifies routing protection.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDecideExecutor_UnknownTool(t *testing.T) {
 	e := newDecideExecutor(&recordingPublisher{})
 	res, err := e.Execute(context.Background(), agentic.ToolCall{
@@ -936,6 +1010,9 @@ func TestDecideExecutor_UnknownTool(t *testing.T) {
 // TestDecideExecutor_OptionalFieldsOmitted verifies a minimal valid call
 // (action + reason only) publishes both triples and returns cleanly with
 // empty Metadata fields for the optional fields.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDecideExecutor_OptionalFieldsOmitted(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := newDecideExecutor(pub)
@@ -967,6 +1044,9 @@ func TestDecideExecutor_OptionalFieldsOmitted(t *testing.T) {
 // the same 6-part shape graph_writer and rule actions use. Changes to the
 // loop-execution entity ID format should break this test loudly so it's
 // clear the whole rule chain needs to be updated.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDecideExecutor_LoopEntityIDFormat(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := NewDecideExecutor(pub, types.PlatformMeta{Org: "c360", Platform: "deep-research-001"}, nil)
@@ -1007,6 +1087,9 @@ func TestDecideExecutor_LoopEntityIDFormat(t *testing.T) {
 // triple alongside the canonical next_action + reason triples. Lets
 // downstream rules iterate via for_each without out-of-band read of
 // the loop's Result JSON.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDecideExecutor_StampsSubtopicsTriple(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := newDecideExecutor(pub)
@@ -1068,6 +1151,9 @@ func TestDecideExecutor_StampsSubtopicsTriple(t *testing.T) {
 // a decide call without subtopics (action=done, retry, etc.) emits ONLY
 // the next_action + reason triples. The CoordinatorDecisionSubtopics
 // triple is opt-in via args.Subtopics being non-empty.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDecideExecutor_OmitsSubtopicsTripleWhenEmpty(t *testing.T) {
 	pub := &recordingPublisher{}
 	e := newDecideExecutor(pub)

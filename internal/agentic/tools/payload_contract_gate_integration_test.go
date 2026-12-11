@@ -31,6 +31,9 @@ import (
 // lane's consumer decodes WITHOUT calling Validate, so hand-crafted wire bytes
 // that bypass MarshalJSON are not gated here; the decoded payload still
 // carries the contract, as the last assertion shows.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMalformedDiagnosisNeverReachesTheGraph(t *testing.T) {
 	ctx := context.Background()
 	client := graphMutationTestClient(t)

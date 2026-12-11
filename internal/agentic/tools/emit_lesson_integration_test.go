@@ -147,6 +147,9 @@ func validLessonToolCall(id string) *agentic.ToolCall {
 // ENTITY_STATES with the proposed status and typed origin, and proves the
 // content-derived idempotency path: a second identical emit re-uses the same
 // entity and does NOT write a second time.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_EmitLesson_ProductionWire(t *testing.T) {
 	ctx := context.Background()
 	natsClient := lessonTestClient(t)

@@ -69,6 +69,8 @@ func (s *memoryOutcomeStore) Create(_ context.Context, key string, value []byte)
 	return nil
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestPersistCompletedOutcomeDispositionTable(t *testing.T) {
 	call := correlatedOutcomeTestCall(agentic.ToolCall{ID: "call", Name: "write", LoopID: "loop", TraceID: "trace"})
 	result := correlatedOutcomeTestResult(call, agentic.ToolResult{Name: call.Name, Content: "winner"})
@@ -124,6 +126,8 @@ func (s *oversizeOnceStore) Create(ctx context.Context, key string, value []byte
 	return s.memoryOutcomeStore.Create(ctx, key, value)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestPersistCompletedOutcomeConcurrentCASConverges(t *testing.T) {
 	store := &memoryOutcomeStore{values: make(map[string][]byte)}
 	component := &Component{outcomes: store, logger: slog.Default()}
@@ -166,6 +170,8 @@ func (panicExecutor) ListTools() []agentic.ToolDefinition {
 	return []agentic.ToolDefinition{{Name: "panic"}}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestExecuteWithPanicRecoveryProducesCompactInternalResult(t *testing.T) {
 	component := &Component{registry: NewExecutorRegistry(), logger: slog.Default(), config: DefaultConfig()}
 	require.NoError(t, component.registry.RegisterTool("panic", panicExecutor{}))
@@ -184,6 +190,8 @@ func (e *countingExecutor) Execute(_ context.Context, call agentic.ToolCall) (ag
 	return agentic.ToolResult{CallID: call.ID, Name: call.Name, Content: "executed"}, nil
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestApprovalGateSameIDRedispatchExecutesOnceAndPublishesTerminalResult(t *testing.T) {
 	store := &memoryOutcomeStore{values: make(map[string][]byte)}
 	executor := &countingExecutor{}
@@ -242,7 +250,7 @@ func (e *countingExecutor) ListTools() []agentic.ToolDefinition {
 }
 
 // upstream spec: semstreams agentic-tools / Tool-result publication is durably at-least-once (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleToolCallPublishFailureReplaysWithoutExecutor(t *testing.T) {
 	store := &memoryOutcomeStore{values: make(map[string][]byte)}
 	executor := &countingExecutor{}
@@ -275,6 +283,8 @@ func TestHandleToolCallPublishFailureReplaysWithoutExecutor(t *testing.T) {
 	assert.Equal(t, toolResultMessageID(call.ExecutionID), observedMsgID)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleToolCallPermanentDispositionTable(t *testing.T) {
 	t.Run("malformed", func(t *testing.T) {
 		component := &Component{decoder: payloadbuiltins.NewTestDecoder(t), logger: slog.Default()}
@@ -307,6 +317,8 @@ func TestHandleToolCallPermanentDispositionTable(t *testing.T) {
 	})
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleToolDeliveryDecisionMatrix(t *testing.T) {
 	wire := func(t *testing.T, call agentic.ToolCall) []byte {
 		base := message.NewBaseMessage(call.Schema(), &call, "test")
@@ -402,7 +414,7 @@ func TestHandleToolDeliveryDecisionMatrix(t *testing.T) {
 }
 
 // upstream spec: semstreams jetstream-consumer-policy / delivery work returns a validated decision/error tuple (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestToolDeliveryClassificationFailsClosedOnUnclassifiedError(t *testing.T) {
 	ordinary := fmt.Errorf("persist outcome: %w", errors.New("boom"))
 
@@ -429,7 +441,7 @@ func TestToolDeliveryClassificationFailsClosedOnUnclassifiedError(t *testing.T) 
 // newCompletedOutcome, which is one external effect with no result published.
 //
 // upstream spec: semstreams agentic-tools / Tool outcomes preserve framework execution correlation (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestUncorrelatedToolCallTerminatesBeforeLedgerOrExecutor(t *testing.T) {
 	correlated := correlatedOutcomeTestCall(agentic.ToolCall{ID: "gate", Name: "count"})
 
@@ -482,6 +494,8 @@ func TestUncorrelatedToolCallTerminatesBeforeLedgerOrExecutor(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestToolCallOutcomeIdentityV1(t *testing.T) {
 	call := correlatedOutcomeTestCall(agentic.ToolCall{
 		ID: "call-123", Name: "lookup", LoopID: "loop-1", TraceID: "trace-1", ApprovedBy: "operator",
@@ -525,6 +539,8 @@ func TestToolCallOutcomeIdentityV1(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDecodeCompletedOutcomeValidatesImmutableIdentity(t *testing.T) {
 	call := correlatedOutcomeTestCall(agentic.ToolCall{ID: "same", Name: "read", Arguments: map[string]any{"x": "y"}})
 	result := correlatedOutcomeTestResult(call, agentic.ToolResult{Name: call.Name, Content: "authoritative"})
@@ -569,6 +585,8 @@ func TestDecodeCompletedOutcomeValidatesImmutableIdentity(t *testing.T) {
 	assert.True(t, isIrrecoverableOutcomeError(err))
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCompactTooLargeResultDropsSensitiveAndSizeFields(t *testing.T) {
 	call := correlatedOutcomeTestCall(agentic.ToolCall{ID: "call", Name: "huge", LoopID: "loop", TraceID: "trace"})
 	original := agentic.ToolResult{
@@ -598,6 +616,8 @@ func TestCompactTooLargeResultDropsSensitiveAndSizeFields(t *testing.T) {
 	assert.NotContains(t, envelope.Payload, "metadata")
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestObservedOversizeUsesTypedErrorsOnly(t *testing.T) {
 	assert.True(t, isObservedOversize(nats.ErrMaxPayload))
 	assert.True(t, isObservedOversize(jetstream.ErrMaxBytesExceeded))
@@ -605,6 +625,8 @@ func TestObservedOversizeUsesTypedErrorsOnly(t *testing.T) {
 	assert.False(t, isObservedOversize(errors.New(jetstream.ErrMaxBytesExceeded.Error())))
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestPublicationOversizeUsesOneCompactSurrogateWithoutReplacingAuthority(t *testing.T) {
 	call := correlatedOutcomeTestCall(agentic.ToolCall{ID: "large-call", Name: "large", LoopID: "loop", TraceID: "trace"})
 	full := correlatedOutcomeTestResult(call, agentic.ToolResult{Name: call.Name, Content: strings.Repeat("x", 1024), LoopID: call.LoopID, TraceID: call.TraceID})

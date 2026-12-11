@@ -22,6 +22,8 @@ func (r *failingGraphQueryReader) Get(ctx context.Context, _ string) (jetstream.
 	return nil, r.err
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestGetGraphQueryEntryPreservesCallerPolicy(t *testing.T) {
 	sentinel := errors.New("read failed")
 	reader := &failingGraphQueryReader{err: sentinel}
@@ -35,6 +37,8 @@ func TestGetGraphQueryEntryPreservesCallerPolicy(t *testing.T) {
 	require.WithinDuration(t, started.Add(5*time.Second), reader.deadline, time.Second)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestGetGraphQueryEntryMapsNotFound(t *testing.T) {
 	reader := &failingGraphQueryReader{err: jetstream.ErrKeyNotFound}
 

@@ -8,7 +8,7 @@ import (
 )
 
 // upstream spec: semstreams agentic-tools / Completed tool outcome identity is globally unambiguous (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCompletedOutcomeIdentitySeparatesRepeatedProviderCallID(t *testing.T) {
 	first := agentic.ToolCall{
 		ID: "provider-call", Name: "lookup", RequestID: "request-a",
@@ -37,7 +37,7 @@ func TestCompletedOutcomeIdentitySeparatesRepeatedProviderCallID(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-tools / Tool outcomes preserve framework execution correlation (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHostedToolResultCorrelationIsFrameworkStamped(t *testing.T) {
 	call := agentic.ToolCall{
 		ID: "provider-call", Name: "lookup", LoopID: "loop-a", TraceID: "trace-a",

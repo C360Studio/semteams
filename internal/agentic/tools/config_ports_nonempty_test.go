@@ -9,6 +9,8 @@ import (
 	agentictools "github.com/c360studio/semteams/internal/agentic/tools"
 )
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNewComponentMergesCanonicalPortOverridesIntoDefaults(t *testing.T) {
 	rawConfig, err := json.Marshal(agentictools.Config{
 		Ports: &component.PortConfig{Outputs: []component.PortDefinition{{
@@ -49,6 +51,8 @@ func TestNewComponentMergesCanonicalPortOverridesIntoDefaults(t *testing.T) {
 	t.Fatal("merged outputs omit tool.result")
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNewComponentAcceptsToolListRequestPortOverride(t *testing.T) {
 	rawConfig, err := json.Marshal(agentictools.Config{
 		Ports: &component.PortConfig{Inputs: []component.PortDefinition{{
@@ -86,6 +90,8 @@ func TestNewComponentAcceptsToolListRequestPortOverride(t *testing.T) {
 	t.Fatal("merged inputs omit tool.list")
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNewComponentRejectsNoncanonicalPortOverrides(t *testing.T) {
 	tests := []struct {
 		name     string

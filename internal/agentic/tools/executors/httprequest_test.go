@@ -15,6 +15,9 @@ import (
 )
 
 // TestNewHTTPRequestExecutor verifies the constructor and default timeout.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNewHTTPRequestExecutor(t *testing.T) {
 	e := NewHTTPRequestExecutor()
 	require.NotNil(t, e)
@@ -22,6 +25,9 @@ func TestNewHTTPRequestExecutor(t *testing.T) {
 }
 
 // TestWithHTTPTimeout verifies the functional option overrides the default.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWithHTTPTimeout(t *testing.T) {
 	d := 5 * time.Second
 	e := NewHTTPRequestExecutor(WithHTTPTimeout(d))
@@ -29,6 +35,9 @@ func TestWithHTTPTimeout(t *testing.T) {
 }
 
 // TestHTTPRequestExecutor_ListTools verifies the tool definition shape.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHTTPRequestExecutor_ListTools(t *testing.T) {
 	e := NewHTTPRequestExecutor()
 	tools := e.ListTools()
@@ -49,6 +58,9 @@ func TestHTTPRequestExecutor_ListTools(t *testing.T) {
 }
 
 // TestHTTPTruncate tests the truncation helper directly.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHTTPTruncate(t *testing.T) {
 	tests := []struct {
 		name   string
@@ -98,6 +110,9 @@ func TestHTTPTruncate(t *testing.T) {
 
 // TestHTTPRequestExecutor_Execute_InputValidation covers argument-level errors
 // that are caught before any network activity.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHTTPRequestExecutor_Execute_InputValidation(t *testing.T) {
 	e := NewHTTPRequestExecutor()
 	ctx := context.Background()
@@ -200,6 +215,9 @@ func TestHTTPRequestExecutor_Execute_InputValidation(t *testing.T) {
 // TestHTTPRequestExecutor_Execute_MethodValidation isolates the method check
 // from SSRF by testing an unreachable but syntactically valid hostname.
 // DNS will fail (no real host), so we only verify scheme/method ordering.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHTTPRequestExecutor_Execute_MethodRejectedBeforeNetwork(t *testing.T) {
 	e := NewHTTPRequestExecutor(WithHTTPTimeout(2 * time.Second))
 	ctx := context.Background()
@@ -226,6 +244,9 @@ func TestHTTPRequestExecutor_Execute_MethodRejectedBeforeNetwork(t *testing.T) {
 // TestHTTPResolveAndValidate_SSRFBlocking is the critical security test suite.
 // Each case verifies that private/reserved IP ranges are rejected before
 // a TCP connection is ever attempted.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHTTPResolveAndValidate_SSRFBlocking(t *testing.T) {
 	tests := []struct {
 		name string
@@ -289,6 +310,9 @@ func TestHTTPResolveAndValidate_SSRFBlocking(t *testing.T) {
 
 // TestHTTPResolveAndValidate_SSRFBlocking_ViaExecute re-runs the critical SSRF
 // cases through the full Execute path to confirm the end-to-end error surface.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHTTPResolveAndValidate_SSRFBlocking_ViaExecute(t *testing.T) {
 	e := NewHTTPRequestExecutor(WithHTTPTimeout(5 * time.Second))
 	ctx := context.Background()
@@ -332,6 +356,9 @@ func TestHTTPResolveAndValidate_SSRFBlocking_ViaExecute(t *testing.T) {
 
 // TestHTTPBuildPinnedClientFromIP_PinsConnection verifies the pinned client
 // dials the provided IP regardless of the hostname in the URL.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHTTPBuildPinnedClientFromIP_PinsConnection(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusOK)
@@ -362,6 +389,9 @@ func TestHTTPBuildPinnedClientFromIP_PinsConnection(t *testing.T) {
 
 // TestHTTPTruncate_ResponseBodyCap verifies the 500-char truncation applied to
 // error-status response bodies matches httpTruncate behaviour.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHTTPTruncate_ResponseBodyCap(t *testing.T) {
 	longBody := strings.Repeat("x", 600)
 	got := httpTruncate(longBody, 500)
@@ -372,6 +402,9 @@ func TestHTTPTruncate_ResponseBodyCap(t *testing.T) {
 // TestHTTPRequestExecutor_Execute_StatusCodeBranching verifies non-2xx/3xx
 // responses set ToolResult.Error and successful responses set ToolResult.Content.
 // We bypass SSRF by using httpBuildPinnedClientFromIP with the real server IP.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHTTPRequestExecutor_Execute_StatusCodeBranching(t *testing.T) {
 	tests := []struct {
 		name        string
@@ -431,6 +464,9 @@ func TestHTTPRequestExecutor_Execute_StatusCodeBranching(t *testing.T) {
 
 // TestHTTPRequestExecutor_Execute_ContentTruncation verifies that responses
 // longer than httpMaxTextSize are truncated with the sentinel suffix.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHTTPRequestExecutor_Execute_ContentTruncation(t *testing.T) {
 	oversized := strings.Repeat("a", httpMaxTextSize+100)
 
@@ -447,6 +483,9 @@ func TestHTTPRequestExecutor_Execute_ContentTruncation(t *testing.T) {
 // TestHTTPRequestExecutor_DefaultMethod verifies GET is assumed when the
 // method argument is absent. We test this through httpResolveAndValidate
 // failing on loopback, confirming the method default does not cause a panic.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHTTPRequestExecutor_DefaultMethod(t *testing.T) {
 	e := NewHTTPRequestExecutor(WithHTTPTimeout(2 * time.Second))
 
@@ -463,6 +502,9 @@ func TestHTTPRequestExecutor_DefaultMethod(t *testing.T) {
 
 // TestHTTPRequestExecutor_MethodCaseNormalization verifies lowercase method
 // strings are uppercased before validation.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHTTPRequestExecutor_MethodCaseNormalization(t *testing.T) {
 	e := NewHTTPRequestExecutor(WithHTTPTimeout(2 * time.Second))
 
@@ -491,6 +533,9 @@ func TestHTTPRequestExecutor_MethodCaseNormalization(t *testing.T) {
 //
 // For private IPs (always resolvable), step 2 fires. For public IPs, step 3
 // would fire for invalid methods. We verify step 3 message shape below.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHTTPRequestExecutor_InvalidMethodMessage(t *testing.T) {
 	// Construct the error string directly to confirm its exact text.
 	// This matches the literal string in Execute().
@@ -513,6 +558,9 @@ func TestHTTPRequestExecutor_InvalidMethodMessage(t *testing.T) {
 }
 
 // TestHTTPResolveAndValidate_InvalidURL verifies malformed URLs are caught.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHTTPResolveAndValidate_InvalidURL(t *testing.T) {
 	// A URL with a control character is unparseable.
 	_, err := httpResolveAndValidate("http://\x00bad/")
@@ -521,6 +569,9 @@ func TestHTTPResolveAndValidate_InvalidURL(t *testing.T) {
 
 // TestHTTPResolveAndValidate_DNSFailure verifies a non-existent hostname
 // produces a DNS error, not a panic.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHTTPResolveAndValidate_DNSFailure(t *testing.T) {
 	_, err := httpResolveAndValidate("http://this-host-definitely-does-not-exist.invalid/")
 	assert.Error(t, err)
@@ -529,6 +580,9 @@ func TestHTTPResolveAndValidate_DNSFailure(t *testing.T) {
 
 // TestHTTPRequestExecutor_Execute_CallIDPropagation verifies every ToolResult
 // carries back the original ToolCall.ID regardless of success or failure path.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHTTPRequestExecutor_Execute_CallIDPropagation(t *testing.T) {
 	e := NewHTTPRequestExecutor(WithHTTPTimeout(2 * time.Second))
 	ctx := context.Background()

@@ -8,6 +8,8 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestGetToolCategory_KnownTools(t *testing.T) {
 	tests := []struct {
 		toolName string
@@ -29,17 +31,23 @@ func TestGetToolCategory_KnownTools(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestGetToolCategory_UnknownTool(t *testing.T) {
 	got := GetToolCategory("this_tool_does_not_exist")
 	assert.Equal(t, CategoryCore, got, "unregistered tool should default to CategoryCore")
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestSliceF2CategoryAliasesFallBackToCore(t *testing.T) {
 	for _, name := range []string{"graph_search", "graph_summary"} {
 		assert.Equal(t, CategoryCore, GetToolCategory(name))
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegisterToolCategory(t *testing.T) {
 	const testTool = "test_tool_register_unique_abc123"
 
@@ -52,6 +60,8 @@ func TestRegisterToolCategory(t *testing.T) {
 	assert.Equal(t, CategoryMeta, got)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestReadOnlyCategories(t *testing.T) {
 	ro := ReadOnlyCategories()
 
@@ -71,6 +81,8 @@ func TestReadOnlyCategories(t *testing.T) {
 	assert.False(t, hasMeta, "CategoryMeta should not be in read-only set")
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCategoryRegistry_Concurrent(_ *testing.T) {
 	const workers = 20
 	const opsPerWorker = 50

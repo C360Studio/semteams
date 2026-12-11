@@ -13,6 +13,8 @@ import (
 
 // --- StubWebSearchExecutor tests ---
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestStubWebSearchExecutor_ListTools(t *testing.T) {
 	executor := NewStubWebSearchExecutor()
 	tools := executor.ListTools()
@@ -21,6 +23,8 @@ func TestStubWebSearchExecutor_ListTools(t *testing.T) {
 	assert.Equal(t, "web_search", tools[0].Name)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestStubWebSearchExecutor_Execute_ValidQuery(t *testing.T) {
 	executor := NewStubWebSearchExecutor()
 
@@ -41,6 +45,8 @@ func TestStubWebSearchExecutor_Execute_ValidQuery(t *testing.T) {
 	assert.Equal(t, call.ID, result.CallID)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestStubWebSearchExecutor_Execute_MissingQuery(t *testing.T) {
 	executor := NewStubWebSearchExecutor()
 
@@ -61,6 +67,8 @@ func TestStubWebSearchExecutor_Execute_MissingQuery(t *testing.T) {
 
 // --- WebSearchExecutor tests (no real API calls) ---
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWebSearchExecutor_ListTools(t *testing.T) {
 	executor := NewWebSearchExecutor("test-api-key")
 	tools := executor.ListTools()
@@ -81,6 +89,8 @@ func TestWebSearchExecutor_ListTools(t *testing.T) {
 	assert.True(t, hasQuery, "parameters should include 'query'")
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWebSearchExecutor_New(t *testing.T) {
 	const key = "brave-test-key-xyz"
 	executor := NewWebSearchExecutor(key)

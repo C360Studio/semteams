@@ -7,6 +7,8 @@ import (
 	"github.com/c360studio/semengine/graph"
 )
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDefaultConfigDeclaresExactKVReads(t *testing.T) {
 	t.Parallel()
 

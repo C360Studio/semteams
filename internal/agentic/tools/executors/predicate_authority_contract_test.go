@@ -164,6 +164,9 @@ func (canaryExecutor) Execute(context.Context, agentic.ToolCall) (agentic.ToolRe
 //
 // Without this, "no violations found" is indistinguishable from "the scan never
 // looked" — the failure mode this program keeps finding in its own guards.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAgentToolsCannotMintPredicates_CanaryFires(t *testing.T) {
 	t.Parallel()
 
@@ -187,6 +190,9 @@ func TestAgentToolsCannotMintPredicates_CanaryFires(t *testing.T) {
 //
 // Registry-derived, so a tool added later is covered without anyone
 // remembering to update a list.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAgentToolsCannotMintPredicates(t *testing.T) {
 	t.Parallel()
 

@@ -42,6 +42,8 @@ func (m *mockRuleManager) ListRules(_ context.Context) (map[string]rule.Definiti
 	return m.rules, nil
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRuleExecutor_ListTools(t *testing.T) {
 	vocabulary.Register("agentic-test.rule.allowed")
 	e := NewRuleExecutor(newMockRuleManager())
@@ -79,6 +81,8 @@ func TestRuleExecutor_ListTools(t *testing.T) {
 	// not a property of the tool definition. See approval_filter_test.go.
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRuleExecutor_CreateRule(t *testing.T) {
 	mgr := newMockRuleManager()
 	e := NewRuleExecutor(mgr)
@@ -104,6 +108,8 @@ func TestRuleExecutor_CreateRule(t *testing.T) {
 	assert.Equal(t, "Test Rule", mgr.rules["test-rule"].Name)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRuleExecutor_DeleteRule(t *testing.T) {
 	mgr := newMockRuleManager()
 	mgr.rules["existing"] = rule.Definition{ID: "existing", Name: "Existing"}
@@ -119,6 +125,8 @@ func TestRuleExecutor_DeleteRule(t *testing.T) {
 	assert.NotContains(t, mgr.rules, "existing")
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRuleExecutor_ListRules(t *testing.T) {
 	mgr := newMockRuleManager()
 	mgr.rules["rule-a"] = rule.Definition{ID: "rule-a", Name: "Rule A"}
@@ -136,6 +144,8 @@ func TestRuleExecutor_ListRules(t *testing.T) {
 	assert.Contains(t, result.Content, "Rule B")
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRuleExecutor_GetRule(t *testing.T) {
 	mgr := newMockRuleManager()
 	mgr.rules["my-rule"] = rule.Definition{ID: "my-rule", Name: "My Rule", Type: "expression"}
@@ -151,6 +161,8 @@ func TestRuleExecutor_GetRule(t *testing.T) {
 	assert.Contains(t, result.Content, "expression")
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRuleExecutor_MissingRuleID(t *testing.T) {
 	e := NewRuleExecutor(newMockRuleManager())
 
@@ -163,6 +175,8 @@ func TestRuleExecutor_MissingRuleID(t *testing.T) {
 	assert.Equal(t, "rule_id is required", result.Error)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRuleExecutor_UnknownTool(t *testing.T) {
 	e := NewRuleExecutor(newMockRuleManager())
 

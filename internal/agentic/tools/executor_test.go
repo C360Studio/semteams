@@ -68,6 +68,8 @@ func (m *mockToolExecutor) ListTools() []agentic.ToolDefinition {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestExecutorRegistry_RegisterTool(t *testing.T) {
 	tests := []struct {
 		name     string
@@ -101,6 +103,8 @@ func TestExecutorRegistry_RegisterTool(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestExecutorRegistry_RegisterTool_Duplicate(t *testing.T) {
 	registry := agentictools.NewExecutorRegistry()
 
@@ -123,6 +127,8 @@ func TestExecutorRegistry_RegisterTool_Duplicate(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestExecutorRegistry_GetTool(t *testing.T) {
 	registry := agentictools.NewExecutorRegistry()
 
@@ -159,6 +165,8 @@ func TestExecutorRegistry_GetTool(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestExecutorRegistry_ListTools(t *testing.T) {
 	registry := agentictools.NewExecutorRegistry()
 
@@ -226,6 +234,9 @@ func TestExecutorRegistry_ListTools(t *testing.T) {
 // The fix: ListTools() dedups by Name. Five entries pointing at one
 // executor whose ListTools() returns five definitions should yield five
 // unique definitions, not 25.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestExecutorRegistry_ListTools_DedupesAcrossEntries(t *testing.T) {
 	registry := agentictools.NewExecutorRegistry()
 
@@ -272,6 +283,9 @@ func TestExecutorRegistry_ListTools_DedupesAcrossEntries(t *testing.T) {
 //
 // The fix: RegisterExecutor maps each ListTools() entry's Name to the
 // executor, so dispatch resolves any of the five names.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestExecutorRegistry_RegisterExecutor_AllNamesDispatch(t *testing.T) {
 	registry := agentictools.NewExecutorRegistry()
 
@@ -324,6 +338,8 @@ func TestExecutorRegistry_RegisterExecutor_AllNamesDispatch(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestExecutorRegistry_RegisterExecutor_ValidationFailures(t *testing.T) {
 	t.Run("nil executor", func(t *testing.T) {
 		registry := agentictools.NewExecutorRegistry()
@@ -413,6 +429,8 @@ func TestExecutorRegistry_RegisterExecutor_ValidationFailures(t *testing.T) {
 	})
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestExecutorRegistry_Execute_KnownTool(t *testing.T) {
 	registry := agentictools.NewExecutorRegistry()
 
@@ -450,6 +468,8 @@ func TestExecutorRegistry_Execute_KnownTool(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestExecutorRegistry_Execute_UnknownTool(t *testing.T) {
 	registry := agentictools.NewExecutorRegistry()
 
@@ -481,6 +501,8 @@ func TestExecutorRegistry_Execute_UnknownTool(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestExecutorRegistry_Execute_ExecutorReturnsError(t *testing.T) {
 	registry := agentictools.NewExecutorRegistry()
 
@@ -518,6 +540,8 @@ func TestExecutorRegistry_Execute_ExecutorReturnsError(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestExecutorRegistry_Execute_ContextTimeout(t *testing.T) {
 	registry := agentictools.NewExecutorRegistry()
 
@@ -558,6 +582,8 @@ func TestExecutorRegistry_Execute_ContextTimeout(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestExecutorRegistry_Execute_ContextCancellation(t *testing.T) {
 	registry := agentictools.NewExecutorRegistry()
 
@@ -599,6 +625,8 @@ func TestExecutorRegistry_Execute_ContextCancellation(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestExecutorRegistry_EmptyRegistry(t *testing.T) {
 	registry := agentictools.NewExecutorRegistry()
 
@@ -635,6 +663,8 @@ func TestExecutorRegistry_EmptyRegistry(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestExecutorRegistry_ConcurrentRegistration(t *testing.T) {
 	registry := agentictools.NewExecutorRegistry()
 
@@ -661,6 +691,8 @@ func TestExecutorRegistry_ConcurrentRegistration(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestExecutorRegistry_ConcurrentExecution(t *testing.T) {
 	registry := agentictools.NewExecutorRegistry()
 
@@ -694,6 +726,8 @@ func TestExecutorRegistry_ConcurrentExecution(t *testing.T) {
 	// Race detector will catch any concurrency issues
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestExecutorRegistry_Execute_PropagatesTraceFields(t *testing.T) {
 	registry := agentictools.NewExecutorRegistry()
 
@@ -727,6 +761,8 @@ func TestExecutorRegistry_Execute_PropagatesTraceFields(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestExecutorRegistry_Execute_PropagatesTraceFieldsOnError(t *testing.T) {
 	registry := agentictools.NewExecutorRegistry()
 

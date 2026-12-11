@@ -58,6 +58,9 @@ const minimumClassifiedTools = 28
 // processor/agentic-detonator constructs ToolDefinitions but never registers
 // them — it calls its executor's ListTools directly to feed a canary model — so
 // it reaches no discovery catalog and is deliberately out of scope.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEveryFrameworkToolDeclaresAnEffect(t *testing.T) {
 	// frameworkcapabilities/graphresearch was not absorbed into SemTeams.
 	dirs := []string{".", "executors"}

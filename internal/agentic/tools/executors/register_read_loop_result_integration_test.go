@@ -18,6 +18,8 @@ import (
 	agentictools "github.com/c360studio/semteams/internal/agentic/tools"
 )
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_ReadLoopResultLazyMustExistSurvivesCleanBoot(t *testing.T) {
 	ctx := context.Background()
 	testClient := natstest.NewTestClient(t, natstest.WithKV())

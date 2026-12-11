@@ -73,6 +73,9 @@ func newEffectBlindnessComponent(t *testing.T, toolName string, effect agentic.T
 // TestApprovalFilter_IsBlindToEffect_ThroughTheComponent (in-package), which
 // varies effect across registered definitions and checks the component's actual
 // filter. That one is mutation-proved against the gh#808 shape.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestApprovalFilter_GatesOnNameAlone(t *testing.T) {
 	t.Parallel()
 
@@ -110,6 +113,9 @@ func TestApprovalFilter_GatesOnNameAlone(t *testing.T) {
 //
 // The matrix covers admitted, globally-refused, and per-loop-refused, so a
 // hypothetical effect-derived branch could not hide in one arm.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAdmission_IsBlindToEffect(t *testing.T) {
 	t.Parallel()
 

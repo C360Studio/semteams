@@ -46,6 +46,8 @@ func seedCompletion(t *testing.T, kv *mockLoopsKV, loopID string, event agentic.
 	kv.Put(completeKeyPrefix+loopID, data)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestReadLoopResultExecutor_ListTools(t *testing.T) {
 	e := NewReadLoopResultExecutor(newMockLoopsKV())
 	tools := e.ListTools()
@@ -65,6 +67,9 @@ func TestReadLoopResultExecutor_ListTools(t *testing.T) {
 
 // TestReadLoopResultExecutor_HappyPath verifies a small completion event is
 // returned whole with its metadata populated.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestReadLoopResultExecutor_HappyPath(t *testing.T) {
 	kv := newMockLoopsKV()
 	now := time.Now().UTC().Truncate(time.Second)
@@ -108,6 +113,9 @@ func TestReadLoopResultExecutor_HappyPath(t *testing.T) {
 // TestReadLoopResultExecutor_Paging verifies that a long result can be
 // retrieved in slices via offset + max_bytes, with has_more + next_offset
 // driving the caller's pagination.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestReadLoopResultExecutor_Paging(t *testing.T) {
 	kv := newMockLoopsKV()
 	body := strings.Repeat("x", 10_000)
@@ -183,6 +191,9 @@ func TestReadLoopResultExecutor_Paging(t *testing.T) {
 
 // TestReadLoopResultExecutor_NotFound verifies a missing completion record
 // returns a structured not-found error that the agent can react to.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestReadLoopResultExecutor_NotFound(t *testing.T) {
 	e := NewReadLoopResultExecutor(newMockLoopsKV())
 	res, err := e.Execute(context.Background(), agentic.ToolCall{
@@ -205,6 +216,9 @@ func TestReadLoopResultExecutor_NotFound(t *testing.T) {
 
 // TestReadLoopResultExecutor_InvalidArgs verifies missing or wrong-typed
 // loop_id surfaces an invalid-args error without trying the KV.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestReadLoopResultExecutor_InvalidArgs(t *testing.T) {
 	e := NewReadLoopResultExecutor(newMockLoopsKV())
 
@@ -237,6 +251,9 @@ func TestReadLoopResultExecutor_InvalidArgs(t *testing.T) {
 // TestReadLoopResultExecutor_MalformedRecord verifies a KV entry that isn't
 // a LoopCompletedEvent surfaces ToolErrorInternal rather than silently
 // returning garbage.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestReadLoopResultExecutor_MalformedRecord(t *testing.T) {
 	kv := newMockLoopsKV()
 	kv.Put(completeKeyPrefix+"loop-bad", []byte("not json"))
@@ -261,6 +278,9 @@ func TestReadLoopResultExecutor_MalformedRecord(t *testing.T) {
 // failure (connection dropped, server unavailable) is classified as
 // ToolErrorNetwork — not ToolErrorExternal — so the default retry policy
 // applies and the agent can recover on the next attempt.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestReadLoopResultExecutor_NATSTransportError(t *testing.T) {
 	kv := &errKV{err: errors.New("nats: connection closed")}
 
@@ -290,6 +310,9 @@ func (e *errKV) Get(_ context.Context, _ string) (*natsclient.KVEntry, error) {
 
 // TestReadLoopResultExecutor_UnknownTool verifies the executor rejects calls
 // for tools other than read_loop_result.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestReadLoopResultExecutor_UnknownTool(t *testing.T) {
 	e := NewReadLoopResultExecutor(newMockLoopsKV())
 	res, err := e.Execute(context.Background(), agentic.ToolCall{
@@ -310,6 +333,9 @@ func TestReadLoopResultExecutor_UnknownTool(t *testing.T) {
 // 6-part federated form a $entity.id substitution produces, and a
 // no-dot fallback. Documented as the migration path for rule prompts
 // that haven't moved to $entity.instance yet.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNormalizeLoopID(t *testing.T) {
 	tests := []struct {
 		name, in, want string
@@ -340,6 +366,9 @@ func TestNormalizeLoopID(t *testing.T) {
 // resolves to the bare-uuid bucket key without the caller doing any
 // extra work. semspec hit this wedge in production against beta.34;
 // this regression test guards against re-introduction.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestReadLoopResultExecutor_FullEntityIDLoopArg(t *testing.T) {
 	kv := newMockLoopsKV()
 	bareLoopID := "c1e90237-1cd5-4def-99ab-aabbccddeeff"

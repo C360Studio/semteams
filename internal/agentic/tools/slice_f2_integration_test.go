@@ -30,6 +30,8 @@ func (s *sliceF2RegistrySpy) Execute(_ context.Context, call agentic.ToolCall) (
 	}, fmt.Errorf("sliceF2RegistrySpy.Execute: %w: %q", agentic.ErrToolNotFound, call.Name)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestSliceF2ApprovalRequiredFormerNameInterceptsBeforeRegistryMiss(t *testing.T) {
 	natsClient := getSharedNATSClient(t)
 	formerNames := []string{"search_graph", "summarize_graph"}

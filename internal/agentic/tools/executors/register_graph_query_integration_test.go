@@ -69,6 +69,9 @@ func registerGraphQueryTools(ctx context.Context, t *testing.T, client *natsclie
 // PERMANENT loss of the tools — and each execution must resolve the bucket
 // lazily: classified not-ready (naming the owner) until graph-ingest has
 // provisioned it, then working reads with NO re-registration.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_GraphQueryTools_LazyBindSurvivesCleanBoot(t *testing.T) {
 	ctx := context.Background()
 	tc := natstest.NewTestClient(t, natstest.WithKV())
@@ -126,6 +129,9 @@ func TestIntegration_GraphQueryTools_LazyBindSurvivesCleanBoot(t *testing.T) {
 // REGISTERED (lazy bind, not-ready until the owner provisions — see the
 // clean-boot test); the bucket stays absent for its owner (graph-ingest) to
 // create through the catalog seam.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_RegisterBuiltins_GraphQueryNeverCreatesEntityStates(t *testing.T) {
 	ctx := context.Background()
 	tc := natstest.NewTestClient(t, natstest.WithKV())
@@ -154,6 +160,9 @@ func TestIntegration_RegisterBuiltins_GraphQueryNeverCreatesEntityStates(t *test
 // Now the graph's actual History equals the catalog declaration (1) in BOTH
 // orders: an adopted divergent bucket is reconciled at the owner's seam
 // acquisition, and the tool path never creates at all.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_EntityStatesHistory_NoLongerDecidedByBootOrder(t *testing.T) {
 	entityStatesSpec, ok := kvcatalog.SpecFor(graph.BucketEntityStates)
 	require.True(t, ok)
@@ -211,6 +220,9 @@ func TestIntegration_EntityStatesHistory_NoLongerDecidedByBootOrder(t *testing.T
 // precedent this listing shares its collector with
 // (processor/graph-index/owner_filter_integration_test.go): a partial key list
 // is never returned as success.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_QueryByType_ListsFromEntityStates(t *testing.T) {
 	ctx := context.Background()
 	tc := natstest.NewTestClient(t, natstest.WithKV())

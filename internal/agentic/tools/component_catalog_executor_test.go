@@ -49,6 +49,8 @@ func setupCatalogTestRegistry(t *testing.T) *component.Registry {
 	return reg
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestComponentCatalogExecutor_ListToolsShape(t *testing.T) {
 	t.Parallel()
 
@@ -69,6 +71,8 @@ func TestComponentCatalogExecutor_ListToolsShape(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestComponentCatalogExecutor_NoFilter_ReturnsAll(t *testing.T) {
 	t.Parallel()
 
@@ -105,6 +109,8 @@ func TestComponentCatalogExecutor_NoFilter_ReturnsAll(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestComponentCatalogExecutor_TypeFilter_NarrowsResult(t *testing.T) {
 	t.Parallel()
 
@@ -135,6 +141,8 @@ func TestComponentCatalogExecutor_TypeFilter_NarrowsResult(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestComponentCatalogExecutor_TypeFilter_MissingID_ReturnsToolError(t *testing.T) {
 	t.Parallel()
 
@@ -158,6 +166,8 @@ func TestComponentCatalogExecutor_TypeFilter_MissingID_ReturnsToolError(t *testi
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestComponentCatalogExecutor_UnknownToolName_ReturnsError(t *testing.T) {
 	t.Parallel()
 
