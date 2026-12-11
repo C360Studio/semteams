@@ -460,6 +460,8 @@ func TestTheCarriersTruncationRetryCarriesTheDeferredTurn(t *testing.T) {
 //
 // upstream spec: semstreams agentic-loop / A logical model request has one deterministic identity (8b99efe9)
 // spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+//
+//revive:disable-next-line:function-length // carried from SemStreams 8b99efe9: one scenario's ordered steps and assertions; splitting it would scatter the causal sequence it proves
 func TestASecondContinuationUncarriesTheDeferralAndSendsBothTurns(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	handler.SetToolRegistry(newTestToolRegistry(t))
@@ -689,6 +691,8 @@ func TestDeferredContinuationIsCarriedByATerminalTool(t *testing.T) {
 //
 // upstream spec: semstreams agentic-loop / A logical model request has one deterministic identity (8b99efe9)
 // spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+//
+//revive:disable-next-line:function-length // carried from SemStreams 8b99efe9: one scenario's ordered steps and assertions; splitting it would scatter the causal sequence it proves
 func TestATerminalToolAtTheIterationCeilingKeepsTheDeferredTurnOnTheRecord(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	handler.SetToolRegistry(newTestToolRegistry(t))

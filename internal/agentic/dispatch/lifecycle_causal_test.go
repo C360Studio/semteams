@@ -57,6 +57,8 @@ func TestLifecycleContextAndStopBeforeStartImmutability(t *testing.T) {
 		t.Fatal(e)
 	}
 }
+
+//revive:disable-next-line:function-length // carried from SemStreams 8b99efe9: one scenario's ordered steps and assertions; splitting it would scatter the causal sequence it proves
 func TestLifecycleCausalStartStopRollbackRetention(t *testing.T) {
 	discoverable, err := NewComponent([]byte(`{}`), componentDependenciesForCausalTest())
 	if err != nil {

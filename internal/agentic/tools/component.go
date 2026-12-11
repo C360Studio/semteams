@@ -201,6 +201,8 @@ func (c *Component) Initialize() error {
 }
 
 // Start begins processing tool calls
+//
+//revive:disable-next-line:function-length // carried from SemStreams 8b99efe9: one-shot start whose acquisition order and rollback are kept whole for the bounded port
 func (c *Component) Start(ctx context.Context) (startErr error) {
 	// Validate context
 	if ctx == nil {
@@ -716,6 +718,8 @@ func (c *Component) clearLifecycleHandles() {
 }
 
 // handleToolCall processes a tool call request
+//
+//revive:disable-next-line:function-length // carried from SemStreams 8b99efe9: ordered state transitions kept whole; refactoring concurrency-sensitive code is out of scope for the bounded port
 func (c *Component) handleToolCall(ctx context.Context, data []byte) error {
 	c.mu.Lock()
 	c.lastActivity = time.Now()

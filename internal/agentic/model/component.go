@@ -238,6 +238,8 @@ func (c *Component) Initialize() error {
 }
 
 // Start begins processing agent requests
+//
+//revive:disable-next-line:function-length // carried from SemStreams 8b99efe9: one-shot start whose acquisition order and rollback are kept whole for the bounded port
 func (c *Component) Start(ctx context.Context) (startErr error) {
 	// Validate context
 	if ctx == nil {

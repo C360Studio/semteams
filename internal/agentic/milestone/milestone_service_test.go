@@ -15,7 +15,7 @@ import (
 )
 
 // fakeStarter is a milestoneStarter test double. It records call counts and
-// returns a canned (stop, err) so the MilestoneService lifecycle can be exercised
+// returns a canned (stop, err) so the Service lifecycle can be exercised
 // without a live NATS connection.
 type fakeStarter struct {
 	startErr   error
@@ -161,7 +161,7 @@ func TestMilestoneServiceStopWaitsForStartFinalizationOutsideLocks(t *testing.T)
 	<-f.stopCalled
 }
 
-func newTestMilestoneService(f *fakeStarter) *MilestoneService {
+func newTestMilestoneService(f *fakeStarter) *Service {
 	return NewService(f, nil, agentrun.StartConfig{StreamName: agentrun.AgentStreamName}, nil)
 }
 

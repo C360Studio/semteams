@@ -449,6 +449,8 @@ type originResolution struct {
 // route_less_settled — there was no origin. If any durable link pointed at an
 // absent record, the answer is origin_unresolvable and the detail names both
 // exhaustions.
+//
+//revive:disable-next-line:function-length // carried from SemStreams 8b99efe9: ordered state transitions kept whole; refactoring concurrency-sensitive code is out of scope for the bounded port
 func (c *Component) resolveOriginRoute(ctx context.Context, terminal *agentic.LoopEntity) (originResolution, error) {
 	if terminal == nil {
 		return originResolution{reason: reasonRouteLessSettled}, nil

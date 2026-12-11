@@ -758,6 +758,7 @@ func TestHandleToolResult_SingleTool(t *testing.T) {
 	}
 }
 
+//revive:disable-next-line:function-length // carried from SemStreams 8b99efe9: one scenario's ordered steps and assertions; splitting it would scatter the causal sequence it proves
 func TestHandleToolResult_MultipleTool_SerialDispatch(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 
@@ -2581,6 +2582,8 @@ func TestEmptyNameToolCalls_AllEmpty(t *testing.T) {
 // agent.request after tool completion includes the full conversation history
 // (user prompt, assistant tool_call message, and tool results) — not just
 // tool results. Regression test for Gemini INVALID_ARGUMENT 400 errors.
+//
+//revive:disable-next-line:function-length // carried from SemStreams 8b99efe9: one scenario's ordered steps and assertions; splitting it would scatter the causal sequence it proves
 func TestHandleToolsComplete_FullConversationHistory(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 

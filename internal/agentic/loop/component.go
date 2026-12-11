@@ -582,6 +582,8 @@ func (c *Component) Initialize() error {
 
 // Start starts the component.
 // The context is used for cancellation during startup operations.
+//
+//revive:disable-next-line:function-length // carried from SemStreams 8b99efe9: one-shot start whose acquisition order and rollback are kept whole for the bounded port
 func (c *Component) Start(ctx context.Context) (startErr error) {
 	// Validate context
 	if ctx == nil {
@@ -1134,6 +1136,8 @@ func (c *Component) recordDeliveryRefused(lane, subject string) {
 }
 
 // setupConsumer sets up a JetStream consumer for an input port.
+//
+//revive:disable-next-line:function-length // carried from SemStreams 8b99efe9: ordered state transitions kept whole; refactoring concurrency-sensitive code is out of scope for the bounded port
 func (c *Component) setupConsumer(
 	setupCtx context.Context,
 	consumerCtx context.Context,
@@ -1504,6 +1508,8 @@ func (c *Component) settleUnheldContinuation(
 }
 
 // handleTaskMessage processes incoming task messages
+//
+//revive:disable-next-line:function-length // carried from SemStreams 8b99efe9: ordered state transitions kept whole; refactoring concurrency-sensitive code is out of scope for the bounded port
 func (c *Component) handleTaskMessage(ctx context.Context, data []byte) error {
 	// A task that does not decode, or decodes to another payload, is
 	// terminated — never acknowledged as done — exactly as the response and

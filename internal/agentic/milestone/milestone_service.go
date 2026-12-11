@@ -1,3 +1,5 @@
+// Package milestone runs the agent-run milestone subscriber as a managed
+// service, carried from SemStreams 8b99efe9 service/milestone_*.go.
 package milestone
 
 import (
@@ -15,7 +17,7 @@ import (
 	"github.com/c360studio/semteams/internal/agentic/agentrun"
 )
 
-// milestoneStarter is the subscriber seam MilestoneService drives. The production
+// milestoneStarter is the subscriber seam Service drives. The production
 // implementation is *agentrun.MilestoneSubscriber; tests inject a fake so the
 // wrapper's Start/Stop lifecycle — including the error-forward + status rollback —
 // is unit-testable without a live NATS connection (every Start path otherwise
@@ -24,7 +26,7 @@ type milestoneStarter interface {
 	Start(ctx context.Context, client *natsclient.Client, cfg agentrun.StartConfig) (func(context.Context) error, error)
 }
 
-// MilestoneService is the Phase-B service wrapper for the agent-run milestone
+// Service is the Phase-B service wrapper for the agent-run milestone
 // subscriber (ADR-058 rollout step 3). It drives the subscriber's durable
 // JetStream consumers (agent.complete.* / agent.failed.*) under the
 // ServiceManager's ordered shutdown, replacing the hand-rolled
@@ -43,7 +45,7 @@ type milestoneStarter interface {
 // calls ran to completion at shutdown; now reads and handlers observe cancellation.
 // Stop() additionally cancels consumption via the
 // captured stop func, so delivery halts regardless of ctx.
-type MilestoneService struct {
+type Service struct {
 	*service.BaseService
 	logger         *slog.Logger
 	subscriber     milestoneStarter
@@ -59,14 +61,14 @@ type MilestoneService struct {
 	stop           func(context.Context) error
 }
 
-// NewService builds the MilestoneService over a pre-built subscriber.
+// NewService builds the Service over a pre-built subscriber.
 // The composition root constructs the subscriber (R2 — this wrapper never does)
 // and passes it plus the live NATS client and StartConfig.
-func NewService(subscriber milestoneStarter, client *natsclient.Client, cfg agentrun.StartConfig, logger *slog.Logger) *MilestoneService {
+func NewService(subscriber milestoneStarter, client *natsclient.Client, cfg agentrun.StartConfig, logger *slog.Logger) *Service {
 	if logger == nil {
 		logger = slog.Default()
 	}
-	return &MilestoneService{
+	return &Service{
 		BaseService: service.NewBaseServiceWithOptions("milestone", service.WithLogger(logger)),
 		logger:      logger,
 		subscriber:  subscriber,
@@ -81,7 +83,7 @@ func NewService(subscriber milestoneStarter, client *natsclient.Client, cfg agen
 // dependency (see the type doc for why this is deliberately not R1-degraded). The
 // subscriber's stream-absent graceful-skip returns a non-nil no-op stop with no
 // error, so that path stores the no-op and reports running (boot preserved).
-func (s *MilestoneService) Start(ctx context.Context) error {
+func (s *Service) Start(ctx context.Context) error {
 	if err := validateLifecycleContext(ctx, "MilestoneService", "Start"); err != nil {
 		return err
 	}
@@ -157,7 +159,7 @@ type deliveryFatalReporter interface {
 // is the only thing that distinguishes that from an idle deployment, so it
 // becomes the verdict at every read site — /health, the per-service health
 // publish, and the aggregate — rather than prose beside a healthy one.
-func (s *MilestoneService) Health() health.Status {
+func (s *Service) Health() health.Status {
 	reporter, ok := s.subscriber.(deliveryFatalReporter)
 	if !ok {
 		return s.BaseService.Health()
@@ -173,7 +175,7 @@ func (s *MilestoneService) Health() health.Status {
 // NATS for restart recovery). Running Stop is terminal and completed repeats
 // are nil no-ops. Only failed-Start cleanupPending may retry its retained opaque
 // cleanup closure under a later manager Stop context. Stop before Start is a no-op.
-func (s *MilestoneService) Stop(ctx context.Context) error {
+func (s *Service) Stop(ctx context.Context) error {
 	if err := validateLifecycleContext(ctx, "MilestoneService", "Stop"); err != nil {
 		return err
 	}
@@ -189,7 +191,7 @@ func (s *MilestoneService) Stop(ctx context.Context) error {
 				case <-startDone:
 					continue
 				case <-ctx.Done():
-					return fmt.Errorf("wait for MilestoneService Start: %w", ctx.Err())
+					return fmt.Errorf("wait for Service Start: %w", ctx.Err())
 				}
 			}
 		}

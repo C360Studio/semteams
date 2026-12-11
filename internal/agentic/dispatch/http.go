@@ -777,6 +777,8 @@ func approvalIdentityMismatch(requested, pending string) bool {
 // against the same call_id are arbitrated by the loop's atomic
 // LoopManager.ResolveApprovalIfPending (beta.19 M1 fix), so dispatch
 // just publishes — no locking needed here.
+//
+//revive:disable-next-line:function-length // carried from SemStreams 8b99efe9: ordered state transitions kept whole; refactoring concurrency-sensitive code is out of scope for the bounded port
 func (c *Component) handleLoopApproval(w http.ResponseWriter, r *http.Request) {
 	ctx, requestID := c.withRequestID(w, r)
 	startTime := time.Now()

@@ -195,6 +195,8 @@ func substitute(ctx context.Context, ec *rule.ExecutionContext, template string,
 
 // publishOnce is one dispatch: build, validate and publish the TaskMessage,
 // then stamp the back-reference (frozen publishAgentOnce).
+//
+//revive:disable-next-line:function-length // carried from SemStreams 8b99efe9: ordered state transitions kept whole; refactoring concurrency-sensitive code is out of scope for the bounded port
 func (h *PublishAgentHandler) publishOnce(
 	ctx context.Context,
 	body publishAgentAction,

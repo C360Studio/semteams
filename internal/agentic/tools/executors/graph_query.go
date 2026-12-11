@@ -1100,6 +1100,8 @@ func buildTypePattern(entityType string) (string, error) {
 
 // queryByType lists the identities whose entity ID carries the requested type
 // segment, through the catalog reader's filtered key listing.
+//
+//revive:disable-next-line:function-length // carried from SemStreams 8b99efe9: ordered state transitions kept whole; refactoring concurrency-sensitive code is out of scope for the bounded port
 func (e *GraphQueryExecutor) queryByType(ctx context.Context, call agentic.ToolCall) (agentic.ToolResult, error) {
 	entityType, ok := call.Arguments["entity_type"].(string)
 	if !ok || entityType == "" {

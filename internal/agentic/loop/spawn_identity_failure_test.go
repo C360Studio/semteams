@@ -223,6 +223,8 @@ func TestHandleSpawnIdentityFailure_OperationalErrorUsesBusinessFailurePath(t *t
 // different entity — must process normally, proving no component-wide latch
 // wedges task intake and Health stays healthy. This deliberately inverts the
 // retired hold-until-restart behavior (poison-response-scoping D9).
+//
+//revive:disable-next-line:function-length // carried from SemStreams 8b99efe9: one scenario's ordered steps and assertions; splitting it would scatter the causal sequence it proves
 func TestGraphStatePoisonFailsLoopWhileIntakeContinues(t *testing.T) {
 	configJSON, err := json.Marshal(DefaultConfig())
 	if err != nil {

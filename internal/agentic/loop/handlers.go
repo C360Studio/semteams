@@ -879,6 +879,8 @@ func effectiveLoopMaxIterations(task TaskMessage, componentCeiling int) int {
 }
 
 // HandleTask processes an incoming task message and creates a new loop
+//
+//revive:disable-next-line:function-length // carried from SemStreams 8b99efe9: ordered state transitions kept whole; refactoring concurrency-sensitive code is out of scope for the bounded port
 func (h *MessageHandler) HandleTask(ctx context.Context, task TaskMessage) (HandlerResult, error) {
 	// Check for cancellation before starting work
 	if err := ctx.Err(); err != nil {
@@ -1331,6 +1333,8 @@ var errResponseAlreadyApplied = errors.New("response was already applied by this
 var errResponseForeign = errors.New("response names a request that is not this loop's")
 
 // HandleModelResponse processes a model response
+//
+//revive:disable-next-line:function-length // carried from SemStreams 8b99efe9: ordered state transitions kept whole; refactoring concurrency-sensitive code is out of scope for the bounded port
 func (h *MessageHandler) HandleModelResponse(ctx context.Context, loopID string, response agentic.AgentResponse) (HandlerResult, error) {
 	// Check for cancellation before starting work. Nothing has been touched
 	// yet, so the delivery may be retried — the same marker the tool lane
@@ -2694,6 +2698,8 @@ func failedTerminal(result HandlerResult, err error) bool {
 }
 
 // HandleToolResult processes a tool execution result
+//
+//revive:disable-next-line:function-length // carried from SemStreams 8b99efe9: ordered state transitions kept whole; refactoring concurrency-sensitive code is out of scope for the bounded port
 func (h *MessageHandler) HandleToolResult(ctx context.Context, loopID string, toolResult agentic.ToolResult) (HandlerResult, error) {
 	// Check for cancellation before processing
 	if err := ctx.Err(); err != nil {

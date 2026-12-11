@@ -306,6 +306,8 @@ func TestTerminalReleaseHappensAfterTerminalReaders(t *testing.T) {
 // leaves the handler as ErrLoopNotFound and the component's cold branch reads
 // the record — terminal, because the loop settled — and acknowledges with the
 // same declared drop line.
+//
+//revive:disable-next-line:function-length // carried from SemStreams 8b99efe9: one scenario's ordered steps and assertions; splitting it would scatter the causal sequence it proves
 func TestLateApprovalResponseForSettledLoopIsExpectedDrop(t *testing.T) {
 	ctx := context.Background()
 

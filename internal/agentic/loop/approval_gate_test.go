@@ -15,6 +15,8 @@ import (
 // to LoopStateAwaitingApproval, emits ApprovalPendingEvent, and stops
 // short of issuing the next agent.request — the gap that beta.18 left
 // open and beta.19 closes.
+//
+//revive:disable-next-line:function-length // carried from SemStreams 8b99efe9: one scenario's ordered steps and assertions; splitting it would scatter the causal sequence it proves
 func TestHandleToolResult_ApprovalGated(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	ctx := context.Background()

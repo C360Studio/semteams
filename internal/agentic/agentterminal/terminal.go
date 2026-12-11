@@ -99,6 +99,8 @@ type Event struct {
 
 // Decode decodes only through the registry-bound production decoder and then
 // closes every structural hole before returning a terminal projection.
+//
+//revive:disable-next-line:function-length // carried from SemStreams 8b99efe9: closed-set wire decode kept as one validation pass for the bounded port
 func Decode(decoder *message.Decoder, data []byte) (Event, error) {
 	base, err := decoder.Decode(data)
 	if err != nil {

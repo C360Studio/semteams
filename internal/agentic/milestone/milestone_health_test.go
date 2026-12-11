@@ -34,7 +34,7 @@ func (s *latchedStarter) DeliveryFatal() error { return s.fatal }
 // BaseService reads unhealthy until its monitor goroutine's first check
 // completes (SemEngine service/base.go:196-212, :291). An initial observation
 // that never arrives is the defect this wait makes visible.
-func awaitHealthy(t *testing.T, svc *MilestoneService) {
+func awaitHealthy(t *testing.T, svc *Service) {
 	t.Helper()
 	require.Eventually(t, func() bool { return svc.Health().Healthy }, 5*time.Second, 10*time.Millisecond,
 		"the milestone service published no initial health observation")

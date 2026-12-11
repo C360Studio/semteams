@@ -938,6 +938,8 @@ func waitMilestoneLane(ctx context.Context, signal <-chan struct{}, what string)
 // Successful rollback returns no cleanup closure. Failed rollback returns one
 // opaque closure that retains the exact handle and may re-await Closed later,
 // but never initiates Drain more than once.
+//
+//revive:disable-next-line:function-length // carried from SemStreams 8b99efe9: one-shot start whose acquisition order and rollback are kept whole for the bounded port
 func (s *MilestoneSubscriber) Start(
 	ctx context.Context,
 	client *natsclient.Client,
