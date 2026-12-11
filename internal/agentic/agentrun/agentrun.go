@@ -936,9 +936,11 @@ func waitMilestoneLane(ctx context.Context, signal <-chan struct{}, what string)
 // subscriber restarts and resume from the last-acked message.
 //
 // cfg.StreamName must be non-empty (use AgentStreamName as the default).
-// The ctx controls callback authority. Stop Drains both bindings, awaits both
-// exact Closed signals while that authority remains live, cancels it, and then
-// joins both lane observers. Durable consumer offsets remain in NATS for
+// The ctx controls callback authority: a milestone callback's context ends when
+// ctx ends, when Stop cancels it, or at SemEngine's per-message timeout,
+// whichever comes first. Stop Drains both bindings, awaits both exact Closed
+// signals while that authority remains live, cancels it, and then joins both
+// lane observers. Durable consumer offsets remain in NATS for
 // restart recovery.
 //
 // If the second acquisition fails, Start synchronously rolls back the first.
@@ -1010,7 +1012,7 @@ func (s *MilestoneSubscriber) Start(
 	}
 	completeAdmission := s.newLaneAdmission(milestoneLaneComplete)
 	completeHandle, err := consume(
-		runCtx, completeCfg, s.consumeLane(milestoneLaneComplete, completePolicy, completeAdmission),
+		runCtx, completeCfg, s.consumeLane(runCtx, milestoneLaneComplete, completePolicy, completeAdmission),
 	)
 	if err != nil {
 		cancel()
@@ -1074,7 +1076,7 @@ func (s *MilestoneSubscriber) Start(
 	}
 	failedAdmission := s.newLaneAdmission(milestoneLaneFailed)
 	failedHandle, err := consume(
-		runCtx, failedCfg, s.consumeLane(milestoneLaneFailed, failedPolicy, failedAdmission),
+		runCtx, failedCfg, s.consumeLane(runCtx, milestoneLaneFailed, failedPolicy, failedAdmission),
 	)
 	if err != nil {
 		// Deliberately NOT graceful, including for a not-found: the complete
