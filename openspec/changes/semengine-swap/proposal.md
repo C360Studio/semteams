@@ -18,8 +18,8 @@ Approving accepts the recommended option of each decision unless you name anothe
 - When an agent component loses ownership of its delivery work it reports itself `degraded`, with the reason as the
   error text, instead of a free-form status word the new engine refuses. No SemTeams screen or test reads the old
   words.
-- A `publish_agent` action that fails once is not retried: the run waits until its entity is written again. This is
-  the known gap the owner waived (SemEngine #24); the pull request records it and SemTeams builds no retry of its own.
+- A failed `publish_agent` is never retried, even when its entity is rewritten: the agent can stay unpublished until
+  the rule's condition stops and starts holding again. Owner-waived gap (SemEngine #24); SemTeams adds no retry.
 - The copied agent-runtime code (20 of the 21 donor units) lands first as exact copies of the frozen files, then as
   separate adaptation commits, so the reviewer reads only what changed from the frozen source. The trajectory route
   #406 already shipped is kept and only adapted, not recopied.

@@ -33,6 +33,12 @@
 
 - [ ] 5.4 Q1/Q2/Q4 rulings: carried-test citations by behaviour group in an adaptation commit; stutter rename, package comment and 27 line-scoped function-length disables (revive diagnostics checked, not only the exit code); lesson curator source `ops-emit-lesson` on metadata and triples with a failing-first regression test (real emit then curate) and a mutation proof on the reverted source. Acceptance: `task test:spec`, `task lint` with zero new revive warnings, `task test:integration`.
 
+## 6a. Review round 1 (https://github.com/C360Studio/semteams/pull/454#issuecomment-7608474380)
+
+- [ ] 6a.1 HIGH: `wireSummaryClient` keeps the donor client's bounded retry and cancellation (frozen `graph/llm/openai_client.go:260-309`); `notes/2.3.md` corrected. Acceptance: tests through `wire.NewClient` → `NewLLMSummarizer` → `Compactor` for transient-then-success, exhausted retries and cancellation; mutation removing the retry reports detection.
+- [ ] 6a.2 MEDIUM: failed-publish residual corrected in `proposal.md`, design D3 and the PR description (no on_enter retry on a still-matching rewrite). Acceptance: owner re-approves the new digest. Hold: OPEN-Q proposal awaits owner approval
+- [ ] 6a.3 MEDIUM #455: consumer owner component names its own component in dispatch, model and tools, or is left to #455. Acceptance: assertions on the five callers, or #455 stays open and linked.
+
 ## 6. Verification and archive
 
 - [ ] 6.1 `task validate` green on a clean tree at the review head; `task test:integration` and `task ui:test:e2e` per the preflight skill, serialized with other Docker users, fresh storage noted in the PR body. Acceptance: results quoted in the `Review request` comment.

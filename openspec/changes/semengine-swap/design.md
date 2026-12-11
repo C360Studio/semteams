@@ -62,8 +62,9 @@ processor asserts the word and the `LastError` text. Adopter seam: none; no read
 
 **D3. Failed `publish_agent` is not retried (recommended) vs. a handler-local retry.** (a) Record in the PR body and on
 #404, per the issue's `semengine#24` instruction: unit of work = one `publish_agent` publish for one transition; what
-must survive = the transition's agent request; today = logged at Error, counted, the run waits until its entity is
-written again. (b) A bounded retry inside the handler: a local effect journal in effect, which ADR-061 and AGENTS.md
+must survive = the transition's agent request; today = logged at Error, counted, transition saved; a still-matching
+rewrite runs while-true, not on_enter (S `processor/rule/evaluation.go:91,114-127`), so the publish can stay absent
+indefinitely until a later qualifying exit and re-entry. (b) A bounded retry inside the handler: a local effect journal in effect, which ADR-061 and AGENTS.md
 section 1 forbid ahead of `semengine#24`. **Recommend (a).** The handler returns the publish error so S counts it.
 
 **D4. Absorb as verbatim copies, then adaptation commits (recommended) vs. adapted copies in one commit.** (a) "Copy the remaining 20 agent-runtime units byte-for-byte into their internal destinations and preserve the MIT notice; verify the copied files against their manifest digests. Exclude gateway/graph-gateway from this copy step: #406 already implemented its trimmed trajectory route. Preserve internal/gateway/trajectory and its tests, adapting only imports or symbols required by the SemEngine swap. Keep all 21 donor units in the frozen provenance record. Follow the copy commit with separate adaptation commits."
