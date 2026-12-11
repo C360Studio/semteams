@@ -18,5 +18,5 @@
 
 ## 4. Gates, review and archive
 
-- [ ] 4.1 `task validate` on a clean tree and `task test:integration` (serialized on the shared Docker host); `task test:spec` passes. Acceptance: both quoted in the PR's `Review request`; cross-agent `go-reviewer` review.
-- [ ] 4.2 After the approving review record, archive this change (`openspec archive rollback-boundary-evidence`) in one documents-only commit that ticks every task above. Acceptance: `task spec:check` passes with `archived tasks: ok`.
+- [x] 4.1 `task validate` on a clean tree and `task test:integration` (serialized on the shared Docker host); `task test:spec` passes. Acceptance: both quoted in the PR's `Review request`; cross-agent `go-reviewer` review.
+- [x] 4.2 After the approving review record, archive this change (`openspec archive rollback-boundary-evidence`) in one documents-only commit that ticks every task above. Acceptance: `task spec:check` passes with `archived tasks: ok`.
