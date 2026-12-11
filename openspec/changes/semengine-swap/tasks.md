@@ -36,7 +36,7 @@
 ## 6a. Review round 1 (https://github.com/C360Studio/semteams/pull/454#issuecomment-7608474380)
 
 - [ ] 6a.1 HIGH: `wireSummaryClient` keeps the donor client's bounded retry and cancellation (frozen `graph/llm/openai_client.go:260-309`); `notes/2.3.md` corrected. Acceptance: tests through `wire.NewClient` → `NewLLMSummarizer` → `Compactor` for transient-then-success, exhausted retries and cancellation; mutation removing the retry reports detection.
-- [ ] 6a.2 MEDIUM: failed-publish residual corrected in `proposal.md`, design D3 and the PR description (no on_enter retry on a still-matching rewrite). Acceptance: owner re-approves the new digest. Hold: OPEN-Q proposal awaits owner approval
+- [ ] 6a.2 MEDIUM: failed-publish residual corrected in `proposal.md`, design D3 and the PR description (no on_enter retry on a still-matching rewrite). Acceptance: owner re-approves the new digest.
 - [ ] 6a.3 MEDIUM #455: consumer owner component names its own component in dispatch, model and tools, or is left to #455. Acceptance: assertions on the five callers, or #455 stays open and linked.
 
 ## 6. Verification and archive

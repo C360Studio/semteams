@@ -1,6 +1,6 @@
 # Swap to SemEngine v0.1.0-alpha.16 and absorb the agent runtime
 
-Approved-by: Coby Leuschke (2026-12-10) sha256:9578c84c249d
+Approved-by: Coby Leuschke (2026-12-11) sha256:6c9b407b5b81
 
 Track: design. This change swaps `go.mod`, touches the boot path (`cmd/semteams/main.go`), absorbs the agent runtime
 under `internal/`, adds Requirements to `runtime-composition` and modifies `framework-adoption`. Its tasks change no gate file
