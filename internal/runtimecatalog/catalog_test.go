@@ -1,6 +1,7 @@
 package runtimecatalog_test
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
@@ -9,22 +10,22 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/component"
-	"github.com/c360studio/semstreams/config"
-	graphgateway "github.com/c360studio/semstreams/gateway/graph-gateway"
-	"github.com/c360studio/semstreams/graph/inference"
-	"github.com/c360studio/semstreams/message"
-	"github.com/c360studio/semstreams/payloadregistry"
-	"github.com/c360studio/semstreams/pkg/lifecycle"
-	agenticdispatch "github.com/c360studio/semstreams/processor/agentic-dispatch"
-	agenticloop "github.com/c360studio/semstreams/processor/agentic-loop"
-	agenticmodel "github.com/c360studio/semstreams/processor/agentic-model"
-	agentictools "github.com/c360studio/semstreams/processor/agentic-tools"
-	graphingest "github.com/c360studio/semstreams/processor/graph-ingest"
-	graphquery "github.com/c360studio/semstreams/processor/graph-query"
-	"github.com/c360studio/semstreams/processor/rule"
-	"github.com/c360studio/semstreams/storage/objectstore"
+	"github.com/c360studio/semengine/component"
+	"github.com/c360studio/semengine/config"
+	graphgateway "github.com/c360studio/semengine/gateway/graph-gateway"
+	"github.com/c360studio/semengine/graph/inference"
+	"github.com/c360studio/semengine/message"
+	"github.com/c360studio/semengine/payloadregistry"
+	"github.com/c360studio/semengine/pkg/lifecycle"
+	graphingest "github.com/c360studio/semengine/processor/graph-ingest"
+	graphquery "github.com/c360studio/semengine/processor/graph-query"
+	"github.com/c360studio/semengine/processor/rule"
+	"github.com/c360studio/semengine/storage/objectstore"
+	"github.com/c360studio/semteams/internal/agentic"
+	agenticdispatch "github.com/c360studio/semteams/internal/agentic/dispatch"
+	agenticloop "github.com/c360studio/semteams/internal/agentic/loop"
+	agenticmodel "github.com/c360studio/semteams/internal/agentic/model"
+	agentictools "github.com/c360studio/semteams/internal/agentic/tools"
 	"github.com/c360studio/semteams/internal/gateway/trajectory"
 	"github.com/c360studio/semteams/internal/runtimecatalog"
 	"github.com/google/go-cmp/cmp"
@@ -92,7 +93,7 @@ func registerReferencePayloads(t *testing.T) *payloadregistry.Registry {
 func TestComponentsMatchComposedCatalog(t *testing.T) {
 	want := registerReferenceComponents(t)
 	got := component.NewRegistry()
-	if err := runtimecatalog.RegisterComponents(got); err != nil {
+	if err := runtimecatalog.RegisterSchemaComponents(got); err != nil {
 		t.Fatal(err)
 	}
 	expected, actual := want.ListFactories(), got.ListFactories()
@@ -110,11 +111,12 @@ func TestComponentsMatchComposedCatalog(t *testing.T) {
 	if diff := cmp.Diff(expected, actual, cmpopts.IgnoreFields(component.Registration{}, "Factory", "Ports"), cmp.AllowUnexported(component.PortFieldInfo{})); diff != "" {
 		t.Fatalf("component metadata/schema/dependency drift (-reference +product):\n%s", diff)
 	}
+	// Factories are not compared: SemEngine's ListFactories withholds them
+	// (component/registry.go:445-458), and the rule processor and agent-runtime
+	// factories are closures bound to the composition root's Wiring
+	// (manifest D2), so they differ from the reference by design.
 	for name, registration := range expected {
 		t.Run(name, func(t *testing.T) {
-			referenceFactory, _ := want.GetFactory(name)
-			productFactory, _ := got.GetFactory(name)
-			assertSameFunction(t, "factory", referenceFactory, productFactory)
 			assertSameFunction(t, "port declaration", registration.Ports, actual[name].Ports)
 		})
 	}
@@ -123,7 +125,7 @@ func TestComponentsMatchComposedCatalog(t *testing.T) {
 // spec: openspec/specs/runtime-composition/spec.md#Requirement: Product-owned registration boundary
 func TestComponentsMatchShippedBootstraps(t *testing.T) {
 	registry := component.NewRegistry()
-	if err := runtimecatalog.RegisterComponents(registry); err != nil {
+	if err := runtimecatalog.RegisterSchemaComponents(registry); err != nil {
 		t.Fatal(err)
 	}
 	registered := registry.ListFactories()
@@ -223,11 +225,13 @@ func TestComponentCollisionNamesFactory(t *testing.T) {
 	for name, registration := range baseline.ListFactories() {
 		t.Run(name, func(t *testing.T) {
 			registry := component.NewRegistry()
-			registration.Factory, _ = baseline.GetFactory(name)
-			if err := registry.RegisterFactory(name, registration); err != nil {
+			registration.Factory = func(json.RawMessage, component.Dependencies) (component.Discoverable, error) {
+				return nil, errors.New("collision stub")
+			}
+			if err := registry.Register(*registration); err != nil {
 				t.Fatal(err)
 			}
-			err := runtimecatalog.RegisterComponents(registry)
+			err := runtimecatalog.RegisterSchemaComponents(registry)
 			wantPrefix := fmt.Sprintf("register component %q: ", name)
 			if err == nil || !strings.HasPrefix(err.Error(), wantPrefix) || errors.Unwrap(err) == nil {
 				t.Fatalf("want wrapped collision starting with %q and non-nil Unwrap, got %v", wantPrefix, err)
@@ -268,7 +272,7 @@ func TestPayloadCollisionsNameEveryOwner(t *testing.T) {
 
 // spec: openspec/specs/runtime-composition/spec.md#Requirement: Product-owned registration boundary
 func TestNilRegistriesReturnErrors(t *testing.T) {
-	if err := runtimecatalog.RegisterComponents(nil); err == nil {
+	if err := runtimecatalog.RegisterSchemaComponents(nil); err == nil {
 		t.Error("nil component registry accepted")
 	}
 	if err := runtimecatalog.RegisterPayloads(nil); err == nil {

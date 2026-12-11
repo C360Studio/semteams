@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"log/slog"
 
-	agenticdispatch "github.com/c360studio/semstreams/processor/agentic-dispatch"
-	"github.com/c360studio/semstreams/types"
+	"github.com/c360studio/semengine/types"
+	agenticdispatch "github.com/c360studio/semteams/internal/agentic/dispatch"
 
 	"github.com/c360studio/semteams/cmd/semteams/commands/teamhint"
 )

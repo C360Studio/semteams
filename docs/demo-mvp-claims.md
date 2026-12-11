@@ -11,8 +11,9 @@ and move to the Parked Claims section until those packs are re-authored and re-w
 ## Frozen migration qualification
 
 The beta.160 baseline and frozen target are compared in the
-[migration record](migrations/semstreams-8b99efe/README.md). The module is pinned to
-`v1.0.0-beta.162.0.20260930150212-8b99efe9c66a` ([PR #281](https://github.com/C360Studio/semteams/pull/281)).
+[migration record](migrations/semstreams-8b99efe/README.md). The module was pinned to
+`v1.0.0-beta.162.0.20260930150212-8b99efe9c66a` ([PR #281](https://github.com/C360Studio/semteams/pull/281)) until the
+SemEngine `v0.1.0-alpha.16` swap (#404), whose browser re-qualification is its task 6.1.
 A loop count, terminal graph phase, or logger completion is insufficient evidence of user delivery; terminal delivery
 through the origin coordinator and raw-evidence inspection are asserted directly in the active browser journeys.
 

@@ -1,5 +1,7 @@
 # Agent-contract extraction evidence
 
+> **Frozen record (#404, PR [#454](https://github.com/C360Studio/semteams/pull/454)):** SemTeams no longer requires SemStreams, so `scripts/measure-agent-contract-family.go` (which imported it) and its test were retired with the SemEngine swap. The commands below no longer run; the evidence files stay as the recorded measurement.
+
 [Issue #284](https://github.com/C360Studio/semteams/issues/284), design
 [PR #286](https://github.com/C360Studio/semteams/pull/286), reviewed source date 2026-10-03.
 The PR is stacked on [foundation #283](https://github.com/C360Studio/semteams/pull/283). SemStreams remains pinned to

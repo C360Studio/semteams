@@ -1,5 +1,7 @@
 # Post-`v0.3.0` SemEngine Port Acceptance Floor (`#403`)
 
+> **Frozen record (#404, PR [#454](https://github.com/C360Studio/semteams/pull/454)):** `TestSemEnginePortBaseline` was retired with the SemEngine swap. This directory and `baseline.json` stay as the recorded pre-swap acceptance floor; nothing checks them against the live tree any more.
+
 This directory records the reproducible **"before" acceptance floor** measured on unmodified `main` at commit `e6cd847005833733a53343741a30248c45b25acf` (2026-11-09, closing Milestone 1 `semengine-port 1: ready before the pin` under Epic `#412`). Milestones 3 (`#408`) and 4 grade the SemEngine port against this live post-`v0.3.0` baseline—alongside [`baseline.json`](baseline.json)—rather than the pre-`v0.2.0` October 1 SemStreams upgrade snapshot ([`../semstreams-8b99efe/`](../semstreams-8b99efe/)).
 
  Since `#280` landed (`edf87d31`), `main` added `/work` (`#296`, `#314`, `#315`, `#319`, `#320`, `#323`, `#324`), scheduled/incremental Program Pulse (`#268`), research containment budgets (`#272`), per-loop cost accounting, `ateam` governance gates (`#362`, `#375`, `#413`), runtime boundary suites (`#289`, `#293`, `#295`), and Milestone 1 substrate decoupling (`#398`–`#402`: 9-factory `internal/runtimecatalog` trim, `internal/natstest` `2.15.0` digest fixture, `pkg/logging` + `vocabulary/builtins` removal, and the 21-unit source-to-destination manifest).

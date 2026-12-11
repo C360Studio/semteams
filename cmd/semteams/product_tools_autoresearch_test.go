@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/c360studio/semstreams/processor/agentic-tools/runner"
+	"github.com/c360studio/semteams/internal/agentic/tools/runner"
 )
 
 // fakeExecer captures the (taskID, command, timeoutMs) tuple from a

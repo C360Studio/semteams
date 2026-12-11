@@ -14,10 +14,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/c360studio/semstreams/agentic/agentrun"
-	"github.com/c360studio/semstreams/vocabulary"
-	agvocab "github.com/c360studio/semstreams/vocabulary/agentic"
+	"github.com/c360studio/semengine/vocabulary"
 	"github.com/c360studio/semteams/cmd/semteams/vocab"
+	"github.com/c360studio/semteams/internal/agentic/agentrun"
+	agvocab "github.com/c360studio/semteams/internal/agentic/vocab"
 )
 
 // Canonical predicate contract audit (upstream ADR-074, enforced fail-closed
@@ -548,17 +548,12 @@ var unclassifiedRuleFamilies = map[string]string{
 // coordinator.decision.* / agent.lineage.* fires on the loop entity; one
 // reading only agent.run.* fires on the run entity.
 //
-// entity_watch_buckets containment is checked here too — a rule pattern the
-// component's watch patterns do not cover never receives a snapshot, which is
-// the same silent-never-fires failure as a missing pattern.
-//
 // Every wired pattern also names the configured org (#405): SemEngine refuses
-// entity_watch_buckets, so after the swap the pattern alone keeps a rule off
-// other organisations' entities on a shared NATS.
+// entity_watch_buckets, so the pattern alone keeps a rule off other
+// organisations' entities on a shared NATS.
 //
 // spec: openspec/specs/runtime-composition/spec.md#Requirement: Engine-portable loaded rule corpus
 func TestWiredRulesNarrowEntityPattern(t *testing.T) {
-	watchPatterns := ruleWatchPatterns(t)
 	org := configuredOrg(t)
 	for _, path := range bootstrapLoadedRules(t) {
 		raw, err := os.ReadFile(path) //nolint:gosec // test-controlled config path
@@ -636,85 +631,7 @@ func TestWiredRulesNarrowEntityPattern(t *testing.T) {
 					"unclassifiedRuleFamilies with the fence that covers it", path, pattern)
 			}
 		}
-
-		// Reachability must hold under EVERY bootstrap, not merely one of
-		// them — the journeys run the e2e config, production runs the other.
-		for configPath, patterns := range watchPatterns {
-			if !anyWatchPatternReaches(patterns, pattern) {
-				t.Errorf("%s: entity.pattern %q cannot be reached by any %s entity_watch_buckets "+
-					"pattern %v — the watcher never delivers a matching snapshot and the rule never fires",
-					path, pattern, configPath, patterns)
-			}
-		}
 	}
-}
-
-// ruleWatchPatterns returns the rule processor's configured ENTITY_STATES
-// watch patterns. Both bootstraps are read and their patterns unioned: the
-// journeys run against e2e-flow-bootstrap.json, and TestBootstrapRuleListsMatch
-// pins rules_files across the two but not entity_watch_buckets, so a rule
-// reachable in production could be unreachable under the e2e config.
-func ruleWatchPatterns(t *testing.T) map[string][]string {
-	t.Helper()
-	all := map[string][]string{}
-	for _, path := range []string{
-		"../../configs/flow-bootstrap.json",
-		"../../configs/e2e-flow-bootstrap.json",
-	} {
-		data, err := os.ReadFile(path) //nolint:gosec // test-controlled config path
-		if err != nil {
-			t.Fatalf("read %s: %v", path, err)
-		}
-		var bootstrap struct {
-			Components map[string]struct {
-				Config struct {
-					EntityWatchBuckets map[string][]string `json:"entity_watch_buckets"`
-				} `json:"config"`
-			} `json:"components"`
-		}
-		if err := json.Unmarshal(data, &bootstrap); err != nil {
-			t.Fatalf("unmarshal %s: %v", path, err)
-		}
-		patterns := bootstrap.Components["rule"].Config.EntityWatchBuckets["ENTITY_STATES"]
-		if len(patterns) == 0 {
-			t.Fatalf("%s: rule-processor entity_watch_buckets.ENTITY_STATES is empty — no rule can ever fire", path)
-		}
-		all[path] = patterns
-	}
-	return all
-}
-
-// anyWatchPatternReaches reports whether some watch pattern can deliver an
-// entity the rule pattern matches. Both are six-position dotted globs, and the
-// relation that matters is INTERSECTION, not containment: rule patterns leave
-// the platform position as `*` (upstream's own convention — see
-// internal/builtinprojection contracts) while a watch pattern may pin it.
-// Wired rules now pin the org themselves (#405), which
-// TestWiredRulesNarrowEntityPattern checks directly. What this catches is the reachability failure —
-// a rule naming an entity family whose literal segments the watcher excludes.
-func anyWatchPatternReaches(watchPatterns []string, rulePattern string) bool {
-	ruleParts := strings.Split(rulePattern, ".")
-	for _, watch := range watchPatterns {
-		watchParts := strings.Split(watch, ".")
-		if len(watchParts) != len(ruleParts) {
-			// Different segment counts can never describe the same ID, so
-			// this watch pattern cannot reach the rule. Skipping is the
-			// answer, not an omission: if every watch pattern mismatches,
-			// the loop ends and reports unreachable.
-			continue
-		}
-		reachable := true
-		for i := range watchParts {
-			if watchParts[i] != "*" && ruleParts[i] != "*" && watchParts[i] != ruleParts[i] {
-				reachable = false
-				break
-			}
-		}
-		if reachable {
-			return true
-		}
-	}
-	return false
 }
 
 var unportedRulepacksOnlyPredicates = []string{

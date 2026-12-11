@@ -1,6 +1,6 @@
 package analyzeproof
 
-import "github.com/c360studio/semstreams/agentic"
+import "github.com/c360studio/semteams/internal/agentic"
 
 // ListTools returns the LLM-facing schema. The tool has no arguments: it always
 // analyzes the proof.* facts on the current run entity.

@@ -281,29 +281,26 @@ func TestSemEnginePortManifest(t *testing.T) {
 			t.Fatalf("unexpected license provenance: %+v", doc.License)
 		}
 
-		// Independent oracle: query go list -m directly and verify every manifest file's size + SHA-256 on disk.
-		modCmd := exec.Command("go", "list", "-m", "-json", "github.com/c360studio/semstreams")
+		// Independent oracle: resolve the frozen pin with go mod download
+		// (SemTeams no longer requires it, #404 D5) and verify every manifest
+		// file's size + SHA-256 on disk.
+		modCmd := exec.Command("go", "mod", "download", "-json", doc.SourceModule+"@"+doc.SourceVersion)
 		modCmd.Dir = repoRoot
-		modOut, modErr := modCmd.CombinedOutput()
-		if modErr != nil {
-			t.Fatalf("go list -m -json semstreams: %v\n%s", modErr, string(modOut))
-		}
+		modOut, modErr := modCmd.Output()
 		var modInfo struct {
 			Version string `json:"Version"`
 			Sum     string `json:"Sum"`
 			Dir     string `json:"Dir"`
-			Replace *struct {
-				Dir string `json:"Dir"`
-			} `json:"Replace"`
+			Error   string `json:"Error"`
 		}
 		if err := json.Unmarshal(modOut, &modInfo); err != nil {
-			t.Fatalf("parse go list -m output: %v", err)
+			t.Fatalf("parse go mod download output (%v): %v\n%s", modErr, err, string(modOut))
 		}
-		if modInfo.Replace != nil {
-			t.Fatalf("unexpected replace directive on semstreams: %+v", modInfo.Replace)
+		if modErr != nil || modInfo.Error != "" {
+			t.Fatalf("go mod download %s@%s: %v %s", doc.SourceModule, doc.SourceVersion, modErr, modInfo.Error)
 		}
-		if modInfo.Version != doc.SourceVersion || modInfo.Sum != doc.SourceSum {
-			t.Fatalf("module metadata mismatch: got %s %s", modInfo.Version, modInfo.Sum)
+		if modInfo.Version != doc.SourceVersion || modInfo.Sum != doc.SourceSum || modInfo.Dir == "" {
+			t.Fatalf("module metadata mismatch: got %s %s %q", modInfo.Version, modInfo.Sum, modInfo.Dir)
 		}
 
 		seenDestinations := make(map[string]bool, len(doc.Files)+len(doc.NewFiles))
@@ -528,4 +525,60 @@ func TestSemEnginePortManifest(t *testing.T) {
 			t.Fatal("expected mutated guard to exit 0, proving forbidden_agentic_research_import sensitivity")
 		}
 	})
+}
+
+// Helpers below moved from the retired ledger test (#404 D5).
+
+func runLedgerAnalyzer(bin string, args ...string) (string, int) {
+	cmd := exec.Command(bin, args...)
+	out, runErr := cmd.CombinedOutput()
+	code := 0
+	if runErr != nil {
+		if exitErr, ok := runErr.(*exec.ExitError); ok {
+			code = exitErr.ExitCode()
+		} else {
+			code = -1
+		}
+	}
+	return string(out), code
+}
+
+func writeLedgerFixtureFiles(t *testing.T, root string, files map[string]string) {
+	t.Helper()
+	for rel, content := range files {
+		full := filepath.Join(root, filepath.FromSlash(rel))
+		if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
+			t.Fatalf("mkdir %s: %v", full, err)
+		}
+		if err := os.WriteFile(full, []byte(content), 0o644); err != nil {
+			t.Fatalf("write %s: %v", full, err)
+		}
+	}
+}
+
+type crosswalkDriftError struct {
+	got  string
+	want string
+}
+
+func (e *crosswalkDriftError) Error() string {
+	gotLines := strings.Split(e.got, "\n")
+	wantLines := strings.Split(e.want, "\n")
+	limit := len(gotLines)
+	if len(wantLines) > limit {
+		limit = len(wantLines)
+	}
+	for i := 0; i < limit; i++ {
+		var g, w string
+		if i < len(gotLines) {
+			g = gotLines[i]
+		}
+		if i < len(wantLines) {
+			w = wantLines[i]
+		}
+		if g != w {
+			return "first differing line " + strconv.Itoa(i+1) + ":\n  doc: " + g + "\n  gen: " + w
+		}
+	}
+	return "generated crosswalk block differs"
 }

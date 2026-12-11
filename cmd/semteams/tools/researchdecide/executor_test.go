@@ -7,10 +7,10 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/message"
-	agentictools "github.com/c360studio/semstreams/processor/agentic-tools"
-	"github.com/c360studio/semstreams/types"
+	"github.com/c360studio/semengine/message"
+	"github.com/c360studio/semengine/types"
+	"github.com/c360studio/semteams/internal/agentic"
+	agentictools "github.com/c360studio/semteams/internal/agentic/tools"
 )
 
 type fakeTriplePublisher struct {

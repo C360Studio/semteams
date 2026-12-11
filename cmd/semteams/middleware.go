@@ -5,9 +5,9 @@ import (
 	"net/http"
 	"strings"
 
-	agenticdispatch "github.com/c360studio/semstreams/processor/agentic-dispatch"
-	"github.com/c360studio/semstreams/service"
+	"github.com/c360studio/semengine/service"
 	"github.com/c360studio/semteams/cmd/semteams/chainpause"
+	agenticdispatch "github.com/c360studio/semteams/internal/agentic/dispatch"
 )
 
 // xUserIDHeader is the product-shell convention for naming the

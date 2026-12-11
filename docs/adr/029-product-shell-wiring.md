@@ -73,10 +73,18 @@ and it is load-bearing documentation.
 |---|---|---|---|
 | `runtimecatalog.RegisterComponents` | C | `setupRegistriesAndManager` | ✅ live |
 | `persona.NewManager` + `persona.LoadFromDirectory` | B | `loadPersonaFragments` after services configured | ✅ live (c226c50) |
-| `rule.NewConfigManager` (+ `InitializeKVStore`) | B | `buildRuleManager`, passed to `executors.RegisterAll` | ✅ live |
+| `rule.NewConfigManager` + `config.WithKeyFamily` | B | `composeRuntime`: key family before config startup; `Start` on the one `*rule.Processor` after `ConfigureRulePackMutations`, before `StartAll`; `Stop` first in `shutdown` | ✅ live (#404) |
 | `flowstore.NewManager` | B | `buildFlowManager`, passed to `executors.RegisterAll` | ✅ live |
 | `flowtemplate.NewManager` | B | `buildFlowTemplateManager`, passed to `executors.RegisterAll` | ✅ live |
 | `executors.RegisterAll` | A + B tool executors | after persona load, before `StartAll` | ✅ live |
+
+**Rule boot order (#404, SemEngine `v0.1.0-alpha.16`).** The rule manager reads the stored rule set and applies it to
+the built rule processor before `StartAll` (SemEngine `docs/boot.md:196-207`), so after a restart a stored disabled or
+edited rule never runs its file version first; a stored rule the processor refuses fails the boot before any component
+starts. At shutdown `rules.Stop` runs first and `StopAll` is still attempted when it fails, and after a failed
+`StartAll`, each under its own fresh bounded context. The frozen `rule-config` service, which reconciled stored rules
+after components started, is deleted. Tests: `TestShutdownStopsRulesFirstAndStillStopsServices`,
+`TestStoredRulesApplyBeforeComponentsStart`.
 
 All four Pattern-B managers are wired at boot. Wire-once discipline: the
 alternative (deferring rule/flow/flow-template managers until a journey

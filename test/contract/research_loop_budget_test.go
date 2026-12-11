@@ -9,20 +9,21 @@ import (
 	"strconv"
 	"sync"
 	"testing"
+	"time"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/graph"
-	"github.com/c360studio/semstreams/message"
-	"github.com/c360studio/semstreams/payloadregistry"
-	agenticloop "github.com/c360studio/semstreams/processor/agentic-loop"
-	agentictools "github.com/c360studio/semstreams/processor/agentic-tools"
-	"github.com/c360studio/semstreams/processor/rule"
-	"github.com/c360studio/semstreams/types"
+	"github.com/c360studio/semengine/graph"
+	"github.com/c360studio/semengine/message"
+	"github.com/c360studio/semengine/payloadregistry"
+	"github.com/c360studio/semengine/processor/rule"
+	"github.com/c360studio/semengine/types"
 	"github.com/c360studio/semteams/cmd/semteams/research"
 	"github.com/c360studio/semteams/cmd/semteams/tools/emitplan"
 	"github.com/c360studio/semteams/cmd/semteams/tools/researchdecide"
+	"github.com/c360studio/semteams/internal/agentic"
+	agenticloop "github.com/c360studio/semteams/internal/agentic/loop"
+	"github.com/c360studio/semteams/internal/agentic/rulefamily"
+	agentictools "github.com/c360studio/semteams/internal/agentic/tools"
 	"github.com/c360studio/semteams/internal/runtimecatalog"
-	"github.com/nats-io/nats.go/jetstream"
 	"github.com/stretchr/testify/require"
 )
 
@@ -34,6 +35,7 @@ var researchRoleBudgets = map[string]int{
 	"autoresearch-synthesize": 30, "reviewer-autoresearch": 8,
 }
 
+// spec: openspec/specs/research-containment/spec.md#Requirement: Explicit live-pack loop ceilings
 func TestResearchSpawnLoopBudgets(t *testing.T) {
 	registry := payloadregistry.New()
 	require.NoError(t, runtimecatalog.RegisterPayloads(registry))
@@ -44,32 +46,30 @@ func TestResearchSpawnLoopBudgets(t *testing.T) {
 		require.NotEmpty(t, paths)
 		spawns := 0
 		for _, path := range paths {
-			var definition rule.Definition
-			data, err := os.ReadFile(path)
-			require.NoError(t, err)
-			require.NoError(t, json.Unmarshal(data, &definition))
+			definition := decodeRuleFile(t, path)
 			for phase, actions := range map[string][]rule.Action{"on_enter": definition.OnEnter, "on_exit": definition.OnExit, "actions": definition.Actions} {
 				for i, action := range actions {
-					if action.Type != rule.ActionTypePublishAgent {
+					if action.Type != rulefamily.ActionTypePublishAgent {
 						continue
 					}
 					spawns++
+					fields := publishAgentBody(t, action)
 					t.Run(fmt.Sprintf("%s/%s/%s/%d", pack, filepath.Base(path), phase, i), func(t *testing.T) {
-						budget, known := researchRoleBudgets[action.Role]
+						budget, known := researchRoleBudgets[fields.Role]
 						require.True(t, known, "new role needs a reviewed iteration budget")
-						require.Equal(t, strconv.Itoa(budget), action.LoopMaxIterations, "every live spawn must declare its role budget")
+						require.Equal(t, strconv.Itoa(budget), fields.LoopMaxIterations, "every live spawn must declare its role budget")
 						// Execute the unchanged decoded action, but on a non-loop fixture entity.
 						// This deliberately excludes condition evaluation, run mint/inheritance,
-						// tool resolution and transport. Fanout substitution is real executor code.
+						// tool resolution and transport. Fanout substitution is real handler code.
 						publisher := &ruleFamilyPublisher{}
-						executor := rule.NewActionExecutorFull(discardLogger(), nil, publisher, types.PlatformMeta{Org: "c360", Platform: "budget-test"})
 						entityID := "c360.budget-test.rule.fixture.entity.input"
 						entity := &graph.EntityState{ID: entityID, Triples: []message.Triple{{
 							Subject: entityID, Predicate: "coordinator.decision.subtopics", Object: `["primary evidence","conflicting evidence","remaining gaps"]`,
 						}}}
-						require.NoError(t, executor.Execute(t.Context(), action, &rule.ExecutionContext{EntityID: entityID, Entity: entity}))
+						require.NoError(t, runPublishAgent(t, types.PlatformMeta{Org: "c360", Platform: "budget-test"}, action,
+							&rule.ExecutionContext{EntityID: entityID, Entity: entity}, publisher))
 						count := 1
-						if action.ForEach != "" {
+						if fields.ForEach != "" {
 							count = 3
 						}
 						require.Len(t, publisher.messages, count)
@@ -81,7 +81,7 @@ func TestResearchSpawnLoopBudgets(t *testing.T) {
 							require.NoError(t, task.Validate())
 							require.NotNil(t, task.MaxIterations)
 							require.Equal(t, budget, *task.MaxIterations, "fanout child %d lost budget", child)
-							require.Equal(t, action.Subject, publisher.subjects[child])
+							require.Equal(t, fields.Subject, publisher.subjects[child])
 							for _, ceiling := range []int{50, 5} {
 								cfg := agenticloop.DefaultConfig()
 								cfg.MaxIterations = ceiling
@@ -126,15 +126,6 @@ func (r *contractTripleRecorder) snapshot() []message.Triple {
 	return out
 }
 
-func loadRuleDefinition(t *testing.T, relPath string) rule.Definition {
-	t.Helper()
-	data, err := os.ReadFile(relPath)
-	require.NoError(t, err)
-	var def rule.Definition
-	require.NoError(t, json.Unmarshal(data, &def))
-	return def
-}
-
 func makeSubtopicSlice(n int) []any {
 	out := make([]any, n)
 	for i := range out {
@@ -154,6 +145,8 @@ func makeSubtopicSlice(n int) []any {
 //  4. Rule 02-plan-to-gather's 1..4 element JSON string-array regex condition rejects
 //     out-of-bounds subtopics in graph state as defense-in-depth.
 //  5. Same-loop correction: N=5 rejected pre-mutation followed by N=4 accepted.
+//
+// spec: openspec/specs/research-containment/spec.md#Requirement: Bounded research planner fan-out
 func TestResearchPlannerFanOutSchemasAndEnforcement(t *testing.T) {
 	platform := types.PlatformMeta{Org: "c360", Platform: "budget-test"}
 	registry := payloadregistry.New()
@@ -181,13 +174,11 @@ func TestResearchPlannerFanOutSchemasAndEnforcement(t *testing.T) {
 		require.NotContains(t, required, "subtopics", "subtopics must stay optional for non-fan-out roles")
 	})
 
-	rule02Def := loadRuleDefinition(t, "../../configs/rules/research/02-plan-to-gather.json")
-	rule02, err := rule.NewExpressionRule(platform, "research", rule02Def)
-	require.NoError(t, err)
+	rule02Def := decodeRuleFile(t, "../../configs/rules/research/02-plan-to-gather.json")
+	rule02 := loadContractRule(t, platform, rule02Def, "02-plan-to-gather.json")
 
-	rule03bDef := loadRuleDefinition(t, "../../configs/rules/research/03b-synthesize-when-all-gathers-complete.json")
-	rule03b, err := rule.NewExpressionRule(platform, "research", rule03bDef)
-	require.NoError(t, err)
+	rule03bDef := decodeRuleFile(t, "../../configs/rules/research/03b-synthesize-when-all-gathers-complete.json")
+	rule03b := loadContractRule(t, platform, rule03bDef, "03b-synthesize-when-all-gathers-complete.json")
 
 	for _, count := range []int{1, 4} {
 		t.Run(fmt.Sprintf("valid_fanout_N=%d_dispatches_and_joins", count), func(t *testing.T) {
@@ -224,14 +215,13 @@ func TestResearchPlannerFanOutSchemasAndEnforcement(t *testing.T) {
 			}}, recorder.snapshot()...)
 			planEntity := &graph.EntityState{ID: loopEntityID, Triples: triples}
 
-			require.True(t, rule02.EvaluateEntityState(t.Context(), planEntity), "rule 02 must match valid N=%d planner decision", count)
+			require.True(t, ruleMatches(t, rule02, planEntity), "rule 02 must match valid N=%d planner decision", count)
 
 			pub02 := &ruleFamilyPublisher{}
-			exec02 := rule.NewActionExecutorFull(discardLogger(), nil, pub02, platform)
-			require.NoError(t, exec02.Execute(t.Context(), rule02Def.OnEnter[0], &rule.ExecutionContext{
+			require.NoError(t, runPublishAgent(t, platform, rule02Def.OnEnter[0], &rule.ExecutionContext{
 				EntityID: loopEntityID,
 				Entity:   planEntity,
-			}))
+			}, pub02))
 			require.Len(t, pub02.messages, count, "rule 02 must dispatch %d gatherers", count)
 			for i, wire := range pub02.messages {
 				env, err := decoder.Decode(wire)
@@ -246,7 +236,7 @@ func TestResearchPlannerFanOutSchemasAndEnforcement(t *testing.T) {
 			// Verify rule 03b join: does not fire before all N gatherers stamp completion; fires when Nth stamps.
 			for g := 1; g <= count; g++ {
 				if g < count {
-					require.False(t, rule03b.EvaluateEntityState(t.Context(), planEntity), "rule 03b must not join before %d/%d gatherers complete", g-1, count)
+					require.False(t, ruleMatches(t, rule03b, planEntity), "rule 03b must not join before %d/%d gatherers complete", g-1, count)
 				}
 				planEntity.Triples = append(planEntity.Triples, message.Triple{
 					Subject:   loopEntityID,
@@ -254,7 +244,7 @@ func TestResearchPlannerFanOutSchemasAndEnforcement(t *testing.T) {
 					Object:    fmt.Sprintf("gather-loop-%d", g),
 				})
 			}
-			require.True(t, rule03b.EvaluateEntityState(t.Context(), planEntity), "rule 03b must join once all %d gatherers complete", count)
+			require.True(t, ruleMatches(t, rule03b, planEntity), "rule 03b must join once all %d gatherers complete", count)
 		})
 	}
 
@@ -307,7 +297,7 @@ func TestResearchPlannerFanOutSchemasAndEnforcement(t *testing.T) {
 					Object:    research.PlannerRole,
 				}},
 			}
-			require.False(t, rule02.EvaluateEntityState(t.Context(), planEntity), "rule 02 must not match when decide rejected pre-mutation")
+			require.False(t, ruleMatches(t, rule02, planEntity), "rule 02 must not match when decide rejected pre-mutation")
 		})
 	}
 
@@ -324,7 +314,7 @@ func TestResearchPlannerFanOutSchemasAndEnforcement(t *testing.T) {
 					{Subject: entityID, Predicate: "coordinator.decision.subtopics", Object: string(raw)},
 				},
 			}
-			require.False(t, rule02.EvaluateEntityState(t.Context(), entity), "rule 02 must reject synthetic subtopics count=%d via regex condition", count)
+			require.False(t, ruleMatches(t, rule02, entity), "rule 02 must reject synthetic subtopics count=%d via regex condition", count)
 		}
 	})
 
@@ -376,7 +366,7 @@ func TestResearchPlannerFanOutSchemasAndEnforcement(t *testing.T) {
 				Object:    research.PlannerRole,
 			}}, recorder.snapshot()...),
 		}
-		require.True(t, rule02.EvaluateEntityState(t.Context(), planEntity))
+		require.True(t, ruleMatches(t, rule02, planEntity))
 	})
 }
 
@@ -384,29 +374,34 @@ func TestResearchPlannerFanOutSchemasAndEnforcement(t *testing.T) {
 // configs/rules/**/*.json (plus the canonical scheduled pulse cron shape from
 // ADR-060 §7 / #272) declares a positive cooldown duration and a positive
 // loop_max_iterations on every publish_agent action.
+//
+// spec: openspec/specs/research-containment/spec.md#Requirement: Scheduled cron inflight, cooldown, and Pattern-B kill-switch containment
 func TestLiveCronRulesHaveCooldownAndLoopBudget(t *testing.T) {
 	paths, err := filepath.Glob("../../configs/rules/*/*.json")
 	require.NoError(t, err)
 	require.NotEmpty(t, paths)
 
+	platform := types.PlatformMeta{Org: "c360", Platform: "cron-test"}
 	validateCronDef := func(t *testing.T, label string, def rule.Definition) {
 		t.Helper()
-		cronRule, err := rule.NewCronRule(def)
-		require.NoError(t, err, "%s: NewCronRule failed", label)
-		require.Positive(t, cronRule.Cooldown(), "%s: cron rule must configure a positive cooldown to prevent overlapping/restart storms", label)
+		_, err := rule.Load(def, label, contractRuleHandlers(t, platform))
+		require.NoError(t, err, "%s: rule.Load failed", label)
+		cooldown, err := time.ParseDuration(def.Cooldown)
+		require.NoError(t, err, "%s: cooldown must be a duration", label)
+		require.Positive(t, cooldown, "%s: cron rule must configure a positive cooldown to prevent overlapping/restart storms", label)
 		for i, action := range def.Actions {
-			if action.Type != rule.ActionTypePublishAgent {
+			if action.Type != rulefamily.ActionTypePublishAgent {
 				continue
 			}
-			budget, err := strconv.Atoi(action.LoopMaxIterations)
+			budget, err := strconv.Atoi(publishAgentBody(t, action).LoopMaxIterations)
 			require.NoError(t, err, "%s: action[%d] loop_max_iterations must be an integer", label, i)
 			require.Positive(t, budget, "%s: action[%d] loop_max_iterations must be > 0", label, i)
 		}
 	}
 
 	for _, path := range paths {
-		def := loadRuleDefinition(t, path)
-		if def.Type != rule.CronRuleType {
+		def := decodeRuleFile(t, path)
+		if def.Type != "cron" {
 			continue
 		}
 		t.Run(filepath.Base(path), func(t *testing.T) {
@@ -418,102 +413,25 @@ func TestLiveCronRulesHaveCooldownAndLoopBudget(t *testing.T) {
 	// validator is always exercised even while no file-backed cron rule is
 	// enabled by default in flow-bootstrap.json.
 	t.Run("canonical_scheduled_pulse_cron_shape", func(t *testing.T) {
-		validateCronDef(t, "canonical_scheduled_pulse", rule.Definition{
-			ID:       "scheduled_program_pulse",
-			Type:     rule.CronRuleType,
-			Name:     "Scheduled Program Pulse",
-			Enabled:  true,
-			Schedule: "0 */6 * * *",
-			Cooldown: "4h",
-			Actions: []rule.Action{{
-				Type:              rule.ActionTypePublishAgent,
-				Subject:           "agent.task.coordinator",
-				Role:              "coordinator",
-				LoopMaxIterations: "8",
-				Model:             "fast",
-				Prompt:            "Run scheduled portfolio pulse check.",
-			}},
-		})
-	})
-}
-
-// TestReviewerRejectedRetry_PerEntityCounterScope mechanically pins the
-// partial-containment boundary of rule 05-reviewer-rejected-retry.json
-// (max_iterations: 3):
-//   - For a single reviewer loop entity ID, StatefulEvaluator caps OnEnter
-//     executions at 3 across re-entries.
-//   - Across distinct reviewer loop entity IDs (each review pass in a live
-//     research chain runs as a fresh reviewer-research loop entity), the
-//     per-entity counter starts at 1 for each new entity. Total-run retry
-//     caps across fresh loop identities remain tracked upstream
-//     (semstreams#383, semstreams#1005, semengine#24).
-func TestReviewerRejectedRetry_PerEntityCounterScope(t *testing.T) {
-	platform := types.PlatformMeta{Org: "c360", Platform: "budget-test"}
-	rule05Def := loadRuleDefinition(t, "../../configs/rules/research/05-reviewer-rejected-retry.json")
-	require.Equal(t, 3, rule05Def.MaxIterations)
-
-	rule05, err := rule.NewExpressionRule(platform, "research", rule05Def)
-	require.NoError(t, err)
-
-	reviewerEntity := func(instance string) *graph.EntityState {
-		id := fmt.Sprintf("c360.budget-test.agentic-loop.agent.execution.%s", instance)
-		return &graph.EntityState{
-			ID: id,
-			Triples: []message.Triple{
-				{Subject: id, Predicate: "agent.loop.role", Object: "reviewer-research"},
-				{Subject: id, Predicate: "coordinator.decision.next-action", Object: "insufficient"},
-				{Subject: id, Predicate: "agent.lineage.researcher", Object: "00000000-0000-0000-0000-000000000001"},
-			},
-		}
-	}
-
-	t.Run("same_entity_capped_at_3", func(t *testing.T) {
-		tracker := rule.NewStateTracker(newInMemoryKVBucket(), discardLogger())
-		pub := &ruleFamilyPublisher{}
-		actionExec := rule.NewActionExecutorFull(discardLogger(), nil, pub, platform)
-		evaluator := rule.NewStatefulEvaluator(tracker, actionExec, discardLogger())
-
-		entity := reviewerEntity("55555555-5555-5555-5555-555555555550")
-		require.True(t, rule05.EvaluateEntityState(t.Context(), entity))
-
-		for attempt := 1; attempt <= 5; attempt++ {
-			_, err := evaluator.Evaluate(t.Context(), rule.Evaluation{
-				Rule:              rule05Def,
-				EntityID:          entity.ID,
-				CurrentlyMatching: true,
-				Entity:            entity,
-			})
-			require.NoError(t, err)
-			// Exit match state so the next attempt is a fresh Entered transition on the same entity.
-			_, err = evaluator.Evaluate(t.Context(), rule.Evaluation{
-				Rule:              rule05Def,
-				EntityID:          entity.ID,
-				CurrentlyMatching: false,
-				Entity:            entity,
-			})
-			require.NoError(t, err)
-		}
-		require.Len(t, pub.messages, 3, "same reviewer entity must be capped at max_iterations=3")
-	})
-
-	t.Run("distinct_reviewer_entities_each_start_at_iteration_1", func(t *testing.T) {
-		tracker := rule.NewStateTracker(newInMemoryKVBucket(), discardLogger())
-		pub := &ruleFamilyPublisher{}
-		actionExec := rule.NewActionExecutorFull(discardLogger(), nil, pub, platform)
-		evaluator := rule.NewStatefulEvaluator(tracker, actionExec, discardLogger())
-
-		for pass := 1; pass <= 4; pass++ {
-			entity := reviewerEntity(fmt.Sprintf("55555555-5555-5555-5555-55555555555%d", pass))
-			require.True(t, rule05.EvaluateEntityState(t.Context(), entity))
-			_, err := evaluator.Evaluate(t.Context(), rule.Evaluation{
-				Rule:              rule05Def,
-				EntityID:          entity.ID,
-				CurrentlyMatching: true,
-				Entity:            entity,
-			})
-			require.NoError(t, err)
-		}
-		require.Len(t, pub.messages, 4, "fresh reviewer loop entities do not share the per-entity max_iterations=3 counter (tracked upstream: semstreams#383, semstreams#1005, semengine#24)")
+		def, err := rule.DecodeDefinition([]byte(`{
+			"id": "scheduled_program_pulse",
+			"type": "cron",
+			"name": "Scheduled Program Pulse",
+			"enabled": true,
+			"schedule": "0 */6 * * *",
+			"cooldown": "4h",
+			"actions": [{
+				"type": "publish_agent",
+				"max_iterations": 0,
+				"subject": "agent.task.coordinator",
+				"role": "coordinator",
+				"loop_max_iterations": "8",
+				"model": "fast",
+				"prompt": "Run scheduled portfolio pulse check."
+			}]
+		}`), "canonical_scheduled_pulse")
+		require.NoError(t, err)
+		validateCronDef(t, "canonical_scheduled_pulse", def)
 	})
 }
 
@@ -591,121 +509,44 @@ func TestLoadedRuleActionsDeclareFiringCap(t *testing.T) {
 	}
 }
 
-// TestRuleLevelBoundsStatedOnAction pins D3 of #405: a rule-level
-// max_iterations is a per-entity cap on the frozen engine but only
-// $state.max_iterations at SemEngine, so each bounded wired rule states the
-// same bound on its existing action. The rule-level field stays until #404.
+// TestRuleLevelBoundsStatedOnAction pins D3 of #405 after the swap: a
+// rule-level max_iterations is only $state.max_iterations at SemEngine
+// (processor/rule/definition.go, Definition.MaxIterations), never a cap, so no
+// wired rule carries one, and each formerly bounded rule states its bound on
+// its one action.
 //
 // spec: openspec/specs/runtime-composition/spec.md#Requirement: Engine-portable loaded rule corpus
 func TestRuleLevelBoundsStatedOnAction(t *testing.T) {
-	// Literal policy, independent of the files: rule file → bound.
-	want := map[string]int{
+	// Literal policy, independent of the files: rule file → action bound.
+	want := map[string]float64{
 		"research/05-reviewer-rejected-retry.json":                   3,
 		"research/06-needs-clarification-replan.json":                3,
 		"autoresearch/09-reviewer-rejected-resynthesize.json":        2,
 		"autoresearch/10-needs-clarification-replan.json":            3,
 		"autoresearch/10b-descended-needs-clarification-replan.json": 3,
 	}
-	got := map[string]int{}
+	got := map[string]float64{}
 	for _, path := range bootstrapLoadedRules(t) {
 		f := readLoadedRuleFile(t, path)
-		if f.MaxIterations == nil {
+		name := filepath.Base(filepath.Dir(path)) + "/" + filepath.Base(path)
+		require.Nil(t, f.MaxIterations, "%s: a rule-level max_iterations is no cap on SemEngine; state it on the action", name)
+		if _, bounded := want[name]; !bounded {
 			continue
 		}
-		name := filepath.Base(filepath.Dir(path)) + "/" + filepath.Base(path)
-		got[name] = *f.MaxIterations
 		actions := f.allActions()
 		require.Len(t, actions, 1, "%s: a bounded rule has exactly one action to carry its bound", name)
-		require.Equal(t, float64(*f.MaxIterations), actions[0]["max_iterations"],
-			"%s: action max_iterations must equal the rule-level bound", name)
+		bound, ok := actions[0]["max_iterations"].(float64)
+		require.True(t, ok, "%s: action max_iterations missing", name)
+		got[name] = bound
 	}
-	require.Equal(t, want, got, "wired rules with a rule-level max_iterations")
+	require.Equal(t, want, got, "bounded wired rules and their action caps")
 }
 
-// TestFrozenCapRoundsBeyondDefault qualifies the behaviour #405 changes on the
-// frozen pin. The frozen StatefulEvaluator carries ActionIterations across
-// match exits (semstreams processor/rule/stateful_evaluator.go:188-207 at
-// 8b99efe9), so an action left on the default stops after its third entry for
-// one rule and entity. The explicit 0 on the pause/resume and clarification
-// forwarding actions lifts that: a fourth and fifth round on one run proceeds.
-// The control rule keeps an explicit 3 and still stops at 3.
-//
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Engine-portable loaded rule corpus
-func TestFrozenCapRoundsBeyondDefault(t *testing.T) {
-	const rounds = 5 // independent oracle: more rounds than the default cap of 3
-	cases := []struct {
-		file string
-		want int // per-action gate count after `rounds` entries
-	}{
-		{"agent-run/09-executing-to-awaiting-on-clarification.json", rounds},
-		{"agent-run/11-resume-awaiting-to-executing.json", rounds},
-		{"agent-run/12-executing-to-awaiting-on-approval.json", rounds},
-		{"agent-run/13-resume-awaiting-to-executing-on-approval.json", rounds},
-		{"autoresearch/16-clarification-result-to-origin.json", rounds},
-		{"agent-run/02-dispatched-to-executing.json", 3}, // control: explicit default
-	}
-	platform := types.PlatformMeta{Org: "c360", Platform: "cap-test"}
-	runID := "c360.cap-test.chain.agent.execution.66666666-6666-6666-6666-666666666666"
-	for _, tc := range cases {
-		t.Run(tc.file, func(t *testing.T) {
-			def := loadRuleDefinition(t, "../../configs/rules/"+tc.file)
-			tracker := rule.NewStateTracker(newInMemoryKVBucket(), discardLogger())
-			actionExec := rule.NewActionExecutorFull(discardLogger(), nil, &ruleFamilyPublisher{}, platform)
-			evaluator := rule.NewStatefulEvaluator(tracker, actionExec, discardLogger())
-			entity := &graph.EntityState{ID: runID}
-			for round := 0; round < rounds; round++ {
-				for _, matching := range []bool{true, false} {
-					// Action errors from the absent graph and lifecycle
-					// dependencies are expected; the cap gate runs before them.
-					_, _ = evaluator.Evaluate(t.Context(), rule.Evaluation{
-						Rule: def, EntityID: runID, CurrentlyMatching: matching, Entity: entity,
-					})
-				}
-			}
-			state, err := tracker.Get(t.Context(), def.ID, runID)
-			require.NoError(t, err)
-			actions := len(def.OnEnter)
-			require.Len(t, state.ActionIterations, actions, "one gate counter per on_enter action")
-			for id, n := range state.ActionIterations {
-				require.Equal(t, tc.want, n, "%s: action %s gate count after %d rounds", tc.file, id, rounds)
-			}
-		})
-	}
-}
-
-type inMemoryKVBucket struct {
-	jetstream.KeyValue
-	mu   sync.RWMutex
-	data map[string][]byte
-}
-
-func newInMemoryKVBucket() *inMemoryKVBucket {
-	return &inMemoryKVBucket{data: make(map[string][]byte)}
-}
-
-func (b *inMemoryKVBucket) Get(_ context.Context, key string) (jetstream.KeyValueEntry, error) {
-	b.mu.RLock()
-	defer b.mu.RUnlock()
-	val, ok := b.data[key]
-	if !ok {
-		return nil, jetstream.ErrKeyNotFound
-	}
-	cp := append([]byte(nil), val...)
-	return inMemoryKVEntry{value: cp}, nil
-}
-
-func (b *inMemoryKVBucket) Put(_ context.Context, key string, value []byte) (uint64, error) {
-	b.mu.Lock()
-	defer b.mu.Unlock()
-	b.data[key] = append([]byte(nil), value...)
-	return 1, nil
-}
-
-type inMemoryKVEntry struct {
-	jetstream.KeyValueEntry
-	value []byte
-}
-
-func (e inMemoryKVEntry) Value() []byte {
-	return e.value
+// ruleMatches answers whether r's conditions hold for entity (SemEngine
+// rule.Rule.Matches); an unanswerable match fails the test.
+func ruleMatches(t *testing.T, r *rule.Rule, entity *graph.EntityState) bool {
+	t.Helper()
+	matched, err := r.Matches(t.Context(), entity)
+	require.NoError(t, err)
+	return matched
 }

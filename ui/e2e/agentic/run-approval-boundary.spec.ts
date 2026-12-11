@@ -13,6 +13,7 @@ async function triples(request: APIRequestContext, params: Record<string, string
 
 // Target contract qualification only. The isolated derived config gates the
 // planner's advertised emit_plan, after the research run anchor exists.
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 test("run-scoped approval joins exact execution receipt, resumes and delivers research", async ({ page, request }, testInfo) => {
   test.setTimeout(120_000);
   await page.goto("/");
@@ -82,7 +83,7 @@ test("run-scoped approval joins exact execution receipt, resumes and delivers re
   type Entry = { message_type: string; raw_data?: { payload?: { type?: string; in_reply_to?: string; content?: string } } };
   let results: Entry[] = [];
   await expect.poll(async () => {
-    const response = await request.get("/message-logger/entries?limit=500&subject=user.response.*");
+    const response = await request.get("/message-logger/entries?limit=500&subject=user.response.>");
     const entries: Entry[] = await response.json();
     results = entries.filter((entry) => entry.message_type === "agentic.user_response.v1"
       && entry.raw_data?.payload?.type === "result" && entry.raw_data.payload.in_reply_to === finalCoordinator!.loop_id);

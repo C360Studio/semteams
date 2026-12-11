@@ -4,7 +4,7 @@ import (
 	"log/slog"
 	"testing"
 
-	"github.com/c360studio/semstreams/types"
+	"github.com/c360studio/semengine/types"
 )
 
 // TestBuildBashExecutor_LocalMode covers the no-SANDBOX_URL path: no

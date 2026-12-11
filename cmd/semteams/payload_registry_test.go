@@ -6,18 +6,18 @@ import (
 	"testing"
 	"time"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/component"
-	"github.com/c360studio/semstreams/message"
+	"github.com/c360studio/semengine/component"
+	"github.com/c360studio/semengine/message"
 	"github.com/c360studio/semteams/cmd/semteams/devviaspec"
 	"github.com/c360studio/semteams/cmd/semteams/research"
 	"github.com/c360studio/semteams/cmd/semteams/semsource"
+	"github.com/c360studio/semteams/internal/agentic"
 	"github.com/c360studio/semteams/internal/runtimecatalog"
 )
 
 // spec: openspec/specs/runtime-composition/spec.md#Requirement: Product-owned registration boundary
 func TestSetupRegistriesAndManagerRegistersProductCatalog(t *testing.T) {
-	componentRegistry, manager, err := setupRegistriesAndManager()
+	componentRegistry, manager, err := setupRegistriesAndManager(runtimecatalog.Wiring{})
 	if err != nil {
 		t.Fatalf("setupRegistriesAndManager: %v", err)
 	}
@@ -34,7 +34,7 @@ func TestSetupRegistriesAndManagerRegistersProductCatalog(t *testing.T) {
 	}
 
 	wantRegistry := component.NewRegistry()
-	if err := runtimecatalog.RegisterComponents(wantRegistry); err != nil {
+	if err := runtimecatalog.RegisterSchemaComponents(wantRegistry); err != nil {
 		t.Fatalf("RegisterComponents: %v", err)
 	}
 	for name := range wantRegistry.ListFactories() {

@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/c360studio/semstreams/component"
+	"github.com/c360studio/semengine/component"
 	"github.com/c360studio/semteams/internal/runtimecatalog"
 	"gopkg.in/yaml.v3"
 )
@@ -107,6 +107,8 @@ func TestCommittedOpenAPISpecValid(t *testing.T) {
 }
 
 // TestOpenAPISpecContainsAllComponents validates all registered components are in OpenAPI spec
+//
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Product-owned registration boundary
 func TestOpenAPISpecContainsAllComponents(t *testing.T) {
 	repoRoot, err := findRepoRoot()
 	if err != nil {
@@ -128,7 +130,7 @@ func TestOpenAPISpecContainsAllComponents(t *testing.T) {
 
 	// Initialize component registry
 	registry := component.NewRegistry()
-	if err := runtimecatalog.RegisterComponents(registry); err != nil {
+	if err := runtimecatalog.RegisterSchemaComponents(registry); err != nil {
 		t.Fatalf("Failed to register components: %v", err)
 	}
 

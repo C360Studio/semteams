@@ -8,10 +8,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/config"
-	rulepkg "github.com/c360studio/semstreams/processor/rule"
-	"github.com/c360studio/semstreams/types"
+	"github.com/c360studio/semengine/config"
+	rulepkg "github.com/c360studio/semengine/processor/rule"
+	"github.com/c360studio/semengine/types"
+	"github.com/c360studio/semteams/internal/agentic"
 	"github.com/c360studio/semteams/internal/natstest"
 	"github.com/stretchr/testify/require"
 )
@@ -36,7 +36,7 @@ func TestInfrastructureUsesMintedPlatformForRunAndLoopIDs(t *testing.T) {
 	_, effective, manager, err := setupRemainingInfrastructure(ctx, cfg, tc.Client, quietLogger(), rules)
 	require.NoError(t, err)
 	platform := extractPlatformMeta(effective)
-	defer func() { require.NoError(t, manager.Stop(5*time.Second)) }()
+	defer func() { require.NoError(t, configStop(manager)) }()
 	require.True(t, strings.HasPrefix(platform.Platform, cfg.Platform.ID+"-"), "effective platform must be minted from the declared stem")
 	require.Equal(t, manager.GetConfig().Get().Platform.ID, platform.Platform)
 	const loopID = "c4b7d8e0-17c1-49f4-a170-ef0dbeac7b2f"

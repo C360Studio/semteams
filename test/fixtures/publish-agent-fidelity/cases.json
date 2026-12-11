@@ -1,0 +1,345 @@
+{
+  "org": "c360",
+  "platform": "fixture",
+  "cases": [
+    {
+      "name": "research/01-coordinator-research-spawn.json#on_enter[0]",
+      "rule_file": "research/01-coordinator-research-spawn.json",
+      "list": "on_enter",
+      "index": 0,
+      "entity_id": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001",
+      "triples": []
+    },
+    {
+      "name": "research/02-plan-to-gather.json#on_enter[0]",
+      "rule_file": "research/02-plan-to-gather.json",
+      "list": "on_enter",
+      "index": 0,
+      "entity_id": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001",
+      "triples": [
+        {
+          "predicate": "coordinator.decision.subtopics",
+          "object": "[\"alpha\",\"beta\"]"
+        }
+      ]
+    },
+    {
+      "name": "research/03b-synthesize-when-all-gathers-complete.json#on_enter[0]",
+      "rule_file": "research/03b-synthesize-when-all-gathers-complete.json",
+      "list": "on_enter",
+      "index": 0,
+      "entity_id": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001",
+      "triples": [
+        {
+          "predicate": "agent.lineage.researcher",
+          "object": "00000009-0000-4000-8000-000000000011"
+        },
+        {
+          "predicate": "research.gather.completed-subtopic",
+          "object": "alpha"
+        },
+        {
+          "predicate": "research.gather.completed-subtopic",
+          "object": "beta"
+        }
+      ]
+    },
+    {
+      "name": "research/04-synthesize-to-reviewer.json#on_enter[0]",
+      "rule_file": "research/04-synthesize-to-reviewer.json",
+      "list": "on_enter",
+      "index": 0,
+      "entity_id": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001",
+      "triples": [
+        {
+          "predicate": "research.artifact.path",
+          "object": "v-research.artifact.path"
+        }
+      ]
+    },
+    {
+      "name": "research/05-reviewer-rejected-retry.json#on_enter[0]",
+      "rule_file": "research/05-reviewer-rejected-retry.json",
+      "list": "on_enter",
+      "index": 0,
+      "entity_id": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001",
+      "triples": [
+        {
+          "predicate": "agent.lineage.researcher",
+          "object": "00000009-0000-4000-8000-000000000011"
+        }
+      ]
+    },
+    {
+      "name": "research/06-needs-clarification-replan.json#on_enter[0]",
+      "rule_file": "research/06-needs-clarification-replan.json",
+      "list": "on_enter",
+      "index": 0,
+      "entity_id": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001",
+      "triples": [
+        {
+          "predicate": "agent.loop.role",
+          "object": "researcher-research-plan"
+        }
+      ]
+    },
+    {
+      "name": "research/07-reviewer-approved-to-coordinator.json#on_enter[1]",
+      "rule_file": "research/07-reviewer-approved-to-coordinator.json",
+      "list": "on_enter",
+      "index": 1,
+      "entity_id": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001",
+      "triples": []
+    },
+    {
+      "name": "autoresearch/01-coordinator-autoresearch-spawn.json#on_enter[0]",
+      "rule_file": "autoresearch/01-coordinator-autoresearch-spawn.json",
+      "list": "on_enter",
+      "index": 0,
+      "entity_id": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001",
+      "triples": []
+    },
+    {
+      "name": "autoresearch/03-propose-to-execute.json#on_enter[0]",
+      "rule_file": "autoresearch/03-propose-to-execute.json",
+      "list": "on_enter",
+      "index": 0,
+      "entity_id": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001",
+      "triples": [
+        {
+          "predicate": "agent.lineage.autoresearch-run",
+          "object": "00000009-0000-4000-8000-000000000012"
+        },
+        {
+          "predicate": "agent.lineage.command",
+          "object": "v-agent.lineage.command"
+        },
+        {
+          "predicate": "agent.lineage.metric-parser",
+          "object": "v-agent.lineage.metric-parser"
+        },
+        {
+          "predicate": "agent.lineage.run-loop-entity-id",
+          "object": "c360.fixture.chain.agent.execution.00000009-0000-4000-8000-000000000012"
+        },
+        {
+          "predicate": "agent.lineage.surface",
+          "object": "v-agent.lineage.surface"
+        },
+        {
+          "predicate": "autoresearch.best.value",
+          "object": 7
+        }
+      ]
+    },
+    {
+      "name": "autoresearch/05-iteration-dispatch.json#on_enter[1]",
+      "rule_file": "autoresearch/05-iteration-dispatch.json",
+      "list": "on_enter",
+      "index": 1,
+      "entity_id": "c360.fixture.chain.agent.execution.00000009-0000-4000-8000-000000000001",
+      "triples": [
+        {
+          "predicate": "autoresearch.baseline.value",
+          "object": 10
+        },
+        {
+          "predicate": "autoresearch.best.value",
+          "object": 7
+        },
+        {
+          "predicate": "autoresearch.experiment.completed",
+          "object": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000016"
+        },
+        {
+          "predicate": "autoresearch.experiment.completed",
+          "object": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000017"
+        },
+        {
+          "predicate": "autoresearch.run.cap",
+          "object": 5
+        },
+        {
+          "predicate": "autoresearch.run.command",
+          "object": "v-autoresearch.run.command"
+        },
+        {
+          "predicate": "autoresearch.run.metric-parser",
+          "object": "v-autoresearch.run.metric-parser"
+        },
+        {
+          "predicate": "autoresearch.run.surface",
+          "object": "v-autoresearch.run.surface"
+        }
+      ]
+    },
+    {
+      "name": "autoresearch/05-iteration-dispatch.json#on_enter[2]",
+      "rule_file": "autoresearch/05-iteration-dispatch.json",
+      "list": "on_enter",
+      "index": 2,
+      "entity_id": "c360.fixture.chain.agent.execution.00000009-0000-4000-8000-000000000001",
+      "triples": [
+        {
+          "predicate": "autoresearch.baseline.value",
+          "object": 10
+        },
+        {
+          "predicate": "autoresearch.best.experiment-id",
+          "object": "baseline"
+        },
+        {
+          "predicate": "autoresearch.best.value",
+          "object": 7
+        },
+        {
+          "predicate": "autoresearch.experiment.completed",
+          "object": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000016"
+        },
+        {
+          "predicate": "autoresearch.experiment.completed",
+          "object": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000017"
+        },
+        {
+          "predicate": "autoresearch.run.cap",
+          "object": 5
+        },
+        {
+          "predicate": "autoresearch.run.command",
+          "object": "v-autoresearch.run.command"
+        },
+        {
+          "predicate": "autoresearch.run.metric-parser",
+          "object": "v-autoresearch.run.metric-parser"
+        },
+        {
+          "predicate": "autoresearch.run.surface",
+          "object": "v-autoresearch.run.surface"
+        }
+      ]
+    },
+    {
+      "name": "autoresearch/07-synthesize-to-reviewer.json#on_enter[0]",
+      "rule_file": "autoresearch/07-synthesize-to-reviewer.json",
+      "list": "on_enter",
+      "index": 0,
+      "entity_id": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001",
+      "triples": [
+        {
+          "predicate": "agent.lineage.autoresearch-run",
+          "object": "00000009-0000-4000-8000-000000000012"
+        },
+        {
+          "predicate": "agent.lineage.run-loop-entity-id",
+          "object": "c360.fixture.chain.agent.execution.00000009-0000-4000-8000-000000000012"
+        },
+        {
+          "predicate": "autoresearch.artifact.path",
+          "object": "v-autoresearch.artifact.path"
+        }
+      ]
+    },
+    {
+      "name": "autoresearch/09-reviewer-rejected-resynthesize.json#on_enter[0]",
+      "rule_file": "autoresearch/09-reviewer-rejected-resynthesize.json",
+      "list": "on_enter",
+      "index": 0,
+      "entity_id": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001",
+      "triples": [
+        {
+          "predicate": "agent.lineage.autoresearch-run",
+          "object": "00000009-0000-4000-8000-000000000012"
+        },
+        {
+          "predicate": "agent.lineage.run-loop-entity-id",
+          "object": "c360.fixture.chain.agent.execution.00000009-0000-4000-8000-000000000012"
+        },
+        {
+          "predicate": "autoresearch.best.value",
+          "object": 7
+        },
+        {
+          "predicate": "autoresearch.experiment.completed",
+          "object": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000016"
+        },
+        {
+          "predicate": "autoresearch.experiment.completed",
+          "object": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000017"
+        }
+      ]
+    },
+    {
+      "name": "autoresearch/10-needs-clarification-replan.json#on_enter[0]",
+      "rule_file": "autoresearch/10-needs-clarification-replan.json",
+      "list": "on_enter",
+      "index": 0,
+      "entity_id": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001",
+      "triples": [
+        {
+          "predicate": "agent.lineage.autoresearch-run",
+          "object": "00000009-0000-4000-8000-000000000012"
+        },
+        {
+          "predicate": "agent.loop.role",
+          "object": "researcher-research-plan"
+        }
+      ]
+    },
+    {
+      "name": "autoresearch/15-origin-approved-result-to-coordinator.json#on_enter[0]",
+      "rule_file": "autoresearch/15-origin-approved-result-to-coordinator.json",
+      "list": "on_enter",
+      "index": 0,
+      "entity_id": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001",
+      "triples": [
+        {
+          "predicate": "autoresearch.reply.approved",
+          "object": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000013"
+        }
+      ]
+    },
+    {
+      "name": "autoresearch/17-origin-clarification-to-coordinator.json#on_enter[0]",
+      "rule_file": "autoresearch/17-origin-clarification-to-coordinator.json",
+      "list": "on_enter",
+      "index": 0,
+      "entity_id": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001",
+      "triples": [
+        {
+          "predicate": "autoresearch.reply.clarification",
+          "object": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000014"
+        }
+      ]
+    },
+    {
+      "name": "autoresearch/19-origin-failed-to-coordinator.json#on_enter[0]",
+      "rule_file": "autoresearch/19-origin-failed-to-coordinator.json",
+      "list": "on_enter",
+      "index": 0,
+      "entity_id": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001",
+      "triples": [
+        {
+          "predicate": "autoresearch.reply.failed",
+          "object": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000015"
+        }
+      ]
+    },
+    {
+      "name": "ops/01-run-terminal-observe.json#on_enter[0]",
+      "rule_file": "ops/01-run-terminal-observe.json",
+      "list": "on_enter",
+      "index": 0,
+      "entity_id": "c360.fixture.chain.agent.execution.00000009-0000-4000-8000-000000000001",
+      "triples": [
+        {
+          "predicate": "agent.run.handoff",
+          "object": "handoff-1"
+        },
+        {
+          "predicate": "agent.run.phase",
+          "object": "completed"
+        }
+      ]
+    }
+  ]
+}

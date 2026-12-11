@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/types"
+	"github.com/c360studio/semengine/types"
+	"github.com/c360studio/semteams/internal/agentic"
 
 	"github.com/c360studio/semteams/cmd/semteams/openspec"
 )

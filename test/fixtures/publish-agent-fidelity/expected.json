@@ -1,0 +1,932 @@
+{
+  "autoresearch/01-coordinator-autoresearch-spawn.json#on_enter[0]": {
+    "error": false,
+    "mints": [
+      {
+        "entity_id": "c360.fixture.chain.agent.execution.00000009-0000-4000-8000-000000000001",
+        "origin": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001",
+        "phase": "dispatched"
+      }
+    ],
+    "published": [
+      {
+        "payload": {
+          "max_iterations": 20,
+          "metadata": {
+            "agent.decide.action_allowlist": [
+              "propose",
+              "needs_clarification"
+            ],
+            "agent.related_loops": {
+              "autoresearch-run": "00000009-0000-4000-8000-000000000001"
+            },
+            "category": "autoresearch",
+            "phase": "baseline",
+            "run_loop_id": "00000009-0000-4000-8000-000000000001"
+          },
+          "model": "research",
+          "parent_loop_id": "00000009-0000-4000-8000-000000000001",
+          "prompt": "AUTORESEARCH BASELINE — parse parameters + establish metric reference.\n\nA coordinator at loop 00000009-0000-4000-8000-000000000001 classified the user's message as an autoresearch ask. The run for this arc accumulates its state — parameters, baseline, running-best, and the per-iteration journal — on a shared run entity; the emit tool below writes there for you.\n\nYou have two jobs in this single loop:\n\n**Job 1 — Parse the four autoresearch parameters from the coordinator's terminal.**\n\nIteration 1 — call read_loop_result(loop_id=00000009-0000-4000-8000-000000000001). The reason field contains the user's autoresearch intent as the coordinator preserved it. Extract:\n\n- **command** — the executable measurement command (e.g. `task test:integration`). Must be a single shell command runnable in the sandbox.\n- **surface** — file globs the propose phase may edit (e.g. `test/, Taskfile.yml`). The smaller, the more honest — never grant the full repo.\n- **cap** — integer iteration cap. v1 stop condition. Reasonable defaults: 10 for cheap measurements (\u003c30s/iter), 5 for slow ones.\n- **metric_parser** — instructions for extracting a numeric value from the command's stdout. Lower-is-better semantics in v1. Example: `last line matching '^Total time: ([0-9.]+)s$', capture group 1, parse as float`.\n\nIf any of the four is genuinely ambiguous in the coordinator's reason, decide(action=\"needs_clarification\", reason=\"\u003cwhich parameter is ambiguous and why\u003e\") — the recovery rule routes back to the coordinator to tighten with the user.\n\n**Job 2 — Establish the baseline.**\n\nIteration 2 — bash: run the command verbatim in the sandbox. Capture stdout (head + tail; under 100KB cap) AND exit code. Apply the metric_parser to extract a single numeric value.\n\nIteration 3 — call emit_autoresearch_baseline with all parsed parameters AND the baseline measurement:\n\n```\nemit_autoresearch_baseline(\n  command=\"\u003cfrom job 1\u003e\",\n  surface=\"\u003cfrom job 1\u003e\",\n  cap=\u003cfrom job 1\u003e,\n  metric_parser=\"\u003cfrom job 1\u003e\",\n  baseline_value=\u003cmeasured number\u003e,\n  baseline_pass=\u003cbool — true iff exit code 0\u003e,\n  baseline_stdout_tail=\"\u003clast ~200 chars for audit\u003e\"\n)\n```\n\nThe tool stamps autoresearch.{command, surface, cap, metric_parser, baseline.value, baseline.pass, baseline.stdout_tail, best.value, best.experiment_id} plus run.status + iteration.pending on the run entity (it resolves the run entity for you). best.value initializes to baseline.value; best.experiment_id initializes to \"baseline\".\n\nTerminal: decide(action=\"propose\", reason=\"baseline measured: value=\u003cn\u003e pass=\u003cbool\u003e; command=\u003cverbatim\u003e; surface=\u003cverbatim\u003e; cap=\u003cn\u003e; metric_parser=\u003cverbatim\u003e\") to forward into the iteration loop. The reason is the handoff payload — keep all parsed parameters AND the measurement in it so the propose phase has the context.\n\nIf the baseline command crashes (exit code non-zero) OR the metric_parser cannot extract a number, decide(action=\"needs_clarification\", reason=\"baseline establish failed: \u003cspecific reason\u003e\") — recovery routes to coordinator.",
+          "role": "autoresearch-baseline",
+          "run_id": "00000009-0000-4000-8000-000000000001",
+          "tool_choice": {
+            "mode": "required"
+          },
+          "tools": []
+        },
+        "subject": "agent.task.autoresearch-baseline",
+        "type": {
+          "category": "task",
+          "domain": "agentic",
+          "version": "v1"
+        }
+      }
+    ],
+    "triples": [
+      {
+        "object": "00000009-0000-4000-8000-000000000001",
+        "predicate": "agent.loop.run",
+        "subject": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001"
+      },
+      {
+        "object": "c360.fixture.chain.agent.execution.00000009-0000-4000-8000-000000000001",
+        "predicate": "agent.run.entity-id",
+        "subject": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001"
+      },
+      {
+        "object": "rule-c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001-1796943053534399000",
+        "predicate": "rule.task.spawned",
+        "subject": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001"
+      }
+    ]
+  },
+  "autoresearch/03-propose-to-execute.json#on_enter[0]": {
+    "error": false,
+    "mints": [],
+    "published": [
+      {
+        "payload": {
+          "max_iterations": 20,
+          "metadata": {
+            "agent.decide.action_allowlist": [
+              "measured",
+              "needs_clarification"
+            ],
+            "agent.related_loops": {
+              "autoresearch-propose": "00000009-0000-4000-8000-000000000001",
+              "autoresearch-run": "00000009-0000-4000-8000-000000000012",
+              "command": "v-agent.lineage.command",
+              "metric-parser": "v-agent.lineage.metric-parser",
+              "run-loop-entity-id": "c360.fixture.chain.agent.execution.00000009-0000-4000-8000-000000000012",
+              "surface": "v-agent.lineage.surface"
+            },
+            "category": "autoresearch",
+            "phase": "execute",
+            "propose_loop_id": "00000009-0000-4000-8000-000000000001",
+            "run_loop_id": "00000009-0000-4000-8000-000000000012"
+          },
+          "model": "research",
+          "parent_loop_id": "00000009-0000-4000-8000-000000000001",
+          "prompt": "AUTORESEARCH EXECUTE — measure the proposed diff and let the empirical compare route the outcome.\n\nThe propose phase at loop 00000009-0000-4000-8000-000000000001 applied a diff within the surface. Your job is exactly three things: run the measurement command, capture the metric, call the empirical-compare emit tool. You do NOT decide whether to keep or revert — the emit tool's executor reads the run entity's autoresearch.best.value, compares numerically, and stamps the outcome on your loop. Then the bash revert/keep step happens based on what outcome the tool stamped.\n\nMEASUREMENT CONTEXT (inlined at spawn — do NOT re-fetch via read_loop_result):\n\n- command: v-agent.lineage.command\n- surface: v-agent.lineage.surface\n- metric_parser: v-agent.lineage.metric-parser\n\nIteration 1 — call read_loop_result on 00000009-0000-4000-8000-000000000001 (the propose loop) for the hypothesis + diff summary. The reason field carries: hypothesis, surface-bounded edits, expected qualitative effect.\n\nIteration 2 — bash: run the command verbatim above. Capture stdout + exit code. Apply the metric_parser instructions to extract a single numeric value.\n\nIteration 3 — call emit_autoresearch_measurement with the measurement:\n\n```\nemit_autoresearch_measurement(\n  value=\u003cmeasured number\u003e,\n  pass=\u003cbool — true iff exit code 0\u003e,\n  stdout_tail=\"\u003clast ~200 chars for audit\u003e\",\n  stderr_tail=\"\u003clast ~200 chars if any\u003e\"\n)\n```\n\nThe tool executor (product-shell) does the empirical compare:\n\n1. Reads 7 from the run entity.\n2. If pass=false → stamps outcome=crashed on your loop.\n3. Else if value \u003c best.value → stamps outcome=kept on your loop AND updates autoresearch.best.value + .best.experiment_id on the run entity.\n4. Else → stamps outcome=reverted on your loop.\n\nThe outcome is on your loop's autoresearch.measurement.outcome triple after this call returns.\n\nIteration 4 — depending on the stamped outcome, revert or keep:\n\n- **outcome=kept**: the diff stays. No action.\n- **outcome=reverted OR outcome=crashed**: revert the working tree via `git checkout -- \u003csurface globs from above\u003e`. This restores the tree to its state before propose applied the diff.\n\nReverting after the empirical compare keeps the working tree at the running-best state so the next propose iteration applies its diff against the same reference as prior iterations.\n\nIteration 5 — call decide(action=\"measured\", reason=\"value=\u003cn\u003e pass=\u003cbool\u003e outcome=\u003ckept|reverted|crashed\u003e — \u003cone-line measurement summary\u003e\"). Rule 04 fires on this and stamps experiment.completed on the run entity. Rule 05 fires next based on the accumulated count (continue or cap-exhaust synthesize).\n\nIf the measurement command itself crashes catastrophically (sandbox unreachable, command not found), call decide(action=\"needs_clarification\", reason=\"execute environment failure: \u003cspecific reason\u003e\") — recovery routes to coordinator. Distinguish: command exit code non-zero with stdout is a `pass=false` measurement (the tool stamps outcome=crashed, iteration counts toward cap). Sandbox unreachable / framework-level failure is needs_clarification.",
+          "role": "autoresearch-execute",
+          "tool_choice": {
+            "mode": "required"
+          },
+          "tools": []
+        },
+        "subject": "agent.task.autoresearch-execute",
+        "type": {
+          "category": "task",
+          "domain": "agentic",
+          "version": "v1"
+        }
+      }
+    ],
+    "triples": [
+      {
+        "object": "rule-c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001-1796943053534677000",
+        "predicate": "rule.task.spawned",
+        "subject": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001"
+      }
+    ]
+  },
+  "autoresearch/05-iteration-dispatch.json#on_enter[1]": {
+    "error": false,
+    "mints": [],
+    "published": [
+      {
+        "payload": {
+          "max_iterations": 20,
+          "metadata": {
+            "agent.decide.action_allowlist": [
+              "measure",
+              "needs_clarification"
+            ],
+            "agent.related_loops": {
+              "autoresearch-run": "00000009-0000-4000-8000-000000000001",
+              "command": "v-autoresearch.run.command",
+              "metric-parser": "v-autoresearch.run.metric-parser",
+              "run-loop-entity-id": "c360.fixture.chain.agent.execution.00000009-0000-4000-8000-000000000001",
+              "surface": "v-autoresearch.run.surface"
+            },
+            "category": "autoresearch",
+            "phase": "propose",
+            "run_loop_id": "00000009-0000-4000-8000-000000000001"
+          },
+          "model": "research",
+          "prompt": "AUTORESEARCH PROPOSE — iteration $state.iteration of 5.\n\nThe run entity at 00000009-0000-4000-8000-000000000001 carries the full state: command, surface, cap, metric_parser, baseline.value, best.value, best.experiment_id, and one autoresearch.experiment.completed triple per iteration completed so far. Your prior-iteration context arrives inlined via the .triples substitution:\n\n```\n[\"c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000016\",\"c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000017\"]\n```\n\nThat token resolves to a JSON-encoded array of execute loop IDs for every iteration completed so far. Parse the array; for each ID, call read_loop_result to read that iteration's reason field (hypothesis, value, pass, outcome). Use that journal to:\n\n1. Avoid re-proposing changes that already reverted in a prior iteration.\n2. Build on changes that were kept (which became the new running-best — best.value is 7).\n3. Identify directions the journal suggests have headroom.\n\nIteration 1 — read the journal as described above. Also read the run entity's current state via the substitutions in your prompt: command is v-autoresearch.run.command; surface is v-autoresearch.run.surface; best.value is 7.\n\nIteration 2 — write your hypothesis to scratchpad. Concrete (file + change pattern + prediction). Within surface. Single-axis. Will not break the pass gate.\n\nIteration 3 — bash: apply the diff. Verify with `git diff --stat` that changes are scoped within surface.\n\nIteration 4 — decide(action=\"measure\", reason=\"\u003chypothesis + diff summary\u003e\"). Rule 03 spawns execute next.\n\nIf the journal shows the metric has plateaued (last 3+ iterations all reverted with no kept) AND you have no novel hypothesis to try, decide(action=\"needs_clarification\", reason=\"plateau observed after [ERROR_LENGTH_NOT_LIST:autoresearch.experiment.completed] iterations; running best=7 vs baseline=10; no new hypothesis viable\"). The recovery rule routes to coordinator, which can call respond_direct with the run's current state — soft stop because v1 substrate does not implement plateau-N as a hard stop condition.",
+          "role": "autoresearch-propose",
+          "tool_choice": {
+            "mode": "required"
+          },
+          "tools": []
+        },
+        "subject": "agent.task.autoresearch-propose",
+        "type": {
+          "category": "task",
+          "domain": "agentic",
+          "version": "v1"
+        }
+      }
+    ],
+    "triples": [
+      {
+        "object": "rule-c360.fixture.chain.agent.execution.00000009-0000-4000-8000-000000000001-1796943053535325000",
+        "predicate": "rule.task.spawned",
+        "subject": "c360.fixture.chain.agent.execution.00000009-0000-4000-8000-000000000001"
+      }
+    ]
+  },
+  "autoresearch/05-iteration-dispatch.json#on_enter[2]": {
+    "error": false,
+    "mints": [],
+    "published": [
+      {
+        "payload": {
+          "max_iterations": 30,
+          "metadata": {
+            "agent.decide.action_allowlist": [
+              "emit",
+              "needs_clarification"
+            ],
+            "agent.related_loops": {
+              "autoresearch-run": "00000009-0000-4000-8000-000000000001",
+              "command": "v-autoresearch.run.command",
+              "metric-parser": "v-autoresearch.run.metric-parser",
+              "run-loop-entity-id": "c360.fixture.chain.agent.execution.00000009-0000-4000-8000-000000000001",
+              "surface": "v-autoresearch.run.surface"
+            },
+            "category": "autoresearch",
+            "phase": "synthesize",
+            "run_loop_id": "00000009-0000-4000-8000-000000000001",
+            "stop_reason": "cap"
+          },
+          "model": "research",
+          "prompt": "AUTORESEARCH SYNTHESIZE — final rollup.\n\nThe iteration loop has terminated: [ERROR_LENGTH_NOT_LIST:autoresearch.experiment.completed] iterations completed against cap 5. Stop reason: cap reached.\n\nYour job is to produce ONE artifact summarising the run: the baseline, the running-best, the kept improvements (with their diffs), the journey, and any open opportunities the journal suggests.\n\nIteration 1 — read the run entity context via prompt substitutions:\n\n- command: v-autoresearch.run.command\n- surface: v-autoresearch.run.surface\n- baseline.value: 10\n- best.value: 7\n- best.experiment_id: baseline\n\nIteration 2 — read the per-iteration journal. The JSON array of completed execute loop IDs is inlined as [\"c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000016\",\"c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000017\"]. Parse the array; for each ID, call read_loop_result to read that iteration's terminal reason (hypothesis, value, pass, outcome). Build a chronological narrative: which hypotheses were kept, which reverted, which crashed.\n\nIteration 3 — read the best experiment's diff if best.experiment_id is not 'baseline'. bash: `git diff` against the workspace to see the cumulative kept diff.\n\nIteration 4 — call emit_autoresearch_artifact with the structured rollup (title, command, baseline_value, best_value, improvement_pct, cap, iterations_completed, iterations_kept, iterations_reverted, iterations_crashed, best_diff_summary, journey[], open_opportunities). Then decide(action=\"emit\", reason=\"\u003cone-line summary referencing the artifact slug + the improvement percentage\u003e\"). Rule 07 fires on this and spawns reviewer-autoresearch.\n\nIf the run produced no kept iterations (best.value == baseline.value), still emit the artifact — the negative-result rollup is the deliverable, with open_opportunities carrying the substance of why the surface was not productive. Reviewer-autoresearch grades structural completeness, not improvement magnitude.",
+          "role": "autoresearch-synthesize",
+          "tool_choice": {
+            "mode": "required"
+          },
+          "tools": []
+        },
+        "subject": "agent.task.autoresearch-synthesize",
+        "type": {
+          "category": "task",
+          "domain": "agentic",
+          "version": "v1"
+        }
+      }
+    ],
+    "triples": [
+      {
+        "object": "rule-c360.fixture.chain.agent.execution.00000009-0000-4000-8000-000000000001-1796943053535682000",
+        "predicate": "rule.task.spawned",
+        "subject": "c360.fixture.chain.agent.execution.00000009-0000-4000-8000-000000000001"
+      }
+    ]
+  },
+  "autoresearch/07-synthesize-to-reviewer.json#on_enter[0]": {
+    "error": false,
+    "mints": [],
+    "published": [
+      {
+        "payload": {
+          "max_iterations": 8,
+          "metadata": {
+            "agent.decide.action_allowlist": [
+              "approved",
+              "insufficient",
+              "needs_clarification"
+            ],
+            "agent.related_loops": {
+              "autoresearch-run": "00000009-0000-4000-8000-000000000012",
+              "autoresearch-synthesize": "00000009-0000-4000-8000-000000000001",
+              "run-loop-entity-id": "c360.fixture.chain.agent.execution.00000009-0000-4000-8000-000000000012"
+            },
+            "category": "autoresearch",
+            "prior_loop_id": "00000009-0000-4000-8000-000000000001"
+          },
+          "model": "reviewing",
+          "parent_loop_id": "00000009-0000-4000-8000-000000000001",
+          "prompt": "The autoresearch-synthesize at loop 00000009-0000-4000-8000-000000000001 emitted an autoresearch artifact via emit_autoresearch_artifact + decide(action=emit). The rendered markdown is at v-autoresearch.artifact.path.\n\nIteration 1 — call read_loop_result on 00000009-0000-4000-8000-000000000001 for the synthesize phase's terminal reason (one-line summary referencing the artifact slug + improvement percentage).\n\nIteration 2 — `bash cat v-autoresearch.artifact.path` to read the full structured artifact. read_loop_result returns only the decide() reason; the structured fields (title, command, baseline_value, best_value, improvement_pct, iterations_*, best_diff_summary, journey, open_opportunities) live in the rendered markdown.\n\nIteration 3 — apply the autoresearch-specific checklist per reviewer-autoresearch/10-evaluation-contract.md. Substance over format: the artifact is GRADED ON STRUCTURAL COMPLETENESS (every required field present and well-formed), NOT on improvement magnitude. A run that produced 0 kept iterations and a faithful negative-result rollup is APPROVABLE; a run that claims a 50% improvement but has missing journey entries or an unverified best_diff_summary is INSUFFICIENT.\n\n- All required fields present + well-formed + grounded in the per-iteration journal → decide(action=\"approved\", reason=\"\u003cone-sentence summary: 'autoresearch artifact complete; \u003citerations_completed\u003e iterations, best=\u003cbest_value\u003e vs baseline=\u003cbaseline_value\u003e (\u003cimprovement_pct\u003e% improvement)'\u003e\").\n- One or more required fields missing/malformed/ungrounded → decide(action=\"insufficient\", reason=\"\u003cbullet list of gaps\u003e\"). 09-reviewer-rejected-resynthesize.json gates retries (max_iterations=2 — budget already spent on iteration loops; retry re-runs the synthesize-only rollup, NOT the iteration loop).\n- decide(action=\"needs_clarification\", reason=...) only when the artifact's intent is structurally malformed (path triple absent, the run state itself is inconsistent — e.g. iterations_completed != length of journey).",
+          "role": "reviewer-autoresearch",
+          "tool_choice": {
+            "mode": "required"
+          },
+          "tools": []
+        },
+        "subject": "agent.task.reviewer-autoresearch",
+        "type": {
+          "category": "task",
+          "domain": "agentic",
+          "version": "v1"
+        }
+      }
+    ],
+    "triples": [
+      {
+        "object": "rule-c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001-1796943053535930000",
+        "predicate": "rule.task.spawned",
+        "subject": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001"
+      }
+    ]
+  },
+  "autoresearch/09-reviewer-rejected-resynthesize.json#on_enter[0]": {
+    "error": false,
+    "mints": [],
+    "published": [
+      {
+        "payload": {
+          "max_iterations": 30,
+          "metadata": {
+            "agent.decide.action_allowlist": [
+              "emit",
+              "needs_clarification"
+            ],
+            "agent.related_loops": {
+              "autoresearch-run": "00000009-0000-4000-8000-000000000012",
+              "reviewer": "00000009-0000-4000-8000-000000000001",
+              "run-loop-entity-id": "c360.fixture.chain.agent.execution.00000009-0000-4000-8000-000000000012"
+            },
+            "category": "autoresearch",
+            "phase": "synthesize",
+            "retry": true,
+            "reviewer_loop_id": "00000009-0000-4000-8000-000000000001",
+            "run_loop_id": "00000009-0000-4000-8000-000000000012"
+          },
+          "model": "research",
+          "parent_loop_id": "00000009-0000-4000-8000-000000000001",
+          "prompt": "AUTORESEARCH SYNTHESIZE — re-rollup pass.\n\nThe reviewer-autoresearch at loop 00000009-0000-4000-8000-000000000001 rejected the prior synthesize artifact as structurally insufficient (decide.reason names the gaps). The iteration loop already ran; you do NOT re-iterate. Your job is to fix the artifact's structural gaps and re-emit.\n\nIteration 1 — call read_loop_result on 00000009-0000-4000-8000-000000000001 for the reviewer's gap bullets. Then call read_loop_result on the prior synthesize loop (your retry property points at this reviewer; the reviewer's related_loops carries autoresearch-synthesize → prior synth loop ID) to read the artifact draft that was rejected. Then `bash cat \u003cprior artifact path\u003e` to read the rejected rendered markdown.\n\nIteration 2 — read the run entity context the same way the original synthesize did:\n\n- command, surface, baseline.value, best.value, best.experiment-id via the run's autoresearch.* triples (e.g. 7)\n- per-iteration journal via [\"c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000016\",\"c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000017\"] (JSON array of execute loop IDs), each read_loop_result'd for its terminal reason.\n\nIteration 3 — compose the corrected artifact. Carry forward what was correct in the prior emit; tighten / add only what the reviewer's gaps demand. Increment revision (read prior_revision from the rejected artifact, set revision = prior_revision + 1).\n\nIteration 4 — call emit_autoresearch_artifact with the corrected fields (full shape per 06-experiment-stop-cap.json's emit instructions). The tool overwrites at the same slug; revision is the audit ledger.\n\nIteration 5 — decide(action=\"emit\", reason=\"\u003cone-line: revision \u003cN\u003e, addressed gaps: \u003creviewer's bullets\u003e\u003e\"). Rule 07 re-spawns reviewer-autoresearch.\n\nThe rule layer's max_iterations=2 bounds reviewer-rejection retries at this layer. Cap exhaustion fails the chain — operator intervention or coordinator re-plan is required. The iteration budget (cap) is already spent; do NOT re-iterate experiments under this recovery path.",
+          "role": "autoresearch-synthesize",
+          "tool_choice": {
+            "mode": "required"
+          },
+          "tools": []
+        },
+        "subject": "agent.task.autoresearch-synthesize",
+        "type": {
+          "category": "task",
+          "domain": "agentic",
+          "version": "v1"
+        }
+      }
+    ],
+    "triples": [
+      {
+        "object": "rule-c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001-1796943053536161000",
+        "predicate": "rule.task.spawned",
+        "subject": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001"
+      }
+    ]
+  },
+  "autoresearch/10-needs-clarification-replan.json#on_enter[0]": {
+    "error": false,
+    "mints": [],
+    "published": [
+      {
+        "payload": {
+          "max_iterations": 8,
+          "metadata": {
+            "agent.decide.action_allowlist": [
+              "respond_direct",
+              "ask_user"
+            ],
+            "agent.related_loops": {
+              "autoresearch-run": "00000009-0000-4000-8000-000000000012",
+              "rejecting": "00000009-0000-4000-8000-000000000001"
+            },
+            "category": "autoresearch",
+            "rejecting_loop_id": "00000009-0000-4000-8000-000000000001",
+            "rejecting_role": "researcher-research-plan",
+            "wakeup_mode": "autoresearch_needs_clarification"
+          },
+          "model": "coordinator",
+          "parent_loop_id": "00000009-0000-4000-8000-000000000001",
+          "prompt": "An autoresearch role at loop 00000009-0000-4000-8000-000000000001 terminated with decide(action=needs_clarification). The role's reason field describes the framing or environment gap that blocked it.\n\nIteration 1 — call read_loop_result(loop_id=00000009-0000-4000-8000-000000000001) to read the rejecting role's reason + retry_hint.\n\nIteration 2 — your job is to deliver the situation to the user — either as a question (ask_user) when the gap is something the user can fix in one round-trip, or as a status (respond_direct) when the gap is structural and the user should see the partial-progress story. Examples:\n\n- Baseline rejected because metric_parser could not extract a number from stdout → ask_user with a specific question about the expected output format.\n- Propose rejected because the surface is too narrow and the journal shows plateau → respond_direct explaining the run reached its natural stopping point under the current surface; suggest a wider surface for a follow-up run.\n- Execute rejected because the sandbox was unreachable → respond_direct describing the environment failure; this is not a question for the user, it's an operator-side issue.\n\nCall decide(action=\"respond_direct\", reason=\"\u003cstatus prose\u003e\") OR decide(action=\"ask_user\", reason=\"\u003cquestion prose\u003e\"). Agentic dispatch publishes either as a typed user response.",
+          "role": "coordinator",
+          "tool_choice": {
+            "mode": "required"
+          },
+          "tools": []
+        },
+        "subject": "agent.task.coordinator",
+        "type": {
+          "category": "task",
+          "domain": "agentic",
+          "version": "v1"
+        }
+      }
+    ],
+    "triples": [
+      {
+        "object": "rule-c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001-1796943053536374000",
+        "predicate": "rule.task.spawned",
+        "subject": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001"
+      }
+    ]
+  },
+  "autoresearch/15-origin-approved-result-to-coordinator.json#on_enter[0]": {
+    "error": false,
+    "mints": [
+      {
+        "entity_id": "c360.fixture.chain.agent.execution.00000009-0000-4000-8000-000000000001",
+        "origin": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001",
+        "phase": "dispatched"
+      }
+    ],
+    "published": [
+      {
+        "payload": {
+          "max_iterations": 8,
+          "metadata": {
+            "agent.decide.action_allowlist": [
+              "respond_direct"
+            ],
+            "agent.related_loops": {
+              "autoresearch-run": "00000009-0000-4000-8000-000000000001",
+              "terminal": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000013"
+            },
+            "category": "autoresearch",
+            "source_loop_entity_id": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000013",
+            "wakeup_mode": "chain_terminal_autoresearch"
+          },
+          "model": "coordinator",
+          "parent_loop_id": "00000009-0000-4000-8000-000000000001",
+          "prompt": "The autoresearch run reached completed after reviewer approval. Read the approved reviewer at c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000013 using read_loop_result(loop_id=\"c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000013\"). Summarize the actual artifact and measurement evidence: baseline, best, cap, kept/reverted/crashed iterations and remaining limits. Do not claim live empirical quality from mock data or infer evidence bodies from references. Finish with decide(action=\"respond_direct\", reason=\"\u003cplain user-facing result\u003e\"). This is result delivery, not another delegation.",
+          "role": "coordinator",
+          "run_id": "00000009-0000-4000-8000-000000000001",
+          "tool_choice": {
+            "mode": "required"
+          },
+          "tools": []
+        },
+        "subject": "agent.task.coordinator",
+        "type": {
+          "category": "task",
+          "domain": "agentic",
+          "version": "v1"
+        }
+      }
+    ],
+    "triples": [
+      {
+        "object": "00000009-0000-4000-8000-000000000001",
+        "predicate": "agent.loop.run",
+        "subject": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001"
+      },
+      {
+        "object": "c360.fixture.chain.agent.execution.00000009-0000-4000-8000-000000000001",
+        "predicate": "agent.run.entity-id",
+        "subject": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001"
+      },
+      {
+        "object": "rule-c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001-1796943053536539000",
+        "predicate": "rule.task.spawned",
+        "subject": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001"
+      }
+    ]
+  },
+  "autoresearch/17-origin-clarification-to-coordinator.json#on_enter[0]": {
+    "error": false,
+    "mints": [
+      {
+        "entity_id": "c360.fixture.chain.agent.execution.00000009-0000-4000-8000-000000000001",
+        "origin": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001",
+        "phase": "dispatched"
+      }
+    ],
+    "published": [
+      {
+        "payload": {
+          "max_iterations": 8,
+          "metadata": {
+            "agent.decide.action_allowlist": [
+              "respond_direct",
+              "ask_user"
+            ],
+            "agent.related_loops": {
+              "autoresearch-run": "00000009-0000-4000-8000-000000000001",
+              "rejecting": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000014"
+            },
+            "category": "autoresearch",
+            "source_loop_entity_id": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000014",
+            "wakeup_mode": "autoresearch_clarification"
+          },
+          "model": "coordinator",
+          "parent_loop_id": "00000009-0000-4000-8000-000000000001",
+          "prompt": "An autoresearch role could not continue and requested clarification. Read its terminal reason using read_loop_result(loop_id=\"c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000014\"). Explain the actual gap and partial progress. Use decide(action=\"ask_user\", reason=\"\u003cspecific question\u003e\") only for something the user can clarify; otherwise decide(action=\"respond_direct\", reason=\"\u003chonest limitation/status\u003e\"). Do not restart work or describe the run as successful. The existing restricted_decide_actions policy still governs ask_user.",
+          "role": "coordinator",
+          "run_id": "00000009-0000-4000-8000-000000000001",
+          "tool_choice": {
+            "mode": "required"
+          },
+          "tools": []
+        },
+        "subject": "agent.task.coordinator",
+        "type": {
+          "category": "task",
+          "domain": "agentic",
+          "version": "v1"
+        }
+      }
+    ],
+    "triples": [
+      {
+        "object": "00000009-0000-4000-8000-000000000001",
+        "predicate": "agent.loop.run",
+        "subject": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001"
+      },
+      {
+        "object": "c360.fixture.chain.agent.execution.00000009-0000-4000-8000-000000000001",
+        "predicate": "agent.run.entity-id",
+        "subject": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001"
+      },
+      {
+        "object": "rule-c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001-1796943053536692000",
+        "predicate": "rule.task.spawned",
+        "subject": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001"
+      }
+    ]
+  },
+  "autoresearch/19-origin-failed-to-coordinator.json#on_enter[0]": {
+    "error": false,
+    "mints": [
+      {
+        "entity_id": "c360.fixture.chain.agent.execution.00000009-0000-4000-8000-000000000001",
+        "origin": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001",
+        "phase": "dispatched"
+      }
+    ],
+    "published": [
+      {
+        "payload": {
+          "max_iterations": 8,
+          "metadata": {
+            "agent.decide.action_allowlist": [
+              "respond_direct"
+            ],
+            "agent.related_loops": {
+              "autoresearch-run": "00000009-0000-4000-8000-000000000001",
+              "failed": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000015"
+            },
+            "category": "autoresearch",
+            "source_loop_entity_id": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000015",
+            "wakeup_mode": "autoresearch_failed"
+          },
+          "model": "coordinator",
+          "parent_loop_id": "00000009-0000-4000-8000-000000000001",
+          "prompt": "The autoresearch run failed. Read the failed source using read_loop_result(loop_id=\"c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000015\"). Report the observed failure and partial evidence plainly. A missing or incomplete result is not success. Finish with decide(action=\"respond_direct\", reason=\"\u003chonest failure summary\u003e\"). Do not retry, delegate, ask for tool approval, or claim the failed run completed successfully.",
+          "role": "coordinator",
+          "run_id": "00000009-0000-4000-8000-000000000001",
+          "tool_choice": {
+            "mode": "required"
+          },
+          "tools": []
+        },
+        "subject": "agent.task.coordinator",
+        "type": {
+          "category": "task",
+          "domain": "agentic",
+          "version": "v1"
+        }
+      }
+    ],
+    "triples": [
+      {
+        "object": "00000009-0000-4000-8000-000000000001",
+        "predicate": "agent.loop.run",
+        "subject": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001"
+      },
+      {
+        "object": "c360.fixture.chain.agent.execution.00000009-0000-4000-8000-000000000001",
+        "predicate": "agent.run.entity-id",
+        "subject": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001"
+      },
+      {
+        "object": "rule-c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001-1796943053536845000",
+        "predicate": "rule.task.spawned",
+        "subject": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001"
+      }
+    ]
+  },
+  "ops/01-run-terminal-observe.json#on_enter[0]": {
+    "error": false,
+    "mints": [],
+    "published": [
+      {
+        "payload": {
+          "max_iterations": 12,
+          "metadata": {
+            "agent.decide.action_allowlist": [
+              "observed"
+            ],
+            "agent.related_loops": {
+              "root": "00000009-0000-4000-8000-000000000001"
+            },
+            "coordinator_loop_id": "handoff-1",
+            "run_entity_id": "c360.fixture.chain.agent.execution.00000009-0000-4000-8000-000000000001",
+            "run_phase": "completed"
+          },
+          "model": "general",
+          "prompt": "A run has reached a terminal phase. Diagnose the chain that just finished.\n\n**Run entity:** c360.fixture.chain.agent.execution.00000009-0000-4000-8000-000000000001\n**Terminal phase:** completed\n**Coordinator loop:** handoff-1\n\nStart with query_entity on the run entity above — it carries the run's own facts. Walk to the member loops with query_relationships, and use read_loop_result on individual loops when you need what a role actually produced rather than that it finished.\n\nYou are looking for things an operator would want to know and cannot see from a green tick: a role that burned most of its iteration budget, a retry that succeeded but shouldn't have been needed, a phase that completed with thin output, a failure whose stated cause does not match its evidence. Ground every finding in graph entities you actually read.\n\nCall emit_diagnosis once per finding, with evidence citing the entity IDs the finding rests on. **Finding nothing is the expected outcome on a healthy run** — do not manufacture a diagnosis to look useful. A clean run with zero emit_diagnosis calls is a correct and valuable observation.\n\nTerminate with decide(action=\"observed\", reason=\"\u003cone line: what you examined and what you concluded\u003e\").",
+          "role": "ops-chain-observer",
+          "tools": []
+        },
+        "subject": "agent.task.ops-chain-observer",
+        "type": {
+          "category": "task",
+          "domain": "agentic",
+          "version": "v1"
+        }
+      }
+    ],
+    "triples": [
+      {
+        "object": "rule-c360.fixture.chain.agent.execution.00000009-0000-4000-8000-000000000001-1796943053537030000",
+        "predicate": "rule.task.spawned",
+        "subject": "c360.fixture.chain.agent.execution.00000009-0000-4000-8000-000000000001"
+      }
+    ]
+  },
+  "research/01-coordinator-research-spawn.json#on_enter[0]": {
+    "error": false,
+    "mints": [
+      {
+        "entity_id": "c360.fixture.chain.agent.execution.00000009-0000-4000-8000-000000000001",
+        "origin": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001",
+        "phase": "dispatched"
+      }
+    ],
+    "published": [
+      {
+        "payload": {
+          "max_iterations": 12,
+          "metadata": {
+            "agent.decide.action_allowlist": [
+              "gather",
+              "emit",
+              "needs_clarification"
+            ],
+            "category": "research",
+            "parent_loop_id": "00000009-0000-4000-8000-000000000001"
+          },
+          "model": "research",
+          "parent_loop_id": "00000009-0000-4000-8000-000000000001",
+          "prompt": "A coordinator classified the user's message as a research ask and delegated to you (parent loop 00000009-0000-4000-8000-000000000001).\n\nIteration 1 — call read_loop_result with loop_id=00000009-0000-4000-8000-000000000001. The result is the coordinator's structured decide-tool terminal (JSON with action + reason + subtopics + retry_hint). The coordinator's `reason` field captures the user's intent and the rationale for routing to the research category — that is your grounding for what to plan.\n\nIteration 2+ — emit a research plan per researcher-research-plan/10-plan-rules.md. The research category terminates at reviewer-research after synthesize emits the research artifact (no architect / spec / build phases). Keep the plan focused on evidence gathering and synthesis.\n\nTerminal: decide(action=\"gather\") to forward into the gather phase, decide(action=\"emit\") only if the question is genuinely answerable from the plan itself without gather work, or decide(action=\"needs_clarification\") if the coordinator's reason is too thin to plan from.",
+          "role": "researcher-research-plan",
+          "run_id": "00000009-0000-4000-8000-000000000001",
+          "tool_choice": {
+            "mode": "required"
+          },
+          "tools": []
+        },
+        "subject": "agent.task.researcher-research-plan",
+        "type": {
+          "category": "task",
+          "domain": "agentic",
+          "version": "v1"
+        }
+      }
+    ],
+    "triples": [
+      {
+        "object": "00000009-0000-4000-8000-000000000001",
+        "predicate": "agent.loop.run",
+        "subject": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001"
+      },
+      {
+        "object": "c360.fixture.chain.agent.execution.00000009-0000-4000-8000-000000000001",
+        "predicate": "agent.run.entity-id",
+        "subject": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001"
+      },
+      {
+        "object": "rule-c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001-1796943053532896000",
+        "predicate": "rule.task.spawned",
+        "subject": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001"
+      }
+    ]
+  },
+  "research/02-plan-to-gather.json#on_enter[0]": {
+    "error": false,
+    "mints": [],
+    "published": [
+      {
+        "payload": {
+          "max_iterations": 20,
+          "metadata": {
+            "agent.decide.action_allowlist": [
+              "synthesize",
+              "needs_clarification"
+            ],
+            "agent.related_loops": {
+              "plan-loop-entity-id": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001",
+              "researcher-plan": "00000009-0000-4000-8000-000000000001"
+            },
+            "category": "research",
+            "phase": "gather",
+            "plan_loop_id": "00000009-0000-4000-8000-000000000001",
+            "prior_loop_id": "00000009-0000-4000-8000-000000000001",
+            "subtopic": "alpha"
+          },
+          "model": "research",
+          "parent_loop_id": "00000009-0000-4000-8000-000000000001",
+          "prompt": "GATHER phase entry — fan-out from PLAN. The plan-phase researcher at loop 00000009-0000-4000-8000-000000000001 handed off with decide(action=\"gather\", subtopics=[...]). The framework spawned one gatherer per subtopic in parallel; YOU are scoped to one subtopic:\n\n**Your subtopic:** alpha\n\nThat string IS your scope. Investigate only what it names — your N-1 sibling gatherers are working their own subtopics concurrently. Call read_loop_result on 00000009-0000-4000-8000-000000000001 (the plan loop) for situational awareness (goal, context, full subtopics list), but do NOT expand your assignment beyond your subtopic.\n\nWhen your subtopic targets a configured portfolio program, project, or repository, use github_read (channel=\"github\", source_class=\"primary\") to read issues, pull_requests, releases, commits, and ci_status. For external web sources, use web_search to discover candidate sources and bash + curl to fetch specific URLs when snippet results are insufficient. Accumulate findings in scratchpad per researcher-research-gather/20-iteration-rules.md.\n\nTerminate with decide(action=\"synthesize\", reason=\"Subtopic: alpha\\n\\n\u003cyour subtopic findings — per-actor evidence, per-boundary observations, any open gaps\u003e\") when your subtopic is grounded. Open the reason with the literal 'Subtopic: alpha' line so SYNTHESIZE's aggregator can index your contribution. OR decide(action=\"needs_clarification\", reason=\"github_read / web_search + bash could not resolve subtopic 'alpha' — \u003cspecific reason\u003e\") when external evidence is structurally insufficient for your subtopic.",
+          "role": "researcher-research-gather",
+          "tool_choice": {
+            "mode": "required"
+          },
+          "tools": []
+        },
+        "subject": "agent.task.researcher-research-gather",
+        "type": {
+          "category": "task",
+          "domain": "agentic",
+          "version": "v1"
+        }
+      },
+      {
+        "payload": {
+          "max_iterations": 20,
+          "metadata": {
+            "agent.decide.action_allowlist": [
+              "synthesize",
+              "needs_clarification"
+            ],
+            "agent.related_loops": {
+              "plan-loop-entity-id": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001",
+              "researcher-plan": "00000009-0000-4000-8000-000000000001"
+            },
+            "category": "research",
+            "phase": "gather",
+            "plan_loop_id": "00000009-0000-4000-8000-000000000001",
+            "prior_loop_id": "00000009-0000-4000-8000-000000000001",
+            "subtopic": "beta"
+          },
+          "model": "research",
+          "parent_loop_id": "00000009-0000-4000-8000-000000000001",
+          "prompt": "GATHER phase entry — fan-out from PLAN. The plan-phase researcher at loop 00000009-0000-4000-8000-000000000001 handed off with decide(action=\"gather\", subtopics=[...]). The framework spawned one gatherer per subtopic in parallel; YOU are scoped to one subtopic:\n\n**Your subtopic:** beta\n\nThat string IS your scope. Investigate only what it names — your N-1 sibling gatherers are working their own subtopics concurrently. Call read_loop_result on 00000009-0000-4000-8000-000000000001 (the plan loop) for situational awareness (goal, context, full subtopics list), but do NOT expand your assignment beyond your subtopic.\n\nWhen your subtopic targets a configured portfolio program, project, or repository, use github_read (channel=\"github\", source_class=\"primary\") to read issues, pull_requests, releases, commits, and ci_status. For external web sources, use web_search to discover candidate sources and bash + curl to fetch specific URLs when snippet results are insufficient. Accumulate findings in scratchpad per researcher-research-gather/20-iteration-rules.md.\n\nTerminate with decide(action=\"synthesize\", reason=\"Subtopic: beta\\n\\n\u003cyour subtopic findings — per-actor evidence, per-boundary observations, any open gaps\u003e\") when your subtopic is grounded. Open the reason with the literal 'Subtopic: beta' line so SYNTHESIZE's aggregator can index your contribution. OR decide(action=\"needs_clarification\", reason=\"github_read / web_search + bash could not resolve subtopic 'beta' — \u003cspecific reason\u003e\") when external evidence is structurally insufficient for your subtopic.",
+          "role": "researcher-research-gather",
+          "tool_choice": {
+            "mode": "required"
+          },
+          "tools": []
+        },
+        "subject": "agent.task.researcher-research-gather",
+        "type": {
+          "category": "task",
+          "domain": "agentic",
+          "version": "v1"
+        }
+      }
+    ],
+    "triples": [
+      {
+        "object": "rule-c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001-1796943053533191000",
+        "predicate": "rule.task.spawned",
+        "subject": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001"
+      },
+      {
+        "object": "rule-c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001-1796943053533309000",
+        "predicate": "rule.task.spawned",
+        "subject": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001"
+      }
+    ]
+  },
+  "research/03b-synthesize-when-all-gathers-complete.json#on_enter[0]": {
+    "error": false,
+    "mints": [],
+    "published": [
+      {
+        "payload": {
+          "max_iterations": 24,
+          "metadata": {
+            "agent.decide.action_allowlist": [
+              "emit",
+              "needs_clarification"
+            ],
+            "agent.related_loops": {
+              "prior-synthesize": "00000009-0000-4000-8000-000000000011",
+              "researcher-plan": "00000009-0000-4000-8000-000000000001"
+            },
+            "category": "research",
+            "phase": "synthesize",
+            "plan_loop_id": "00000009-0000-4000-8000-000000000001",
+            "prior_synthesize_loop_id": "00000009-0000-4000-8000-000000000011"
+          },
+          "model": "research",
+          "parent_loop_id": "00000009-0000-4000-8000-000000000001",
+          "prompt": "SYNTHESIZE phase entry — aggregating fan-out. The PLAN loop at 00000009-0000-4000-8000-000000000001 fanned out N gatherers via for_each over its subtopics list; all N have stamped completion and you are spawned to aggregate.\n\nInputs:\n- plan_loop_id (in your task properties): 00000009-0000-4000-8000-000000000001 — call read_loop_result on it to read the plan (goal, context, scope, full subtopics list)\n- prior_synthesize_loop_id (in your task properties on revision-2+ recovery passes): 00000009-0000-4000-8000-000000000011 — when non-empty, call read_loop_result on it to carry forward unchanged prior-revision claims with their original revision and tool_result_ref\n- Sibling gather loop IDs (inlined here as a JSON array): [\"alpha\",\"beta\"] — parse this as JSON, then iterate each loop ID and call read_loop_result on each to fetch that gatherer's findings\n\nEach gatherer's decide.reason opens with 'Subtopic: \u003cverbatim\u003e' so you can index contributions against the plan's subtopics list. Compose ONE aggregated research artifact (actors deduplicated across subtopics, integration_points spanning boundaries, tasks decomposed against the plan, open_gaps carried forward from any sibling that surfaced one) per researcher-research-synthesize/00-identity.md, 10-output-contract.md, and 30-emit-artifact.md. Use scratchpad to decompose the aggregation before the strict-schema emit_research_artifact call.\n\nThis pack terminates at reviewer-research after emit. Architect / spec / build phases do not exist in the research category.\n\nTerminal: decide(action=\"emit\") forwards to reviewer-research; decide(action=\"needs_clarification\") when the aggregate evidence is structurally inconsistent with the plan.",
+          "role": "researcher-research-synthesize",
+          "tool_choice": {
+            "mode": "required"
+          },
+          "tools": []
+        },
+        "subject": "agent.task.researcher-research-synthesize",
+        "type": {
+          "category": "task",
+          "domain": "agentic",
+          "version": "v1"
+        }
+      }
+    ],
+    "triples": [
+      {
+        "object": "rule-c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001-1796943053533549000",
+        "predicate": "rule.task.spawned",
+        "subject": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001"
+      }
+    ]
+  },
+  "research/04-synthesize-to-reviewer.json#on_enter[0]": {
+    "error": false,
+    "mints": [],
+    "published": [
+      {
+        "payload": {
+          "max_iterations": 8,
+          "metadata": {
+            "agent.decide.action_allowlist": [
+              "approved",
+              "insufficient",
+              "needs_clarification"
+            ],
+            "agent.related_loops": {
+              "researcher": "00000009-0000-4000-8000-000000000001"
+            },
+            "category": "research",
+            "prior_loop_id": "00000009-0000-4000-8000-000000000001"
+          },
+          "model": "reviewing",
+          "parent_loop_id": "00000009-0000-4000-8000-000000000001",
+          "prompt": "The synthesize-phase researcher at loop 00000009-0000-4000-8000-000000000001 has emitted a research artifact via emit_research_artifact + decide(action=emit). The rendered markdown is at v-research.artifact.path.\n\nIteration 1 — call read_loop_result on 00000009-0000-4000-8000-000000000001 for the synthesize phase's narrative terminal. Then `bash cat v-research.artifact.path` to read the full structured artifact. read_loop_result returns only the decide() reason; the structured fields (actors/integration_points/tasks/addressed_gaps/open_gaps/test_harness/substrate_mutations/revision) are in the markdown.\n\nIteration 2 — apply the research-category checklist per reviewer-research/10-evaluation-contract.md. If every required field is present, well-formed, and grounded in the gathered evidence, call decide(action=\"approved\", reason=\"\u003cone-sentence summary citing the revision token\u003e\"). If a required field is missing or evidence is thin, call decide(action=\"insufficient\", reason=\"\u003cbullet list of gaps\u003e\"); 05-reviewer-rejected-retry.json gates retries (max_iterations=3). Use decide(action=\"needs_clarification\", reason=..., retry_hint=...) only when the artifact's intent is genuinely ambiguous.",
+          "role": "reviewer-research",
+          "tool_choice": {
+            "mode": "required"
+          },
+          "tools": []
+        },
+        "subject": "agent.task.reviewer-research",
+        "type": {
+          "category": "task",
+          "domain": "agentic",
+          "version": "v1"
+        }
+      }
+    ],
+    "triples": [
+      {
+        "object": "rule-c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001-1796943053533739000",
+        "predicate": "rule.task.spawned",
+        "subject": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001"
+      }
+    ]
+  },
+  "research/05-reviewer-rejected-retry.json#on_enter[0]": {
+    "error": false,
+    "mints": [],
+    "published": [
+      {
+        "payload": {
+          "max_iterations": 12,
+          "metadata": {
+            "agent.decide.action_allowlist": [
+              "gather",
+              "emit",
+              "needs_clarification"
+            ],
+            "agent.related_loops": {
+              "researcher": "00000009-0000-4000-8000-000000000011"
+            },
+            "category": "research",
+            "phase": "plan",
+            "retry": true,
+            "reviewer_loop_id": "00000009-0000-4000-8000-000000000001"
+          },
+          "model": "research",
+          "parent_loop_id": "00000009-0000-4000-8000-000000000001",
+          "prompt": "The reviewer-research at loop 00000009-0000-4000-8000-000000000001 rejected the prior research arc with decide(action=insufficient).\n\nIteration 1 — call read_loop_result on 00000009-0000-4000-8000-000000000001 to read the reviewer's structured terminal (decision_reason naming the gaps). Then call read_loop_result on the prior researcher's loop (00000009-0000-4000-8000-000000000011) if available, to read the prior research artifact verbatim. Your job is to RE-PLAN the research arc with the reviewer's gaps addressed, not start from scratch.\n\nIteration 2+ — emit a revised plan per researcher-research-plan/10-plan-rules.md. Carry forward what's correct; tighten scope or extend epics only where the reviewer's reason demands. Terminal: decide(action=\"gather\") to forward into the gather phase. The retry property + reviewer_loop_id are stamped on this loop for downstream phases to thread back through.",
+          "role": "researcher-research-plan",
+          "tool_choice": {
+            "mode": "required"
+          },
+          "tools": []
+        },
+        "subject": "agent.task.researcher-research-plan",
+        "type": {
+          "category": "task",
+          "domain": "agentic",
+          "version": "v1"
+        }
+      }
+    ],
+    "triples": [
+      {
+        "object": "rule-c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001-1796943053533893000",
+        "predicate": "rule.task.spawned",
+        "subject": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001"
+      }
+    ]
+  },
+  "research/06-needs-clarification-replan.json#on_enter[0]": {
+    "error": false,
+    "mints": [],
+    "published": [
+      {
+        "payload": {
+          "max_iterations": 8,
+          "metadata": {
+            "agent.decide.action_allowlist": [
+              "research",
+              "ask_user",
+              "respond_direct"
+            ],
+            "category": "research",
+            "phase": "needs_clarification_recovery",
+            "prior_loop_id": "00000009-0000-4000-8000-000000000001",
+            "recovery": "needs_clarification"
+          },
+          "model": "coordinator",
+          "parent_loop_id": "00000009-0000-4000-8000-000000000001",
+          "prompt": "Research-chain recovery. The chain role researcher-research-plan at loop 00000009-0000-4000-8000-000000000001 terminated with decide(action=needs_clarification) — the prior arc could not complete from available information. You are the senior thinker; resolve the framing.\n\nIteration 1 — call read_loop_result on 00000009-0000-4000-8000-000000000001 to read the full structured terminal. The reason field names the gap; the retry_hint field (if present) names the framing change the rejecting role wants. If the loop entity carries agent.lineage.researcher (set on roles spawned after the plan phase), also read that loop for the prior research artifact / scratchpad context. Walk the chain via lineage links as needed.\n\nIteration 2 — judge what to do:\n\n- decide(action=\"research\", reason=...) if the user's original request is recoverable with tightened framing. Your reason MUST carry the framing fix — be specific about which gap to address and what scope to add/remove. The chain will respawn from the plan phase with the corrected framing.\n- decide(action=\"ask_user\", reason=..., question=...) if a specific clarification from the user would unblock the chain. Ask one focused question; don't make the user re-prompt the whole request.\n- decide(action=\"respond_direct\", reason=...) if the request genuinely cannot be served (out-of-scope, fundamentally underspecified, or the gap is information that doesn't exist). Be honest about the limitation in your reason.\n\nThis recovery routes through you because you carry the strongest reasoning model in the registry; the per-phase roles below you run on smaller models and can't resolve framing ambiguity. If you find the gap is a small-LLM weakness (the rejecting role gave up on something a stronger researcher would handle), name that in your reason — that's signal for ops-feedback.",
+          "role": "coordinator",
+          "tools": []
+        },
+        "subject": "agent.task.coordinator",
+        "type": {
+          "category": "task",
+          "domain": "agentic",
+          "version": "v1"
+        }
+      }
+    ],
+    "triples": [
+      {
+        "object": "rule-c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001-1796943053534055000",
+        "predicate": "rule.task.spawned",
+        "subject": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001"
+      }
+    ]
+  },
+  "research/07-reviewer-approved-to-coordinator.json#on_enter[1]": {
+    "error": false,
+    "mints": [],
+    "published": [
+      {
+        "payload": {
+          "max_iterations": 8,
+          "metadata": {
+            "agent.decide.action_allowlist": [
+              "respond_direct",
+              "ask_user"
+            ],
+            "agent.related_loops": {
+              "terminal": "00000009-0000-4000-8000-000000000001"
+            },
+            "category": "research",
+            "terminal_loop_id": "00000009-0000-4000-8000-000000000001",
+            "wakeup_mode": "chain_terminal_research"
+          },
+          "model": "coordinator",
+          "parent_loop_id": "00000009-0000-4000-8000-000000000001",
+          "prompt": "The research chain you dispatched has reached its terminal. Reviewer-research at loop 00000009-0000-4000-8000-000000000001 evaluated the research artifact and approved it.\n\nYour job now is to deliver the answer to the user. You are not classifying or delegating — the chain has already done the work.\n\nIteration 1 — call read_loop_result(loop_id=00000009-0000-4000-8000-000000000001) to read the reviewer's structured verdict. The reviewer's `reason` field summarises why the artifact was approved. If the reviewer's loop entity carries research.artifact.path or agent.lineage.researcher, the structured artifact itself lives in the graph upstream — you may bash cat the path if read_loop_result's prose is too terse for a user-facing reply.\n\nIteration 2 — call decide(action=\"respond_direct\", reason=\"\u003cyour synthesised user-facing answer drawn from the reviewer's verdict + the research artifact\u003e\"). Agentic dispatch publishes the structured decision result as a typed user response; rule 03b records the `reason` audit triple. Channel-ready extraction of `reason` is tracked in semstreams#1090.\n\nWrite the `reason` field as plain prose addressing the user directly. Do not embed channel-specific markup (markdown links, buttons); channel routers add affordances downstream. Aim for a complete answer in 2-6 sentences — concise but standalone, since the user does not see the research artifact itself.",
+          "role": "coordinator",
+          "tools": []
+        },
+        "subject": "agent.task.coordinator",
+        "type": {
+          "category": "task",
+          "domain": "agentic",
+          "version": "v1"
+        }
+      }
+    ],
+    "triples": [
+      {
+        "object": "rule-c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001-1796943053534214000",
+        "predicate": "rule.task.spawned",
+        "subject": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001"
+      }
+    ]
+  }
+}

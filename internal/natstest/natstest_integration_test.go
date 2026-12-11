@@ -9,6 +9,7 @@ import (
 	"time"
 
 	cerrdefs "github.com/containerd/errdefs"
+	"github.com/moby/moby/client"
 	"github.com/nats-io/nats.go"
 	"github.com/nats-io/nats.go/jetstream"
 	"github.com/stretchr/testify/require"
@@ -82,7 +83,7 @@ func TestBrokerLifecycleAndJetStreamHelpers(t *testing.T) {
 	require.NoError(t, err)
 	defer func() { _ = dockerCli.Close() }()
 
-	_, inspectErr := dockerCli.ContainerInspect(checkCtx, containerID)
+	_, inspectErr := dockerCli.ContainerInspect(checkCtx, containerID, client.ContainerInspectOptions{})
 	require.Error(t, inspectErr)
 	require.True(t, cerrdefs.IsNotFound(inspectErr), "expected container %s to be removed on cleanup, got %v", containerID, inspectErr)
 }

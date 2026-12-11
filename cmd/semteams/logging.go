@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/c360studio/semstreams/config"
+	"github.com/c360studio/semengine/config"
 )
 
 const natsLogPublishTimeout = 5 * time.Second

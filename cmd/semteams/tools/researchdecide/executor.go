@@ -7,7 +7,7 @@ import (
 	"maps"
 	"strings"
 
-	"github.com/c360studio/semstreams/agentic"
+	"github.com/c360studio/semteams/internal/agentic"
 
 	"github.com/c360studio/semteams/cmd/semteams/research"
 )

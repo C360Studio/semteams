@@ -1,0 +1,458 @@
+package agenticloop
+
+import (
+	"fmt"
+	"strings"
+	"time"
+
+	"github.com/c360studio/semengine/component"
+	"github.com/c360studio/semengine/pkg/errs"
+	"github.com/c360studio/semteams/internal/agentic"
+	"github.com/c360studio/semteams/internal/agentic/graphmutation"
+)
+
+// DefaultContextLimit is the fallback context window size when the model is unknown.
+const DefaultContextLimit = 128000
+
+// Tool-call governance mode constants. ADR-039.
+//
+// Disabled is the default — no publish to the proposed subject,
+// direct dispatch. The in-process ToolCallFilter wiring beta.67+68
+// shipped was retired in beta.70; subject-mode is now the sole
+// governance path.
+//
+// Audit publishes proposed tool calls to the proposed subject and
+// dispatches IMMEDIATELY without waiting for a verdict — shadow mode
+// for operators developing governance rules without blocking
+// production tool-call flow. Verdicts that arrive later are counted
+// for observability only.
+//
+// Enforce subscribes-then-publishes, waits up to ToolCallGovernance.Timeout
+// for a per-call verdict, and dispatches on approve / fails on
+// reject / fail-closed on timeout. The default 1s timeout is
+// deliberately generous for beta.69 to surface real p99 latency
+// before tightening in beta.70.
+const (
+	ToolCallGovernanceModeDisabled = "disabled"
+	ToolCallGovernanceModeAudit    = "audit"
+	ToolCallGovernanceModeEnforce  = "enforce"
+)
+
+// DefaultToolCallGovernanceTimeout is the wait window for a per-call
+// verdict in enforce mode before the dispatcher fails-closed (treats
+// the absence of a verdict as a reject). 1s is generous for beta.69 to
+// surface real p99 latency; tightens after measurement in beta.70 per
+// ADR-039 §"Observability".
+const DefaultToolCallGovernanceTimeout = "1s"
+
+// Config represents the configuration for the agentic-loop processor
+type Config struct {
+	MaxIterations                     int                      `json:"max_iterations" schema:"type:int,description:Maximum number of iterations before loop terminates,default:20,min:1,max:1000,category:basic,required"`
+	Timeout                           string                   `json:"timeout" schema:"type:string,description:Timeout duration for loop execution (e.g. 120s or 5m),default:120s,category:basic,required"`
+	StreamName                        string                   `json:"stream_name" schema:"type:string,description:JetStream stream name,default:AGENT,category:advanced"`
+	ConsumerNameSuffix                string                   `json:"consumer_name_suffix" schema:"type:string,description:Suffix for consumer names,category:advanced"`
+	ToolResultMaxBytes                int                      `json:"tool_result_max_bytes,omitempty" schema:"type:int,description:Maximum bytes for tool result content before truncation. 0 means no limit,default:32768,category:advanced"`
+	TrajectoryEvidenceStorageInstance string                   `json:"trajectory_evidence_storage_instance,omitempty" schema:"type:string,description:Logical registered storage instance for full trajectory evidence,default:objectstore,category:advanced"`
+	ApprovalTimeoutStr                string                   `json:"approval_timeout,omitempty" schema:"type:string,description:Positive approval wait at most 12h inclusive. Omission defaults to 12h. TTL24h provides nominal grace not a completion guarantee,default:12h,category:advanced"`
+	Consumer                          ConsumerConfig           `json:"consumer" schema:"type:object,description:JetStream consumer tuning for long-running ports (agent.task/agent.response/tool.result),category:advanced"`
+	Context                           ContextConfig            `json:"context" schema:"type:object,description:Context window management. Model limits are resolved from the model registry,category:advanced"`
+	ToolCallGovernance                ToolCallGovernanceConfig `json:"tool_call_governance,omitempty" schema:"type:object,description:Subject-mode tool-call governance (ADR-039). Default mode=disabled is no-op (no governance gate),category:advanced"`
+	// SynthesizeTerminalOnCompletion enables the framework to synthesize a
+	// decide(needs_clarification) when a loop completes without a terminal
+	// tool call (#133). Cheap-model substrate recovery: when a small model
+	// returns text-only at completion despite persona prose enforcing a
+	// decide call, the framework stamps coordinator.next_action +
+	// coordinator.decision.reason + coordinator.decision.synthetic="true"
+	// on the loop entity so existing recovery rules match. Default false
+	// for back-compat — new deployments targeting cheap-model substrates
+	// should opt in.
+	SynthesizeTerminalOnCompletion bool                  `json:"synthesize_terminal_on_completion,omitempty" schema:"type:bool,description:Synthesize decide(needs_clarification) when a loop completes without a terminal tool call (#133). Belt-and-suspenders recovery for cheap-model substrates where models occasionally return text-only at completion despite persona prose,default:false,category:advanced"`
+	Ports                          *component.PortConfig `json:"ports,omitempty" schema:"type:ports,description:Port configuration for inputs and outputs,category:basic"`
+}
+
+// ToolCallGovernanceConfig configures subject-mode tool-call governance
+// (ADR-039). When Mode is "disabled" (the default), tool calls dispatch
+// directly with no governance gate. When Mode is "audit", every tool
+// call is published to agent.toolcall.proposed.* but dispatch is NOT
+// blocked — verdicts that arrive are logged/counted for observability.
+// When Mode is "enforce", the loop publishes-then-waits for a per-call
+// verdict on agent.toolcall.approved/rejected.* subjects, with Timeout
+// as the fail-closed window.
+//
+// Beta.70 retired the in-process ToolCallFilter wiring that the
+// beta.67+68 release shipped (per ADR-039 Phase 3); subject-mode is
+// now the sole governance path.
+type ToolCallGovernanceConfig struct {
+	// Mode is one of "disabled", "audit", or "enforce". Default
+	// "disabled" leaves no governance gate.
+	Mode string `json:"mode,omitempty" schema:"type:string,description:Governance mode (disabled|audit|enforce). Default disabled means no governance gate,default:disabled,category:advanced"`
+
+	// Timeout is the per-call wait window in enforce mode before the
+	// dispatcher fails-closed (rejects). Parsed as a Go duration string
+	// (e.g. "500ms", "2s"). Ignored when Mode is "disabled" or "audit".
+	Timeout string `json:"timeout,omitempty" schema:"type:string,description:Per-call verdict wait window in enforce mode (e.g. 500ms or 2s). Default 1s,default:1s,category:advanced"`
+}
+
+// IsEnabled returns true when the governance flow is active (audit or
+// enforce). Callers use this to skip publish setup work when governance
+// is disabled.
+func (c ToolCallGovernanceConfig) IsEnabled() bool {
+	return c.Mode == ToolCallGovernanceModeAudit || c.Mode == ToolCallGovernanceModeEnforce
+}
+
+// IsEnforcing returns true when verdicts gate dispatch. Callers use
+// this to decide whether to wait for verdicts before dispatching.
+func (c ToolCallGovernanceConfig) IsEnforcing() bool {
+	return c.Mode == ToolCallGovernanceModeEnforce
+}
+
+// ParsedTimeout returns the parsed Timeout duration. Falls back to the
+// default when unset or unparseable; Validate is the safety net for
+// malformed input.
+func (c ToolCallGovernanceConfig) ParsedTimeout() time.Duration {
+	if c.Timeout == "" {
+		d, _ := time.ParseDuration(DefaultToolCallGovernanceTimeout)
+		return d
+	}
+	d, err := time.ParseDuration(c.Timeout)
+	if err != nil {
+		fallback, _ := time.ParseDuration(DefaultToolCallGovernanceTimeout)
+		return fallback
+	}
+	return d
+}
+
+// Validate validates the tool-call governance configuration.
+func (c ToolCallGovernanceConfig) Validate() error {
+	switch c.Mode {
+	case "", ToolCallGovernanceModeDisabled, ToolCallGovernanceModeAudit, ToolCallGovernanceModeEnforce:
+		// ok
+	default:
+		return errs.WrapInvalid(
+			fmt.Errorf("mode must be one of disabled, audit, enforce (got %q)", c.Mode),
+			"ToolCallGovernanceConfig", "Validate", "check mode")
+	}
+
+	if c.Timeout != "" {
+		d, err := time.ParseDuration(c.Timeout)
+		if err != nil {
+			return errs.WrapInvalid(err, "ToolCallGovernanceConfig", "Validate", "parse timeout")
+		}
+		if d <= 0 {
+			return errs.WrapInvalid(
+				fmt.Errorf("timeout must be positive (got %s)", c.Timeout),
+				"ToolCallGovernanceConfig", "Validate", "check timeout value")
+		}
+	}
+	return nil
+}
+
+// EnsureDefaults fills zero-valued fields with defaults. Called from
+// Config-level defaulting at boot so an unset governance section has a
+// stable Mode + Timeout instead of empty strings.
+func (c *ToolCallGovernanceConfig) EnsureDefaults() {
+	if c.Mode == "" {
+		c.Mode = ToolCallGovernanceModeDisabled
+	}
+	if c.Timeout == "" {
+		c.Timeout = DefaultToolCallGovernanceTimeout
+	}
+}
+
+const defaultLoopHeartbeatInterval = 15 * time.Second
+
+// ConsumerConfig holds JetStream consumer tuning for long-running ports.
+// The heartbeat must remain no greater than half the shortest BackOff interval;
+// increasing AckWait does not relax that ceiling while BackOff is configured.
+type ConsumerConfig struct {
+	AckWait           string `json:"ack_wait,omitempty" schema:"type:string,description:AckWait duration for long-running consumers (e.g. 90s or 5m),default:90s,category:advanced"`
+	HeartbeatInterval string `json:"heartbeat_interval,omitempty" schema:"type:string,description:InProgress heartbeat interval for long-running consumers. Must be no more than half the shortest configured BackOff interval,default:15s,category:advanced"`
+	MaxDeliver        int    `json:"max_deliver,omitempty" schema:"type:int,description:Maximum redelivery attempts for long-running consumers. Must cover the fixed two-entry BackOff,default:2,min:2,max:10,category:advanced"`
+}
+
+// ContextConfig represents configuration for context memory management.
+// Model context limits are resolved from the unified model registry (component.Dependencies.ModelRegistry).
+type ContextConfig struct {
+	Enabled          bool    `json:"enabled" description:"Deprecated: context management is always enabled (required for Gemini compatibility)"`
+	CompactThreshold float64 `json:"compact_threshold" description:"Utilization threshold (0.01-1.0) that triggers context compaction"`
+	HeadroomRatio    float64 `json:"headroom_ratio" description:"Fraction of model context to reserve for responses (0.0-0.5). Takes precedence over headroom_tokens when the computed value is larger"`
+	HeadroomTokens   int     `json:"headroom_tokens" description:"Minimum token headroom floor — ratio-based headroom never goes below this value"`
+	// Multi-agent context budget fields
+	MaxBudgetTokens  int      `json:"max_budget_tokens,omitempty" description:"Hard token limit for context budget (overrides model limits when set)"`
+	SliceOnBudget    bool     `json:"slice_on_budget,omitempty" description:"Enable context slicing when budget is exceeded"`
+	PreserveEntities []string `json:"preserve_entities,omitempty" description:"Entity IDs to always keep in context during slicing"`
+	EntityPriority   int      `json:"entity_priority,omitempty" description:"Priority for entity context vs conversation (1-10, higher = more entity context)"`
+}
+
+// Validate validates the configuration
+func (c Config) Validate() error {
+	// Validate max_iterations
+	if c.MaxIterations <= 0 {
+		return errs.WrapInvalid(fmt.Errorf("max_iterations must be greater than 0"), "Config", "Validate", "check max_iterations")
+	}
+
+	// Validate timeout
+	if strings.TrimSpace(c.Timeout) == "" {
+		return errs.WrapInvalid(fmt.Errorf("timeout is required"), "Config", "Validate", "check timeout")
+	}
+
+	// Parse timeout to ensure it's valid
+	duration, err := time.ParseDuration(c.Timeout)
+	if err != nil {
+		return errs.WrapInvalid(err, "Config", "Validate", "parse timeout format")
+	}
+
+	// Ensure timeout is positive
+	if duration <= 0 {
+		return errs.WrapInvalid(fmt.Errorf("timeout must be positive"), "Config", "Validate", "check timeout value")
+	}
+
+	if strings.TrimSpace(c.TrajectoryEvidenceStorageInstance) == "" {
+		return errs.WrapInvalid(fmt.Errorf("trajectory_evidence_storage_instance is required"), "Config", "Validate", "check trajectory evidence storage instance")
+	}
+
+	approvalTimeout, err := time.ParseDuration(c.ApprovalTimeoutStr)
+	if err != nil || approvalTimeout <= 0 || approvalTimeout > 12*time.Hour {
+		return errs.WrapInvalid(fmt.Errorf("approval_timeout %q must be a Go duration in (0,12h]", c.ApprovalTimeoutStr), "Config", "Validate", "check approval_timeout")
+	}
+
+	// Validate consumer config
+	if err := c.Consumer.Validate(); err != nil {
+		return err
+	}
+
+	// Validate tool-call governance config
+	if err := c.ToolCallGovernance.Validate(); err != nil {
+		return err
+	}
+
+	// Validate context config
+	return c.Context.Validate()
+}
+
+// ApprovalTimeout returns the parsed duration for ApprovalTimeoutStr.
+// The caller must validate configuration first; there is no runtime fallback.
+func (c Config) ApprovalTimeout() time.Duration {
+	if c.ApprovalTimeoutStr == "" {
+		return 0
+	}
+	d, err := time.ParseDuration(c.ApprovalTimeoutStr)
+	if err != nil {
+		return 0
+	}
+	return d
+}
+
+// Validate validates the context configuration.
+// Context management is always enabled; the Enabled field is deprecated.
+func (c ContextConfig) Validate() error {
+	// Validate threshold: must be 0.01-1.0
+	if c.CompactThreshold < 0.01 || c.CompactThreshold > 1.0 {
+		return errs.WrapInvalid(fmt.Errorf("compact_threshold must be between 0.01 and 1.0"), "ContextConfig", "Validate", "check compact_threshold")
+	}
+
+	// Validate HeadroomRatio: must be 0.0-0.5 (reserving >50% defeats the purpose)
+	if c.HeadroomRatio < 0 || c.HeadroomRatio > 0.5 {
+		return errs.WrapInvalid(fmt.Errorf("headroom_ratio must be between 0.0 and 0.5"), "ContextConfig", "Validate", "check headroom_ratio")
+	}
+
+	// Validate HeadroomTokens (floor): must be >= 0
+	if c.HeadroomTokens < 0 {
+		return errs.WrapInvalid(fmt.Errorf("headroom_tokens must be non-negative"), "ContextConfig", "Validate", "check headroom_tokens")
+	}
+
+	return nil
+}
+
+// EnsureDefaults fills zero-valued fields with defaults.
+// This is needed because json.Unmarshal overwrites nested structs even when
+// the JSON contains zero values (e.g., "compact_threshold": 0).
+func (c *ContextConfig) EnsureDefaults() {
+	defaults := DefaultContextConfig()
+	if c.CompactThreshold == 0 {
+		c.CompactThreshold = defaults.CompactThreshold
+	}
+	if c.HeadroomRatio == 0 && c.HeadroomTokens == 0 {
+		c.HeadroomRatio = defaults.HeadroomRatio
+		c.HeadroomTokens = defaults.HeadroomTokens
+	}
+}
+
+// Validate validates the consumer configuration.
+func (c ConsumerConfig) Validate() error {
+	if c.AckWait != "" {
+		d, err := time.ParseDuration(c.AckWait)
+		if err != nil {
+			return errs.WrapInvalid(err, "ConsumerConfig", "Validate", "parse ack_wait")
+		}
+		if d < 10*time.Second {
+			return errs.WrapInvalid(fmt.Errorf("ack_wait must be at least 10s"), "ConsumerConfig", "Validate", "check ack_wait")
+		}
+	}
+	if c.HeartbeatInterval != "" {
+		d, err := time.ParseDuration(c.HeartbeatInterval)
+		if err != nil {
+			return errs.WrapInvalid(err, "ConsumerConfig", "Validate", "parse heartbeat_interval")
+		}
+		if d < 5*time.Second {
+			return errs.WrapInvalid(fmt.Errorf("heartbeat_interval must be at least 5s"), "ConsumerConfig", "Validate", "check heartbeat_interval")
+		}
+	}
+	if c.MaxDeliver != 0 && c.MaxDeliver < 2 {
+		return errs.WrapInvalid(
+			fmt.Errorf("max_deliver %d is below required minimum %d", c.MaxDeliver, 2),
+			"ConsumerConfig", "Validate", "check max_deliver",
+		)
+	}
+	return nil
+}
+
+// EnsureDefaults fills zero-valued fields with defaults.
+func (c *ConsumerConfig) EnsureDefaults() {
+	defaults := DefaultConsumerConfig()
+	if c.AckWait == "" {
+		c.AckWait = defaults.AckWait
+	}
+	if c.HeartbeatInterval == "" {
+		c.HeartbeatInterval = defaults.HeartbeatInterval
+	}
+	if c.MaxDeliver == 0 {
+		c.MaxDeliver = defaults.MaxDeliver
+	}
+}
+
+// ParsedAckWait returns AckWait as a time.Duration. Caller must validate first.
+func (c ConsumerConfig) ParsedAckWait() time.Duration {
+	d, _ := time.ParseDuration(c.AckWait)
+	return d
+}
+
+// ParsedHeartbeatInterval returns HeartbeatInterval as a time.Duration. Caller must validate first.
+func (c ConsumerConfig) ParsedHeartbeatInterval() time.Duration {
+	d, _ := time.ParseDuration(c.HeartbeatInterval)
+	return d
+}
+
+// DefaultConsumerConfig returns the default consumer configuration.
+// The heartbeat is half the shortest long-running consumer BackOff interval.
+func DefaultConsumerConfig() ConsumerConfig {
+	return ConsumerConfig{
+		AckWait:           "90s",
+		HeartbeatInterval: defaultLoopHeartbeatInterval.String(),
+		MaxDeliver:        2,
+	}
+}
+
+// DefaultContextConfig returns the default context configuration
+func DefaultContextConfig() ContextConfig {
+	return ContextConfig{
+		Enabled:          true,
+		CompactThreshold: 0.60,
+		HeadroomRatio:    0.05,
+		HeadroomTokens:   4000,
+	}
+}
+
+// DefaultToolCallGovernanceConfig returns the default tool-call
+// governance configuration: disabled mode (preserves pre-ADR-039
+// behavior) with the framework default Timeout for when an operator
+// later flips to enforce.
+func DefaultToolCallGovernanceConfig() ToolCallGovernanceConfig {
+	return ToolCallGovernanceConfig{
+		Mode:    ToolCallGovernanceModeDisabled,
+		Timeout: DefaultToolCallGovernanceTimeout,
+	}
+}
+
+// DefaultConfig returns the default configuration
+func DefaultConfig() Config {
+	return Config{
+		MaxIterations:                     20,
+		Timeout:                           "120s",
+		StreamName:                        "AGENT",
+		ApprovalTimeoutStr:                "12h",
+		ToolResultMaxBytes:                32768,
+		TrajectoryEvidenceStorageInstance: "objectstore",
+		Consumer:                          DefaultConsumerConfig(),
+		Context:                           DefaultContextConfig(),
+		ToolCallGovernance:                DefaultToolCallGovernanceConfig(),
+		Ports: &component.PortConfig{
+			Inputs: []component.PortDefinition{
+				{
+					Name: "trajectory_query", Config: component.NATSRequestPort{
+						Subject:   "agentic.query.trajectory",
+						Interface: &component.InterfaceContract{Type: "agentic.query", Version: "v1"},
+					}, Required: true,
+					Description: "Observed trajectory fact queries",
+				},
+				{
+					Name: "agent.task", Config: component.JetStreamPort{Subjects: []string{"agent.task.*"}, StreamName: "AGENT"}, Required: true,
+					Description: "Agent task requests (JetStream)",
+				},
+				{
+					Name: "agent.response", Config: component.JetStreamPort{Subjects: []string{"agent.response.>"}, StreamName: "AGENT"}, Required: true,
+					Description: "Agent model responses (JetStream)",
+				},
+				{
+					Name: "tool.result", Config: component.JetStreamPort{Subjects: []string{"tool.result.>"}, StreamName: "AGENT"}, Required: true,
+					Description: "Tool execution results (JetStream)",
+				},
+				{
+					Name: "agent.signal", Config: component.JetStreamPort{Subjects: []string{"agent.signal.*"}, StreamName: "AGENT"}, Required: false,
+					Description: "Control signals for loops (cancel)",
+				},
+				{
+					Name: "agent.approval_response", Config: component.JetStreamPort{Subjects: []string{"agent.approval_response.*"}, StreamName: "AGENT"}, Required: false,
+					Description: "Human approval responses for gated tool calls",
+				},
+				{
+					Name: "agent.toolcall.approved", Config: component.JetStreamPort{Subjects: []string{"agent.toolcall.approved.>"}, StreamName: "AGENT"}, Required: false,
+					Description: "Approve verdicts from rule-driven tool-call governance (ADR-039). Wildcard subscription; demuxed by execution_id.",
+				},
+				{
+					Name: "agent.toolcall.rejected", Config: component.JetStreamPort{Subjects: []string{"agent.toolcall.rejected.>"}, StreamName: "AGENT"}, Required: false,
+					Description: "Reject verdicts from rule-driven tool-call governance (ADR-039). Wildcard subscription; demuxed by execution_id.",
+				},
+			},
+			Outputs: []component.PortDefinition{
+				{
+					Name: "trajectories", Config: component.KVWritePort{
+						Bucket:    agentic.TrajectoryBucketName,
+						Interface: &component.InterfaceContract{Type: "agentic.trajectory.fact", Version: "v1"},
+					}, Required: true,
+					Description: "Immutable trajectory observations",
+				},
+				{
+					Name: "loops", Config: component.KVWritePort{Bucket: "AGENT_LOOPS"}, Description: "Loop state storage",
+				},
+				{
+					Name: "graph_mutations", Config: component.NATSRequestPort{Subject: graphmutation.SubjectFamily, Interface: &component.InterfaceContract{Type: graphmutation.InterfaceType, Version: graphmutation.InterfaceVersion}}, Required: true,
+				},
+				{
+					Name: "agent.request", Config: component.JetStreamPort{Subjects: []string{"agent.request.*"}, StreamName: "AGENT"}, Description: "Agent model requests (JetStream)",
+				},
+				{
+					Name: "tool.execute", Config: component.JetStreamPort{Subjects: []string{"tool.execute.*"}, StreamName: "AGENT"}, Description: "Tool execution requests (JetStream)",
+				},
+				{
+					Name: "agent.complete", Config: component.JetStreamPort{Subjects: []string{"agent.complete.*"}, StreamName: "AGENT"}, Description: "Agent task completions (JetStream)",
+				},
+				{
+					Name: "agent.created", Config: component.JetStreamPort{Subjects: []string{"agent.created.*"}, StreamName: "AGENT"}, Description: "Loop-created lifecycle events (JetStream)",
+				},
+				{
+					Name: "agent.failed", Config: component.JetStreamPort{Subjects: []string{"agent.failed.*"}, StreamName: "AGENT"}, Description: "Loop-failed lifecycle events (JetStream)",
+				},
+				{
+					Name: "agent.context.compaction", Config: component.JetStreamPort{Subjects: []string{"agent.context.compaction.*"}, StreamName: "AGENT"}, Description: "Context compaction events (JetStream)",
+				},
+				{
+					Name: "agent.approval_pending", Config: component.JetStreamPort{Subjects: []string{"agent.approval_pending.*"}, StreamName: "AGENT"}, Description: "Tool calls awaiting human approval (JetStream)",
+				},
+				{
+					Name: "agent.toolcall.proposed", Config: component.JetStreamPort{Subjects: []string{"agent.toolcall.proposed.*"}, StreamName: "AGENT"}, Description: "Proposed tool calls awaiting rule-driven governance verdict (ADR-039). Emitted in audit and enforce modes.",
+				},
+			},
+		},
+	}
+}

@@ -218,22 +218,12 @@
                 "kind": "nats-request",
                 "subject": "graph.mutation.>",
                 "interface": {
-                  "type": "semstreams.graph.mutation",
+                  "type": "semengine.graph.mutation",
                   "version": "v1"
                 }
               },
               "description": "Triple add/remove mutations from agent emit tools, rules, and operator-side subscribers",
               "required": true
-            }
-          ],
-          "outputs": [
-            {
-              "name": "entity_states",
-              "config": {
-                "kind": "kv-write",
-                "bucket": "ENTITY_STATES"
-              },
-              "description": "Entity state KV bucket"
             }
           ]
         },
@@ -262,8 +252,7 @@
           ],
           "outputs": []
         },
-        "query_timeout": 30000000000,
-        "max_depth": 5
+        "query_timeout_ms": 30000
       }
     },
     "rule": {
@@ -271,11 +260,6 @@
       "name": "rule-processor",
       "enabled": true,
       "config": {
-        "entity_watch_buckets": {
-          "ENTITY_STATES": [
-            "c360.*.*.*.*.*"
-          ]
-        },
         "ports": {
           "inputs": [
             {
@@ -305,7 +289,7 @@
                 "kind": "nats-request",
                 "subject": "graph.mutation.>",
                 "interface": {
-                  "type": "semstreams.graph.mutation",
+                  "type": "semengine.graph.mutation",
                   "version": "v1"
                 }
               },
@@ -741,33 +725,10 @@
                   "version": "v1"
                 }
               }
-            },
-            {
-              "name": "graph_index_queries",
-              "required": true,
-              "config": {
-                "kind": "nats-request",
-                "subject": "graph.index.query.*"
-              }
-            },
-            {
-              "name": "agentic_queries",
-              "required": true,
-              "config": {
-                "kind": "nats-request",
-                "subject": "agentic.query.*",
-                "interface": {
-                  "type": "agentic.query",
-                  "version": "v1"
-                }
-              }
             }
           ]
         },
-        "graphql_path": "/graphql",
-        "mcp_path": "/mcp",
-        "enable_playground": false,
-        "query_timeout": 60000000000
+        "query_timeout_ms": 60000
       }
     },
     "trajectory-gateway": {

@@ -1,6 +1,6 @@
 package projectspecplan
 
-import "github.com/c360studio/semstreams/agentic"
+import "github.com/c360studio/semteams/internal/agentic"
 
 // ListTools returns the LLM-facing schema. The tool is intentionally tiny:
 // the task content is read from the graph, not supplied by the caller.

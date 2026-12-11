@@ -9,11 +9,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/c360studio/semstreams/graph"
-	"github.com/c360studio/semstreams/message"
-	"github.com/c360studio/semstreams/pkg/errs"
-	"github.com/c360studio/semstreams/pkg/lifecycle"
-	"github.com/c360studio/semstreams/pkg/projection"
+	"github.com/c360studio/semengine/graph"
+	"github.com/c360studio/semengine/message"
+	"github.com/c360studio/semengine/pkg/errs"
+	"github.com/c360studio/semengine/pkg/lifecycle"
+	"github.com/c360studio/semengine/pkg/projection"
 	"github.com/c360studio/semteams/cmd/semteams/vocab"
 	"github.com/nats-io/nats.go"
 )
@@ -218,6 +218,11 @@ func (g *durableGraph) RequestClassified(_ context.Context, subject string, data
 	defer g.mu.Unlock()
 	g.attempts++
 	g.requests = append(g.requests, req)
+	// SemEngine graph-ingest refuses a reconcile without a source before any
+	// read (processor/graph-ingest/canonical_mutations.go:256 at alpha.16).
+	if req.Source == "" {
+		return nil, errs.ClassifiedCode(errs.ErrorInvalid, graph.ErrorCodeInvalidRequest, errors.New("source cannot be empty"))
+	}
 	if g.writeErr != nil {
 		return nil, g.writeErr
 	}
@@ -247,7 +252,7 @@ func (g *durableGraph) RequestClassified(_ context.Context, subject string, data
 		g.revision++
 		outcome = graph.MutationApplied
 	}
-	response := graph.ReconcilePredicatesResponse{Outcome: outcome, Entity: &graph.EntityState{ID: req.EntityID, MessageType: lifecycle.HarnessMessageType(), Triples: append([]message.Triple(nil), g.triples...)}, KVRevision: g.revision + 1, RequestID: req.RequestID}
+	response := graph.EntityMutationResponse{Outcome: outcome, Entity: &graph.EntityState{ID: req.EntityID, MessageType: lifecycle.HarnessMessageType(), Triples: append([]message.Triple(nil), g.triples...)}, KVRevision: g.revision + 1, RequestID: req.RequestID}
 	if g.replyMutator != nil {
 		g.replyMutator(&response)
 	}
@@ -273,21 +278,23 @@ func TestProjectionRejectsInconsistentDuplicateHistory(t *testing.T) {
 		t.Fatal("invalid history reached mutation")
 	}
 }
+
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestProjectionBadMutationReceiptsAreUnknownAndNeverRetried(t *testing.T) {
 	for _, tc := range []struct {
 		name   string
-		mutate func(*graph.ReconcilePredicatesResponse)
+		mutate func(*graph.EntityMutationResponse)
 	}{
-		{"wrong identity", func(r *graph.ReconcilePredicatesResponse) { r.Entity.ID = "other.ops.chain.agent.execution.abc" }},
-		{"wrong type", func(r *graph.ReconcilePredicatesResponse) {
+		{"wrong identity", func(r *graph.EntityMutationResponse) { r.Entity.ID = "other.ops.chain.agent.execution.abc" }},
+		{"wrong type", func(r *graph.EntityMutationResponse) {
 			r.Entity.MessageType = message.Type{Domain: "agentic", Category: "loop_execution", Version: "v1"}
 		}},
-		{"zero revision", func(r *graph.ReconcilePredicatesResponse) { r.KVRevision = 0 }},
-		{"nonadvancing applied", func(r *graph.ReconcilePredicatesResponse) { r.KVRevision = 1 }},
-		{"advancing unchanged", func(r *graph.ReconcilePredicatesResponse) { r.Outcome = graph.MutationUnchanged }},
-		{"wrong request", func(r *graph.ReconcilePredicatesResponse) { r.RequestID = "other" }},
-		{"wrong outcome", func(r *graph.ReconcilePredicatesResponse) { r.Outcome = graph.MutationEntityNotFound }},
-		{"wrong facts", func(r *graph.ReconcilePredicatesResponse) { r.Entity.Triples = nil }},
+		{"zero revision", func(r *graph.EntityMutationResponse) { r.KVRevision = 0 }},
+		{"nonadvancing applied", func(r *graph.EntityMutationResponse) { r.KVRevision = 1 }},
+		{"advancing unchanged", func(r *graph.EntityMutationResponse) { r.Outcome = graph.MutationUnchanged }},
+		{"wrong request", func(r *graph.EntityMutationResponse) { r.RequestID = "other" }},
+		{"wrong outcome", func(r *graph.EntityMutationResponse) { r.Outcome = graph.MutationEntityNotFound }},
+		{"wrong facts", func(r *graph.EntityMutationResponse) { r.Entity.Triples = nil }},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			g := &durableGraph{replyMutator: tc.mutate}

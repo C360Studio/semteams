@@ -10,8 +10,7 @@ import (
 	"time"
 
 	cerrdefs "github.com/containerd/errdefs"
-	"github.com/docker/docker/api/types/container"
-	"github.com/docker/docker/api/types/filters"
+	"github.com/moby/moby/client"
 	"github.com/testcontainers/testcontainers-go"
 )
 
@@ -57,9 +56,9 @@ func sweepStaleContainers(ctx context.Context, label string, maxAge time.Duratio
 	}
 	defer func() { _ = cli.Close() }()
 
-	items, err := cli.ContainerList(ctx, container.ListOptions{
+	list, err := cli.ContainerList(ctx, client.ContainerListOptions{
 		All:     true,
-		Filters: filters.NewArgs(filters.Arg("label", label)),
+		Filters: make(client.Filters).Add("label", label),
 	})
 	if err != nil {
 		if logf != nil {
@@ -68,9 +67,9 @@ func sweepStaleContainers(ctx context.Context, label string, maxAge time.Duratio
 		return
 	}
 
-	for _, item := range items {
+	for _, item := range list.Items {
 		if time.Since(time.Unix(item.Created, 0)) > maxAge {
-			err := cli.ContainerRemove(ctx, item.ID, container.RemoveOptions{Force: true})
+			_, err := cli.ContainerRemove(ctx, item.ID, client.ContainerRemoveOptions{Force: true})
 			if err != nil && !cerrdefs.IsNotFound(err) && logf != nil {
 				logf("natstest: sweep: remove container %s: %v", item.ID, err)
 			}

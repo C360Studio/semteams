@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/c360studio/semstreams/pkg/errs"
+	"github.com/c360studio/semengine/pkg/errs"
 	"github.com/c360studio/semteams/internal/natstest"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -45,7 +45,7 @@ func TestNATSPauseDataReader_LiveSubject(t *testing.T) {
 				{"predicate": "chain.paused.cause", "object": "max_iterations"}
 			]
 		},
-		"kvRevision": 7
+		"kv_revision": 7
 	}`)
 
 	var lastRequest map[string]string

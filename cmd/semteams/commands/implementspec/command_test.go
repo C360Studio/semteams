@@ -8,12 +8,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/message"
-	"github.com/c360studio/semstreams/natsclient"
-	"github.com/c360studio/semstreams/pkg/errs"
-	agenticdispatch "github.com/c360studio/semstreams/processor/agentic-dispatch"
-	"github.com/c360studio/semstreams/types"
+	"github.com/c360studio/semengine/message"
+	"github.com/c360studio/semengine/natsclient"
+	"github.com/c360studio/semengine/pkg/errs"
+	"github.com/c360studio/semengine/types"
+	"github.com/c360studio/semteams/internal/agentic"
+	agenticdispatch "github.com/c360studio/semteams/internal/agentic/dispatch"
 )
 
 var fixedNow = time.Date(2026, 6, 24, 12, 0, 0, 0, time.UTC)

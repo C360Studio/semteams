@@ -8,13 +8,13 @@ import (
 	"sort"
 	"time"
 
-	"github.com/c360studio/semstreams/graph"
-	"github.com/c360studio/semstreams/message"
-	"github.com/c360studio/semstreams/natsclient"
-	"github.com/c360studio/semstreams/pkg/errs"
-	"github.com/c360studio/semstreams/pkg/lifecycle"
-	"github.com/c360studio/semstreams/pkg/projection"
-	semtypes "github.com/c360studio/semstreams/pkg/types"
+	"github.com/c360studio/semengine/graph"
+	"github.com/c360studio/semengine/message"
+	"github.com/c360studio/semengine/natsclient"
+	"github.com/c360studio/semengine/pkg/errs"
+	"github.com/c360studio/semengine/pkg/lifecycle"
+	"github.com/c360studio/semengine/pkg/projection"
+	semtypes "github.com/c360studio/semengine/pkg/types"
 	"github.com/google/uuid"
 )
 
@@ -35,7 +35,7 @@ type approvalRequester interface {
 // NATSProjection records approval facts on an existing local run through the
 // canonical graph owner. It owns no store and never writes lifecycle predicates.
 type NATSProjection struct {
-	reader        graph.ExactEntityReader
+	reader        exactEntityReader
 	requester     approvalRequester
 	org, platform string
 }
@@ -46,9 +46,20 @@ func NewNATSProjection(client *natsclient.Client, org, platform string) (*NATSPr
 	if client == nil {
 		return nil, errors.New("approval projection requires NATS")
 	}
-	return newProjection(graph.NewExactEntityReader(client, projectionTimeout), client, org, platform)
+	reader, err := graph.NewExactEntityReader(client, projectionTimeout)
+	if err != nil {
+		return nil, fmt.Errorf("approval projection exact reader: %w", err)
+	}
+	return newProjection(reader, client, org, platform)
 }
-func newProjection(reader graph.ExactEntityReader, requester approvalRequester, org, platform string) (*NATSProjection, error) {
+
+// exactEntityReader is the exact authority read the projection needs;
+// *graph.ExactEntityReader satisfies it.
+type exactEntityReader interface {
+	ReadExactEntity(ctx context.Context, entityID string) (*graph.ExactEntity, error)
+}
+
+func newProjection(reader exactEntityReader, requester approvalRequester, org, platform string) (*NATSProjection, error) {
 	contract := projection.Contract{Name: "semteams-run-approval", MessageType: lifecycle.HarnessMessageType(), EntityPattern: org + "." + platform + ".chain.agent.execution.*", Groups: []projection.PredicateGroup{{Name: "approval", Mode: projection.ModeReconcile, Predicates: approvalPredicates()}}}
 	if err := contract.Validate(); err != nil {
 		return nil, fmt.Errorf("approval projection contract: %w", err)
@@ -100,7 +111,9 @@ func (p *NATSProjection) RecordApproval(ctx context.Context, runID, loopID, exec
 		if err != nil {
 			return false, err
 		}
-		request := graph.ReconcilePredicatesRequest{EntityID: runID, ExpectedRevision: exact.KVRevision, Predicates: approvalPredicates(), Desired: desired, RequestID: requestID}
+		// SemEngine reconciles require the request source and replace only its
+		// statements; approvalpause is the approval group's sole writer.
+		request := graph.ReconcilePredicatesRequest{EntityID: runID, ExpectedRevision: exact.KVRevision, Source: pauserSource, Predicates: approvalPredicates(), Desired: desired, RequestID: requestID}
 		data, err := json.Marshal(request)
 		if err != nil {
 			return false, fmt.Errorf("encode approval projection: %w", err)
@@ -121,7 +134,7 @@ func (p *NATSProjection) RecordApproval(ctx context.Context, runID, loopID, exec
 			}
 			return false, unknownProjection(err)
 		}
-		var response graph.ReconcilePredicatesResponse
+		var response graph.EntityMutationResponse
 		if err := json.Unmarshal(reply, &response); err != nil {
 			return false, unknownProjection(err)
 		}
@@ -161,7 +174,10 @@ func unknownProjection(err error) error {
 }
 
 func refusedProjection(err error) error {
-	failure := &projection.MutationError{Operation: projection.MutationOperationReconcile, Kind: projection.MutationUnavailable, Commit: projection.CommitNotCommitted, Class: errs.Classify(err), Err: err}
+	// An unclassified refusal stays Transient, as frozen errs.Classify
+	// defaulted it; SemEngine's errs.Classify would call it Fatal
+	// (pkg/errs/errs.go:218-238). A classified one takes its class below.
+	failure := &projection.MutationError{Operation: projection.MutationOperationReconcile, Kind: projection.MutationUnavailable, Commit: projection.CommitNotCommitted, Class: errs.ErrorTransient, Err: err}
 	var classified *errs.ClassifiedError
 	if errors.As(err, &classified) {
 		failure.Class, failure.Code = classified.Class, classified.Code

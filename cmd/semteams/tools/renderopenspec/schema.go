@@ -1,6 +1,6 @@
 package renderopenspec
 
-import "github.com/c360studio/semstreams/agentic"
+import "github.com/c360studio/semteams/internal/agentic"
 
 // ListTools returns the LLM-facing schema. slug is optional — omit it to render
 // the single change present on the run entity (the create_change happy path).

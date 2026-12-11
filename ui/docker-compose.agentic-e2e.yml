@@ -27,9 +27,10 @@ services:
   nats:
     image: nats:2.14.4-alpine
     container_name: semteams-ui-agentic-nats
-    command: ["-js", "-sd", "/data", "-m", "8222", "--name", "ui-agentic-nats"]
+    command: ["-c", "/etc/nats/nats-server.conf", "-js", "-sd", "/data", "-m", "8222", "--name", "ui-agentic-nats"]
     volumes:
       - nats-agentic-data:/data
+      - ./nats-server.conf:/etc/nats/nats-server.conf:ro
     networks:
       - agentic-net
     healthcheck:

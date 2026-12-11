@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/c360studio/semstreams/config"
-	"github.com/c360studio/semstreams/natsclient"
+	"github.com/c360studio/semengine/config"
+	"github.com/c360studio/semengine/natsclient"
 )
 
 func TestBannerUsesSemTeamsIdentity(t *testing.T) {
@@ -121,6 +121,7 @@ func TestEnsureServiceManagerConfigUsesSemTeamsAPIIdentity(t *testing.T) {
 	}
 }
 
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Stored rules apply before components start
 func TestRunUntilShutdownLogsSemTeamsShutdownComplete(t *testing.T) {
 	var buf bytes.Buffer
 	origDefault := slog.Default()
@@ -130,7 +131,7 @@ func TestRunUntilShutdownLogsSemTeamsShutdownComplete(t *testing.T) {
 	})
 
 	p := &lifecycleProbe{signal: make(chan struct{})}
-	if err := runUntilShutdown(t.Context(), p, p.signal, time.Second); err != nil {
+	if err := runUntilShutdown(t.Context(), p, nil, p.signal, time.Second); err != nil {
 		t.Fatal(err)
 	}
 

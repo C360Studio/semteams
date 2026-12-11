@@ -6,8 +6,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	agenticdispatch "github.com/c360studio/semstreams/processor/agentic-dispatch"
-	"github.com/c360studio/semstreams/service"
+	"github.com/c360studio/semengine/service"
+	agenticdispatch "github.com/c360studio/semteams/internal/agentic/dispatch"
 )
 
 func TestSanitiseIdentity(t *testing.T) {

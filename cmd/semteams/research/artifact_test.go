@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/c360studio/semstreams/payloadregistry"
+	"github.com/c360studio/semengine/payloadregistry"
 )
 
 func sampleCitation(now time.Time) EvidenceRecord {

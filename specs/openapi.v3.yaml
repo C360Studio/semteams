@@ -79,7 +79,7 @@ paths:
     /entries:
         get:
             summary: Get recent message entries
-            description: Returns the most recent logged messages from the circular buffer
+            description: Returns the most recent logged messages from the circular buffer, newest first
             tags:
                 - MessageLogger
             parameters:
@@ -90,7 +90,7 @@ paths:
                     type: integer
                 - name: subject
                   in: query
-                  description: Filter by NATS subject pattern
+                  description: NATS subject pattern ('*' one token, '>' the remaining tokens); the filter applies before the limit, and a pattern NATS cannot parse matches nothing
                   schema:
                     type: string
             responses:
@@ -122,32 +122,6 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Graph'
-    /graphql:
-        post:
-            summary: Execute GraphQL query
-            description: Execute GraphQL queries against the knowledge graph. The GraphQL schema is available via introspection query.
-            tags:
-                - GraphQL
-            requestBody:
-                description: GraphQL query with optional variables
-                required: true
-                content:
-                    application/json:
-                        schema:
-                            $ref: '#/components/schemas/GraphQLRequest'
-            responses:
-                "200":
-                    description: GraphQL response with data or errors
-                    content:
-                        application/json:
-                            schema:
-                                type: object
-                "400":
-                    description: Invalid GraphQL query
-                "405":
-                    description: Method not allowed (only POST supported)
-                "504":
-                    description: Query timeout
     /health:
         get:
             summary: Get component health status
@@ -161,101 +135,10 @@ paths:
                         application/json:
                             schema:
                                 type: object
-    /inference/anomalies/{id}:
-        get:
-            summary: Get anomaly by ID
-            description: Returns details of a specific structural anomaly
-            tags:
-                - Inference
-            parameters:
-                - name: id
-                  in: path
-                  required: true
-                  description: Anomaly ID
-                  schema:
-                    type: string
-            responses:
-                "200":
-                    description: Anomaly details
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/StructuralAnomaly'
-                "404":
-                    description: Anomaly not found
-                "500":
-                    description: Internal server error
-    /inference/anomalies/{id}/review:
-        post:
-            summary: Submit review decision
-            description: Submit a human review decision (approve or reject) for a structural anomaly
-            tags:
-                - Inference
-            parameters:
-                - name: id
-                  in: path
-                  required: true
-                  description: Anomaly ID
-                  schema:
-                    type: string
-            requestBody:
-                description: Review decision with optional notes and overrides
-                required: true
-                content:
-                    application/json:
-                        schema:
-                            $ref: '#/components/schemas/ReviewRequest'
-            responses:
-                "200":
-                    description: Updated anomaly after review
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/StructuralAnomaly'
-                "400":
-                    description: Invalid request (bad decision or missing target entity)
-                "404":
-                    description: Anomaly not found
-                "409":
-                    description: Anomaly not in reviewable state
-                "500":
-                    description: Internal server error
-    /inference/anomalies/pending:
-        get:
-            summary: List pending anomalies
-            description: Returns structural anomalies awaiting human review
-            tags:
-                - Inference
-            responses:
-                "200":
-                    description: List of pending anomalies
-                    content:
-                        application/json:
-                            schema:
-                                type: array
-                                items:
-                                    $ref: '#/components/schemas/StructuralAnomaly'
-                "500":
-                    description: Internal server error
-    /inference/stats:
-        get:
-            summary: Get inference statistics
-            description: Returns statistics about detected anomalies and their review status
-            tags:
-                - Inference
-            responses:
-                "200":
-                    description: Inference statistics
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/StatsResponse'
-                "500":
-                    description: Internal server error
     /kv/{bucket}:
         get:
             summary: Query KV bucket
-            description: Query NATS KV bucket entries (development/test only)
+            description: Reads the entries of an existing NATS KV bucket, keys in sorted order; never creates the bucket
             tags:
                 - MessageLogger
             parameters:
@@ -267,7 +150,7 @@ paths:
                     type: string
                 - name: pattern
                   in: query
-                  description: Key pattern to match (e.g., 'entity.*')
+                  description: 'Key glob: ''*'' alone, or one ''*'' as prefix, suffix, both ends or in the middle (e.g., ''entity*''). Default: ''*'' (all keys)'
                   schema:
                     type: string
                 - name: limit
@@ -287,14 +170,16 @@ paths:
                         application/json:
                             schema:
                                 type: object
-                "403":
-                    description: KV query disabled in production
+                "400":
+                    description: Invalid bucket name
                 "404":
                     description: Bucket not found
+                "500":
+                    description: Bucket lookup, key listing or key read failed
     /kv/{bucket}/watch:
         get:
             summary: Watch KV bucket changes
-            description: Stream KV bucket changes via Server-Sent Events (SSE). Supports pattern filtering and SSE reconnection with event IDs.
+            description: Streams a bucket's current values, then its changes, as Server-Sent Events. A client that falls behind gets an 'error' event and the stream ends.
             tags:
                 - MessageLogger
             parameters:
@@ -306,16 +191,20 @@ paths:
                     type: string
                 - name: pattern
                   in: query
-                  description: 'Key pattern to watch (e.g., ''entity.*''). Default: ''*'' (all keys)'
+                  description: 'NATS KV key filter (e.g., ''entity.*'' or ''entity.>''). Default: ''*'' (all keys)'
                   schema:
                     type: string
             responses:
                 "200":
-                    description: 'SSE stream of KV changes. Events: ''connected'' (initial), ''kv_change'' (updates), ''error'' (failures)'
+                    description: 'SSE stream of KV changes. Events: ''connected'' (initial), ''kv_change'' (values and updates), ''error'' (failures)'
                 "400":
                     description: Invalid bucket name or pattern
                 "404":
                     description: Bucket not found
+                "500":
+                    description: Bucket lookup failed
+                "503":
+                    description: The logger is stopping or stopped
     /list:
         get:
             summary: List all components
@@ -420,19 +309,6 @@ paths:
                     description: Failed to publish approval (NATS error)
                 "503":
                     description: Loop state is not readable right now; retry
-    /mcp:
-        post:
-            summary: MCP endpoint
-            description: Model Context Protocol endpoint for AI tool integration. Enables LLMs to interact with the knowledge graph.
-            tags:
-                - MCP
-            responses:
-                "200":
-                    description: MCP response
-                    content:
-                        application/json:
-                            schema:
-                                type: object
     /message:
         post:
             summary: Process a user message
@@ -511,7 +387,7 @@ paths:
     /subjects:
         get:
             summary: Get monitored subjects
-            description: Returns list of NATS subjects being monitored
+            description: Returns the NATS subjects the logger is subscribed to
             tags:
                 - MessageLogger
             responses:
@@ -524,7 +400,7 @@ paths:
     /trace/{traceID}:
         get:
             summary: Get entries by trace ID
-            description: Returns all message entries for a specific W3C trace ID, ordered chronologically
+            description: Returns the entries still held for a W3C trace ID, oldest first
             tags:
                 - MessageLogger
             parameters:
@@ -1000,16 +876,6 @@ components:
                 - nodes
                 - edges
             type: object
-        GraphQLRequest:
-            properties:
-                query:
-                    type: string
-                variables:
-                    additionalProperties: {}
-                    type: object
-            required:
-                - query
-            type: object
         HTTPMessageRequest:
             properties:
                 channel_id:
@@ -1403,148 +1269,6 @@ components:
                 - warnings
                 - graph
             type: object
-        ReviewRequest:
-            properties:
-                decision:
-                    type: string
-                notes:
-                    type: string
-                override_predicate:
-                    type: string
-                reviewed_by:
-                    type: string
-                target_entity:
-                    type: string
-            required:
-                - decision
-            type: object
-        StatsResponse:
-            properties:
-                applied:
-                    type: integer
-                human_approved:
-                    type: integer
-                human_rejected:
-                    type: integer
-                human_review:
-                    type: integer
-                llm_approved:
-                    type: integer
-                llm_rejected:
-                    type: integer
-                pending_review:
-                    type: integer
-                total_detected:
-                    type: integer
-            required:
-                - total_detected
-                - pending_review
-                - llm_approved
-                - llm_rejected
-                - human_review
-                - human_approved
-                - human_rejected
-                - applied
-            type: object
-        StructuralAnomaly:
-            properties:
-                confidence:
-                    type: number
-                detected_at:
-                    format: date-time
-                    type: string
-                entity_a:
-                    type: string
-                entity_a_context:
-                    type: string
-                entity_b:
-                    type: string
-                entity_b_context:
-                    type: string
-                evidence:
-                    properties:
-                        actual_distance:
-                            type: integer
-                        chain_path:
-                            items:
-                                type: string
-                            type: array
-                        community_id:
-                            type: string
-                        core_level:
-                            type: integer
-                        current_core_level:
-                            type: integer
-                        distance_lower_bound:
-                            type: integer
-                        distance_upper_bound:
-                            type: integer
-                        expected_max_hops:
-                            type: integer
-                        expected_peer_count:
-                            type: integer
-                        lost_connections:
-                            type: integer
-                        peer_connectivity:
-                            type: number
-                        peer_count:
-                            type: integer
-                        predicate:
-                            type: string
-                        previous_core_level:
-                            type: integer
-                        similarity:
-                            type: number
-                        structural_distance:
-                            type: integer
-                    type: object
-                id:
-                    type: string
-                llm_reasoning:
-                    type: string
-                review_notes:
-                    type: string
-                reviewed_at:
-                    anyOf:
-                        - format: date-time
-                          type: string
-                        - type: "null"
-                reviewed_by:
-                    type: string
-                status:
-                    type: string
-                suggestion:
-                    anyOf:
-                        - properties:
-                            confidence:
-                                type: number
-                            from_entity:
-                                type: string
-                            predicate:
-                                type: string
-                            reasoning:
-                                type: string
-                            to_entity:
-                                type: string
-                          required:
-                            - from_entity
-                            - to_entity
-                            - predicate
-                            - confidence
-                            - reasoning
-                          type: object
-                        - type: "null"
-                type:
-                    type: string
-            required:
-                - id
-                - type
-                - entity_a
-                - confidence
-                - evidence
-                - status
-                - detected_at
-            type: object
 tags:
     - name: AgenticDispatch
       description: User message processing and command dispatch
@@ -1552,11 +1276,5 @@ tags:
       description: Component management and monitoring endpoints
     - name: FlowGraph
       description: Component flow analysis and connectivity validation endpoints
-    - name: GraphQL
-      description: GraphQL query endpoint for knowledge graph operations
-    - name: Inference
-      description: Structural anomaly inference review API
-    - name: MCP
-      description: Model Context Protocol endpoint for AI tool integration
     - name: MessageLogger
       description: Message observation and debugging endpoints

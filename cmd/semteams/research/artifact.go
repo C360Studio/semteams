@@ -25,8 +25,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/c360studio/semstreams/message"
-	"github.com/c360studio/semstreams/payloadregistry"
+	"github.com/c360studio/semengine/message"
+	"github.com/c360studio/semengine/payloadregistry"
 )
 
 // Payload type metadata (domain.category.version → "research.artifact.v1").

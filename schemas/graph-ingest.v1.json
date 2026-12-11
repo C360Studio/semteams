@@ -11,11 +11,6 @@
       "default": false,
       "category": "advanced"
     },
-    "enable_type_siblings": {
-      "type": "boolean",
-      "description": "Enable sibling edges between same-type entities (default true when hierarchy enabled)",
-      "category": "advanced"
-    },
     "ingest_lanes": {
       "type": "number",
       "description": "Keyed-concurrent ingest lane count (same entity ID → one lane → ordered; 1 = serial)",

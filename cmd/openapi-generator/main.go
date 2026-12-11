@@ -12,8 +12,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/c360studio/semstreams/component"
-	"github.com/c360studio/semstreams/service"
+	"github.com/c360studio/semengine/component"
+	"github.com/c360studio/semengine/service"
 	"github.com/c360studio/semteams/internal/runtimecatalog"
 )
 
@@ -32,7 +32,7 @@ func main() {
 	registry := component.NewRegistry()
 
 	// Register all components
-	if err := runtimecatalog.RegisterComponents(registry); err != nil {
+	if err := runtimecatalog.RegisterSchemaComponents(registry); err != nil {
 		log.Fatalf("Failed to register components: %v", err)
 	}
 
@@ -62,6 +62,9 @@ func main() {
 	// Note: Workflow definition schema generation removed - old workflow processor deprecated
 
 	// Get all registered service OpenAPI specs
+	if err := registerServiceSpecs(); err != nil {
+		log.Fatalf("%v", err)
+	}
 	serviceSpecs := service.GetAllOpenAPISpecs()
 	log.Printf("Found %d service OpenAPI specs", len(serviceSpecs))
 
@@ -144,7 +147,7 @@ func extractSchema(name string, registration *component.Registration) ComponentS
 		Required:    required,
 		Metadata: ComponentMetadata{
 			Name:     name,
-			Type:     registration.Type,
+			Type:     string(registration.Type),
 			Protocol: registration.Protocol,
 			Domain:   registration.Domain,
 			Version:  registration.Version,
@@ -319,4 +322,15 @@ func pruneStaleSchemas(outDir string, factories map[string]*component.Registrati
 	}
 	sort.Strings(pruned)
 	return pruned, nil
+}
+
+// registerServiceSpecs registers the framework services' OpenAPI
+// specifications as the product's boot does: SemEngine registers them in
+// service.RegisterAll (service/register.go:19-37), not at package init as
+// frozen SemStreams did.
+func registerServiceSpecs() error {
+	if err := service.RegisterAll(service.NewServiceRegistry()); err != nil {
+		return fmt.Errorf("register service OpenAPI specs: %w", err)
+	}
+	return nil
 }

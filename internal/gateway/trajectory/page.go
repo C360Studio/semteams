@@ -31,7 +31,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/c360studio/semstreams/agentic"
+	"github.com/c360studio/semteams/internal/agentic"
 )
 
 // requiredPageKeys are the TrajectoryPage keys a responder must send even when

@@ -6,13 +6,15 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/c360studio/semstreams/component"
+	"github.com/c360studio/semengine/component"
 	"github.com/c360studio/semteams/internal/runtimecatalog"
 	"github.com/google/go-cmp/cmp"
 )
 
 // TestCommittedSchemasMatchCode validates that committed schemas match generated schemas
 // This ensures no schema drift between committed artifacts and source code
+//
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Product-owned registration boundary
 func TestCommittedSchemasMatchCode(t *testing.T) {
 	// Get repository root
 	repoRoot, err := findRepoRoot()
@@ -34,7 +36,7 @@ func TestCommittedSchemasMatchCode(t *testing.T) {
 
 	// Initialize component registry
 	registry := component.NewRegistry()
-	if err := runtimecatalog.RegisterComponents(registry); err != nil {
+	if err := runtimecatalog.RegisterSchemaComponents(registry); err != nil {
 		t.Fatalf("Failed to register components: %v", err)
 	}
 
@@ -142,6 +144,8 @@ func TestCommittedSchemasValidStructure(t *testing.T) {
 }
 
 // TestNoOrphanedSchemaFiles ensures no schema files exist without corresponding components
+//
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Product-owned registration boundary
 func TestNoOrphanedSchemaFiles(t *testing.T) {
 	repoRoot, err := findRepoRoot()
 	if err != nil {
@@ -158,7 +162,7 @@ func TestNoOrphanedSchemaFiles(t *testing.T) {
 
 	// Initialize component registry
 	registry := component.NewRegistry()
-	if err := runtimecatalog.RegisterComponents(registry); err != nil {
+	if err := runtimecatalog.RegisterSchemaComponents(registry); err != nil {
 		t.Fatalf("Failed to register components: %v", err)
 	}
 
@@ -431,7 +435,7 @@ func extractSchemaFromRegistration(name string, reg *component.Registration) map
 	// Component metadata
 	metadata := map[string]interface{}{
 		"name":     name,
-		"type":     reg.Type,
+		"type":     string(reg.Type),
 		"protocol": reg.Protocol,
 		"domain":   reg.Domain,
 		"version":  reg.Version,

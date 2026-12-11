@@ -33,6 +33,7 @@ test.describe("ADR-053 Phase 4b — clarification policy (autonomous mode)", () 
   // covers mock scheduling jitter + cold start.
   test.setTimeout(90_000);
 
+  // spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
   test("front-door ask_user is barred → coordinator answers via respond_direct", async ({
     page,
     request,
@@ -94,9 +95,11 @@ test.describe("ADR-053 Phase 4b — clarification policy (autonomous mode)", () 
     // Step 5 — agentic-dispatch published the typed user response and the
     // message logger observed it; rule 03b separately retains the audit
     // triple asserted above. semstreams#1090 tracks channel-ready delivery.
+    // The filter is a NATS subject pattern on SemEngine (`>` spans the
+    // channel and request tokens); frozen SemStreams matched a string prefix.
     // -----------------------------------------------------------------
     const resp = await request.get(
-      "/message-logger/entries?limit=500&subject=user.response.*",
+      "/message-logger/entries?limit=500&subject=user.response.>",
     );
     expect(resp.ok(), "/message-logger/entries returned non-OK").toBe(true);
     const payloads = (await resp.json()) as Array<{

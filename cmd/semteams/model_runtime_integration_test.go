@@ -12,14 +12,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/component"
-	"github.com/c360studio/semstreams/config"
-	"github.com/c360studio/semstreams/message"
-	"github.com/c360studio/semstreams/model"
-	"github.com/c360studio/semstreams/service"
-	"github.com/c360studio/semstreams/types"
+	"github.com/c360studio/semengine/component"
+	"github.com/c360studio/semengine/config"
+	"github.com/c360studio/semengine/message"
+	"github.com/c360studio/semengine/model"
+	"github.com/c360studio/semengine/service"
+	"github.com/c360studio/semengine/types"
+	"github.com/c360studio/semteams/internal/agentic"
 	"github.com/c360studio/semteams/internal/natstest"
+	"github.com/c360studio/semteams/internal/runtimecatalog"
 	"github.com/nats-io/nats.go/jetstream"
 	"github.com/stretchr/testify/require"
 )
@@ -73,7 +74,7 @@ func TestConfiguredModelRetryBoundary(t *testing.T) {
 			t.Cleanup(server.Close)
 
 			cfg := loadModelBoundaryConfig(t, tc.bootstrap, testNATS.URL, server.URL)
-			registry, _, err := setupRegistriesAndManager()
+			registry, _, err := setupRegistriesAndManager(runtimecatalog.Wiring{})
 			require.NoError(t, err)
 			payloads, err := buildPayloadRegistry()
 			require.NoError(t, err)
@@ -82,7 +83,7 @@ func TestConfiguredModelRetryBoundary(t *testing.T) {
 			configManager, err := config.NewConfigManager(cfg, testNATS.Client, logger)
 			require.NoError(t, err)
 			require.NoError(t, configManager.Start(ctx))
-			t.Cleanup(func() { require.NoError(t, configManager.Stop(5*time.Second)) })
+			t.Cleanup(func() { require.NoError(t, configStop(configManager)) })
 
 			managerService, err := service.NewComponentManager(json.RawMessage(`{}`), &service.Dependencies{
 				NATSClient: testNATS.Client, Manager: configManager, ComponentRegistry: registry,
@@ -103,7 +104,6 @@ func TestConfiguredModelRetryBoundary(t *testing.T) {
 					require.NoError(t, stop())
 				}
 			})
-			require.NoError(t, manager.Initialize())
 			require.NoError(t, manager.Start(ctx))
 			status, exists := manager.GetComponentStatus()["agentic-model"]
 			require.True(t, exists, "configured model was not admitted by the product registry")

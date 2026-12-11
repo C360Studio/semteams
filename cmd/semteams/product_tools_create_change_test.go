@@ -4,8 +4,8 @@ import (
 	"log/slog"
 	"testing"
 
-	agentictools "github.com/c360studio/semstreams/processor/agentic-tools"
-	"github.com/c360studio/semstreams/types"
+	"github.com/c360studio/semengine/types"
+	agentictools "github.com/c360studio/semteams/internal/agentic/tools"
 
 	"github.com/c360studio/semteams/cmd/semteams/tools/analyzeproof"
 	"github.com/c360studio/semteams/cmd/semteams/tools/emitchange"

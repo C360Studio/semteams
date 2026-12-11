@@ -8,22 +8,24 @@ import (
 	"testing"
 	"time"
 
-	"github.com/c360studio/semstreams/component"
-	"github.com/c360studio/semstreams/composition"
-	"github.com/c360studio/semstreams/service"
+	"github.com/c360studio/semengine/component"
+	"github.com/c360studio/semengine/composition"
+	"github.com/c360studio/semengine/service"
 	"github.com/c360studio/semteams/internal/runtimecatalog"
 	"github.com/xeipuuv/gojsonschema"
 	"gopkg.in/yaml.v3"
 )
 
 // TestSchemaGeneration tests the complete schema generation pipeline
+//
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Product-owned registration boundary
 func TestSchemaGeneration(t *testing.T) {
 	// Setup test directories
 	schemasDir, _, openapiPath := setupTestDirectories(t)
 
 	// Initialize registry
 	registry := component.NewRegistry()
-	if err := runtimecatalog.RegisterComponents(registry); err != nil {
+	if err := runtimecatalog.RegisterSchemaComponents(registry); err != nil {
 		t.Fatalf("Failed to register components: %v", err)
 	}
 
@@ -163,6 +165,8 @@ func verifyOpenAPISpec(t *testing.T, openapiPath string, openapi OpenAPIDocument
 }
 
 // TestSchemaValidationWithMetaSchema tests schema validation against meta-schema
+//
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Product-owned registration boundary
 func TestSchemaValidationWithMetaSchema(t *testing.T) {
 	// Try to find meta-schema
 	metaSchemaPath, err := loadMetaSchemaPath()
@@ -172,7 +176,7 @@ func TestSchemaValidationWithMetaSchema(t *testing.T) {
 
 	// Initialize registry
 	registry := component.NewRegistry()
-	if err := runtimecatalog.RegisterComponents(registry); err != nil {
+	if err := runtimecatalog.RegisterSchemaComponents(registry); err != nil {
 		t.Fatalf("Failed to register components: %v", err)
 	}
 
@@ -429,7 +433,12 @@ func TestTypeNameFromReflect(t *testing.T) {
 }
 
 // TestServiceOpenAPIRegistry tests that services register their specs
+//
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Product-owned registration boundary
 func TestServiceOpenAPIRegistry(t *testing.T) {
+	if err := registerServiceSpecs(); err != nil {
+		t.Fatal(err)
+	}
 	specs := service.GetAllOpenAPISpecs()
 
 	// Retained component and message inspection services publish their APIs.
@@ -443,7 +452,12 @@ func TestServiceOpenAPIRegistry(t *testing.T) {
 }
 
 // TestResponseTypesInRegistry tests that services declare their response types
+//
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Product-owned registration boundary
 func TestResponseTypesInRegistry(t *testing.T) {
+	if err := registerServiceSpecs(); err != nil {
+		t.Fatal(err)
+	}
 	specs := service.GetAllOpenAPISpecs()
 
 	if _, exists := specs["flow-service"]; exists {

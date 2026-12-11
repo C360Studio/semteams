@@ -1,7 +1,6 @@
 package contract
 
 import (
-	"context"
 	"crypto/sha256"
 	"encoding/json"
 	"fmt"
@@ -10,11 +9,12 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/message"
-	"github.com/c360studio/semstreams/payloadregistry"
-	"github.com/c360studio/semstreams/processor/rule"
-	"github.com/c360studio/semstreams/types"
+	"github.com/c360studio/semengine/message"
+	"github.com/c360studio/semengine/payloadregistry"
+	"github.com/c360studio/semengine/processor/rule"
+	"github.com/c360studio/semengine/types"
+	"github.com/c360studio/semteams/internal/agentic"
+	"github.com/c360studio/semteams/internal/agentic/rulefamily"
 
 	"github.com/c360studio/semteams/internal/runtimecatalog"
 )
@@ -87,7 +87,7 @@ func ruleFamilyAction(t *testing.T, name string) rule.Action {
 		t.Fatalf("%s: want one on_enter action, got %d", name, len(definition.OnEnter))
 	}
 	action := definition.OnEnter[0]
-	if action.Type != rule.ActionTypePublishAgent {
+	if action.Type != rulefamily.ActionTypePublishAgent {
 		t.Fatalf("%s: want publish_agent, got %q", name, action.Type)
 	}
 	return action
@@ -102,18 +102,34 @@ func ruleFamilyCompare(got, want ruleFamilyExpected) error {
 	return nil
 }
 
-func ruleFamilyDecoded(action rule.Action) ruleFamilyExpected {
-	return ruleFamilyActual(action.Subject, action.Role, action.Model, action.ToolChoice, action.ResponseFormat)
+// ruleFamilyDecoded reads the publish_agent keys from the action body, which
+// SemEngine keeps byte for byte (rule.Action.Body); frozen SemStreams decoded
+// them into typed rule.Action fields.
+func ruleFamilyDecoded(t *testing.T, action rule.Action) ruleFamilyExpected {
+	t.Helper()
+	var body struct {
+		Subject        string                  `json:"subject"`
+		Role           string                  `json:"role"`
+		Model          string                  `json:"model"`
+		ToolChoice     *agentic.ToolChoice     `json:"tool_choice"`
+		ResponseFormat *agentic.ResponseFormat `json:"response_format"`
+	}
+	if err := json.Unmarshal(action.Body, &body); err != nil {
+		t.Fatal(err)
+	}
+	return ruleFamilyActual(body.Subject, body.Role, body.Model, body.ToolChoice, body.ResponseFormat)
 }
 
-// TestRuleFamilyDecode is a dependency description of the frozen upstream
-// rule.Definition JSON tags and round-trip behavior; it does not exercise
+// TestRuleFamilyDecode is a dependency description of SemEngine's
+// rule.Definition JSON decode and byte-preserving action round trip; it does not exercise
 // SemTeams product code and would pass with all SemTeams code deleted.
 // TestRuleFamilyEmission below is the real product-catalog boundary test.
+//
+// spec: openspec/specs/rule-family-consumer/spec.md#Requirement: Pinned rule-family consumer evidence
 func TestRuleFamilyDecode(t *testing.T) {
 	for name, want := range ruleFamilyGoldens(t) {
 		t.Run(name, func(t *testing.T) {
-			if err := ruleFamilyCompare(ruleFamilyDecoded(ruleFamilyAction(t, name)), want); err != nil {
+			if err := ruleFamilyCompare(ruleFamilyDecoded(t, ruleFamilyAction(t, name)), want); err != nil {
 				t.Fatal(err)
 			}
 			var definition rule.Definition
@@ -129,41 +145,25 @@ func TestRuleFamilyDecode(t *testing.T) {
 			if len(roundTrip.OnEnter) != 1 {
 				t.Fatalf("round trip lost action: got %d", len(roundTrip.OnEnter))
 			}
-			if err := ruleFamilyCompare(ruleFamilyDecoded(roundTrip.OnEnter[0]), want); err != nil {
+			if err := ruleFamilyCompare(ruleFamilyDecoded(t, roundTrip.OnEnter[0]), want); err != nil {
 				t.Fatalf("Definition JSON round trip: %v", err)
 			}
 		})
 	}
 }
 
-// The publisher captures the actual public executor output. It proves emission,
-// not NATS delivery, tool resolution, loop consumption, or provider forwarding.
-type ruleFamilyPublisher struct {
-	subjects []string
-	messages [][]byte
-}
-
-func (p *ruleFamilyPublisher) Publish(_ context.Context, subject string, data []byte) error {
-	p.subjects = append(p.subjects, subject)
-	p.messages = append(p.messages, append([]byte(nil), data...))
-	return nil
-}
-
 func ruleFamilyEmit(t *testing.T, action rule.Action) ruleFamilyExpected {
 	t.Helper()
 	publisher := &ruleFamilyPublisher{}
-	executor := rule.NewActionExecutorFull(discardLogger(), nil, publisher, types.PlatformMeta{
-		Org: "c360", Platform: "fixture",
-	})
-	// A canonical non-loop entity and absent graph/lifecycle dependencies keep
-	// E3 run inheritance outside this E2 decode/current frozen emission proof.
-	if err := executor.Execute(t.Context(), action, &rule.ExecutionContext{
+	// A canonical non-loop entity and an absent lifecycle manager keep E3 run
+	// inheritance outside this E2 decode/emission proof.
+	if err := runPublishAgent(t, types.PlatformMeta{Org: "c360", Platform: "fixture"}, action, &rule.ExecutionContext{
 		EntityID: "c360.fixture.rule.fixture.entity.input",
-	}); err != nil {
-		t.Fatalf("execute publish_agent: %v", err)
+	}, publisher); err != nil {
+		t.Fatalf("run publish_agent: %v", err)
 	}
 	if len(publisher.messages) != 1 {
-		t.Fatalf("one synchronous executor invocation emitted %d messages", len(publisher.messages))
+		t.Fatalf("one synchronous handler run emitted %d messages", len(publisher.messages))
 	}
 	registry := payloadregistry.New()
 	if err := runtimecatalog.RegisterPayloads(registry); err != nil {
@@ -195,6 +195,8 @@ func TestRuleFamilyEmission(t *testing.T) {
 
 // Reject both absent fields and changed values using the same oracle as the
 // positive decode/emission tests. All mutations remain valid executor inputs.
+//
+// spec: openspec/specs/rule-family-consumer/spec.md#Requirement: Pinned rule-family consumer evidence
 func TestRuleFamilyOracleRejectsDrift(t *testing.T) {
 	cases := []struct {
 		name, fixture string
@@ -233,7 +235,7 @@ func TestRuleFamilyOracleRejectsDrift(t *testing.T) {
 				t.Fatal(err)
 			}
 			action := definition.OnEnter[0]
-			if ruleFamilyCompare(ruleFamilyDecoded(action), expected[tc.fixture]) == nil {
+			if ruleFamilyCompare(ruleFamilyDecoded(t, action), expected[tc.fixture]) == nil {
 				t.Fatal("decode oracle accepted changed input")
 			}
 			if ruleFamilyCompare(ruleFamilyEmit(t, action), expected[tc.fixture]) == nil {

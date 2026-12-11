@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"time"
 
-	agenticdispatch "github.com/c360studio/semstreams/processor/agentic-dispatch"
+	agenticdispatch "github.com/c360studio/semteams/internal/agentic/dispatch"
 )
 
 // HTTPHandler exposes POST /teams-loop/chain-pause/decide over HTTP.

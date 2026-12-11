@@ -24,9 +24,9 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/c360studio/semstreams/agentic"
-	"github.com/c360studio/semstreams/message"
-	agenticdispatch "github.com/c360studio/semstreams/processor/agentic-dispatch"
+	"github.com/c360studio/semengine/message"
+	"github.com/c360studio/semteams/internal/agentic"
+	agenticdispatch "github.com/c360studio/semteams/internal/agentic/dispatch"
 )
 
 // publishSource tags the republished envelope for log/provenance greps.

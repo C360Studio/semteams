@@ -55,8 +55,9 @@ and generators; it does not activate extra components or packs.
 
 ## Frozen framework migration
 
-SemTeams pins SemStreams `v1.0.0-beta.162.0.20260930150212-8b99efe9c66a`
-(SHA `8b99efe9c66a4faa4fa509f9f62cc6bad8392128`). The upgrade from beta.160 landed in
+SemTeams pins SemEngine `v0.1.0-alpha.16` since the swap in #404. Before it, SemTeams pinned SemStreams
+`v1.0.0-beta.162.0.20260930150212-8b99efe9c66a` (SHA `8b99efe9c66a4faa4fa509f9f62cc6bad8392128`), recorded below; the
+upgrade from beta.160 landed in
 [PR #281](https://github.com/C360Studio/semteams/pull/281). Its
 [migration evidence](docs/migrations/semstreams-8b99efe/README.md) records the compatibility changes, independent
 reviews and final mock browser matrix: 24 active passes and five explicit skips. The autoresearch terminal-delivery

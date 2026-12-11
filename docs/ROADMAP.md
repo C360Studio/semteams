@@ -107,10 +107,10 @@ This stage is read-only. It does not file issues or review pull requests.
 
 ## Release alignment
 
-The current compatibility baseline is frozen SemStreams
-`8b99efe9c66a4faa4fa509f9f62cc6bad8392128`. Agent-runtime extraction,
-SemEngine adoption, and development-pack activation are independently
-qualified changes. Dependency dates or a rolling-beta target do not override
+The current compatibility baseline is SemEngine `v0.1.0-alpha.16` (#404);
+frozen SemStreams `8b99efe9c66a4faa4fa509f9f62cc6bad8392128` is the prior
+baseline and the source of the absorbed agent runtime. Development-pack
+activation is an independently qualified change. Dependency dates or a rolling-beta target do not override
 consumer-contract, recovery, state, and product qualification gates
 ([ADR-059](adr/059-semstreams-beta160-graph-foundation-adoption.md),
 [frozen migration evidence](migrations/semstreams-8b99efe/README.md),
