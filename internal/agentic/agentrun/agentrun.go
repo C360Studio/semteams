@@ -30,6 +30,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/nats-io/nats.go/jetstream"
 	"github.com/prometheus/client_golang/prometheus"
 
 	"github.com/c360studio/semengine/message"
@@ -542,6 +543,12 @@ type MilestoneSubscriber struct {
 	// before-start contract AddHandler documents.
 	mu               sync.Mutex
 	deliveryFatalErr error
+
+	// consumeInternal replaces client.ConsumeInternalStreamWithConfig for both
+	// lane acquisitions when set. Only this package's tests set it, to prove
+	// Start's rollback branches with controlled handles (#287); nil keeps the
+	// client call.
+	consumeInternal func(context.Context, natsclient.StreamConsumerConfig, func(context.Context, jetstream.Msg)) (jetstream.ConsumeContext, error)
 }
 
 // NewMilestoneSubscriber constructs a subscriber wired to the given concrete
@@ -955,6 +962,11 @@ func (s *MilestoneSubscriber) Start(
 		return nil, fmt.Errorf("agentrun: MilestoneSubscriber.Start: StreamName must not be empty")
 	}
 
+	consume := client.ConsumeInternalStreamWithConfig
+	if s.consumeInternal != nil {
+		consume = s.consumeInternal
+	}
+
 	makeDurable := func(suffix string) string {
 		name := "agentrun-milestone-" + suffix
 		if cfg.ConsumerNameSuffix != "" {
@@ -997,7 +1009,7 @@ func (s *MilestoneSubscriber) Start(
 			"agentrun: MilestoneSubscriber: validate agent.complete.* delivery policy: %w", err)
 	}
 	completeAdmission := s.newLaneAdmission(milestoneLaneComplete)
-	completeHandle, err := client.ConsumeInternalStreamWithConfig(
+	completeHandle, err := consume(
 		runCtx, completeCfg, s.consumeLane(milestoneLaneComplete, completePolicy, completeAdmission),
 	)
 	if err != nil {
@@ -1061,7 +1073,7 @@ func (s *MilestoneSubscriber) Start(
 		return stop, errors.Join(startErr, rollbackErr)
 	}
 	failedAdmission := s.newLaneAdmission(milestoneLaneFailed)
-	failedHandle, err := client.ConsumeInternalStreamWithConfig(
+	failedHandle, err := consume(
 		runCtx, failedCfg, s.consumeLane(milestoneLaneFailed, failedPolicy, failedAdmission),
 	)
 	if err != nil {
