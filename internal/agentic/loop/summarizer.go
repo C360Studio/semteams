@@ -5,7 +5,9 @@ import (
 	"fmt"
 	"log/slog"
 	"strings"
+	"time"
 
+	"github.com/c360studio/semengine/pkg/errs"
 	"github.com/c360studio/semteams/internal/agentic"
 	wire "github.com/c360studio/semteams/internal/agentic/modelwire"
 )
@@ -88,9 +90,16 @@ func formatMessagesForSummary(messages []agentic.ChatMessage) string {
 	return b.String()
 }
 
+// summaryMaxRetries is the frozen graph/llm client's default retry count
+// (SemStreams 8b99efe9 graph/llm/openai_client.go:148-150): a summary is tried
+// up to summaryMaxRetries+1 times before the compactor takes its lossy stub.
+const summaryMaxRetries = 3
+
 // wireSummaryClient adapts the OpenAI-compatible modelwire client to
-// SummaryClient. It makes one attempt per call: a failed summarization is
-// returned to the compactor, which owns the fallback.
+// SummaryClient with the frozen client's retry: every error is retried, the
+// wait before attempt n is n*n*100ms, and a cancelled context ends the wait.
+// SemEngine pkg/retry has only geometric backoff, and the model client's
+// retry classifies errors, so neither reproduces this schedule.
 type wireSummaryClient struct {
 	client          *wire.Client
 	model           string
@@ -98,8 +107,31 @@ type wireSummaryClient struct {
 }
 
 // ChatCompletion sends a system and a user message and returns the first
-// choice's text content.
+// choice's text content, retrying as the frozen graph/llm client did
+// (SemStreams 8b99efe9 graph/llm/openai_client.go:260-306).
 func (w *wireSummaryClient) ChatCompletion(ctx context.Context, req SummaryRequest) (*SummaryResponse, error) {
+	var lastErr error
+	for attempt := 0; attempt <= summaryMaxRetries; attempt++ {
+		if attempt > 0 {
+			backoff := time.Duration(attempt*attempt) * 100 * time.Millisecond
+			select {
+			case <-ctx.Done():
+				return nil, ctx.Err()
+			case <-time.After(backoff):
+			}
+		}
+		resp, err := w.chatOnce(ctx, req)
+		if err == nil {
+			return resp, nil
+		}
+		lastErr = err
+	}
+	return nil, errs.WrapTransient(lastErr, "wireSummaryClient", "ChatCompletion",
+		fmt.Sprintf("failed after %d retries", summaryMaxRetries+1))
+}
+
+// chatOnce is one summarization request.
+func (w *wireSummaryClient) chatOnce(ctx context.Context, req SummaryRequest) (*SummaryResponse, error) {
 	var msgs []wire.Message
 	if req.SystemPrompt != "" {
 		var m wire.Message
