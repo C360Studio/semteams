@@ -14,6 +14,9 @@ import (
 // agent.lesson.observed-role without the model supplying an identity argument.
 // The stamp is AUTHORITATIVE — it OVERWRITES any pre-injected (spoof) value —
 // exactly like the run anchor.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDispatchToolCall_StampsAgentRole(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 	handler.SetPlatform(types.PlatformMeta{Org: "acme", Platform: "ops"})
@@ -51,6 +54,9 @@ func TestDispatchToolCall_StampsAgentRole(t *testing.T) {
 // loop with no role leaves the role key ABSENT — and dispatch DELETES any
 // pre-injected value, so a roleless loop can never carry a caller-spoofed role
 // into a tool executor.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDispatchToolCall_RolelessLoopNoRoleKey(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 	handler.SetPlatform(types.PlatformMeta{Org: "acme", Platform: "ops"})

@@ -30,7 +30,7 @@ import (
 // nothing AND the live iteration still finishes" is the obligation.
 //
 // upstream spec: semstreams agentic-loop / A logical model request has one deterministic identity (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRedeliveredCompletionIsRefusedWhileTheCarrierWaitsOnTools(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	handler.SetToolRegistry(newTestToolRegistry(t))

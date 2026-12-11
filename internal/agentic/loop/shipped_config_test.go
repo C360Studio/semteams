@@ -10,6 +10,8 @@ import (
 	agenticloop "github.com/c360studio/semteams/internal/agentic/loop"
 )
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestShippedAgenticAssembliesInheritTrajectoryPortsAndProvideEvidenceStore(t *testing.T) {
 	// SemTeams's shipped flow configs; the frozen SemStreams list named files
 	// that live only in the SemStreams repository. SemTeams names its loop

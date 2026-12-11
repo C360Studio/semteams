@@ -23,6 +23,9 @@ func correlatedDispatchTestCall(call agentic.ToolCall) agentic.ToolCall {
 // workspace. After the fix, both tc.LoopID (typed top-level) and
 // tc.Metadata["loop_id"] (legacy soft-fallback) are stamped before
 // publish.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDispatchToolCall_StampsLoopID(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 	loopID, err := handler.loopManager.CreateLoop("task-1", "general", "m", 20)
@@ -66,6 +69,9 @@ func TestDispatchToolCall_StampsLoopID(t *testing.T) {
 // the ToolCall keeps its value through dispatch. Replacing an explicit
 // value would silently break any flow that depends on routing a tool
 // to a worktree DIFFERENT from its current loop.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDispatchToolCall_PreservesExplicitMetadata(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 	loopID, err := handler.loopManager.CreateLoop("task-1", "general", "m", 20)
@@ -110,6 +116,9 @@ func TestDispatchToolCall_PreservesExplicitMetadata(t *testing.T) {
 // for sandbox-routed bash calls *only on the approval path* if a
 // future refactor regressed the dispatchToolCall stamp; this test
 // guards that surface.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDispatchToolCall_ApprovalRedispatchStampsLoopID(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 	loopID, err := handler.loopManager.CreateLoop("task-approve", "general", "m", 20)
@@ -155,6 +164,9 @@ func TestDispatchToolCall_ApprovalRedispatchStampsLoopID(t *testing.T) {
 // dispatchToolCall metadata stamp to populate the legacy soft-fallback.
 // This is most likely the path semteams's >1-concurrent-chain repro
 // hit, since concurrent flows queue tail calls.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDispatchToolCall_DequeuedCallStampsLoopID(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 	loopID, err := handler.loopManager.CreateLoop("task-queue", "general", "m", 20)
@@ -205,6 +217,9 @@ func TestDispatchToolCall_DequeuedCallStampsLoopID(t *testing.T) {
 // (MetadataKeyRunID) and the resolved 6-part chain execution entity ID
 // (MetadataKeyRunEntityID) land on the wire when a platform identity is
 // configured. Drives the production marshal path end-to-end.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDispatchToolCall_StampsRunAnchor(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 	handler.SetPlatform(types.PlatformMeta{Org: "acme", Platform: "ops"})
@@ -257,6 +272,9 @@ func TestDispatchToolCall_StampsRunAnchor(t *testing.T) {
 // leave both run-anchor keys absent. Stamping an empty/zero run anchor
 // would hand executors a phantom run identity and route attestation /
 // run-scoped triples to a nonexistent chain entity.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDispatchToolCall_StandaloneLoopNoRunAnchor(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 	handler.SetPlatform(types.PlatformMeta{Org: "acme", Platform: "ops"})
@@ -294,6 +312,9 @@ func TestDispatchToolCall_StandaloneLoopNoRunAnchor(t *testing.T) {
 // constructed). resolveRunEntityID returns "" in that case rather than a
 // malformed ID, so the executor can still reconstruct the entity from
 // run_id plus its own platform identity.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDispatchToolCall_RunIDWithoutPlatformOmitsEntityID(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 	// Intentionally NO SetPlatform — org/platform are empty.
@@ -332,6 +353,9 @@ func TestDispatchToolCall_RunIDWithoutPlatformOmitsEntityID(t *testing.T) {
 // entity. Pins the deliberate, thrice-documented overwrite contract so a
 // future refactor that copy-pastes the adjacent don't-clobber guard onto
 // the run anchor fails loudly instead of regressing silently.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDispatchToolCall_RunAnchorOverwritesCallerValue(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 	handler.SetPlatform(types.PlatformMeta{Org: "acme", Platform: "ops"})
@@ -382,6 +406,9 @@ func TestDispatchToolCall_RunAnchorOverwritesCallerValue(t *testing.T) {
 // dispatchToolCall stamp — the only production caller that bypasses the
 // upstream stamp. This pins the run anchor to that path so a refactor
 // moving the stamp out of dispatchToolCall regresses with a failing test.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDispatchToolCall_ApprovalRedispatchStampsRunAnchor(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 	handler.SetPlatform(types.PlatformMeta{Org: "acme", Platform: "ops"})
@@ -420,6 +447,9 @@ func TestDispatchToolCall_ApprovalRedispatchStampsRunAnchor(t *testing.T) {
 // for the run anchor. Queued tail calls (the most likely path semteams's
 // concurrent-chain repro hit) reach dispatch via dispatchedFromQueue; the
 // run anchor must land there too.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDispatchToolCall_DequeuedCallStampsRunAnchor(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 	handler.SetPlatform(types.PlatformMeta{Org: "acme", Platform: "ops"})

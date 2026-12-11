@@ -17,6 +17,9 @@ import (
 // plain unrelated error, and a different unrelated sentinel — the last
 // case guards against a loose match (e.g. accidental substring check on
 // "max_iterations" in an unrelated error's Error() string).
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestFailureReasonForHandlerError(t *testing.T) {
 	tests := []struct {
 		name string

@@ -62,7 +62,7 @@ func roles(messages []agentic.ChatMessage) []string {
 // taken from two durable facts and nothing else.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestARebuiltLoopIsTheRecordPlusItsRetainedRequest(t *testing.T) {
 	requestID := looprequest.ID{LoopID: rebuildLoopID, Iteration: 3, Retry: 0}.String()
 
@@ -211,7 +211,7 @@ func TestARebuiltLoopIsTheRecordPlusItsRetainedRequest(t *testing.T) {
 // record alone cannot answer: how many calls the assistant asked for.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestARestoredToolBatchKnowsWhatIsLeftToRun(t *testing.T) {
 	requestID := looprequest.ID{LoopID: rebuildLoopID, Iteration: 3, Retry: 0}.String()
 	calls := []agentic.ToolCall{
@@ -308,7 +308,7 @@ func coldRebuildComponent(
 // model's answer was durably on the stream and structurally unreachable.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAColdResponseRebuildsTheLoopItAnswers(t *testing.T) {
 	requestID := looprequest.ID{LoopID: rebuildLoopID, Iteration: 4, Retry: 0}.String()
 	c, h, record := coldRebuildComponent(t, requestID, nil, nil)
@@ -355,7 +355,7 @@ func TestAColdResponseRebuildsTheLoopItAnswers(t *testing.T) {
 // APPLIED and the retained response says how many there were.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAColdToolResultRebuildsTheBatchItBelongsTo(t *testing.T) {
 	requestID := looprequest.ID{LoopID: rebuildLoopID, Iteration: 4, Retry: 0}.String()
 	calls := []agentic.ToolCall{
@@ -423,7 +423,7 @@ func TestAColdToolResultRebuildsTheBatchItBelongsTo(t *testing.T) {
 // TestARebuiltLoopCarriesTheTurnItsRecordAccepted's W-b.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestARebuiltLoopDoesNotReAskForATurnItCannotRecover(t *testing.T) {
 	requestID := looprequest.ID{LoopID: rebuildLoopID, Iteration: 3, Retry: 0}.String()
 	// The rebuild's own logger, so the warning the delta's THEN promises has an
@@ -503,7 +503,7 @@ func mintedRequestIDsFromResult(t *testing.T, result HandlerResult) []string {
 // the one it held before with two fields changed and nothing else re-rendered.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRestoringARecordsDeadlineTouchesOnlyTheTwoFieldsItOwns(t *testing.T) {
 	manager := NewLoopManager()
 	loopID, err := manager.CreateLoop("task-restore-deadline", "general", "test-model", 5)

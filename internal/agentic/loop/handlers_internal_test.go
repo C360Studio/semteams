@@ -34,6 +34,9 @@ func (s *stubPersonaSource) Fragments(_ context.Context) ([]prompt.Fragment, err
 // behaviour survives when the registry is unset: no assembled system
 // message, just the optional Context.Content and the user prompt. This
 // is the path every agent takes today and must not regress.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildInitialMessages_NoRegistry(t *testing.T) {
 	h := NewMessageHandler(DefaultConfig())
 
@@ -52,6 +55,9 @@ func TestBuildInitialMessages_NoRegistry(t *testing.T) {
 // produces a leading system message that contains the role fragment's
 // static text and the shared system-identity preamble. Order is
 // assembled-system → user prompt.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildInitialMessages_AssembledSystemPrompt(t *testing.T) {
 	h := NewMessageHandler(DefaultConfig())
 	reg := prompt.NewRegistry()
@@ -77,6 +83,9 @@ func TestBuildInitialMessages_AssembledSystemPrompt(t *testing.T) {
 // system prompt must come before task.Context.Content when both are
 // present. A caller relying on the existing Context.Content system
 // message to appear first would otherwise see silent reordering.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildInitialMessages_SystemBeforeContext(t *testing.T) {
 	h := NewMessageHandler(DefaultConfig())
 	reg := prompt.NewRegistry()
@@ -109,6 +118,9 @@ func TestBuildInitialMessages_SystemBeforeContext(t *testing.T) {
 // registry with the same ID as a DefaultFragment replaces the default's
 // content for the matching role. Regression guard — if the wiring ever
 // stops respecting Upsert semantics, this fails loudly.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildInitialMessages_PersonaOverride(t *testing.T) {
 	h := NewMessageHandler(DefaultConfig())
 	reg := prompt.NewRegistry()
@@ -140,6 +152,9 @@ func TestBuildInitialMessages_PersonaOverride(t *testing.T) {
 // constraint-child-agent fragment in DefaultFragments gates on
 // ParentLoopID non-empty — easy smoke test without stubbing our own
 // fragment.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAssembleSystemPrompt_RespectsContextFields(t *testing.T) {
 	h := NewMessageHandler(DefaultConfig())
 	reg := prompt.NewRegistry()
@@ -165,6 +180,9 @@ func TestAssembleSystemPrompt_RespectsContextFields(t *testing.T) {
 // TestAssembleSystemPrompt_NilRegistryReturnsEmpty keeps the nil path
 // explicit. Handlers without SetPromptRegistry called must not crash
 // and must not emit a stray system message.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAssembleSystemPrompt_NilRegistryReturnsEmpty(t *testing.T) {
 	h := NewMessageHandler(DefaultConfig())
 	got := h.assembleSystemPrompt(context.Background(), TaskMessage{Role: "general", Prompt: "x"})
@@ -178,6 +196,9 @@ func TestAssembleSystemPrompt_NilRegistryReturnsEmpty(t *testing.T) {
 // loop ever reverts to "snapshot at start", this test catches it:
 // updating the stub's fragments between two assemble calls must
 // propagate to the second prompt.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAssembleSystemPrompt_RefreshesFromPersonaSource(t *testing.T) {
 	h := NewMessageHandler(DefaultConfig())
 	reg := prompt.NewRegistry()
@@ -216,6 +237,9 @@ func TestAssembleSystemPrompt_RefreshesFromPersonaSource(t *testing.T) {
 // block the loop. The registry's already-merged state (or defaults) is
 // the fallback. Important when NATS flaps — a transient KV failure
 // must not freeze the agent.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAssembleSystemPrompt_PersonaSourceErrorFallsBack(t *testing.T) {
 	h := NewMessageHandler(DefaultConfig())
 	reg := prompt.NewRegistry()
@@ -241,6 +265,9 @@ func intPtrForTest(v int) *int {
 // through (pre-merge review N1: before this helper existed,
 // assembleSystemPrompt read h.config.MaxIterations directly and could
 // diverge from the effective budget actually enforced on the loop entity).
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEffectiveLoopMaxIterations(t *testing.T) {
 	tests := []struct {
 		name             string
@@ -266,6 +293,9 @@ func TestEffectiveLoopMaxIterations(t *testing.T) {
 // ctx.MaxIterations directly, so this drives the real assembleSystemPrompt
 // path (not a hand-rolled AssemblyContext) and asserts the RENDERED text
 // reflects the clamped effective budget, not the raw component ceiling.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAssembleSystemPrompt_UsesEffectiveClampedBudget(t *testing.T) {
 	config := DefaultConfig()
 	config.MaxIterations = 20
@@ -298,6 +328,9 @@ func TestAssembleSystemPrompt_UsesEffectiveClampedBudget(t *testing.T) {
 // since it's reachable from assembleSystemPrompt even though the
 // default registry doesn't read ctx.Tools today. Locks in nil-vs-empty
 // behaviour so a future fragment that reads ctx.Tools isn't surprised.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestToolNames(t *testing.T) {
 	assert.Nil(t, toolNames(nil))
 	assert.Nil(t, toolNames([]agentic.ToolDefinition{}))
@@ -310,6 +343,9 @@ func TestToolNames(t *testing.T) {
 // TestHasDecideToolCall covers the #133 decide-detection helper.
 // Returns true on any tool_call step naming `decide`; false otherwise
 // (model_call steps, other tool names, context_compaction, empty trajectory).
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHasDecideToolCall(t *testing.T) {
 	cases := []struct {
 		name  string

@@ -7,6 +7,8 @@ import (
 	"github.com/c360studio/semengine/component"
 )
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestInputPortResolutionRequiresExplicitStreamIdentity(t *testing.T) {
 	valid, err := (component.PortDefinition{
 		Name:   "tool.result",

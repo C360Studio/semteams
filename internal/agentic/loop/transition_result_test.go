@@ -37,7 +37,7 @@ func timeoutError(op string) error {
 }
 
 // upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestFailedTerminalReadsEachProducedPairOnce(t *testing.T) {
 	const loopID = "loop-transition-result"
 	for _, row := range []struct {
@@ -122,7 +122,7 @@ func TestFailedTerminalReadsEachProducedPairOnce(t *testing.T) {
 // provably preceded any mutation, quarantined otherwise, whatever the class.
 //
 // upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTheToolLaneSettlesEachProducedErrorPairOnItsOwnDisposition(t *testing.T) {
 	for _, row := range []struct {
 		name      string
@@ -203,7 +203,7 @@ func TestTheToolLaneSettlesEachProducedErrorPairOnItsOwnDisposition(t *testing.T
 // § 6.12).
 //
 // upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTheTaskLaneSettlesEachProducedErrorOnItsOwnDisposition(t *testing.T) {
 	const heldLoop = "0d5e7f3a-2b1c-4e8d-9f60-7a8b9c0d1e2f"
 	task := func(taskID, loopID string, shape func(*agentic.TaskMessage)) []byte {

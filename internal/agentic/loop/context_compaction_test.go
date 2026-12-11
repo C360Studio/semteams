@@ -11,6 +11,8 @@ import (
 	agenticloop "github.com/c360studio/semteams/internal/agentic/loop"
 )
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCompactor_ShouldCompact(t *testing.T) {
 	tests := []struct {
 		name              string
@@ -86,6 +88,8 @@ func TestCompactor_ShouldCompact(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCompactor_Compact_GeneratesSummary(t *testing.T) {
 	config := agenticloop.DefaultContextConfig()
 	config.CompactThreshold = 0.60
@@ -141,6 +145,8 @@ func TestCompactor_Compact_GeneratesSummary(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCompactor_Compact_RespectsContext(t *testing.T) {
 	config := agenticloop.DefaultContextConfig()
 	compactor := agenticloop.NewCompactor(config)
@@ -168,6 +174,8 @@ func TestCompactor_Compact_RespectsContext(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCompactor_Compact_Timeout(t *testing.T) {
 	config := agenticloop.DefaultContextConfig()
 	compactor := agenticloop.NewCompactor(config)
@@ -198,6 +206,8 @@ func TestCompactor_Compact_Timeout(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCompactor_Compact_EmptyHistory(t *testing.T) {
 	config := agenticloop.DefaultContextConfig()
 	compactor := agenticloop.NewCompactor(config)
@@ -229,6 +239,8 @@ func TestCompactor_Compact_EmptyHistory(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCompactor_Compact_PreservesSystemPrompt(t *testing.T) {
 	config := agenticloop.DefaultContextConfig()
 	compactor := agenticloop.NewCompactor(config)
@@ -280,6 +292,8 @@ func TestCompactor_Compact_PreservesSystemPrompt(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCompactor_Compact_UpdatesCompactedRegion(t *testing.T) {
 	config := agenticloop.DefaultContextConfig()
 	compactor := agenticloop.NewCompactor(config)
@@ -323,6 +337,8 @@ func TestCompactor_Compact_UpdatesCompactedRegion(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCompactor_Compact_ReducesRecentHistory(t *testing.T) {
 	config := agenticloop.DefaultContextConfig()
 	compactor := agenticloop.NewCompactor(config)
@@ -357,6 +373,8 @@ func TestCompactor_Compact_ReducesRecentHistory(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCompactor_Compact_NetTokenReduction(t *testing.T) {
 	config := agenticloop.DefaultContextConfig()
 	compactor := agenticloop.NewCompactor(config)
@@ -408,6 +426,8 @@ func TestCompactor_Compact_NetTokenReduction(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCompactor_Compact_MultipleCompactions(t *testing.T) {
 	config := agenticloop.DefaultContextConfig()
 	compactor := agenticloop.NewCompactor(config)
@@ -453,6 +473,8 @@ func TestCompactor_Compact_MultipleCompactions(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCompactor_RecompactionCapsCompactedHistory(t *testing.T) {
 	config := agenticloop.DefaultContextConfig()
 	config.HeadroomRatio = 0 // disable headroom for this test
@@ -496,6 +518,8 @@ func TestCompactor_RecompactionCapsCompactedHistory(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCompactor_RecompactionWithLLMSummarizer(t *testing.T) {
 	config := agenticloop.DefaultContextConfig()
 	config.HeadroomRatio = 0
@@ -524,6 +548,8 @@ func TestCompactor_RecompactionWithLLMSummarizer(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCompactor_RecompactionReducesTokens(t *testing.T) {
 	config := agenticloop.DefaultContextConfig()
 	config.HeadroomRatio = 0
@@ -564,6 +590,8 @@ func TestCompactor_RecompactionReducesTokens(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCompactor_RetainsPendingToolCalls(t *testing.T) {
 	// Regression: compaction must not evict an assistant message with pending
 	// tool_calls (results haven't arrived yet). Evicting it orphans the
@@ -625,6 +653,8 @@ func TestCompactor_RetainsPendingToolCalls(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCompactor_CompactsCompletedToolCalls(t *testing.T) {
 	// When the last message is NOT a pending tool_call, everything should compact normally.
 	config := agenticloop.DefaultContextConfig()

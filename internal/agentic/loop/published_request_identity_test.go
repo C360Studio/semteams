@@ -30,7 +30,7 @@ import (
 // request at the mint, and the new one once the carrier has run.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEveryMintedRequestIsNamedOnTheLoopRecord(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	handler.SetToolRegistry(newTestToolRegistry(t))

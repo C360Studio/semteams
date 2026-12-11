@@ -113,7 +113,7 @@ func rebuildAcrossAReplacement(
 // marker write left on the record and what the stream retains.
 //
 // upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestARebuiltLoopCarriesTheTurnItsRecordAccepted(t *testing.T) {
 	req := func(iteration int) string {
 		return looprequest.ID{LoopID: rebuildLoopID, Iteration: iteration, Retry: 0}.String()
@@ -281,7 +281,7 @@ func TestARebuiltLoopCarriesTheTurnItsRecordAccepted(t *testing.T) {
 // the same seams; this is the harness with the tier's configuration.
 //
 // upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTheAgenticTierCarriesADeferredTurnPastARebuiltToolCall(t *testing.T) {
 	// Read here and loaded through the production merge: the loader's own
 	// file path refuses a path outside the working directory. SemTeams's
@@ -410,7 +410,7 @@ func rebuildAcrossAReplacementWithoutAnswer(
 // continued loop's completion publishes the BIRTH prompt.
 //
 // upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTheLoopsPromptIsTheOneThatBoreIt(t *testing.T) {
 	const loopID = "9a1b2c3d-4e5f-4a6b-8c7d-0e1f2a3b4c5d"
 	const birthPrompt, turnPrompt = "look in the first drawer", "and also check the second drawer"

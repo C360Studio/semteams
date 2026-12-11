@@ -462,7 +462,7 @@ func requireNextAnswerDispatches(t *testing.T, lane *raceLane, loopID string, ga
 // carrier's entry check, with the cancel's terminal commit still in flight.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestACancelBeforeTheCarriersCheckPublishesAndWritesNothing(t *testing.T) {
 	lane := startRaceLane(t)
 	loopID, gate := gatedLaneLoop(t, lane, "task-t3")
@@ -533,7 +533,7 @@ func TestACancelBeforeTheCarriersCheckPublishesAndWritesNothing(t *testing.T) {
 // mid-dispatch, before the carrier's entry check.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestALoopReleasedBeforeTheCarriersCheckIsSettledByItsRecord(t *testing.T) {
 	lane := startRaceLane(t)
 	loopID, gate := gatedLaneLoop(t, lane, "task-t4")
@@ -584,7 +584,7 @@ func TestALoopReleasedBeforeTheCarriersCheckIsSettledByItsRecord(t *testing.T) {
 // no memory of the loop takes the cancel.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestACancelAfterTheCheckBeforeItsMarkerLeavesTheRecordToItsOwner(t *testing.T) {
 	lane := startRaceLane(t)
 	loopID, gate := gatedLaneLoop(t, lane, "task-t7")
@@ -653,7 +653,7 @@ func TestACancelAfterTheCheckBeforeItsMarkerLeavesTheRecordToItsOwner(t *testing
 // next request, so it meets the release at the stamp, before the render.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestALoopReleasedBetweenPublishAndWriteIsSettledByItsRecord(t *testing.T) {
 	t.Run("approval lane", func(t *testing.T) {
 		lane := startRaceLane(t)
@@ -779,7 +779,7 @@ func TestALoopReleasedBetweenPublishAndWriteIsSettledByItsRecord(t *testing.T) {
 // released the loop when the carrier renders its write.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestACarrierWriteAfterTheOwnersRecordIsRefused(t *testing.T) {
 	lane := startRaceLane(t)
 	loopID, gate := gatedLaneLoop(t, lane, "task-t9")
@@ -845,7 +845,7 @@ func TestACarrierWriteAfterTheOwnersRecordIsRefused(t *testing.T) {
 // settles on its lane's own disposition").
 //
 // upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestALoopReleasedBeforeTheApprovedCallIsRegisteredIsRetriedThenInapplicable(t *testing.T) {
 	lane := startRaceLane(t)
 	loopID, gate := gatedLaneLoop(t, lane, "task-pre-add")
@@ -892,7 +892,7 @@ func TestALoopReleasedBeforeTheApprovedCallIsRegisteredIsRetriedThenInapplicable
 // cancelled, and the answer is acknowledged as inapplicable — never retried.
 //
 // upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestARejectWhoseLoopWasReleasedAfterItsGateResolvedIsSettledColdOnItsFirstDelivery(t *testing.T) {
 	lane := startRaceLane(t)
 	loopID, gate := gatedLaneLoop(t, lane, "task-reject-released")
@@ -943,7 +943,7 @@ func TestARejectWhoseLoopWasReleasedAfterItsGateResolvedIsSettledColdOnItsFirstD
 // one publication let out — and its record write is refused.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestACancelBetweenTheCarriersCheckAndItsPublicationLetsOnePublicationOut(t *testing.T) {
 	lane := startRaceLane(t)
 	loopID, gate := gatedLaneLoop(t, lane, "task-checked")
@@ -1085,7 +1085,7 @@ func siblingPendingLoop(t *testing.T) (*raceLane, string, agentic.ToolCall) {
 // sibling's tool.execute) and writes no loop record.
 //
 // upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestACarrierRefusalStillRecordsTheEvidenceTheHandlerCollected(t *testing.T) {
 	for _, released := range []bool{true, false} {
 		name := "the cancel released the loop"

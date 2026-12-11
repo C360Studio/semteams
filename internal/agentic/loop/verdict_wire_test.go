@@ -35,7 +35,7 @@ import (
 // before/after delta on it only means something while nothing else moves it.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestVerdictWithoutWaiterIsClassifiedAgainstTheLoopRecord(t *testing.T) {
 	const (
 		liveLoopID     = "d2f9c3a4-4e6f-4c7d-8a81-3f4e5d6c7a82"

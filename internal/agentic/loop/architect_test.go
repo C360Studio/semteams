@@ -13,6 +13,8 @@ import (
 	agenticloop "github.com/c360studio/semteams/internal/agentic/loop"
 )
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestArchitectCompletion_ProducesEnrichedCompletionState(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 
@@ -79,6 +81,8 @@ func TestArchitectCompletion_ProducesEnrichedCompletionState(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestArchitectCompletion_PublishesAgentComplete(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 
@@ -148,6 +152,8 @@ func TestArchitectCompletion_PublishesAgentComplete(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEditorCompletion_DoesNotChain(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 
@@ -205,6 +211,8 @@ func TestEditorCompletion_DoesNotChain(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestGeneralRoleCompletion_ProducesCompletionState(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 
@@ -249,6 +257,8 @@ func TestGeneralRoleCompletion_ProducesCompletionState(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestArchitectWithToolCalls_CompletionAfterTools(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 
@@ -330,6 +340,8 @@ func TestArchitectWithToolCalls_CompletionAfterTools(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestArchitectFailure_NoCompletionState(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 
@@ -368,6 +380,8 @@ func TestArchitectFailure_NoCompletionState(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCompletionState_IncludesIterations(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 

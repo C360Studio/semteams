@@ -17,6 +17,8 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTerminalPathsEvictActiveTrajectory(t *testing.T) {
 	t.Run("completed result", func(t *testing.T) {
 		handler := NewMessageHandler(DefaultConfig())
@@ -71,6 +73,8 @@ func TestTerminalPathsEvictActiveTrajectory(t *testing.T) {
 	})
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleTaskRollbackEvictsActiveTrajectory(t *testing.T) {
 	config := DefaultConfig()
 	config.Ports.Outputs = withoutPort(config.Ports.Outputs, "agent.request")
@@ -90,6 +94,8 @@ func TestHandleTaskRollbackEvictsActiveTrajectory(t *testing.T) {
 	require.Error(t, err, "rolled-back task retained its active trajectory")
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTimedOutToolResultEvictsActiveTrajectory(t *testing.T) {
 	config := DefaultConfig()
 	handler := NewMessageHandler(config)
@@ -120,6 +126,8 @@ func TestTimedOutToolResultEvictsActiveTrajectory(t *testing.T) {
 	require.Error(t, err, "timed-out tool-result failure retained its active trajectory")
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectoryDiscardIsSafeWithConcurrentReadersAndWriters(t *testing.T) {
 	manager := newTrajectoryManager()
 	loopID := "concurrent-loop"
@@ -170,6 +178,9 @@ func discardLogger() *slog.Logger {
 // per audit-losing loop forever. releaseLoopTransientState is the single
 // release point precisely so a terminal path cannot free one and leak the
 // other — these subtests hold it to that on all three.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTerminalPathsReleaseObservedAuditLoss(t *testing.T) {
 	observe := func(t *testing.T, c *Component, loopID string) {
 		t.Helper()

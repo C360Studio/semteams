@@ -55,6 +55,8 @@ func startDecisionTestLoop(t *testing.T, handler *agenticloop.MessageHandler) st
 	return taskResult.LoopID
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleCompleteResponseStampsTypedDecisionFromDecideTerminal(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	ctx := context.Background()
@@ -93,6 +95,8 @@ func TestHandleCompleteResponseStampsTypedDecisionFromDecideTerminal(t *testing.
 		"Result stays the tool result content")
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleCompleteResponseStampsDecisionFromToolResultNameWhenTrackedNameAbsent(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	ctx := context.Background()
@@ -120,6 +124,8 @@ func TestHandleCompleteResponseStampsDecisionFromToolResultNameWhenTrackedNameAb
 	require.Equal(t, "Which airframe?", completion.Decision.Reason)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleCompleteResponseLeavesDecisionNilForNonDecideTerminal(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	ctx := context.Background()
@@ -162,6 +168,9 @@ func TestHandleCompleteResponseLeavesDecisionNilForNonDecideTerminal(t *testing.
 // LoopCompletedEvent.Validate (C4) and would be Termed by the terminal
 // normalizer — losing the terminal entirely — so the loop declines to stamp
 // and the terminal keeps the pre-gh#1094 route-ownership behaviour.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleCompleteResponseLeavesDecisionNilWhenDecideMetadataIsUnusable(t *testing.T) {
 	for _, tc := range []struct {
 		name     string
@@ -209,6 +218,9 @@ func TestHandleCompleteResponseLeavesDecisionNilWhenDecideMetadataIsUnusable(t *
 // completion still decodes with a nil Decision and keeps today's
 // route-ownership behaviour. Making it user-facing would publish a prompt for
 // every text-only coordinator completion.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleCompleteResponseLeavesDecisionNilForSynthesizedDecide(t *testing.T) {
 	config := createTestConfig()
 	config.SynthesizeTerminalOnCompletion = true

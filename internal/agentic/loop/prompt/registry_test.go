@@ -13,6 +13,9 @@ import (
 // with ID "role-researcher" must be replaced (not duplicated) when an
 // incoming fragment carries the same ID. This is the semantic ADR-029
 // step 3b relies on for KV-backed personas.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegistry_Upsert_ReplaceById(t *testing.T) {
 	reg := NewRegistry()
 	reg.Add(Fragment{ID: "role-researcher", Category: CategoryRole, Content: "STATIC original"})
@@ -36,6 +39,9 @@ func TestRegistry_Upsert_ReplaceById(t *testing.T) {
 // TestRegistry_Upsert_AppendWhenNew ensures Upsert does not silently drop
 // fragments whose ID is not yet registered — that would break any caller
 // that uses Upsert exclusively instead of Add.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegistry_Upsert_AppendWhenNew(t *testing.T) {
 	reg := NewRegistry()
 	reg.Upsert(Fragment{ID: "new-fragment", Category: CategorySystem, Content: "FRESH"})
@@ -48,6 +54,9 @@ func TestRegistry_Upsert_AppendWhenNew(t *testing.T) {
 // TestRegistry_UpsertAll verifies the batch variant produces the same
 // end-state as a sequence of Upserts: new IDs appended, existing IDs
 // replaced in place.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegistry_UpsertAll(t *testing.T) {
 	reg := NewRegistry()
 	reg.AddAll([]Fragment{
@@ -76,6 +85,9 @@ func TestRegistry_UpsertAll(t *testing.T) {
 // ships: start with DefaultFragments, upsert a stored persona with the
 // same ID, and Assemble should emit the overridden content for the
 // matching role.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegistry_Upsert_OverridesDefaults(t *testing.T) {
 	reg := NewRegistry()
 	reg.AddAll(DefaultFragments())
@@ -97,6 +109,9 @@ func TestRegistry_Upsert_OverridesDefaults(t *testing.T) {
 // calls don't race. Runs under -race in CI; the assertion is simply "no
 // panic or deadlock." Matches the style of the existing Add thread-safety
 // test.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegistry_Upsert_ThreadSafe(_ *testing.T) {
 	reg := NewRegistry()
 	var wg sync.WaitGroup

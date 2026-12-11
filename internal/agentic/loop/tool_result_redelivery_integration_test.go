@@ -194,7 +194,7 @@ func loopRecordOf(t *testing.T, c *Component, loopID string) loopRecord {
 // owed to somebody and must not be acknowledged away.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestToolResultRedeliveredToAReplacementProcess(t *testing.T) {
 	client := newLoopNATS(t)
 
@@ -542,7 +542,7 @@ func failureReasonOn(t *testing.T, client *natsclient.Client, subject string) st
 // and the sibling's own arrival is what recovers the batch.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAReplayedAppliedToolResultDoesNotQuarantineItsLane(t *testing.T) {
 	client := newLoopNATS(t)
 

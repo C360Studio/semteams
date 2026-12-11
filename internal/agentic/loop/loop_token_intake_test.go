@@ -21,6 +21,9 @@ import (
 // and TerminateDelivery — not the swallowed one. A CreateLoopWithID failure
 // surfacing later inside HandleTask is logged and ACKed with no metric, which is
 // precisely why the refusal's home is preflight, upstream of it.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNonUUIDLoopIDIsTerminatedAtIntake(t *testing.T) {
 	configJSON, err := json.Marshal(DefaultConfig())
 	if err != nil {
@@ -96,6 +99,9 @@ func TestNonUUIDLoopIDIsTerminatedAtIntake(t *testing.T) {
 // TestCanonicalLoopIDPassesIntake is the positive control: the intake refusal
 // must reject the shape, not the lane. A framework-minted token on the same
 // wire path is accepted and creates its loop.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCanonicalLoopIDPassesIntake(t *testing.T) {
 	configJSON, err := json.Marshal(DefaultConfig())
 	if err != nil {

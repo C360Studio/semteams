@@ -43,6 +43,8 @@ func setUpAwaitingLoop(t *testing.T, handler *MessageHandler, timeout time.Durat
 	return loopID
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestSnapshotExpiredApprovals_PicksUpExpiredOnly(t *testing.T) {
 	t.Parallel()
 
@@ -70,6 +72,8 @@ func TestSnapshotExpiredApprovals_PicksUpExpiredOnly(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestSnapshotExpiredApprovals_SkipsNonAwaitingLoops(t *testing.T) {
 	t.Parallel()
 
@@ -91,6 +95,8 @@ func TestSnapshotExpiredApprovals_SkipsNonAwaitingLoops(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestSnapshotExpiredApprovals_CarriesCallIDAndToolName(t *testing.T) {
 	t.Parallel()
 
@@ -146,6 +152,9 @@ func TestSnapshotExpiredApprovals_CarriesCallIDAndToolName(t *testing.T) {
 // awaiting) does NOT panic and returns a benign empty result. This is
 // the most common production "weird state" the recovery would need
 // to swallow.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleApprovalResponse_StaleResponseReturnsBenignEmpty(t *testing.T) {
 	t.Parallel()
 
@@ -180,6 +189,9 @@ func TestHandleApprovalResponse_StaleResponseReturnsBenignEmpty(t *testing.T) {
 // the timeout diagnostic. This is what the sweeper does for each
 // candidate; the goroutine + ticker plumbing is the only piece the
 // component-level lifecycle test would add.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestApprovalTimeoutAutoReject_DrivesHandleApprovalResponse(t *testing.T) {
 	t.Parallel()
 
@@ -240,6 +252,9 @@ func TestApprovalTimeoutAutoReject_DrivesHandleApprovalResponse(t *testing.T) {
 // idempotent contract: a fresh loop stays a candidate-zero across
 // multiple snapshot calls (no spurious-expiration drift). Cheap test
 // for the hot path of the sweeper.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestSnapshotExpiredApprovals_StableUnderRepeatedSweeps(t *testing.T) {
 	t.Parallel()
 
@@ -257,6 +272,9 @@ func TestSnapshotExpiredApprovals_StableUnderRepeatedSweeps(t *testing.T) {
 // sweeper goroutine respects parent ctx cancellation. Catches future
 // regressions where someone replaces the select with a time.Sleep
 // loop that ignores ctx.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRunApprovalTimeoutSweeper_ExitsOnContextCancel(t *testing.T) {
 	t.Parallel()
 
@@ -292,6 +310,9 @@ func TestRunApprovalTimeoutSweeper_ExitsOnContextCancel(t *testing.T) {
 // Uses the testPublishHook seam (set via SetTestPublishHook / export_test.go)
 // to capture wire-level publishes without a real NATS connection. Explicit
 // channel synchronisation — no time.Sleep.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestSweepExpiredApprovals_PublishesApprovalResponseToWire(t *testing.T) {
 	t.Parallel()
 
@@ -362,6 +383,9 @@ func TestSweepExpiredApprovals_PublishesApprovalResponseToWire(t *testing.T) {
 // TestPublishApprovalResponseToWire_NilNATSClientIsNoop verifies that
 // publishApprovalResponseToWire does not panic when natsClient is nil
 // (pure unit tests, Stop race). Guards against a nil-deref regression.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestPublishApprovalResponseToWire_NilNATSClientIsNoop(t *testing.T) {
 	t.Parallel()
 

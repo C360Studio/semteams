@@ -20,7 +20,7 @@ import (
 
 // upstream spec: semstreams agentic-loop / Loop-state authority has one port declaration (8b99efe9)
 // upstream spec: semstreams agentic-loop / Loop-state authority is acquired and observed before loop work (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_LoopAuthorityAdmission(t *testing.T) {
 	// Real server configuration and concurrent public Start acquisition cannot
 	// be established by the manager fake. One fixture owns all admission cases.

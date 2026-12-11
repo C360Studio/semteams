@@ -10,6 +10,9 @@ import (
 // mints and the shapes recovery must refuse. The refusals are the half a
 // round-trip property cannot see: nothing outside the grammar is ever
 // generated, so only a table asserts that anything is rejected at all.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestParseAcceptsTheGrammarItsCallersMeet(t *testing.T) {
 	t.Parallel()
 
@@ -57,6 +60,9 @@ func TestParseAcceptsTheGrammarItsCallersMeet(t *testing.T) {
 // TestNextReproducesTheMintTheLoopAlreadyPerforms pins Next against the two
 // advances the handler path makes: a normal iteration advance and the
 // single within-iteration compaction retry.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNextReproducesTheMintTheLoopAlreadyPerforms(t *testing.T) {
 	t.Parallel()
 
@@ -71,6 +77,9 @@ func TestNextReproducesTheMintTheLoopAlreadyPerforms(t *testing.T) {
 
 // TestCompareOrdersWithinALoopAndIgnoresTheLoopID states both halves of
 // Compare's contract: the ordinals decide, and the loop ID does not.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCompareOrdersWithinALoopAndIgnoresTheLoopID(t *testing.T) {
 	t.Parallel()
 

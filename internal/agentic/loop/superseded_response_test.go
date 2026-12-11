@@ -85,7 +85,7 @@ func persistedLoop(t *testing.T, bucket *recordingLoopBucket, loopID string) age
 // the obligation is "the redelivery changes nothing", not "some branch ran".
 //
 // upstream spec: semstreams agentic-loop / A logical model request has one deterministic identity (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRedeliveredCarriedCompletionDoesNotCompleteTheLoop(t *testing.T) {
 	c, bucket, loopID, first := loopWithADeferredTurn(t)
 	wire := completionResponseBytes(t, first, "the first thing is done")
@@ -179,7 +179,7 @@ func timedOutLoopWithASupersededRequest(t *testing.T) (*Component, *recordingLoo
 // is the assertion that nothing was published.
 //
 // upstream spec: semstreams agentic-loop / A logical model request has one deterministic identity (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestSupersededResponseDoesNotSettleATimedOutLoop(t *testing.T) {
 	c, bucket, loopID, superseded := timedOutLoopWithASupersededRequest(t)
 

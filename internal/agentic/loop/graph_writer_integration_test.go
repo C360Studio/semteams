@@ -160,6 +160,8 @@ func (r *createResponder) getReceived() []gtypes.CreateEntityRequest {
 // exported component methods that delegate to it. For focused NATS I/O testing,
 // we use a thin wrapper that exercises the same code path.
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWriteModelEndpoints_Integration(t *testing.T) {
 	tc := natstest.NewTestClient(t, natstest.WithFastStartup())
 	ctx := context.Background()
@@ -238,6 +240,9 @@ func TestWriteModelEndpoints_Integration(t *testing.T) {
 
 // Existing endpoint entities remain a definite create conflict. The component
 // makes one attempt, logs its best-effort failure, and continues startup.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWriteModelEndpoints_ExistingEntityAttemptsOnce_Integration(t *testing.T) {
 	tc := natstest.NewTestClient(t, natstest.WithFastStartup())
 	ctx := context.Background()
@@ -261,6 +266,8 @@ func TestWriteModelEndpoints_ExistingEntityAttemptsOnce_Integration(t *testing.T
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWriteLoopCompletion_Integration(t *testing.T) {
 	tc := natstest.NewTestClient(t, natstest.WithFastStartup())
 	ctx := context.Background()
@@ -365,6 +372,9 @@ func TestWriteLoopCompletion_Integration(t *testing.T) {
 // ModelEndpointEntityID keyed the raw capability → no cost stamp and model-used
 // pointing at the capability. The endpoint path is covered above; this closes the
 // capability path end-to-end.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWriteLoopCompletion_Integration_CapabilityResolves(t *testing.T) {
 	tc := natstest.NewTestClient(t, natstest.WithFastStartup())
 	ctx := context.Background()
@@ -432,6 +442,8 @@ func TestWriteLoopCompletion_Integration_CapabilityResolves(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWriteLoopFailure_Integration(t *testing.T) {
 	tc := natstest.NewTestClient(t, natstest.WithFastStartup())
 	ctx := context.Background()
@@ -491,6 +503,9 @@ func TestWriteLoopFailure_Integration(t *testing.T) {
 //   - The Triples body carries all expected spawn-identity predicates.
 //   - Parent triple is a valid 6-part entity ID.
 //   - The call returns nil (success) on a clean responder.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWriteSpawnIdentity_Integration(t *testing.T) {
 	tc := natstest.NewTestClient(t, natstest.WithFastStartup())
 	ctx := context.Background()
@@ -581,6 +596,9 @@ func TestWriteSpawnIdentity_Integration(t *testing.T) {
 
 // A create conflict is definite and returned to the component. The framework
 // does not issue a readback or automatically reinterpret it as success.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWriteSpawnIdentity_EntityExistsReturnedToCaller_Integration(t *testing.T) {
 	tc := natstest.NewTestClient(t, natstest.WithFastStartup())
 	ctx := context.Background()
@@ -603,6 +621,9 @@ func TestWriteSpawnIdentity_EntityExistsReturnedToCaller_Integration(t *testing.
 
 // ADR-056 4c-pre-1: WriteSpawnIdentity returns an error on genuine birth failure
 // (non-already-exists). The caller must be able to detect and halt.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWriteSpawnIdentity_ReturnsErrorOnGenuineFailure_Integration(t *testing.T) {
 	tc := natstest.NewTestClient(t, natstest.WithFastStartup())
 	ctx := context.Background()
@@ -620,6 +641,9 @@ func TestWriteSpawnIdentity_ReturnsErrorOnGenuineFailure_Integration(t *testing.
 
 // ADR-056 4c-pre-1 / gh#159: WriteSpawnIdentity must no-op for a nil task
 // without panicking (returns nil — caller already checked).
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWriteSpawnIdentity_NilTask_Integration(t *testing.T) {
 	tc := natstest.NewTestClient(t, natstest.WithFastStartup())
 	ctx := context.Background()
@@ -643,6 +667,9 @@ func TestWriteSpawnIdentity_NilTask_Integration(t *testing.T) {
 // and the nil-client / nil-task / empty-triples guards. Regression guard: a
 // missing-platform error here would hard-halt every loop in a degenerate/test
 // config (the CI failure that surfaced this).
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWriteSpawnIdentity_MissingPlatformSkipsWithoutError_Integration(t *testing.T) {
 	tc := natstest.NewTestClient(t, natstest.WithFastStartup())
 	ctx := context.Background()
@@ -662,6 +689,8 @@ func TestWriteSpawnIdentity_MissingPlatformSkipsWithoutError_Integration(t *test
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWriteLoopCancellation_Integration(t *testing.T) {
 	tc := natstest.NewTestClient(t, natstest.WithFastStartup())
 	ctx := context.Background()
@@ -703,6 +732,8 @@ func TestWriteLoopCancellation_Integration(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWriteLoopCompletion_NilClient_NoOp(t *testing.T) {
 	w := agenticloop.NewGraphWriterForTest(nil, nil, types.PlatformMeta{Org: "acme", Platform: "ops"})
 
@@ -718,6 +749,8 @@ func TestWriteLoopCompletion_NilClient_NoOp(t *testing.T) {
 	w.WriteLoopCompletion(context.Background(), event, false)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWriteModelEndpoints_MissingPlatform_NoOp(t *testing.T) {
 	tc := natstest.NewTestClient(t, natstest.WithFastStartup())
 	ctx := context.Background()
@@ -746,6 +779,9 @@ func TestWriteModelEndpoints_MissingPlatform_NoOp(t *testing.T) {
 // graph.mutation.triple.append. The spawned-loop entity ID format and
 // the predicate prefix are both contractual surfaces — drift breaks
 // downstream rule substitution and ops-agent aggregation.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWriteLineageTriples_Integration(t *testing.T) {
 	tc := natstest.NewTestClient(t, natstest.WithFastStartup())
 	ctx := context.Background()
@@ -794,6 +830,9 @@ func TestWriteLineageTriples_Integration(t *testing.T) {
 // TestWriteLineageTriples_NilClient_NoOp verifies no-panic on a
 // missing NATS client (mirrors the nil-client safety the other
 // writer methods carry).
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWriteLineageTriples_NilClient_NoOp(t *testing.T) {
 	w := agenticloop.NewGraphWriterForTest(nil, nil, types.PlatformMeta{Org: "acme", Platform: "ops"})
 	// Should be a no-op and not panic.
@@ -804,6 +843,9 @@ func TestWriteLineageTriples_NilClient_NoOp(t *testing.T) {
 
 // TestWriteLineageTriples_MissingPlatformRejected verifies an invalid
 // prospective subject fails before any graph I/O.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWriteLineageTriples_MissingPlatformRejected(t *testing.T) {
 	tc := natstest.NewTestClient(t, natstest.WithFastStartup())
 	ctx := context.Background()
@@ -821,6 +863,8 @@ func TestWriteLineageTriples_MissingPlatformRejected(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWriteMutationFailure_Integration(t *testing.T) {
 	tc := natstest.NewTestClient(t, natstest.WithFastStartup())
 	ctx := context.Background()

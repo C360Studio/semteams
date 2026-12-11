@@ -58,7 +58,7 @@ var _ jetstream.KeyValue = (*barrierLoopBucket)(nil)
 // first scheduling of the second goroutine, not after the timeout.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTwoLanesWritingOneLoopDoNotRefuseEachOther(t *testing.T) {
 	c, base, loopID := carrierLoop(t)
 	bucket := &barrierLoopBucket{
@@ -120,7 +120,7 @@ func TestTwoLanesWritingOneLoopDoNotRefuseEachOther(t *testing.T) {
 // on a goroutine that never ran.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAColdAdoptAndAWarmWriteOfOneLoopDoNotRefuseEachOther(t *testing.T) {
 	c, base, loopID := carrierLoop(t)
 	first := looprequest.ID{LoopID: loopID, Iteration: 1, Retry: 0}.String()
@@ -202,7 +202,7 @@ func TestAColdAdoptAndAWarmWriteOfOneLoopDoNotRefuseEachOther(t *testing.T) {
 // by the production constructor rather than a hand-written struct.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAnAdoptedRequestClearsTheGateItAdvancedPast(t *testing.T) {
 	const loopID = "6d2b8f51-0a93-4c17-8e46-9b3f7a1c5d20"
 	gatedRequest := looprequest.ID{LoopID: loopID, Iteration: 2, Retry: 0}.String()
@@ -252,7 +252,7 @@ func TestAnAdoptedRequestClearsTheGateItAdvancedPast(t *testing.T) {
 // decides anything.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRenderingTheRecordDoesNotRaceAStoredToolResult(t *testing.T) {
 	c, _, loopID := carrierLoop(t)
 	require.NoError(t, c.handler.loopManager.StoreToolResult(loopID,
@@ -341,7 +341,7 @@ var _ loopEvidenceReader = (*gatedEvidenceReader)(nil)
 // it waits; what the record may name at that instant is the whole question.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestARecordNeverNamesARequestBeforeItsPubAck(t *testing.T) {
 	c, bucket, loopID := carrierLoop(t)
 	outstanding := looprequest.ID{LoopID: loopID, Iteration: 1, Retry: 0}.String()

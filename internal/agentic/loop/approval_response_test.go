@@ -82,6 +82,8 @@ func gatedExecutionID(t *testing.T, handler *agenticloop.MessageHandler, loopID 
 	return entity.PendingApproval.ExecutionID
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleApprovalResponse_Approve(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	loopID := gateLoopAtCall(t, handler, "call-A", "delete_rule", map[string]any{"rule_id": "rule-42"})
@@ -130,6 +132,8 @@ func TestHandleApprovalResponse_Approve(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleApprovalResponse_Modify(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	loopID := gateLoopAtCall(t, handler, "call-M", "delete_rule", map[string]any{"rule_id": "rule-42"})
@@ -165,6 +169,8 @@ func TestHandleApprovalResponse_Modify(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleApprovalResponse_Reject(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	loopID := gateLoopAtCall(t, handler, "call-R", "delete_rule", nil)
@@ -214,6 +220,8 @@ func TestHandleApprovalResponse_Reject(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleApprovalResponse_NotAwaiting(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	ctx := context.Background()
@@ -254,6 +262,9 @@ func TestHandleApprovalResponse_NotAwaiting(t *testing.T) {
 // out of awaiting_approval — exactly one caller wins, the rest get
 // an idempotent drop. For a safety feature this is load-bearing:
 // the gated tool must dispatch at most once per resolved approval.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleApprovalResponse_ConcurrentResponsesAtomicResolve(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	loopID := gateLoopAtCall(t, handler, "call-race", "delete_rule", map[string]any{"rule_id": "rule-42"})
@@ -333,6 +344,8 @@ func TestHandleApprovalResponse_ConcurrentResponsesAtomicResolve(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleApprovalResponse_CallIDMismatch(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	loopID := gateLoopAtCall(t, handler, "call-real", "delete_rule", nil)

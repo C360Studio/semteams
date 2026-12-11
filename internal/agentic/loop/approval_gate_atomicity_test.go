@@ -24,7 +24,7 @@ import (
 // checked on every iteration. Run under -race.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAGateNeverRevertsACancelThatRacesIt(t *testing.T) {
 	const iterations = 300
 	ctx := context.Background()
@@ -95,7 +95,7 @@ func aLoopWithAGatedResultInFlight(t *testing.T) (*MessageHandler, string, agent
 // review).
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAGateAfterACancelRefusesAndLeavesTheCancel(t *testing.T) {
 	h, loopID, gated := aLoopWithAGatedResultInFlight(t)
 	_, err := h.CancelLoop(loopID, "operator")
@@ -117,7 +117,7 @@ func TestAGateAfterACancelRefusesAndLeavesTheCancel(t *testing.T) {
 // entity rather than a copy taken before the store (#1362 checkpoint 2).
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTheGateKeepsTheGatedResultStoredBeforeIt(t *testing.T) {
 	h, loopID, gated := aLoopWithAGatedResultInFlight(t)
 	require.NoError(t, h.loopManager.StoreToolResult(loopID, gated))
@@ -141,7 +141,7 @@ func TestTheGateKeepsTheGatedResultStoredBeforeIt(t *testing.T) {
 // event (#1362 checkpoint 2 delta review, HIGH).
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestACancelBetweenTheTerminalGuardAndTheGateIsLeftToItsOwner(t *testing.T) {
 	c, bucket, published, _ := terminalOwnerLoop(t)
 	executionID := deriveToolExecutionID(published, "call-gated", 1)

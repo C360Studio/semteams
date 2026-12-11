@@ -88,7 +88,7 @@ func startLoopAndAdmitContinuation(t *testing.T, handler *agenticloop.MessageHan
 // marker is the mechanism and "no second request goes out" is the obligation.
 //
 // upstream spec: semstreams agentic-loop / A logical model request has one deterministic identity (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestContinuationBehindAnOutstandingRequestPublishesNothing(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	handler.SetToolRegistry(newTestToolRegistry(t))
@@ -113,7 +113,7 @@ func TestContinuationBehindAnOutstandingRequestPublishesNothing(t *testing.T) {
 // request. The completion response must carry the turn instead of settling.
 //
 // upstream spec: semstreams agentic-loop / A logical model request has one deterministic identity (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDeferredContinuationIsCarriedByTheCompletionResponse(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	handler.SetToolRegistry(newTestToolRegistry(t))
@@ -172,7 +172,7 @@ func TestDeferredContinuationIsCarriedByTheCompletionResponse(t *testing.T) {
 // already sent.
 //
 // upstream spec: semstreams agentic-loop / A logical model request has one deterministic identity (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDeferredContinuationRidesTheToolCallPath(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	handler.SetToolRegistry(newTestToolRegistry(t))
@@ -237,7 +237,7 @@ func TestDeferredContinuationRidesTheToolCallPath(t *testing.T) {
 // spent an iteration re-asking with a context that had gained nothing.
 //
 // upstream spec: semstreams agentic-loop / A logical model request has one deterministic identity (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTruncationRetryCarriesTheDeferredTurn(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	handler.SetToolRegistry(newTestToolRegistry(t))
@@ -334,7 +334,7 @@ func TestTruncationRetryCarriesTheDeferredTurn(t *testing.T) {
 // with nothing but the generic empty-context warning to say so.
 //
 // upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTheCarriersTruncationRetryCarriesTheDeferredTurn(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	handler.SetToolRegistry(newTestToolRegistry(t))
@@ -459,7 +459,7 @@ func TestTheCarriersTruncationRetryCarriesTheDeferredTurn(t *testing.T) {
 // exists to prevent, arriving one admission later.
 //
 // upstream spec: semstreams agentic-loop / A logical model request has one deterministic identity (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 //
 //revive:disable-next-line:function-length // carried from SemStreams 8b99efe9: one scenario's ordered steps and assertions; splitting it would scatter the causal sequence it proves
 func TestASecondContinuationUncarriesTheDeferralAndSendsBothTurns(t *testing.T) {
@@ -586,7 +586,7 @@ func TestASecondContinuationUncarriesTheDeferralAndSendsBothTurns(t *testing.T) 
 // made rather than send a broken pair.
 //
 // upstream spec: semstreams agentic-loop / A logical model request has one deterministic identity (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDeferredContinuationIsCarriedByATerminalTool(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	handler.SetToolRegistry(newTestToolRegistry(t))
@@ -690,7 +690,7 @@ func TestDeferredContinuationIsCarriedByATerminalTool(t *testing.T) {
 // shape and this is what watches it.
 //
 // upstream spec: semstreams agentic-loop / A logical model request has one deterministic identity (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 //
 //revive:disable-next-line:function-length // carried from SemStreams 8b99efe9: one scenario's ordered steps and assertions; splitting it would scatter the causal sequence it proves
 func TestATerminalToolAtTheIterationCeilingKeepsTheDeferredTurnOnTheRecord(t *testing.T) {
@@ -886,7 +886,7 @@ func carriedMessages(t *testing.T, result agenticloop.HandlerResult) []agentic.C
 // result, and a skipped marker for the call that never ran.
 //
 // upstream spec: semstreams agentic-loop / A logical model request has one deterministic identity (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestATerminalToolCarriesItsOwnResultWhenTheBatchHasQueuedSiblings(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	handler.SetToolRegistry(newTestToolRegistry(t))
@@ -989,7 +989,7 @@ func TestATerminalToolCarriesItsOwnResultWhenTheBatchHasQueuedSiblings(t *testin
 // queue's own length. The sizes bracket the retired constant.
 //
 // upstream spec: semstreams agentic-loop / A logical model request has one deterministic identity (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTheWholeQueuedBatchIsAnsweredWhateverItsSize(t *testing.T) {
 	for _, batch := range []int{2, 256, 257, 258} {
 		t.Run(fmt.Sprintf("%d_calls", batch), func(t *testing.T) {

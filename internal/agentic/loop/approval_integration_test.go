@@ -52,6 +52,9 @@ func (e *approvalFlowExecutor) ListTools() []agentic.ToolDefinition {
 // TestHandleToolResult_ApprovalGated and TestHandleApprovalResponse_*
 // tests — those exercise the handler logic directly; this exercises
 // the NATS subscribe/publish wiring + KV persistence on top.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_ApprovalFlow_Approve(t *testing.T) {
 	natsClient := getSharedNATSClient(t)
 
@@ -340,6 +343,9 @@ func TestIntegration_ApprovalFlow_Approve(t *testing.T) {
 // approval timeout (500 ms), then subscribes to agent.approval_response.*
 // and waits for the sweeper to fire and publish. Explicit channel
 // synchronisation — no time.Sleep blocking on the critical assert path.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_ApprovalTimeoutSweeper_PublishesWireResponse(t *testing.T) {
 	natsClient := getSharedNATSClient(t)
 

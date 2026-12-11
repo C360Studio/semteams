@@ -225,6 +225,8 @@ func (s *trajectoryTestStore) Open(ctx context.Context, key string) (io.ReadClos
 	return io.NopCloser(bytes.NewReader(value)), nil
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectoryRecorderDistinctAttemptsCanShareEvidence(t *testing.T) {
 	bucket := &trajectoryTestBucket{values: make(map[string][]byte)}
 	store := &trajectoryTestStore{values: make(map[string][]byte)}
@@ -252,6 +254,8 @@ func TestTrajectoryRecorderDistinctAttemptsCanShareEvidence(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectoryRecorderVerifiesLostRepliesWithExactBytes(t *testing.T) {
 	bucket := &trajectoryTestBucket{values: make(map[string][]byte), createErrAfter: true}
 	store := &trajectoryTestStore{values: make(map[string][]byte), putErrAfter: true}
@@ -278,6 +282,8 @@ func TestTrajectoryRecorderVerifiesLostRepliesWithExactBytes(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectoryRecorderMissingProviderIsVisibleAndLaterResolutionIsLazy(t *testing.T) {
 	bucket := &trajectoryTestBucket{values: make(map[string][]byte)}
 	registry := storeregistry.New()
@@ -308,6 +314,8 @@ func TestTrajectoryRecorderMissingProviderIsVisibleAndLaterResolutionIsLazy(t *t
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectoryRecorderRestartContinuesVisibleOrdinal(t *testing.T) {
 	bucket := &trajectoryTestBucket{values: make(map[string][]byte)}
 	firstRecorder := newTrajectoryRecorder(bucket, nil, "objectstore", nil)
@@ -325,6 +333,8 @@ func TestTrajectoryRecorderRestartContinuesVisibleOrdinal(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectoryRecorderRestartScanFailureRetriesWithoutWriting(t *testing.T) {
 	const loopID = "loop-restart-recovery"
 	const priorAttempt = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
@@ -401,6 +411,8 @@ func TestTrajectoryRecorderRestartScanFailureRetriesWithoutWriting(t *testing.T)
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectoryRecorderRestartScanDoesNotBlockOtherLoops(t *testing.T) {
 	blockedLoop := "loop-blocked-scan"
 	bucket := &trajectoryTestBucket{
@@ -439,6 +451,8 @@ func TestTrajectoryRecorderRestartScanDoesNotBlockOtherLoops(t *testing.T) {
 	<-blockedDone
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectoryAuditBudgetPreservesUsefulDeliveryContext(t *testing.T) {
 	tests := []struct {
 		name     string
@@ -504,6 +518,8 @@ func TestTrajectoryAuditBudgetPreservesUsefulDeliveryContext(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectoryFactBucketContractRejectsHistoryOrMaxAgeDrift(t *testing.T) {
 	tests := []struct {
 		name    string
@@ -548,6 +564,8 @@ func trajectoryVisibleFact(t *testing.T, keyLoopID, digestLoopID, attemptID stri
 	return key, encoded
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectoryRecorderEvidenceEncodeAndFactCreateFailuresStayNonBlocking(t *testing.T) {
 	t.Run("evidence encode failure still creates honest missing-evidence fact", func(t *testing.T) {
 		bucket := &trajectoryTestBucket{values: make(map[string][]byte)}
@@ -586,6 +604,8 @@ func TestTrajectoryRecorderEvidenceEncodeAndFactCreateFailuresStayNonBlocking(t 
 	})
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandlerProducesFullEvidenceBeforeOperationalTruncation(t *testing.T) {
 	config := DefaultConfig()
 	config.ToolResultMaxBytes = 32
@@ -679,6 +699,8 @@ func trajectoryKinds(observations []trajectoryObservation) []byte {
 	return []byte(strings.Join(kinds, ","))
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestResultTerminalObservationIsRecordedAfterKnownHandlerFacts(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 	result, err := handler.HandleTask(context.Background(), agentic.TaskMessage{
@@ -716,6 +738,8 @@ func TestResultTerminalObservationIsRecordedAfterKnownHandlerFacts(t *testing.T)
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestApprovalRejectionAtIterationCapRecordsTerminalBeforeAdjacentSurfaces(t *testing.T) {
 	config := DefaultConfig()
 	config.MaxIterations = 1
@@ -804,6 +828,8 @@ func TestApprovalRejectionAtIterationCapRecordsTerminalBeforeAdjacentSurfaces(t 
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBoundedTrajectoryAuditStageUsesAcceptedClosedVocabulary(t *testing.T) {
 	t.Parallel()
 
@@ -826,6 +852,8 @@ func TestBoundedTrajectoryAuditStageUsesAcceptedClosedVocabulary(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectoryBatchTimeoutReportsBoundedStageAndAttemptIdentity(t *testing.T) {
 	t.Parallel()
 

@@ -12,6 +12,9 @@ import (
 // otherwise. The preamble must contain the bracketed kind tag so
 // downstream log scraping can match it, plus the canonical advice
 // text from the hintMessages registry.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDecorateContentWithHint(t *testing.T) {
 	tests := []struct {
 		name             string
@@ -85,6 +88,9 @@ func TestDecorateContentWithHint(t *testing.T) {
 // TestDecorateContentWithPagination verifies the continuation hint is
 // appended when has_more=true, with cursor preferred over offset and
 // graceful fallback when neither is present.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDecorateContentWithPagination(t *testing.T) {
 	tests := []struct {
 		name          string
@@ -187,6 +193,9 @@ func TestDecorateContentWithPagination(t *testing.T) {
 // integration shape: hint preamble at top, original content in the
 // middle, pagination continuation at the bottom. semspec's scenario
 // where TooLarge AND has_more both fire on the same result.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDecoration_ComposesHintAndPagination(t *testing.T) {
 	content := "some result body"
 	withHint := decorateContentWithHint(content, agentic.HintTooLarge)

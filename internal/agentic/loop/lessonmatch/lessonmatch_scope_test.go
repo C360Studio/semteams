@@ -8,6 +8,9 @@ import "testing"
 // deployment (org.platform.system), so a loop scoped to another source of the
 // same deployment does not match. Segment-boundary matching is order-agnostic
 // (inventory L2); this pins the semantics, not a code change.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAppliesToThreeSegmentsIsSourceScope(t *testing.T) {
 	t.Parallel()
 

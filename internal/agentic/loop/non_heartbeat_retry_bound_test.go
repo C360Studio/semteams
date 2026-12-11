@@ -24,7 +24,7 @@ import (
 // setup path and reads the consumer it actually acquires.
 //
 // upstream spec: semstreams agentic-loop / Long-running loop heartbeat policy is valid before acquisition (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNonHeartbeatLanesAcquireABoundedConsumer(t *testing.T) {
 	t.Parallel()
 
@@ -71,7 +71,7 @@ func TestNonHeartbeatLanesAcquireABoundedConsumer(t *testing.T) {
 // Retry-classified message through it.
 //
 // upstream spec: semstreams agentic-loop / Long-running loop heartbeat policy is valid before acquisition (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNonHeartbeatLaneRetrySettlesAsADelayedNak(t *testing.T) {
 	t.Parallel()
 
@@ -107,7 +107,7 @@ func TestNonHeartbeatLaneRetrySettlesAsADelayedNak(t *testing.T) {
 // it does on the heartbeat lanes.
 //
 // upstream spec: semstreams agentic-loop / Long-running loop heartbeat policy is valid before acquisition (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNonHeartbeatLaneRefusesSingleDeliveryBeforeAllocation(t *testing.T) {
 	t.Parallel()
 
@@ -144,7 +144,7 @@ func TestNonHeartbeatLaneRefusesSingleDeliveryBeforeAllocation(t *testing.T) {
 // lanes now use.
 //
 // upstream spec: semstreams jetstream-consumer-policy / settlement-only delivery decisions use one shared interpreter (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestSettleDeliveryWithRetryPerformsTheDelayedNak(t *testing.T) {
 	t.Parallel()
 

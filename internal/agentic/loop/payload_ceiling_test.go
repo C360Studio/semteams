@@ -74,7 +74,7 @@ func ceilingLoop(t *testing.T, headroom int) (*Component, *MessageHandler, *byte
 // three writes that can meet it, never predicted.
 //
 // upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestALoopRecordThePayloadCeilingRefusesIsNotRetried(t *testing.T) {
 	t.Run("a birth record the ceiling refuses terminates the task and releases the loop", func(t *testing.T) {
 		const loopID = "3f6a8c2e-1d4b-4a7e-9c05-6b7a8d9e0f12"

@@ -26,6 +26,9 @@ func capabilityRegistry() *model.Registry {
 // its context window on the capability's preferred endpoint, not fall to
 // DefaultContextLimit (which fires the "model not in registry" WARN). Reads the
 // resolved cm.modelLimit directly (internal test package).
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestResolveModelLimit_CapabilityResolvesToEndpoint(t *testing.T) {
 	reg := capabilityRegistry()
 
@@ -79,6 +82,9 @@ func TestResolveModelLimit_CapabilityResolvesToEndpoint(t *testing.T) {
 // TestResolveProvider_ResolvesCapability covers the aux-path sibling
 // (handlers.go): the provider for a spawned loop's task.Model / entity.Model —
 // a capability — must resolve to its endpoint's provider, not return "".
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestResolveProvider_ResolvesCapability(t *testing.T) {
 	reg := capabilityRegistry()
 

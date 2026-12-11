@@ -63,6 +63,8 @@ func activeLesson(id, sev, createdAt, form string, appliesTo ...string) lessonma
 
 // --- Spec: Matching active lessons arrive in the brief ---
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAssembleSystemPrompt_InjectsMatchingActiveLessons(t *testing.T) {
 	reader := &fakeLessonReader{lessons: []lessonmatch.Lesson{
 		activeLesson("acme.ops.lesson.agent.record.a", "warning", "2026-07-19T10:00:00Z", "Scope deletes to COMPLETE_* keys.", "tag:ops"),
@@ -93,6 +95,8 @@ func TestAssembleSystemPrompt_InjectsMatchingActiveLessons(t *testing.T) {
 
 // --- Spec: Proposed lesson is not injected ---
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAssembleSystemPrompt_ProposedLessonNotInjected(t *testing.T) {
 	proposed := activeLesson("acme.ops.lesson.agent.record.p", "critical", "2026-07-19T10:00:00Z", "should not appear", "tag:ops")
 	proposed.Status = "proposed"
@@ -105,6 +109,9 @@ func TestAssembleSystemPrompt_ProposedLessonNotInjected(t *testing.T) {
 }
 
 // A retired lesson likewise leaves the brief (matcher exclusion, reader path).
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAssembleSystemPrompt_RetiredLessonNotInjected(t *testing.T) {
 	retired := activeLesson("acme.ops.lesson.agent.record.r", "critical", "2026-07-19T10:00:00Z", "should not appear", "tag:ops")
 	retired.Status = "retired"
@@ -117,6 +124,8 @@ func TestAssembleSystemPrompt_RetiredLessonNotInjected(t *testing.T) {
 
 // --- Spec: Delivery is bounded and observable ---
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAssembleSystemPrompt_BoundedAndObservable(t *testing.T) {
 	// 12 matching active lessons; default K=10 ⇒ 10 shown, header states 12/10.
 	var lessons []lessonmatch.Lesson
@@ -137,6 +146,8 @@ func TestAssembleSystemPrompt_BoundedAndObservable(t *testing.T) {
 
 // --- Spec: Ordering is replay-stable (created-at, not KV revision/UpdatedAt) ---
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAssembleSystemPrompt_OrderingReplayStableAcrossReads(t *testing.T) {
 	// Entity IDs are inserted in an order that CONTRADICTS the created-at order,
 	// so a stable result proves the order derives from created-at (the immutable
@@ -165,6 +176,8 @@ func TestAssembleSystemPrompt_OrderingReplayStableAcrossReads(t *testing.T) {
 
 // --- Nil-safety / back-compat and scope gating ---
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAssembleSystemPrompt_NoReaderNoInjection(t *testing.T) {
 	h := &MessageHandler{config: Config{}, platform: todoTestPlatform(), logger: todoTestLogger()}
 	if got := h.assembleSystemPrompt(context.Background(), opsTask()); got != "" {
@@ -172,6 +185,8 @@ func TestAssembleSystemPrompt_NoReaderNoInjection(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAssembleSystemPrompt_EmptyRoleSkipsRead(t *testing.T) {
 	reader := &fakeLessonReader{lessons: []lessonmatch.Lesson{
 		activeLesson("acme.ops.lesson.agent.record.a", "warning", "2026-07-19T10:00:00Z", "x", "tag:ops"),
@@ -188,6 +203,8 @@ func TestAssembleSystemPrompt_EmptyRoleSkipsRead(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAssembleSystemPrompt_ReadFailureFailsOpen(t *testing.T) {
 	h := lessonHandler(&fakeLessonReader{err: errors.New("graph gateway transient")})
 	if got := h.assembleSystemPrompt(context.Background(), opsTask()); got != "" {
@@ -195,6 +212,8 @@ func TestAssembleSystemPrompt_ReadFailureFailsOpen(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAssembleSystemPrompt_MissingPlatformSkipsInjection(t *testing.T) {
 	h := &MessageHandler{
 		config:       Config{},
@@ -208,6 +227,9 @@ func TestAssembleSystemPrompt_MissingPlatformSkipsInjection(t *testing.T) {
 }
 
 // The lesson block appends AFTER the persona base (both present ⇒ separated).
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAssembleSystemPrompt_AppendsAfterBase(t *testing.T) {
 	block := renderLessonBlock(lessonmatch.Result{
 		Included:      []lessonmatch.MatchedLesson{{EntityID: "acme.ops.lesson.agent.record.a", InjectionForm: "do the thing"}},
@@ -229,6 +251,8 @@ func TestAssembleSystemPrompt_AppendsAfterBase(t *testing.T) {
 
 // --- Observability: matched/included counter records on the injection step ---
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAssembleSystemPrompt_RecordsInjectionMetric(t *testing.T) {
 	m := getMetrics(nil)
 	beforeMatched := testutil.ToFloat64(m.lessonInjection.WithLabelValues("matched"))
@@ -256,6 +280,8 @@ func TestAssembleSystemPrompt_RecordsInjectionMetric(t *testing.T) {
 
 // --- FIX A: page-cap exhaustion emits an operator Warn (no silent truncation) ---
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWarnIfLessonPageCapHit(t *testing.T) {
 	t.Run("warns when cursor still non-empty (cap hit ⇒ partial coverage)", func(t *testing.T) {
 		var buf bytes.Buffer
@@ -285,6 +311,8 @@ func TestWarnIfLessonPageCapHit(t *testing.T) {
 
 // --- projectLessonEntity: triple → matcher projection ---
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestProjectLessonEntity(t *testing.T) {
 	es := &graph.EntityState{
 		ID: "acme.ops.lesson.agent.record.a",

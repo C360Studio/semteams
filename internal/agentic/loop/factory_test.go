@@ -7,6 +7,8 @@ import (
 	agenticloop "github.com/c360studio/semteams/internal/agentic/loop"
 )
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegister_SuccessfulRegistration(t *testing.T) {
 	registry := component.NewRegistry()
 
@@ -21,6 +23,8 @@ func TestRegister_SuccessfulRegistration(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegister_FactoryMetadata(t *testing.T) {
 	registry := component.NewRegistry()
 
@@ -62,6 +66,8 @@ func TestRegister_FactoryMetadata(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegister_ConfigSchema(t *testing.T) {
 	registry := component.NewRegistry()
 
@@ -133,6 +139,8 @@ func TestRegister_ConfigSchema(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegister_MultipleRegistrations(t *testing.T) {
 	registry := component.NewRegistry()
 
@@ -153,6 +161,8 @@ func TestRegister_MultipleRegistrations(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegister_NilRegistry(_ *testing.T) {
 	// Register with nil registry should panic or return error.
 	// The defer-recover here documents both legal outcomes:
@@ -165,6 +175,8 @@ func TestRegister_NilRegistry(_ *testing.T) {
 	_ = agenticloop.Register(nil)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegister_FactoryFunctionality(t *testing.T) {
 	registry := component.NewRegistry()
 
@@ -190,6 +202,8 @@ func TestRegister_FactoryFunctionality(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegister_SchemaValidation(t *testing.T) {
 	registry := component.NewRegistry()
 
@@ -232,6 +246,8 @@ func TestRegister_SchemaValidation(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegister_DefaultValues(t *testing.T) {
 	registry := component.NewRegistry()
 
@@ -268,6 +284,8 @@ func TestRegister_DefaultValues(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegister_ComponentDomain(t *testing.T) {
 	registry := component.NewRegistry()
 
@@ -293,6 +311,8 @@ func TestRegister_ComponentDomain(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegister_ComponentProtocol(t *testing.T) {
 	registry := component.NewRegistry()
 
@@ -318,6 +338,8 @@ func TestRegister_ComponentProtocol(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegister_VersionFormat(t *testing.T) {
 	registry := component.NewRegistry()
 

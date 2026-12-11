@@ -52,6 +52,9 @@ func fillContextToHighUtilization(t *testing.T, handler *agenticloop.MessageHand
 // compaction threshold and the response truncates, fail loud with a
 // diagnostic message naming the actual numbers and
 // compaction_attempted=false. No agent.request retry is emitted.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleLengthTruncation_FailFast_LowUtilization(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	ctx := context.Background()
@@ -139,6 +142,9 @@ func TestHandleLengthTruncation_FailFast_LowUtilization(t *testing.T) {
 // N+1 renews it by minting :N+1:0. The counter's version of this test could
 // pass on a replacement process that had lost the counter and would happily
 // re-mint a name it had already published.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleLengthTruncation_BudgetRenewsOnTheNextIteration(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	handler.SetToolRegistry(newTestToolRegistry(t))
@@ -240,6 +246,9 @@ func TestHandleLengthTruncation_BudgetRenewsOnTheNextIteration(t *testing.T) {
 // inline, emits a compaction_retry ContextEvent + trajectory step,
 // and re-emits agent.request from the now-smaller context. No
 // failLoop should fire.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleLengthTruncation_Retry_HighUtilization(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	ctx := context.Background()
@@ -330,6 +339,9 @@ func TestHandleLengthTruncation_Retry_HighUtilization(t *testing.T) {
 // arrives, fail with the post-compaction diagnostic message saying
 // compaction_attempted=true so the operator knows compaction did
 // its job and the response still doesn't fit.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleLengthTruncation_SecondTruncation_FailWithCompactionAttempted(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	ctx := context.Background()

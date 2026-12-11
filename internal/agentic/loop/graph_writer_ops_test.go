@@ -56,6 +56,8 @@ func triplesWithPredicate(triples []message.Triple, predicate string) []message.
 
 // --- Ops Query: "What is the success rate for the researcher role?" ---
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestOpsQuery_LoopOutcomeByRole(t *testing.T) {
 	// Simulate 3 completed loops and 1 failed loop for the researcher role.
 	// The ops agent needs: LoopOutcome + LoopRole on every loop entity.
@@ -134,6 +136,8 @@ func TestOpsQuery_LoopOutcomeByRole(t *testing.T) {
 
 // --- Ops Query: "Which tools were used and how often?" ---
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestOpsQuery_IterationDistribution(t *testing.T) {
 	type loopResult struct {
 		loopID     string
@@ -214,6 +218,8 @@ func TestOpsQuery_IterationDistribution(t *testing.T) {
 
 // --- Ops Query: "Which model endpoints are most cost-effective?" ---
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestOpsQuery_CostByModel(t *testing.T) {
 	reg := &model.Registry{
 		Endpoints: map[string]*model.EndpointConfig{
@@ -286,6 +292,8 @@ func TestOpsQuery_CostByModel(t *testing.T) {
 
 // --- Ops Query: "Can I link trajectory steps back to the parent loop?" ---
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestOpsQuery_StepPredicatesRegistered(t *testing.T) {
 	// Verify the new predicates are accessible as constants (compile-time check).
 	// If these don't compile, the predicates weren't added to the vocabulary package.

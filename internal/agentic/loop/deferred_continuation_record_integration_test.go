@@ -180,7 +180,7 @@ func deferContinuation(t *testing.T, c *Component, loopID, taskID string) loopRe
 // really retained.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestADeferredContinuationWritesOnlyTheMarkerItOwns(t *testing.T) {
 	client := newLoopNATS(t)
 

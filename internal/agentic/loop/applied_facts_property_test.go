@@ -120,7 +120,7 @@ func (s *appliedFactsStream) ReadRetainedResponse(context.Context, string, strin
 // cold arms run against a record no live memory can repair.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestPropAppliedFactsHoldAcrossEveryCrashWindow(t *testing.T) {
 	rapid.Check(t, func(rt *rapid.T) {
 		const loopID = "1f2e3d4c-5b6a-4079-8899-aabbccddeeff"

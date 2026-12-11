@@ -40,6 +40,8 @@ func (h *loopPolicyHandle) Drain() {
 }
 func (h *loopPolicyHandle) Closed() <-chan struct{} { return h.closed }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAgenticLoopConsumerPolicyOwnsMaxAckPending(t *testing.T) {
 	for _, tt := range []struct {
 		portName string
@@ -83,7 +85,7 @@ func TestAgenticLoopConsumerPolicyOwnsMaxAckPending(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-loop / Long-running loop heartbeat policy is valid before acquisition (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLongRunningLoopHeartbeatPolicyValidatedBeforeConsumerAcquisition(t *testing.T) {
 	for _, portName := range []string{"agent.task", "agent.response", "tool.result"} {
 		for _, test := range []struct {
@@ -141,7 +143,7 @@ func TestLongRunningLoopHeartbeatPolicyValidatedBeforeConsumerAcquisition(t *tes
 }
 
 // upstream spec: semstreams agentic-loop / Long-running loop heartbeat policy is valid before acquisition (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopDefaultConsumerDeclaresValidHeartbeatPolicy(t *testing.T) {
 	consumer := DefaultConsumerConfig()
 	require.Equal(t, "90s", consumer.AckWait)
@@ -155,7 +157,7 @@ func TestLoopDefaultConsumerDeclaresValidHeartbeatPolicy(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-loop / Long-running loop heartbeat policy is valid before acquisition (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestResolveConfigAppliesLoopMaxDeliverFloor(t *testing.T) {
 	t.Run("explicit one reports observed and required values", func(t *testing.T) {
 		_, _, _, err := resolveConfig(json.RawMessage(`{"consumer":{"max_deliver":1}}`))
@@ -175,7 +177,7 @@ func TestResolveConfigAppliesLoopMaxDeliverFloor(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-loop / Long-running loop heartbeat policy is valid before acquisition (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopMaxDeliverCoversFixedBackOffBeforeConsumerAcquisition(t *testing.T) {
 	for _, test := range []struct {
 		name       string
@@ -237,7 +239,7 @@ func TestLoopMaxDeliverCoversFixedBackOffBeforeConsumerAcquisition(t *testing.T)
 }
 
 // upstream spec: semstreams agentic-loop / Long-running loop heartbeat policy is valid before acquisition (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestShippedLoopFixturesResolveValidHeartbeatPolicy(t *testing.T) {
 	// SemTeams's shipped flow configs (loop instance teams-loop); the frozen
 	// SemStreams list named files that live only in the SemStreams repository.

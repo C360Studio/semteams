@@ -40,7 +40,7 @@ import (
 // comparison, forcing the spec to move with the code.
 //
 // upstream spec: semstreams agentic-governance / Governance publications are durably at-least-once (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestProposalFingerprintIsCarriedAndNotVerified(t *testing.T) {
 	t.Parallel()
 

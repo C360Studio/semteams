@@ -114,6 +114,9 @@ func publishTaskBurst(t *testing.T, natsClient *natsclient.Client, subject, loop
 // but this path acks promptly (measured — see publishTaskBurst), so there is no
 // long-lived unacked task to observe. Asserting it would have meant inventing a
 // scenario the code does not have.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_InFlight_OutstandingWork(t *testing.T) {
 	natsClient := getSharedNATSClient(t)
 	ctx, cancel := context.WithTimeout(context.Background(), 120*time.Second)
@@ -187,6 +190,9 @@ func TestIntegration_InFlight_OutstandingWork(t *testing.T) {
 // The decisive assertion is the last one: asking the IDLE deployment about the BUSY
 // deployment's subject must be UNKNOWN. On a shared subject the busy component
 // would answer with a real number, so that case cannot pass by luck or timing.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_InFlight_DeploymentsAreAddressedSeparately(t *testing.T) {
 	natsClient := getSharedNATSClient(t)
 	ctx, cancel := context.WithTimeout(context.Background(), 120*time.Second)
@@ -244,6 +250,9 @@ func TestIntegration_InFlight_DeploymentsAreAddressedSeparately(t *testing.T) {
 // answers, and an unbound subject is unknown with the sentinel surviving
 // ClassifyReply — which is what lets an OUT-OF-PROCESS caller branch on identity
 // rather than message text.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_InFlightQuery(t *testing.T) {
 	natsClient := getSharedNATSClient(t)
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)

@@ -46,6 +46,8 @@ func newTestToolRegistry(t *testing.T) *agentictools.ExecutorRegistry {
 	return reg
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleTask_CreatesLoop(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 
@@ -132,6 +134,9 @@ func intPtr(v int) *int {
 // MaxIterations), never widen it. Table-driven over nil (component
 // default), a narrowing spawn value, and a spawn value above the ceiling
 // (must clamp down, not pass through).
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleTask_MaxIterations_EffectiveBudget(t *testing.T) {
 	tests := []struct {
 		name              string
@@ -200,6 +205,9 @@ func TestHandleTask_MaxIterations_EffectiveBudget(t *testing.T) {
 // satisfy errors.Is(err, agenticloop.ErrMaxIterationsReached) — the typed
 // sentinel Component.handleResponseMessage maps to the uniform failure
 // reason "max_iterations", instead of string-matching error text.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleModelResponse_MaxIterationsGuard_ReturnsTypedSentinel(t *testing.T) {
 	config := createTestConfig()
 	config.MaxIterations = 1
@@ -262,6 +270,8 @@ func TestHandleModelResponse_MaxIterationsGuard_ReturnsTypedSentinel(t *testing.
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleTask_MultipleRoles(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 
@@ -314,6 +324,8 @@ func TestHandleTask_MultipleRoles(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleModelResponse_ToolCall(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 
@@ -388,6 +400,8 @@ func TestHandleModelResponse_ToolCall(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleModelResponse_Complete_General(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 
@@ -455,6 +469,8 @@ func TestHandleModelResponse_Complete_General(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleModelResponse_Complete_Architect(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 
@@ -531,6 +547,8 @@ func TestHandleModelResponse_Complete_Architect(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleModelResponse_Error(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 
@@ -574,6 +592,8 @@ func TestHandleModelResponse_Error(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleModelResponse_LengthTruncated(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 
@@ -651,6 +671,8 @@ func TestHandleModelResponse_LengthTruncated(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleToolResult_SingleTool(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 
@@ -758,6 +780,9 @@ func TestHandleToolResult_SingleTool(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+//
 //revive:disable-next-line:function-length // carried from SemStreams 8b99efe9: one scenario's ordered steps and assertions; splitting it would scatter the causal sequence it proves
 func TestHandleToolResult_MultipleTool_SerialDispatch(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
@@ -881,6 +906,8 @@ func TestHandleToolResult_MultipleTool_SerialDispatch(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleToolResult_WithError(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 
@@ -948,6 +975,9 @@ func TestHandleToolResult_WithError(t *testing.T) {
 // an older executor that predates the classification refactor), the
 // TrajectoryStep still emits ToolStatus="failed" and ErrorCategory="unknown"
 // so graph queries can bucket unclassified failures.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleToolResult_ErrorCategoryFallsBackToUnknown(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 
@@ -1006,6 +1036,9 @@ func TestHandleToolResult_ErrorCategoryFallsBackToUnknown(t *testing.T) {
 // TestHandleToolResult_ErrorCategoryPreservesExecutorKind verifies that when
 // an executor classifies its own failure (e.g. InvalidArgs), the handler
 // preserves that kind instead of overwriting with "unknown".
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleToolResult_ErrorCategoryPreservesExecutorKind(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 
@@ -1050,6 +1083,8 @@ func TestHandleToolResult_ErrorCategoryPreservesExecutorKind(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleToolResult_StopLoop(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 
@@ -1166,6 +1201,9 @@ func TestHandleToolResult_StopLoop(t *testing.T) {
 // TestHandleToolResult_StopLoopClearsQueue verifies that when the model emits
 // multiple tool calls and the first one returns StopLoop, the remaining queued
 // calls are never dispatched.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleToolResult_StopLoopClearsQueue(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 
@@ -1257,6 +1295,9 @@ func TestHandleToolResult_StopLoopClearsQueue(t *testing.T) {
 // case and is refused one guard earlier as already applied (#1330 Q12); a
 // fixture that sent one would leave this test green without ever reaching the
 // terminal guard.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleModelResponse_TerminalLoop(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 
@@ -1304,6 +1345,8 @@ func TestHandleModelResponse_TerminalLoop(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBuildIterationBudgetMessage_Tiers(t *testing.T) {
 	tests := []struct {
 		name      string
@@ -1330,6 +1373,8 @@ func TestBuildIterationBudgetMessage_Tiers(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleTask_IncludesBudgetMessage(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 
@@ -1380,6 +1425,8 @@ func TestHandleTask_IncludesBudgetMessage(t *testing.T) {
 	t.Error("No agent.request found in published messages")
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleToolResult_NonExistentLoop(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 
@@ -1395,6 +1442,8 @@ func TestHandleToolResult_NonExistentLoop(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMessageHandler_MaxIterationsGuard(t *testing.T) {
 	// Create config with max 2 iterations
 	config := createTestConfig()
@@ -1507,6 +1556,9 @@ type HandlerResult struct {
 
 // TestHandleTask_PopulatesToolsInRequest verifies that AgentRequest.Tools
 // is populated with tool definitions from the wired registry.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleTask_PopulatesToolsInRequest(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	handler.SetToolRegistry(newTestToolRegistry(t))
@@ -1566,6 +1618,9 @@ func TestHandleTask_PopulatesToolsInRequest(t *testing.T) {
 
 // TestHandleToolResult_NextRequestHasTools verifies that subsequent AgentRequest
 // messages (after tool completion) also include tool definitions.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleToolResult_NextRequestHasTools(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	handler.SetToolRegistry(newTestToolRegistry(t))
@@ -1659,6 +1714,9 @@ func TestHandleToolResult_NextRequestHasTools(t *testing.T) {
 
 // TestHandleModelResponse_Complete_PopulatesTokenFields verifies that
 // LoopCompletedEvent includes token totals from the trajectory.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleModelResponse_Complete_PopulatesTokenFields(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 
@@ -1718,6 +1776,9 @@ func TestHandleModelResponse_Complete_PopulatesTokenFields(t *testing.T) {
 // content. The Component-side branch in persistHandlerResult routes this
 // through graphWriter.WriteSyntheticDecide to stamp the canonical
 // coordinator.next_action + reason + synthetic triples.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleCompleteResponse_SyntheticDecide_OptInTextOnly(t *testing.T) {
 	cfg := createTestConfig()
 	cfg.SynthesizeTerminalOnCompletion = true
@@ -1773,6 +1834,9 @@ func TestHandleCompleteResponse_SyntheticDecide_OptInTextOnly(t *testing.T) {
 // tool-less completion does NOT populate SyntheticDecide. Back-compat:
 // existing flows keep their pre-#133 behaviour (loop completes cleanly,
 // no synthetic triples emitted).
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleCompleteResponse_SyntheticDecide_DefaultOff(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 
@@ -1817,6 +1881,9 @@ func TestHandleCompleteResponse_SyntheticDecide_DefaultOff(t *testing.T) {
 // downstream rules will block on. Closes the "text-only completion
 // strands work" class without requiring every consumer to discover and
 // flip the opt-in flag.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleCompleteResponse_SyntheticDecide_DecideInToolsetTriggers(t *testing.T) {
 	// Default config (SynthesizeTerminalOnCompletion=false).
 	handler := agenticloop.NewMessageHandler(createTestConfig())
@@ -1864,6 +1931,9 @@ func TestHandleCompleteResponse_SyntheticDecide_DecideInToolsetTriggers(t *testi
 // opt-in flag is off, do NOT synthesize. Loops that legitimately
 // terminate without a decide (e.g. submit_work, emit_diagnosis terminal
 // tools, or pure data-returning loops) keep their pre-#158 behaviour.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleCompleteResponse_SyntheticDecide_DecideNotInToolset_NoSynthesis(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 
@@ -1908,6 +1978,9 @@ func TestHandleCompleteResponse_SyntheticDecide_DecideNotInToolset_NoSynthesis(t
 // Content. Verify the fallback path: empty Content + non-empty
 // ReasoningContent → SyntheticDecide.Reason carries the ReasoningContent
 // (not empty string).
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleCompleteResponse_SyntheticDecide_ReasoningContentFallback(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 
@@ -1953,6 +2026,8 @@ func TestHandleCompleteResponse_SyntheticDecide_ReasoningContentFallback(t *test
 
 // --- Per-task tools tests ---
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleTask_PerTaskTools(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	handler.SetToolRegistry(newTestToolRegistry(t))
@@ -2016,6 +2091,8 @@ func TestHandleTask_PerTaskTools(t *testing.T) {
 
 // --- Metadata propagation tests ---
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleTask_MetadataCachedAndPropagated(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 
@@ -2082,6 +2159,8 @@ func TestHandleTask_MetadataCachedAndPropagated(t *testing.T) {
 	t.Error("Should publish tool.execute with metadata")
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleTask_PropagatesTimeoutToAgentRequest(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 
@@ -2128,6 +2207,9 @@ func TestHandleTask_PropagatesTimeoutToAgentRequest(t *testing.T) {
 // LoopManager → set on the AgentRequest published to agent.request.*.
 // Continuation iterations re-use the cached value (covered separately
 // by integration tests that exercise multi-iteration loops).
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleTask_PropagatesResponseFormatToAgentRequest(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 
@@ -2187,6 +2269,9 @@ func TestHandleTask_PropagatesResponseFormatToAgentRequest(t *testing.T) {
 // TestHandleTask_NoResponseFormatPreservesNil verifies that omitting
 // ResponseFormat on TaskMessage leaves AgentRequest.response_format
 // absent — back-compat for every caller that doesn't opt into ADR-034.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleTask_NoResponseFormatPreservesNil(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 
@@ -2231,6 +2316,9 @@ func TestHandleTask_NoResponseFormatPreservesNil(t *testing.T) {
 // active_loops gauge does not drift on JetStream redelivery — without
 // the gate, every redelivered TaskMessage adds +1 to the gauge while
 // the original loop's eventual completion only fires one matching Dec().
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleTask_DuplicateTaskID_DedupReturnsCreatedFalse(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 
@@ -2324,6 +2412,9 @@ const wirePrePopulatedTestKey = "wire_prepopulated_marker"
 //
 // Post-fix: merge, with call-specific keys winning (so the
 // translation layer's per-call metadata is never overwritten).
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestPropagateMetadata_MergesWithWirePopulation(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 
@@ -2407,6 +2498,9 @@ func TestPropagateMetadata_MergesWithWirePopulation(t *testing.T) {
 // AND the cached task metadata, the call side wins. This prevents
 // cached task metadata from overwriting per-call context written by
 // the translation layer.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestPropagateMetadata_NoOverwriteOnConflict(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 
@@ -2467,6 +2561,9 @@ func TestPropagateMetadata_NoOverwriteOnConflict(t *testing.T) {
 // TestEmptyNameToolCalls_Rejected verifies that tool calls with empty names are
 // dropped before dispatch. Gemini sometimes emits these as acknowledgment non-responses.
 // The loop should store error results with a nudge and trigger tools-complete.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEmptyNameToolCalls_Rejected(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	// No filter — empty-name rejection is unconditional
@@ -2521,6 +2618,9 @@ func TestEmptyNameToolCalls_Rejected(t *testing.T) {
 // TestEmptyNameToolCalls_AllEmpty verifies that when ALL tool calls have empty names,
 // the loop triggers tools-complete immediately with nudge error results, causing a
 // retry with the model.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEmptyNameToolCalls_AllEmpty(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 
@@ -2582,6 +2682,9 @@ func TestEmptyNameToolCalls_AllEmpty(t *testing.T) {
 // agent.request after tool completion includes the full conversation history
 // (user prompt, assistant tool_call message, and tool results) — not just
 // tool results. Regression test for Gemini INVALID_ARGUMENT 400 errors.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 //
 //revive:disable-next-line:function-length // carried from SemStreams 8b99efe9: one scenario's ordered steps and assertions; splitting it would scatter the causal sequence it proves
 func TestHandleToolsComplete_FullConversationHistory(t *testing.T) {
@@ -2705,6 +2808,9 @@ func TestHandleToolsComplete_FullConversationHistory(t *testing.T) {
 
 // TestHandleToolResult_PopulatesToolNameAndArguments verifies that trajectory
 // steps from HandleToolResult include ToolName and ToolArguments.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleToolResult_PopulatesToolNameAndArguments(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 

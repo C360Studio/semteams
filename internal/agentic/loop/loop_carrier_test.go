@@ -67,7 +67,7 @@ func nonTerminalResultWithAPublication(loopID string) HandlerResult {
 // written first (task 1.6 of #1362), so the same failure leaves it committed.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTheResultShapeDecidesWhatAFailedPublishLeavesBehind(t *testing.T) {
 	t.Run("an ordinary advance publishes first and leaves no record", func(t *testing.T) {
 		c, bucket, loopID := carrierLoop(t)
@@ -104,7 +104,7 @@ func TestTheResultShapeDecidesWhatAFailedPublishLeavesBehind(t *testing.T) {
 // that closes the reject-minted window the order opens.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestApprovalLanePublishesBeforeItWrites(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 	loopID, err := handler.loopManager.CreateLoop("task-approval-order", "general", "model", 5)
@@ -156,7 +156,7 @@ func TestApprovalLanePublishesBeforeItWrites(t *testing.T) {
 // the CALL SITE and the carrier produce together, not the carrier alone.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAnApprovalGateIsWrittenBeforeItsEventIsPublished(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 
@@ -231,7 +231,7 @@ func TestAnApprovalGateIsWrittenBeforeItsEventIsPublished(t *testing.T) {
 // production paths, not one fact read twice.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTheApprovalTimeoutSweepNamesTheRequestItPublished(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 
@@ -332,7 +332,7 @@ func TestTheApprovalTimeoutSweepNamesTheRequestItPublished(t *testing.T) {
 // won. Without the release the loser keeps a stale conversation forever.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCarrierCompareAndSwapLossRetriesAndReleasesTheLoop(t *testing.T) {
 	c, bucket, loopID := carrierLoop(t)
 
@@ -354,7 +354,7 @@ func TestCarrierCompareAndSwapLossRetriesAndReleasesTheLoop(t *testing.T) {
 // that may already carry iterations, a published request and an applied set.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBirthRefusesASecondCreateForTheSameLoop(t *testing.T) {
 	c, bucket, loopID := carrierLoop(t)
 	require.Equal(t, []byte(nil), mustNotExist(bucket, "COMPLETE_"+loopID))
@@ -386,7 +386,7 @@ func TestBirthRefusesASecondCreateForTheSameLoop(t *testing.T) {
 // TestIntegrationBirthAcknowledgesOnlyWhatTheStreamRetains.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBirthWhosePublishFailsIsNotAcknowledged(t *testing.T) {
 	const loopID = "5c1d9f2a-8b3e-4d6c-9a70-1e2f3a4b5c60"
 	c := evidenceComponent(t, "") // the stream retains nothing for this loop
@@ -458,7 +458,7 @@ func mustNotExist(bucket *recordingLoopBucket, key string) []byte {
 // one being minted (quarantine — some other writer advanced this loop).
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMintedRequestAdoptsAnAlreadyRetainedIdentity(t *testing.T) {
 	loopID := "1a5ba1b7-1f2b-4a2f-9f8a-2a52e2f5f9aa"
 	minting := looprequest.ID{LoopID: loopID, Iteration: 2, Retry: 0}.String()
@@ -496,7 +496,7 @@ func TestMintedRequestAdoptsAnAlreadyRetainedIdentity(t *testing.T) {
 // nil — and the second arm shows the nil is adoption's, not the path's.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestPublishingAMintedRequestConsultsTheRetainedIdentity(t *testing.T) {
 	loopID := "1a5ba1b7-1f2b-4a2f-9f8a-2a52e2f5f9aa"
 	minting := looprequest.ID{LoopID: loopID, Iteration: 2, Retry: 0}.String()
@@ -525,7 +525,7 @@ func TestPublishingAMintedRequestConsultsTheRetainedIdentity(t *testing.T) {
 // the stale record there re-applies an input the loop has moved past.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestColdReadAdoptsTheNewestRetainedRequestFirst(t *testing.T) {
 	loopID := "1a5ba1b7-1f2b-4a2f-9f8a-2a52e2f5f9aa"
 
@@ -646,7 +646,7 @@ func TestColdReadAdoptsTheNewestRetainedRequestFirst(t *testing.T) {
 // callbacks through the delivery lane and reads the record afterwards.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestColdSettlementArmsAdoptBeforeTheyRefuseTheDelivery(t *testing.T) {
 	const loopID = "b0f7a1e2-2c4d-4a5b-8e6f-1d2c3b4a5e60"
 	retained := looprequest.ID{LoopID: loopID, Iteration: 3, Retry: 0}.String()
@@ -718,7 +718,7 @@ func TestColdSettlementArmsAdoptBeforeTheyRefuseTheDelivery(t *testing.T) {
 // that could not apply it.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestStep0LeavesAnUnnamedRecordExactlyAsItFoundIt(t *testing.T) {
 	const loopID = "5a1c9e32-7b84-4d60-9f13-2c8e5b7a0d44"
 	retained := looprequest.ID{LoopID: loopID, Iteration: 4, Retry: 0}.String()
@@ -845,7 +845,7 @@ func decodeRecord(t *testing.T, c *Component, loopID string) agentic.LoopEntity 
 // record to the one caller that writes with it.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAColdReadRetainsNoRevisionForALoopItDoesNotHold(t *testing.T) {
 	const loopID = "7e4c8a10-5b2d-4f3e-8c91-6a7b8c9d0e11"
 
@@ -912,7 +912,7 @@ var _ jetstream.KeyValue = unreadableLoopBucket{}
 // the one thing this change must never let decide anything.
 //
 // upstream spec: semstreams agentic-loop / A loop absent from process memory is settled from its record (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestColdArmsRefuseAnUnreadableRecordRatherThanAdoptIntoIt(t *testing.T) {
 	const loopID = "d4c3b2a1-9e8f-4a7b-8c6d-5e4f3a2b1c09"
 	retained := looprequest.ID{LoopID: loopID, Iteration: 3, Retry: 0}.String()
@@ -983,7 +983,7 @@ func dropHelpText(t *testing.T, counter *prometheus.CounterVec) string {
 // neither can drift from the other without a failure.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestADropCounterDoesNotDenyTheDropItCounts(t *testing.T) {
 	const loopID = "9b8a7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c65"
 	const deniedClaim = "held by another process is NOT counted here"

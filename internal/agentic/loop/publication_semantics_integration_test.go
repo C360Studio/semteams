@@ -17,7 +17,7 @@ import (
 )
 
 // upstream spec: semstreams agentic-loop / Loop task, request, and tool work use only required correlation (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegrationOrdinaryLoopPublicationsMayRepeat(t *testing.T) {
 	ctx := t.Context()
 	tc := natstest.NewTestClient(t, natstest.WithStreams(
@@ -57,7 +57,7 @@ func TestIntegrationOrdinaryLoopPublicationsMayRepeat(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-loop / A logical model request has one deterministic identity (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 //
 // Ruling Q5 (#1330): every agent.request publish stamps its deterministic
 // RequestID as Nats-Msg-Id, so a stream that declares a Duplicates window
@@ -126,7 +126,7 @@ func storedMessageCount(ctx context.Context, t *testing.T, stream jetstream.Stre
 // regardless"; the pair does.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegrationBirthAcknowledgesOnlyWhatTheStreamRetains(t *testing.T) {
 	testClient := natstest.NewTestClient(t, natstest.WithJetStream(), natstest.WithKV(), natstest.WithStreams(
 		natstest.TestStreamConfig{Name: "AGENT", Subjects: []string{"agent.>"}},

@@ -39,6 +39,9 @@ func publishSignalMessage(t *testing.T, natsClient *natsclient.Client, subject s
 // drain-before-transition wiring at component.handleCancelSignal
 // runs end-to-end and KV-restored loops won't carry orphan
 // tool_calls.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_CancelMidExecution_NoOrphanToolCalls(t *testing.T) {
 	natsClient := getSharedNATSClient(t)
 

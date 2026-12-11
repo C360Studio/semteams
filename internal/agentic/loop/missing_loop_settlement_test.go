@@ -82,7 +82,7 @@ func baseMessageBytes(t *testing.T, payload message.Payload) []byte {
 // read as done and ACKed — the exact log-only-to-ACK shape the change removes.
 //
 // upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestUndecodableHeartbeatLaneInputTerminatesRatherThanAcking(t *testing.T) {
 	t.Parallel()
 
@@ -110,7 +110,7 @@ func TestUndecodableHeartbeatLaneInputTerminatesRatherThanAcking(t *testing.T) {
 // A payload that decodes but is the wrong registered type is equally permanent.
 //
 // upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWrongPayloadTypeOnHeartbeatLaneTerminatesRatherThanAcking(t *testing.T) {
 	t.Parallel()
 
@@ -131,7 +131,7 @@ func TestWrongPayloadTypeOnHeartbeatLaneTerminatesRatherThanAcking(t *testing.T)
 // this process lost the loop and an ACK would destroy the model's work.
 //
 // upstream spec: semstreams agentic-loop / A loop absent from process memory is settled from its record (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestUncorrelatedResponseSettlesByRecordNotByMemory(t *testing.T) {
 	t.Parallel()
 
@@ -203,7 +203,7 @@ func TestUncorrelatedResponseSettlesByRecordNotByMemory(t *testing.T) {
 // already-completed side effect.
 //
 // upstream spec: semstreams agentic-loop / A loop absent from process memory is settled from its record (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestUncorrelatedToolResultSettlesByRecordNotByMemory(t *testing.T) {
 	t.Parallel()
 
@@ -262,7 +262,7 @@ func TestUncorrelatedToolResultSettlesByRecordNotByMemory(t *testing.T) {
 // with none of the three names no loop and acknowledges.
 //
 // upstream spec: semstreams agentic-loop / A loop absent from process memory is settled from its record (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestVerdictWithoutWaiterSettlesByRecordNotByWaiterMap(t *testing.T) {
 	t.Parallel()
 
@@ -403,7 +403,7 @@ func settleOn(t *testing.T, c *Component, loopHint map[string]any) (natsclient.D
 // cancel and must not be acknowledged away with them.
 //
 // upstream spec: semstreams agentic-loop / A loop absent from process memory is settled from its record (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 // Deliberately NOT parallel: loopMetrics counters are process-global, so a
 // before/after delta on one is only meaningful when nothing else is moving it.
 func TestUncancellableLoopSettlesWithoutRetrying(t *testing.T) {
@@ -479,7 +479,7 @@ func TestUncancellableLoopSettlesWithoutRetrying(t *testing.T) {
 // before/after delta on one is only meaningful when nothing else is moving it.
 //
 // upstream spec: semstreams agentic-loop / A loop absent from process memory is settled from its record (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRetriedInputsAreNotCountedAsDrops(t *testing.T) {
 	const (
 		terminalLoopID = "c1e8b2f3-3d5e-4b6c-9f70-2e3d4c5b6f71"

@@ -124,7 +124,7 @@ func markerFailure(t *testing.T, bucket *recordingLoopBucket, loopID string) age
 // returns with its error.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAToolLaneTimeoutCountsOneTimeoutFailure(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 	loopID, err := handler.loopManager.CreateLoop("task-tool-timeout", "general", "model", 3)
@@ -157,7 +157,7 @@ func TestAToolLaneTimeoutCountsOneTimeoutFailure(t *testing.T) {
 // error-with-terminal-result branch commits the loop's timeout failure.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAnApprovalLaneTimeoutCountsOneTimeoutFailure(t *testing.T) {
 	a := newColdApproval(t, nil, func(e *agentic.LoopEntity) {
 		e.TimeoutAt = time.Now().Add(-time.Minute)
@@ -177,7 +177,7 @@ func TestAnApprovalLaneTimeoutCountsOneTimeoutFailure(t *testing.T) {
 // loop-deadline branch commits the loop's timeout failure.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTheApprovalSweepCountsOneTimeoutFailure(t *testing.T) {
 	a := newColdApproval(t, nil, func(e *agentic.LoopEntity) {
 		e.TimeoutAt = time.Now().Add(-time.Minute)
@@ -203,7 +203,7 @@ func TestTheApprovalSweepCountsOneTimeoutFailure(t *testing.T) {
 // loops_failed_total, as on every other lane.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAModelLaneTimeoutIsATimeout(t *testing.T) {
 	c, bucket, loopID, _ := timedOutLoopWithASupersededRequest(t)
 	m := withLoopMetrics(c)
@@ -226,6 +226,9 @@ func TestAModelLaneTimeoutIsATimeout(t *testing.T) {
 // to count its failure BEFORE the commit, so a commit that did not land was
 // counted, and the redelivery that did land it was counted again. The failure
 // is counted once, by the commit that makes it durable.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAHandleLoopFailureCountsOnlyTheCommittedTerminal(t *testing.T) {
 	t.Run("a committed failure is counted once under its reason", func(t *testing.T) {
 		h := NewMessageHandler(DefaultConfig())
@@ -265,7 +268,7 @@ func TestAHandleLoopFailureCountsOnlyTheCommittedTerminal(t *testing.T) {
 // redelivery that adopts the durable marker counts the terminal once.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestARetriedTerminalCommitIsCountedOnce(t *testing.T) {
 	a := newColdApproval(t, nil, func(e *agentic.LoopEntity) {
 		e.TimeoutAt = time.Now().Add(-time.Minute)
@@ -296,6 +299,9 @@ func TestARetriedTerminalCommitIsCountedOnce(t *testing.T) {
 
 // TestACancelIsCountedOnceAtItsCommit: the cancel lane counted its terminal
 // ahead of the commit too. It is counted by the commit, under "cancelled".
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestACancelIsCountedOnceAtItsCommit(t *testing.T) {
 	h := NewMessageHandler(DefaultConfig())
 	c := releaseTestComponent(t, h)
@@ -320,7 +326,7 @@ func TestACancelIsCountedOnceAtItsCommit(t *testing.T) {
 // cancelled and counts it once.
 //
 // upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestARetriedCancelIsCountedOnceAtItsAdoption(t *testing.T) {
 	h := NewMessageHandler(DefaultConfig())
 	c := releaseTestComponent(t, h)
@@ -351,7 +357,7 @@ func TestARetriedCancelIsCountedOnceAtItsAdoption(t *testing.T) {
 // terminal owner as loops_completed_total, and under no failure reason.
 //
 // upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAModelLaneCompletionCountsOneCompletion(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 	loopID, err := handler.loopManager.CreateLoop("task-completes", "general", "model", 5)
@@ -382,7 +388,7 @@ func TestAModelLaneCompletionCountsOneCompletion(t *testing.T) {
 // replaced counted every non-budget terminal on that path as "unknown".
 //
 // upstream spec: semstreams agentic-loop / Iteration exhaustion publishes one uniform reason (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAToolResultThatExhaustsTheBudgetCountsOneMaxIterations(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 	loopID, err := handler.loopManager.CreateLoop("task-exhausts", "general", "model", 1)

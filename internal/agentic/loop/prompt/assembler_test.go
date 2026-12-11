@@ -8,6 +8,8 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAssemble_DefaultFragments(t *testing.T) {
 	reg := NewRegistry()
 	reg.AddAll(DefaultFragments())
@@ -25,6 +27,8 @@ func TestAssemble_DefaultFragments(t *testing.T) {
 	assert.NotContains(t, result.SystemMessage, "explore agent")
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAssemble_RoleFiltering(t *testing.T) {
 	reg := NewRegistry()
 	reg.AddAll(DefaultFragments())
@@ -56,6 +60,8 @@ func TestAssemble_RoleFiltering(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAssemble_CategoryOrdering(t *testing.T) {
 	reg := NewRegistry()
 	reg.Add(Fragment{ID: "c-constraints", Category: CategoryConstraints, Content: "CONSTRAINTS"})
@@ -72,6 +78,8 @@ func TestAssemble_CategoryOrdering(t *testing.T) {
 	require.Greater(t, constraintIdx, roleIdx, "constraints should come after role")
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAssemble_IterationBudget(t *testing.T) {
 	reg := NewRegistry()
 	reg.AddAll(DefaultFragments())
@@ -102,6 +110,8 @@ func TestAssemble_IterationBudget(t *testing.T) {
 	assert.Contains(t, result.SystemMessage, "URGENT")
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAssemble_ChildAgentConstraint(t *testing.T) {
 	reg := NewRegistry()
 	reg.AddAll(DefaultFragments())
@@ -121,6 +131,8 @@ func TestAssemble_ChildAgentConstraint(t *testing.T) {
 	assert.Contains(t, result.SystemMessage, "loop_parent_123")
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAssemble_ConditionGating(t *testing.T) {
 	reg := NewRegistry()
 	reg.Add(Fragment{
@@ -141,6 +153,8 @@ func TestAssemble_ConditionGating(t *testing.T) {
 	assert.Contains(t, result.SystemMessage, "GATED CONTENT")
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAssemble_EmptyContentSkipped(t *testing.T) {
 	reg := NewRegistry()
 	reg.Add(Fragment{ID: "empty", Category: CategorySystem, Content: ""})
@@ -151,6 +165,8 @@ func TestAssemble_EmptyContentSkipped(t *testing.T) {
 	assert.NotContains(t, result.FragmentsUsed, "empty")
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAssemble_ContentFuncOverridesContent(t *testing.T) {
 	reg := NewRegistry()
 	reg.Add(Fragment{
@@ -167,6 +183,8 @@ func TestAssemble_ContentFuncOverridesContent(t *testing.T) {
 	assert.NotContains(t, result.SystemMessage, "STATIC")
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegistry_ThreadSafe(_ *testing.T) {
 	reg := NewRegistry()
 	done := make(chan struct{})

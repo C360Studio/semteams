@@ -109,7 +109,7 @@ func requireOversizedBirthTerminated(t *testing.T, c *Component, collector *appe
 // upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
 // upstream spec: semstreams agentic-loop / Terminal trajectory facts are ordinary observations (8b99efe9)
 // upstream spec: semstreams agentic-loop / Observed audit loss MUST be readable from the loop entity as a classified condition (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAnOversizedBirthStampsItsExecutionFailed(t *testing.T) {
 	t.Run("healthy recorder records a failed terminal fact and the stamp claims no loss", func(t *testing.T) {
 		tc := natstest.NewTestClient(t, natstest.WithFastStartup())

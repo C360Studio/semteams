@@ -35,6 +35,9 @@ func (b failingLoopBucket) Update(context.Context, string, []byte, uint64) (uint
 // reports timedOut=false. This is the case persistHandlerResult relies
 // on for the publish-after-stamp ordering — the publish proceeds with
 // the graph triple guaranteed visible.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRunWithBudget_ReturnsCompletedFalseWhenFnReturnsFast(t *testing.T) {
 	var ran atomic.Bool
 	timedOut := runWithBudget(context.Background(), 100*time.Millisecond, func(_ context.Context) {
@@ -49,7 +52,7 @@ func TestRunWithBudget_ReturnsCompletedFalseWhenFnReturnsFast(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 // A terminal whose publication failed is not committed, and since #1362
 // (review H1) the terminal owner releases the loop on any failed commit: the
 // error is returned AND nothing of the loop is held for a later delivery.
@@ -75,7 +78,7 @@ func TestPersistHandlerResultReleasesTheLoopWhenItsTerminalPublicationFails(t *t
 }
 
 // upstream spec: semstreams agentic-loop / Loop input classes settle after owner-specific durable done (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRequiredLoopStatePersistenceReturnsErrors(t *testing.T) {
 	want := errors.New("kv unavailable")
 	handler := NewMessageHandler(DefaultConfig())
@@ -103,6 +106,9 @@ func TestRequiredLoopStatePersistenceReturnsErrors(t *testing.T) {
 // degraded-graph-gateway path: when fn exceeds the budget,
 // its bounded context is cancelled and cooperative work joins before
 // runWithBudget reports timedOut=true.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRunWithBudget_ReturnsTimedOutTrueWhenFnExceedsBudget(t *testing.T) {
 	var bctxCancelled atomic.Bool
 	timedOut := runWithBudget(context.Background(), 20*time.Millisecond, func(bctx context.Context) {
@@ -128,6 +134,9 @@ func TestRunWithBudget_ReturnsTimedOutTrueWhenFnExceedsBudget(t *testing.T) {
 // matching the contract: any reason for not completing returns true.
 //
 // fnObserved proves the joined work saw the exact derived cancellation.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRunWithBudget_ParentContextCancellationPropagates(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel() // cancel before runWithBudget so bctx is born cancelled
@@ -150,7 +159,7 @@ func TestRunWithBudget_ParentContextCancellationPropagates(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-loop / Delivery work joins before settlement (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRunWithBudgetWaitsForCooperativeWorkToJoinAfterCancellation(t *testing.T) {
 	started := make(chan struct{})
 	cancelObserved := make(chan struct{})
@@ -192,6 +201,9 @@ func TestRunWithBudgetWaitsForCooperativeWorkToJoinAfterCancellation(t *testing.
 // defeats the bounded-wait property. 2s is the chosen value (see
 // const doc); this test fires if someone changes the constant without
 // thinking. Tighten/widen here when changing the constant.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestGraphWritePublishBudget_IsReasonable(t *testing.T) {
 	if graphWritePublishBudget < 100*time.Millisecond {
 		t.Errorf("graphWritePublishBudget too tight (%v); healthy graph-gateway will trip the timeout under normal load", graphWritePublishBudget)
@@ -208,7 +220,7 @@ func TestGraphWritePublishBudget_IsReasonable(t *testing.T) {
 // durable.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAGateIsWrittenBeforeItIsPublished(t *testing.T) {
 	c, bucket, loopID := carrierLoop(t)
 	entity, err := c.handler.GetLoop(loopID)
@@ -253,7 +265,7 @@ func TestAGateIsWrittenBeforeItIsPublished(t *testing.T) {
 // (OQ-A), not built.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAnApprovalAnswerThatOutrunsItsGateIsAcknowledged(t *testing.T) {
 	a := newColdApproval(t, nil, func(e *agentic.LoopEntity) {
 		// The gate's write never landed: the record is as the tool lane's

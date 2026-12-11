@@ -64,6 +64,9 @@ func gateCallWithMetadata(t *testing.T, handler *agenticloop.MessageHandler, cal
 // filesystem_policy, silently disabling read-only enforcement exactly when the
 // operator was most cautious (bash in the approval set). The fix stamps the
 // policy at the shared dispatchToolCall seam, so it survives re-dispatch.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestApprovedBashCall_CarriesFilesystemPolicy(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	loopID := gateCallWithMetadata(t, handler, "call-ro", "bash", map[string]any{"command": "ls"}, map[string]any{
@@ -102,6 +105,9 @@ func TestApprovedBashCall_CarriesFilesystemPolicy(t *testing.T) {
 // TestApprovedCall_NoPolicyStampsNothing confirms back-compat: a loop with no
 // read-only policy re-dispatches an approved call with no filesystem_policy key
 // (the stamp is opt-in; absent keys stay absent).
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestApprovedCall_NoPolicyStampsNothing(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	loopID := gateCallWithMetadata(t, handler, "call-plain", "bash", map[string]any{"command": "ls"}, nil)
@@ -129,6 +135,9 @@ func TestApprovedCall_NoPolicyStampsNothing(t *testing.T) {
 // action_allowlist on re-dispatch, silently reopening the closed action
 // vocabulary the allowlist exists to enforce. The dispatchToolCall stamp closes
 // it for the whole DispatchEnforcedMetadataKeys set, decide included.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestApprovedDecideCall_CarriesActionAllowlist(t *testing.T) {
 	handler := agenticloop.NewMessageHandler(createTestConfig())
 	loopID := gateCallWithMetadata(t, handler, "call-dec", "decide",

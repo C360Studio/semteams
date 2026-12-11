@@ -23,7 +23,7 @@ import (
 // the lane reads it, and the lane used to swallow every intake error and ACK.
 //
 // upstream spec: semstreams agentic-loop / Loop task, request, and tool work use only required correlation (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTaskNamingADifferentLoopThanItsTaskIDQuarantines(t *testing.T) {
 	const (
 		taskID  = "task-conflict"

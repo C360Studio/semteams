@@ -10,6 +10,8 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestHandleSignalMessage_Cancel(t *testing.T) {
 	// Create handler with default config
 	config := DefaultConfig()
@@ -52,6 +54,8 @@ func TestHandleSignalMessage_Cancel(t *testing.T) {
 	assert.True(t, entity.State.IsTerminal())
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCannotCancelTerminalLoop(t *testing.T) {
 	config := DefaultConfig()
 	handler := NewMessageHandler(config)
@@ -75,6 +79,8 @@ func TestCannotCancelTerminalLoop(t *testing.T) {
 	// This is the check the component does before updating
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestSignalJSON(t *testing.T) {
 	signal := agentic.UserSignal{
 		SignalID:    "sig-123",
@@ -100,6 +106,8 @@ func TestSignalJSON(t *testing.T) {
 	assert.Equal(t, signal.UserID, decoded.UserID)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNewLoopStates(t *testing.T) {
 	// Verify new states work correctly
 	tests := []struct {

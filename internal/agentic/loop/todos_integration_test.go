@@ -63,6 +63,9 @@ func storedTodoTripleCount(ctx context.Context, t *testing.T, client *natsclient
 // triples → query the loop entity → reconstruct todos). This is the
 // invariant that makes context compaction safe to run without
 // destroying the working list.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_TodoWriteReadRoundTrip(t *testing.T) {
 	ctx := context.Background()
 
@@ -187,6 +190,9 @@ func integrationTodoRecordTriple(
 // agent hasn't called write_todos) must return an empty list, NOT a
 // JSON-unmarshal error. Without the fix, every fresh loop's first
 // iteration would emit a Debug log line.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_FreshLoopReturnsEmptyList(t *testing.T) {
 	ctx := context.Background()
 

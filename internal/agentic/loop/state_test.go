@@ -9,6 +9,8 @@ import (
 	agenticloop "github.com/c360studio/semteams/internal/agentic/loop"
 )
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopManager_CreateLoop(t *testing.T) {
 	manager := agenticloop.NewLoopManager()
 
@@ -97,6 +99,8 @@ func TestLoopManager_CreateLoop(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopManager_GetLoop(t *testing.T) {
 	manager := agenticloop.NewLoopManager()
 
@@ -152,6 +156,8 @@ func TestLoopManager_GetLoop(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopManager_UpdateLoop(t *testing.T) {
 	manager := agenticloop.NewLoopManager()
 
@@ -191,6 +197,8 @@ func TestLoopManager_UpdateLoop(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopManager_UpdateLoop_NonExistent(t *testing.T) {
 	manager := agenticloop.NewLoopManager()
 
@@ -206,6 +214,8 @@ func TestLoopManager_UpdateLoop_NonExistent(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopManager_DeleteLoop(t *testing.T) {
 	manager := agenticloop.NewLoopManager()
 
@@ -234,6 +244,8 @@ func TestLoopManager_DeleteLoop(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopManager_DeleteLoop_NonExistent(_ *testing.T) {
 	manager := agenticloop.NewLoopManager()
 
@@ -243,6 +255,8 @@ func TestLoopManager_DeleteLoop_NonExistent(_ *testing.T) {
 	_ = err
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopManager_StateTransition(t *testing.T) {
 	manager := agenticloop.NewLoopManager()
 
@@ -350,6 +364,8 @@ func TestLoopManager_StateTransition(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopManager_IncrementIteration(t *testing.T) {
 	manager := agenticloop.NewLoopManager()
 
@@ -386,6 +402,8 @@ func TestLoopManager_IncrementIteration(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopManager_IncrementIteration_NonExistent(t *testing.T) {
 	manager := agenticloop.NewLoopManager()
 
@@ -395,6 +413,8 @@ func TestLoopManager_IncrementIteration_NonExistent(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopManager_PendingTools(t *testing.T) {
 	manager := agenticloop.NewLoopManager()
 
@@ -475,6 +495,8 @@ func TestLoopManager_PendingTools(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopManager_PendingTools_DuplicateAdd(t *testing.T) {
 	manager := agenticloop.NewLoopManager()
 
@@ -501,6 +523,8 @@ func TestLoopManager_PendingTools_DuplicateAdd(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopManager_PendingTools_RemoveNonExistent(t *testing.T) {
 	manager := agenticloop.NewLoopManager()
 
@@ -516,6 +540,8 @@ func TestLoopManager_PendingTools_RemoveNonExistent(t *testing.T) {
 	_ = err
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopManager_PendingTools_NonExistentLoop(t *testing.T) {
 	manager := agenticloop.NewLoopManager()
 
@@ -541,6 +567,8 @@ func TestLoopManager_PendingTools_NonExistentLoop(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopManager_ConcurrentAccess(t *testing.T) {
 	manager := agenticloop.NewLoopManager()
 
@@ -574,6 +602,8 @@ func TestLoopManager_ConcurrentAccess(t *testing.T) {
 	// Final state may vary due to concurrent updates (that's expected)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopManager_GetAndClearToolResults_EvictsToolCallToLoop(t *testing.T) {
 	manager := agenticloop.NewLoopManager()
 	loopID, err := manager.CreateLoop("task-001", "general", "qwen-32b")
@@ -638,6 +668,8 @@ func TestLoopManager_GetAndClearToolResults_EvictsToolCallToLoop(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopManager_ConcurrentPendingTools(t *testing.T) {
 	manager := agenticloop.NewLoopManager()
 
@@ -666,6 +698,8 @@ func TestLoopManager_ConcurrentPendingTools(t *testing.T) {
 	// Race detector will catch any concurrency issues
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopManager_UpdateCompletion(t *testing.T) {
 	manager := agenticloop.NewLoopManager()
 	loopID, _ := manager.CreateLoop("task-001", "general", "qwen-32b", 10)
@@ -757,6 +791,8 @@ func TestLoopManager_UpdateCompletion(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopManager_CancelLoop(t *testing.T) {
 	tests := []struct {
 		name        string
@@ -840,6 +876,8 @@ func TestLoopManager_CancelLoop(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopManager_CancelLoop_NotFound(t *testing.T) {
 	manager := agenticloop.NewLoopManager()
 
@@ -852,6 +890,8 @@ func TestLoopManager_CancelLoop_NotFound(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopManager_TrackToolName(t *testing.T) {
 	manager := agenticloop.NewLoopManager()
 
@@ -881,6 +921,8 @@ func TestLoopManager_TrackToolName(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopManager_TrackToolArguments(t *testing.T) {
 	manager := agenticloop.NewLoopManager()
 
@@ -925,6 +967,8 @@ func TestLoopManager_TrackToolArguments(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopManager_TrackRequestStart(t *testing.T) {
 	manager := agenticloop.NewLoopManager()
 
@@ -944,6 +988,8 @@ func TestLoopManager_TrackRequestStart(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopManager_TrackToolStart(t *testing.T) {
 	manager := agenticloop.NewLoopManager()
 
@@ -963,6 +1009,8 @@ func TestLoopManager_TrackToolStart(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopManager_HasActiveLoopForTask(t *testing.T) {
 	manager := agenticloop.NewLoopManager()
 
@@ -1013,6 +1061,9 @@ func TestLoopManager_HasActiveLoopForTask(t *testing.T) {
 // (ADR-053 D7, issue #250). A freshly created loop carries no run anchor;
 // after SetRunID it reads back; an unknown loop reads "" rather than
 // erroring so the best-effort dispatch stamp stays branchless.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopManager_GetRunID(t *testing.T) {
 	manager := agenticloop.NewLoopManager()
 
@@ -1045,6 +1096,9 @@ func TestLoopManager_GetRunID(t *testing.T) {
 // registered, and it must land BEFORE the already-exists check (#1227) so a
 // hand-authored token is reported as malformed rather than as a collision —
 // TestFormRefusalPrecedesAlreadyExists locks that order.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCreateLoopWithIDRefusesNonUUIDToken(t *testing.T) {
 	t.Parallel()
 
@@ -1087,6 +1141,9 @@ func TestCreateLoopWithIDRefusesNonUUIDToken(t *testing.T) {
 
 // TestCreateLoopWithIDAcceptsCanonicalUUID is the positive half: the refusal
 // must not have narrowed the contract past what GenerateLoopID itself mints.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCreateLoopWithIDAcceptsCanonicalUUID(t *testing.T) {
 	t.Parallel()
 	manager := agenticloop.NewLoopManager()

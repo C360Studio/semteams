@@ -34,7 +34,7 @@ import (
 // and R(N+1) is not published a second time.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestARejectionRedeliveredAfterItsNextRequestWasPublished(t *testing.T) {
 	client := newLoopNATS(t)
 	predecessor, handler := startLoopProcess(t, client, DefaultConfig())
@@ -109,7 +109,7 @@ func TestARejectionRedeliveredAfterItsNextRequestWasPublished(t *testing.T) {
 // stream.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestATerminalRedeliveredAfterItsPublicationAdoptsTheDurableTerminal(t *testing.T) {
 	client := newLoopNATS(t)
 	predecessor, handler := startLoopProcess(t, client, DefaultConfig())
@@ -210,7 +210,7 @@ func TestATerminalRedeliveredAfterItsPublicationAdoptsTheDurableTerminal(t *test
 // cancel marker: republish, record cancelled under compare-and-swap, ACK.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestACancelRedeliveredAfterItsPublicationAdoptsTheDurableCancel(t *testing.T) {
 	client := newLoopNATS(t)
 	predecessor, handler := startLoopProcess(t, client, DefaultConfig())
@@ -279,7 +279,7 @@ func TestACancelRedeliveredAfterItsPublicationAdoptsTheDurableCancel(t *testing.
 // record terminal and is acknowledged.
 //
 // upstream spec: semstreams agentic-loop / The loop record names its outstanding request (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAResponseRedeliveredFirstDoesNotStrandACrashedCancel(t *testing.T) {
 	client := newLoopNATS(t)
 	predecessor, handler := startLoopProcess(t, client, DefaultConfig())

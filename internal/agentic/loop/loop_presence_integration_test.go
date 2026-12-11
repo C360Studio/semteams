@@ -17,7 +17,7 @@ import (
 // a terminal record and an absent record are both stale; a non-terminal
 // record is live and must not be acknowledged away.
 // upstream spec: semstreams agentic-loop / A loop absent from process memory is settled from its record (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestClassifyMissingLoopReadsTheLoopsBucketNotMemory_Integration(t *testing.T) {
 	testClient := natstest.NewTestClient(t, natstest.WithKV())
 	ctx := t.Context()

@@ -14,6 +14,9 @@ import (
 // 2026-09-03 (#1239) binds the boundary, not the call chain: a caller reaching
 // the manager must be refused "paused" exactly as a caller reaching the entity
 // is.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTransitionLoopRefusesPaused(t *testing.T) {
 	t.Parallel()
 

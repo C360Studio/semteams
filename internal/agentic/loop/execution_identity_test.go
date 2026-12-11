@@ -13,7 +13,7 @@ import (
 )
 
 // upstream spec: semstreams agentic-loop / A logical model request has one deterministic identity (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 //
 // (a) of the #1328 scope amendment: the same logical request minted twice
 // yields the same ID, and a request at a different iteration does not.
@@ -37,7 +37,7 @@ func TestRequestIDIsDeterministicPerIteration(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-loop / A logical model request has one deterministic identity (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 //
 // (b) of the #1328 scope amendment: a truncation retry of iteration N is :N:1.
 // Since #1330 the ordinal is read back out of the loop's own durable
@@ -72,6 +72,9 @@ func TestRequestIDCarriesTheTruncationRetryOrdinal(t *testing.T) {
 // predecessor would have minted. With the counter, the replacement read zero
 // and re-minted :3:1 -> :3:0, the name already published, which the duplicate
 // window then dropped.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRetryOrdinalSurvivesARebuiltLoopManager(t *testing.T) {
 	origin := NewLoopManager()
 	loopID, err := origin.CreateLoop("task-retry-restart", "role", "model", 5)
@@ -98,7 +101,7 @@ func TestRetryOrdinalSurvivesARebuiltLoopManager(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-loop / A logical model request has one deterministic identity (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 //
 // (c) of the #1328 scope amendment: the loopID:req: prefix is unchanged, so
 // loop extraction and the agent.response.<requestID> subject both still
@@ -128,7 +131,7 @@ func TestRequestIDKeepsTheLoopPrefixAndSubjectGrammar(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-loop / Tool execution has stable framework correlation (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestToolExecutionIdentitySeparatesRepeatedProviderCallID(t *testing.T) {
 	first := []agentic.ToolCall{{ID: "provider-call", Name: "lookup"}}
 	firstRedelivery := []agentic.ToolCall{{ID: "provider-call", Name: "lookup"}}
@@ -155,7 +158,7 @@ func TestToolExecutionIdentitySeparatesRepeatedProviderCallID(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-loop / Tool execution has stable framework correlation (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestToolResultRoutingSeparatesRepeatedProviderCallIDAcrossLoops(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 	loopA, err := handler.loopManager.CreateLoop("task-a", "general", "model")
@@ -177,7 +180,7 @@ func TestToolResultRoutingSeparatesRepeatedProviderCallIDAcrossLoops(t *testing.
 }
 
 // upstream spec: semstreams agentic-loop / Tool execution has stable framework correlation (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestApprovalRedispatchSeparatesRepeatedProviderCallIDAcrossLoops(t *testing.T) {
 	handler := NewMessageHandler(DefaultConfig())
 	loopA, err := handler.loopManager.CreateLoop("task-a", "general", "model")
@@ -225,7 +228,7 @@ func TestApprovalRedispatchSeparatesRepeatedProviderCallIDAcrossLoops(t *testing
 }
 
 // upstream spec: semstreams agentic-loop / Tool execution has stable framework correlation (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestGovernanceProposalCarriesFrameworkExecutionCorrelation(t *testing.T) {
 	publisher := &mockVerdictPublisher{}
 	call := agentic.ToolCall{
@@ -243,7 +246,7 @@ func TestGovernanceProposalCarriesFrameworkExecutionCorrelation(t *testing.T) {
 }
 
 // upstream spec: semstreams agentic-loop / Tool execution has stable framework correlation (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestGovernanceWaitersSeparateRepeatedProviderCallID(t *testing.T) {
 	publisher := &raceTestPublisher{}
 	dispatcher := NewGovernanceDispatcher(

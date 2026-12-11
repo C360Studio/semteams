@@ -107,6 +107,9 @@ func indexOfContent(msgs []agentic.ChatMessage, content string) int {
 // holding exactly the values they held before the call. Before the fence, all
 // three were overwritten unconditionally and the conversation under the token
 // was destroyed.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCreateLoopWithIDRefusesExistingTokenWithoutMutation(t *testing.T) {
 	lm := NewLoopManager()
 	loopID := lm.GenerateLoopID()
@@ -169,6 +172,9 @@ func TestCreateLoopWithIDRefusesExistingTokenWithoutMutation(t *testing.T) {
 // registered under it. Collapsing the two would tell a caller holding a
 // hand-authored token that the token is taken, sending them to look for a loop
 // that a canonical-token deployment can never have.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestFormRefusalPrecedesAlreadyExists(t *testing.T) {
 	const authored = "workflow-7"
 
@@ -203,6 +209,9 @@ func TestFormRefusalPrecedesAlreadyExists(t *testing.T) {
 // the loop's context-manager identity is unchanged, the prior turns survive,
 // and the new prompt lands after them — in the manager AND in the request the
 // model actually receives.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestContinuationReusesContextManager(t *testing.T) {
 	ctx := context.Background()
 	h := fenceHandler(t)
@@ -290,6 +299,9 @@ func TestContinuationReusesContextManager(t *testing.T) {
 // TestContinuationDoesNotReseedSystemPrompt: attaching must not add a second
 // system prompt. A re-seed is silent — the loop keeps working — and every
 // later iteration then carries the persona twice.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestContinuationDoesNotReseedSystemPrompt(t *testing.T) {
 	ctx := context.Background()
 	h := fenceHandler(t)
@@ -333,6 +345,9 @@ func TestContinuationDoesNotReseedSystemPrompt(t *testing.T) {
 // TestContinuationOfTerminalLoopIsRefused: a settled loop cannot be advanced,
 // and its token must not be recycled into a replacement. Refusing is what keeps
 // the recorded outcome the answer for that token (ruling 5 on #1227).
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestContinuationOfTerminalLoopIsRefused(t *testing.T) {
 	ctx := context.Background()
 	h := fenceHandler(t)
@@ -385,6 +400,9 @@ func TestContinuationOfTerminalLoopIsRefused(t *testing.T) {
 // cover. Intake dedupes on TaskID against non-terminal loops; if an attach left
 // the previous turn's TaskID on the entity, a JetStream redelivery of the
 // continuation would attach a second time and append the user's turn twice.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRedeliveredContinuationIsDeduplicated(t *testing.T) {
 	ctx := context.Background()
 	h := fenceHandler(t)
@@ -445,7 +463,7 @@ func countContent(msgs []agentic.ChatMessage, content string) int {
 // over one context manager. Owner ruling 2026-09-02: refuse (do not queue).
 //
 // upstream spec: semstreams agentic-loop / Creating a loop that already exists is refused; a continuation attaches to it (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestContinuationOfLoopWithToolsInFlightIsRefused(t *testing.T) {
 	ctx := context.Background()
 	h := fenceHandler(t)
@@ -527,7 +545,7 @@ func TestContinuationOfLoopWithToolsInFlightIsRefused(t *testing.T) {
 // nobody told. Refuse instead, and the human's answer still resolves it.
 //
 // upstream spec: semstreams agentic-loop / Creating a loop that already exists is refused; a continuation attaches to it (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestContinuationOfLoopAwaitingApprovalIsRefused(t *testing.T) {
 	ctx := context.Background()
 	h := fenceHandler(t)
@@ -579,6 +597,9 @@ func TestContinuationOfLoopAwaitingApprovalIsRefused(t *testing.T) {
 // moment intake started attaching, so leaving it on ERROR would manufacture a
 // false-alarm class out of a refusal working exactly as designed. Every other
 // handler failure keeps ERROR.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBusyRefusalIsWarnedNotErrored(t *testing.T) {
 	ctx := context.Background()
 	h := fenceHandler(t)

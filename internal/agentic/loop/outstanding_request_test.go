@@ -19,7 +19,7 @@ import (
 // two requests minted for one loop, the older one answered last.
 //
 // upstream spec: semstreams agentic-loop / A logical model request has one deterministic identity (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestSettleRequestOnlyClearsTheRequestItNames(t *testing.T) {
 	m := NewLoopManager()
 	loopID, err := m.CreateLoop("task-settle", "general", "model", 5)
@@ -47,7 +47,7 @@ func TestSettleRequestOnlyClearsTheRequestItNames(t *testing.T) {
 // yet — that would settle the loop with the user's turn unanswered.
 //
 // upstream spec: semstreams agentic-loop / A logical model request has one deterministic identity (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestSettleRequestEndsTheDeferralOnlyForTheCarrier(t *testing.T) {
 	m := NewLoopManager()
 	loopID, err := m.CreateLoop("task-carrier", "general", "model", 5)
@@ -87,7 +87,7 @@ func TestSettleRequestEndsTheDeferralOnlyForTheCarrier(t *testing.T) {
 // the superseded-response guard reads.
 //
 // upstream spec: semstreams agentic-loop / A logical model request has one deterministic identity (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRequestRecoveryRepairsRoutingWithoutMarkingOutstanding(t *testing.T) {
 	m := NewLoopManager()
 	loopID, err := m.CreateLoop("task-recovery", "general", "model", 5)

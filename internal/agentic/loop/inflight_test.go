@@ -17,6 +17,9 @@ import (
 // about. A deployment with no agentic-loop consumer for the subject must not
 // answer "nothing in flight" — there may be work on the stream that nobody here
 // is answering for.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestInFlight_NoBoundConsumerIsUnknownNotZero(t *testing.T) {
 	t.Parallel()
 	c := &Component{}
@@ -34,6 +37,9 @@ func TestInFlight_NoBoundConsumerIsUnknownNotZero(t *testing.T) {
 // TestInFlight_HandlerReturnsNoPayloadWhenUnknown pins the shape that makes the
 // invariant unrepresentable: an unknown answer is an error, never an
 // InFlightResponse carrying Outstanding: 0.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestInFlight_HandlerReturnsNoPayloadWhenUnknown(t *testing.T) {
 	t.Parallel()
 	c := &Component{}
@@ -55,6 +61,9 @@ func TestInFlight_HandlerReturnsNoPayloadWhenUnknown(t *testing.T) {
 // TestInFlight_KnownAnswerRoundTripsThroughTheResponseShape guards the decode a
 // caller actually performs. A zero-valued expectation would prove nothing here,
 // so the fixture is deliberately non-zero.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestInFlight_ResponseShapeCarriesInFlightExplicitly(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
@@ -87,6 +96,9 @@ func TestInFlight_ResponseShapeCarriesInFlightExplicitly(t *testing.T) {
 // TestInFlight_InvalidRequestIsInvalidNotUnknown — a malformed request is the
 // caller's bug and must classify Invalid, distinct from the Transient "unknown"
 // class. Collapsing them would make a caller retry its own bad request forever.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestInFlight_InvalidRequestIsInvalidNotUnknown(t *testing.T) {
 	t.Parallel()
 	c := &Component{}
@@ -105,6 +117,9 @@ func TestInFlight_InvalidRequestIsInvalidNotUnknown(t *testing.T) {
 // TestInFlight_ConsumerLookupUsesTheRecordedBinding proves the query addresses the
 // consumer the component actually bound, including its ConsumerNameSuffix, rather
 // than re-deriving a name that could drift from it.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestInFlight_ConsumerLookupUsesTheRecordedBinding(t *testing.T) {
 	t.Parallel()
 	c := &Component{consumerInfos: []consumerInfo{
@@ -132,6 +147,9 @@ func TestInFlight_ConsumerLookupUsesTheRecordedBinding(t *testing.T) {
 // render as a measurement of absence — not three coincidences. If a fourth case is
 // added later by classifying an error inline, it will bypass the rule and this
 // test is what catches it.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestInFlight_UnknownHasExactlyOneConstructionSite(t *testing.T) {
 	t.Parallel()
 	src, err := os.ReadFile("inflight.go")
@@ -163,6 +181,9 @@ func TestInFlight_UnknownHasExactlyOneConstructionSite(t *testing.T) {
 // This local check covers the cleanup operation's idempotent, nil-safe request
 // subscription state transition. Start-failure generation retention is covered
 // separately through the component lifecycle path.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestStartFailure_TearsDownRequestSubscriptions(t *testing.T) {
 	t.Parallel()
 
@@ -206,7 +227,7 @@ func (b readCountingLoopBucket) Get(context.Context, string) (jetstream.KeyValue
 // zero.
 //
 // upstream spec: semstreams agentic-loop / In-flight state MUST NOT be derived from the acknowledgement floor (8b99efe9)
-// spec: openspec/specs/runtime-composition/spec.md#Requirement: Absorbed agent-runtime and gateway port blueprint
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestInFlight_ALoudLoopRecordIsNotAnInFlightAnswer(t *testing.T) {
 	t.Parallel()
 

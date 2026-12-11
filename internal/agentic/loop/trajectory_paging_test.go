@@ -14,6 +14,8 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectoryReaderPagesDeterministicallyWithPageLocalTruth(t *testing.T) {
 	const loopID = "loop-paged"
 	bucket := &trajectoryTestBucket{values: make(map[string][]byte)}
@@ -54,6 +56,8 @@ func TestTrajectoryReaderPagesDeterministicallyWithPageLocalTruth(t *testing.T) 
 	assert.Equal(t, 140, bucket.getCalls, "every page must validate the complete visible fact set")
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectoryReaderRejectsPartialKeyListingOnCancellation(t *testing.T) {
 	const loopID = "loop-partial-list"
 	bucket := &trajectoryTestBucket{values: make(map[string][]byte)}
@@ -78,6 +82,8 @@ func TestTrajectoryReaderRejectsPartialKeyListingOnCancellation(t *testing.T) {
 	assert.Equal(t, 0, bucket.getCalls, "partial listings must fail before any fact is read")
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectoryReaderDeduplicatesListedKeysBeforeGet(t *testing.T) {
 	const loopID = "loop-duplicate-list"
 	bucket := &trajectoryTestBucket{values: make(map[string][]byte)}
@@ -102,6 +108,8 @@ func TestTrajectoryReaderDeduplicatesListedKeysBeforeGet(t *testing.T) {
 	assert.Equal(t, 1, bucket.getCalls)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectoryReaderAcceptsMaximumLimit(t *testing.T) {
 	const loopID = "loop-max-limit"
 	bucket := &trajectoryTestBucket{values: make(map[string][]byte)}
@@ -120,6 +128,8 @@ func TestTrajectoryReaderAcceptsMaximumLimit(t *testing.T) {
 	assert.NotEmpty(t, page.NextCursor)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectoryReaderCursorUsesCompleteCausalTuple(t *testing.T) {
 	const loopID = "loop-complete-tuple"
 	bucket := &trajectoryTestBucket{values: make(map[string][]byte)}
@@ -154,6 +164,8 @@ func TestTrajectoryReaderCursorUsesCompleteCausalTuple(t *testing.T) {
 	assert.Equal(t, []string{"attempt1", "attempt2", "attempt3", "attempt4"}, got)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectoryCursorPhaseRanksMatchFactSortOrder(t *testing.T) {
 	phases := []agentic.TrajectoryPhase{
 		agentic.TrajectoryPhaseTerminal,
@@ -181,6 +193,8 @@ func TestTrajectoryCursorPhaseRanksMatchFactSortOrder(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectoryReaderRejectsInvalidCursorBeforeKVList(t *testing.T) {
 	const loopID = "loop-cursor"
 	validFact := trajectoryReaderFact(loopID, "attempt1", 1,
@@ -228,6 +242,8 @@ func TestTrajectoryReaderRejectsInvalidCursorBeforeKVList(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectoryCursorEncodingIsUnpaddedCanonicalV1(t *testing.T) {
 	const loopID = "loop-canonical-cursor"
 	fact := trajectoryReaderFact(loopID, "attempt9", 9,
@@ -245,6 +261,8 @@ func TestTrajectoryCursorEncodingIsUnpaddedCanonicalV1(t *testing.T) {
 	assert.Equal(t, want, string(decoded))
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectoryQueryRejectsUnknownHydrationAndInvalidLimitsBeforeKVList(t *testing.T) {
 	tests := map[string]string{
 		"hydration":      `{"loopId":"loop-1","hydrateEvidence":true}`,
@@ -263,6 +281,8 @@ func TestTrajectoryQueryRejectsUnknownHydrationAndInvalidLimitsBeforeKVList(t *t
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectoryReaderExactPageFitAndIndivisibleRefusal(t *testing.T) {
 	const loopID = "loop-fit"
 	bucket := &trajectoryTestBucket{values: make(map[string][]byte)}
