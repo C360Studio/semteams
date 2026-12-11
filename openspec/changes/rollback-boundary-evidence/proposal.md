@@ -1,7 +1,7 @@
 # Prove the failed-start rollback contract on the absorbed agent runtime (#287)
 
 Approved-by:
-Judged-by: codex (gpt-6-astra, high) sha256:ee6f9e128c94
+Judged-by: codex (gpt-6-astra, high) sha256:8414ae7c3ed8
 
 Track: design (revised after review round 1 on #456 and the judge's ruling
 https://github.com/C360Studio/semteams/pull/456#issuecomment-7625109215). Tests plus one private acquisition seam in
