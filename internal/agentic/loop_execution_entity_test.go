@@ -13,6 +13,8 @@ import (
 
 // --- LoopExecutionEntity.EntityID ---
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopExecutionEntity_EntityID(t *testing.T) {
 	e := &agentic.LoopExecutionEntity{
 		Org:      "acme",
@@ -54,6 +56,8 @@ func objFor(ts []message.Triple, pred string) any {
 	return nil
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopExecutionEntity_Triples_NilTask(t *testing.T) {
 	e := &agentic.LoopExecutionEntity{Org: "acme", Platform: "ops", LoopID: "loop-1"}
 	if got := e.Triples(); got != nil {
@@ -61,6 +65,8 @@ func TestLoopExecutionEntity_Triples_NilTask(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopExecutionEntity_Triples_RequiredFields(t *testing.T) {
 	task := &agentic.TaskMessage{
 		TaskID: "task-001",
@@ -99,6 +105,8 @@ func TestLoopExecutionEntity_Triples_RequiredFields(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopExecutionEntity_Triples_AllOptionalPresent(t *testing.T) {
 	task := &agentic.TaskMessage{
 		TaskID:       "task-full",
@@ -141,6 +149,8 @@ func TestLoopExecutionEntity_Triples_AllOptionalPresent(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopExecutionEntity_Triples_OptionalOmittedWhenEmpty(t *testing.T) {
 	task := &agentic.TaskMessage{
 		TaskID: "task-min",
@@ -169,6 +179,9 @@ func TestLoopExecutionEntity_Triples_OptionalOmittedWhenEmpty(t *testing.T) {
 
 // Parent triple must be a full 6-part entity ID (the navigable reference
 // shape that semteams ADR-038 ancestry-walk and rule substitution rely on).
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopExecutionEntity_Triples_ParentIsEntityID(t *testing.T) {
 	task := &agentic.TaskMessage{
 		TaskID:       "task-parent",
@@ -191,6 +204,9 @@ func TestLoopExecutionEntity_Triples_ParentIsEntityID(t *testing.T) {
 }
 
 // ReplyTo triple must be a full 6-part loop entity ID.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopExecutionEntity_Triples_ReplyToIsEntityID(t *testing.T) {
 	task := &agentic.TaskMessage{
 		TaskID:    "task-reply",
@@ -213,6 +229,9 @@ func TestLoopExecutionEntity_Triples_ReplyToIsEntityID(t *testing.T) {
 }
 
 // RunID: LoopRun must be the bare ID (not the 6-part), LoopRunEntityID the 6-part.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopExecutionEntity_Triples_RunIDShape(t *testing.T) {
 	task := &agentic.TaskMessage{
 		TaskID: "task-run",
@@ -244,6 +263,9 @@ func TestLoopExecutionEntity_Triples_RunIDShape(t *testing.T) {
 
 // All triples in one Triples() call must share the same wall-clock timestamp
 // (captured once at call time, not per-triple).
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopExecutionEntity_Triples_SharedTimestamp(t *testing.T) {
 	task := &agentic.TaskMessage{
 		TaskID:       "task-ts",
@@ -267,6 +289,9 @@ func TestLoopExecutionEntity_Triples_SharedTimestamp(t *testing.T) {
 }
 
 // Timestamp must be recent (not zero, not stale).
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopExecutionEntity_Triples_TimestampNotZero(t *testing.T) {
 	task := &agentic.TaskMessage{TaskID: "t", Role: "r"}
 	ts := triples("acme", "ops", "loop-tts", task)
@@ -282,6 +307,9 @@ func TestLoopExecutionEntity_Triples_TimestampNotZero(t *testing.T) {
 }
 
 // Long prompts must be truncated to loopExecutionMaxPromptTripleBytes (8KB).
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopExecutionEntity_Triples_LongPromptTruncated(t *testing.T) {
 	longPrompt := strings.Repeat("a", 10_000) // 10KB — above 8KB cap
 	task := &agentic.TaskMessage{TaskID: "t", Role: "r", Prompt: longPrompt}
@@ -301,6 +329,9 @@ func TestLoopExecutionEntity_Triples_LongPromptTruncated(t *testing.T) {
 }
 
 // UTF-8 safety: truncation must not split a multi-byte rune.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopExecutionEntity_Triples_TruncationUTF8Safe(t *testing.T) {
 	// Each "日" is 3 bytes; build a prompt that forces a mid-rune boundary.
 	longPrompt := strings.Repeat("日", 3000) // 9000 bytes
@@ -318,6 +349,8 @@ func TestLoopExecutionEntity_Triples_TruncationUTF8Safe(t *testing.T) {
 
 // --- LoopExecutionMessageType ---
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopExecutionMessageType_Valid(t *testing.T) {
 	mt := agentic.LoopExecutionMessageType()
 	if mt.Domain == "" {
@@ -334,6 +367,8 @@ func TestLoopExecutionMessageType_Valid(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopExecutionMessageType_KeyFormat(t *testing.T) {
 	key := agentic.LoopExecutionMessageType().Key()
 	want := "agentic.loop_execution.v1"

@@ -29,6 +29,8 @@ import (
 
 // --- D1: AgentRun Participant interface compliance ---
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAgentRun_ParticipantInterface(t *testing.T) {
 	t.Parallel()
 	run := &agentrun.AgentRun{
@@ -43,6 +45,8 @@ func TestAgentRun_ParticipantInterface(t *testing.T) {
 	assert.Equal(t, "acme.ops.chain.agent.execution.parent-uuid", run.ParentEntityID())
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAgentRun_IsTerminal(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
@@ -66,6 +70,8 @@ func TestAgentRun_IsTerminal(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAgentRun_RunID_ValidChainEntity(t *testing.T) {
 	t.Parallel()
 	run := &agentrun.AgentRun{
@@ -76,6 +82,8 @@ func TestAgentRun_RunID_ValidChainEntity(t *testing.T) {
 	assert.Equal(t, "loop-uuid-abc", runID)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAgentRun_RunID_NonChainEntityReturnsFalse(t *testing.T) {
 	t.Parallel()
 	// agentic-loop entity, not a chain.execution entity.
@@ -89,6 +97,9 @@ func TestAgentRun_RunID_NonChainEntityReturnsFalse(t *testing.T) {
 // D1 ADR critical: the lifecycle:"id" field must hold the FULL 6-part entity
 // ID, not a bare run UUID. Verify that the struct field tag is correct and
 // that the AgentRun struct compiles as a valid Participant (static type check).
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAgentRun_FullIDInEntityIDField(t *testing.T) {
 	t.Parallel()
 	fullEntityID := "acme.ops.chain.agent.execution.run-uuid-001"
@@ -106,6 +117,9 @@ func TestAgentRun_FullIDInEntityIDField(t *testing.T) {
 // D1 projection round-trip guard: verify that the AgentRun struct has the
 // correct lifecycle struct tags for the projection layer. We do this via the
 // WorkflowDeclaration() → Schema field being the correct reflect.Type.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAgentRun_WorkflowDeclarationSchemaIsAgentRunType(t *testing.T) {
 	t.Parallel()
 	wf := agentrun.WorkflowDeclaration()
@@ -119,6 +133,8 @@ func TestAgentRun_WorkflowDeclarationSchemaIsAgentRunType(t *testing.T) {
 
 // --- D2: WorkflowDeclaration validation ---
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWorkflowDeclaration_TransitionsValid(t *testing.T) {
 	t.Parallel()
 	wf := agentrun.WorkflowDeclaration()
@@ -126,18 +142,24 @@ func TestWorkflowDeclaration_TransitionsValid(t *testing.T) {
 	require.NoError(t, err, "agent-run transitions table must be internally consistent")
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWorkflowDeclaration_EntityIDPattern(t *testing.T) {
 	t.Parallel()
 	wf := agentrun.WorkflowDeclaration()
 	assert.Equal(t, "*.*.chain.agent.execution.*", wf.EntityIDPattern)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWorkflowDeclaration_PhasePredicate(t *testing.T) {
 	t.Parallel()
 	wf := agentrun.WorkflowDeclaration()
 	assert.Equal(t, "agent.run.phase", wf.PhasePredicate)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWorkflowDeclaration_TerminalPhases(t *testing.T) {
 	t.Parallel()
 	wf := agentrun.WorkflowDeclaration()
@@ -213,6 +235,9 @@ const (
 // seeded an origin-less run and read the fall-back as success, which is exactly
 // the alias Mint now refuses — see
 // TestMint_TwoOriginsAtOneInstanceAreRefusedNotAliased.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMint_Idempotent_ErrAlreadyExistsFallsBackToGet(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
@@ -255,6 +280,9 @@ func TestMint_Idempotent_ErrAlreadyExistsFallsBackToGet(t *testing.T) {
 // This does not make the identity collision-free — deriving it from the full
 // origin is #1168 — and the test is written to say so: the second caller gets an
 // error, not a distinct run.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMint_TwoOriginsAtOneInstanceAreRefusedNotAliased(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
@@ -286,6 +314,9 @@ func TestMint_TwoOriginsAtOneInstanceAreRefusedNotAliased(t *testing.T) {
 // TestMint_RefusesEmptyOrigin — a run with no recorded origin cannot be told
 // apart from another deployment's run at the same instance, so Mint refuses to
 // create one. It refuses BEFORE Create, so the store is untouched.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMint_RefusesEmptyOrigin(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
@@ -307,6 +338,9 @@ func TestMint_RefusesEmptyOrigin(t *testing.T) {
 // than adopted. Pre-v1 identity work starts downstreams on newly provisioned
 // storage, so there is no record to migrate — only a record that must not be
 // silently claimed.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMint_LegacyOriginlessStoredRunIsRefused(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
@@ -330,6 +364,9 @@ func TestMint_LegacyOriginlessStoredRunIsRefused(t *testing.T) {
 // instance collision-math impossible; a hand-authored instance reopens exactly
 // the aliasing #1148 made loud. The refusal lands before the entity ID is
 // constructed and before any store call — a refused mint touches nothing.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMint_NonUUIDRootLoopIDIsRefused(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
@@ -360,6 +397,9 @@ func TestMint_NonUUIDRootLoopIDIsRefused(t *testing.T) {
 }
 
 // TestMint_EntityIDShape verifies the entity ID format produced by Mint.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMint_EntityIDShape(t *testing.T) {
 	t.Parallel()
 	// Verify the entity ID Mint would construct without needing a Manager.
@@ -368,6 +408,8 @@ func TestMint_EntityIDShape(t *testing.T) {
 	assert.Equal(t, "acme.ops.chain.agent.execution.root-uuid", entityID)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMint_EmptyOrgReturnsError(t *testing.T) {
 	t.Parallel()
 	_, err := agentic.TryChainExecutionEntityID("", "ops", "root-uuid")
@@ -375,6 +417,8 @@ func TestMint_EmptyOrgReturnsError(t *testing.T) {
 	assert.Contains(t, err.Error(), "org must not be empty")
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMint_DotInLoopIDReturnsError(t *testing.T) {
 	t.Parallel()
 	_, err := agentic.TryChainExecutionEntityID("acme", "ops", "bad.id.with.dots")
@@ -383,6 +427,8 @@ func TestMint_DotInLoopIDReturnsError(t *testing.T) {
 
 // --- D6: ResolveRun typed + ancestry-walk fallback ---
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestResolveRun_TypedTriplePath_WhenRunIDPresent(t *testing.T) {
 	t.Parallel()
 	// Set up: reader has agent.loop.run triple on the loop entity.
@@ -397,6 +443,8 @@ func TestResolveRun_TypedTriplePath_WhenRunIDPresent(t *testing.T) {
 	assert.Equal(t, "root-run-id", runID)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestResolveRun_AncestryWalkPath_WhenNoRunTriple(t *testing.T) {
 	t.Parallel()
 	reader := newFakeTripleReader()
@@ -430,6 +478,9 @@ func TestResolveRun_AncestryWalkPath_WhenNoRunTriple(t *testing.T) {
 //
 // This test drives the exact resolution path production uses when the root loop
 // fails before any child handoff (ev.RunID == "").
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestSubscriber_RootLoopFailViaResolveWalk(t *testing.T) {
 	t.Parallel()
 	rootLoopID := "root-loop-id"
@@ -483,6 +534,9 @@ func TestSubscriber_RootLoopFailViaResolveWalk(t *testing.T) {
 
 // TestSubscriber_ChildLoopFailPreservesRunStateViaWireRunID exercises the path
 // where a child loop's terminal event carries RunEntityID on the wire.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestSubscriber_ChildLoopFailPreservesRunStateViaWireRunID(t *testing.T) {
 	t.Parallel()
 	runEntityID := "acme.ops.chain.agent.execution.root-loop-id"
@@ -518,6 +572,8 @@ func TestSubscriber_ChildLoopFailPreservesRunStateViaWireRunID(t *testing.T) {
 	assert.Equal(t, "dispatched", mock.runs[runEntityID].PhaseField)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestSubscriber_ChildLoopFailPreservesExecutingRun(t *testing.T) {
 	t.Parallel()
 	runEntityID := "acme.ops.chain.agent.execution.root-loop-id"
@@ -553,6 +609,8 @@ func TestSubscriber_ChildLoopFailPreservesExecutingRun(t *testing.T) {
 	assert.Equal(t, "executing", mock.runs[runEntityID].PhaseField)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestSubscriber_RootCancelDeliveredWithoutLifecycleMutation(t *testing.T) {
 	t.Parallel()
 	runEntityID := "acme.ops.chain.agent.execution.root-cancel-id"
@@ -593,6 +651,8 @@ func TestSubscriber_RootCancelDeliveredWithoutLifecycleMutation(t *testing.T) {
 
 // --- D6: Subscriber category demux ---
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestSubscriber_CategoryDemux_CancelledEventDetectedCorrectly(t *testing.T) {
 	t.Parallel()
 	runEntityID := "acme.ops.chain.agent.execution.demux-test"
@@ -633,6 +693,8 @@ func TestSubscriber_CategoryDemux_CancelledEventDetectedCorrectly(t *testing.T) 
 		"subscriber must demux by payload category, not by NATS subject")
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestSubscriber_CategoryDemux_CompletedEventDetectedCorrectly(t *testing.T) {
 	t.Parallel()
 	runEntityID := "acme.ops.chain.agent.execution.completed-run"
@@ -675,6 +737,8 @@ func TestSubscriber_CategoryDemux_CompletedEventDetectedCorrectly(t *testing.T) 
 
 // --- D6: Panic guard in handler ---
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestSubscriber_PanicGuard_SecondHandlerRunsAfterFirstPanics(t *testing.T) {
 	t.Parallel()
 	runEntityID := "acme.ops.chain.agent.execution.panic-run"
@@ -733,6 +797,9 @@ func TestSubscriber_PanicGuard_SecondHandlerRunsAfterFirstPanics(t *testing.T) {
 // a standalone loop (not part of any run): resolveRunForEvent returns (nil, nil) →
 // handlers are called with run=nil. This pins the nil-run handler contract so
 // product handlers know to expect nil.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestSubscriber_NonRunLoop_HandlersCalledWithNilRun(t *testing.T) {
 	t.Parallel()
 	// reader has NO agent.loop.run triple for standalone-loop → walk → root has no parent

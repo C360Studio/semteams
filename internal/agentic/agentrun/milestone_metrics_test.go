@@ -45,6 +45,9 @@ func milestoneDecisionSeries(t *testing.T, registry *metric.MetricsRegistry) map
 // recorded and reach no scrape. This drives real deliveries through the
 // production lane and reads the counts back through the registry, so the
 // registration and the increment are proven on the same path.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMilestoneDecisionsCounterIsRegisteredOnce(t *testing.T) {
 	t.Parallel()
 	registry := metric.NewMetricsRegistry()
@@ -82,6 +85,9 @@ func TestMilestoneDecisionsCounterIsRegisteredOnce(t *testing.T) {
 // answering "registered" to a root that holds no registry. Accepting nil would
 // leave the counter local and silent — the phantom-signal shape the method
 // exists to remove — with a nil error saying it worked.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMilestoneRegisterMetricsRefusesANilRegistrar(t *testing.T) {
 	t.Parallel()
 	sub := quietSubscriber(&stubRunReader{}, stubTripleReader{}, "acme")
@@ -94,6 +100,9 @@ func TestMilestoneRegisterMetricsRefusesANilRegistrar(t *testing.T) {
 // label set the owner ruled (Q3, 2026-09-18). The name and labels are the
 // operator contract; a rename is a spec change, so a silent drift here would
 // break every dashboard without breaking a test.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMilestoneDecisionsCounterCarriesTheRuledIdentity(t *testing.T) {
 	t.Parallel()
 	registry := metric.NewMetricsRegistry()

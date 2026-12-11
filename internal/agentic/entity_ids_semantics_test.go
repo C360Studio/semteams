@@ -15,6 +15,9 @@ import (
 // deployment authority and positions 3-4 are `<component>.<reserved-domain>`
 // in the canonical org.platform.system.domain.type.instance order (ADR-102
 // d1, d2, d4). ADR-076's fixed `semstreams.framework` namespace is gone.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestFrameworkBuildersMintUnderDeploymentAuthorityInCanonicalOrder(t *testing.T) {
 	t.Parallel()
 
@@ -68,6 +71,9 @@ func TestFrameworkBuildersMintUnderDeploymentAuthorityInCanonicalOrder(t *testin
 // TestFrameworkPrefixesAndPatternsFollowCanonicalOrder pins the record prefix,
 // the gated-DAG fan-out pattern (re-slotted under `agent`, O-9), and the
 // loop-id extractor against the canonical order.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestFrameworkPrefixesAndPatternsFollowCanonicalOrder(t *testing.T) {
 	t.Parallel()
 

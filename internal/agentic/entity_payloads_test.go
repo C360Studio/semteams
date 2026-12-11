@@ -117,30 +117,40 @@ func assertRoundTrip[T any](t *testing.T, original *T, decoded message.Payload) 
 	assert.Equal(t, predicateSet(og.Triples()), predicateSet(dg.Triples()))
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopExecutionEntity_RoundTrip(t *testing.T) {
 	entity := fullLoopExecution()
 	assertRoundTrip(t, entity, decodeThroughProductionDecoder(t, entity))
 	assert.Equal(t, "agentic.loop_execution.v1", entity.Schema().Key())
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAgentLessonEntity_RoundTrip(t *testing.T) {
 	entity := fullLesson()
 	assertRoundTrip(t, entity, decodeThroughProductionDecoder(t, entity))
 	assert.Equal(t, "agentic.agent_lesson.v1", entity.Schema().Key())
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestOpsDiagnosisEntity_RoundTrip(t *testing.T) {
 	entity := fullDiagnosis()
 	assertRoundTrip(t, entity, decodeThroughProductionDecoder(t, entity))
 	assert.Equal(t, "agentic.ops_diagnosis.v1", entity.Schema().Key())
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestModelEndpointEntity_RoundTrip(t *testing.T) {
 	entity := fullModelEndpoint()
 	assertRoundTrip(t, entity, decodeThroughProductionDecoder(t, entity))
 	assert.Equal(t, "agentic.model_endpoint.v1", entity.Schema().Key())
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWebObservationEntity_RoundTrip(t *testing.T) {
 	for _, tool := range []agentic.WebObservationTool{agentic.WebObservationToolHTTPRequest, agentic.WebObservationToolWebSearch} {
 		t.Run(string(tool), func(t *testing.T) {
@@ -159,6 +169,9 @@ func TestWebObservationEntity_RoundTrip(t *testing.T) {
 // with an agentic type, birth(C) ⊆ predicates(Triples() of a fully populated
 // entity) ⊆ birth(C) ∪ groups(C). A birth predicate removed from the builder
 // but not from the contract fails naming the predicate.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegisteredContractMatchesTriples(t *testing.T) {
 	reg := payloadsettest.NewWithSubset(t, agentic.RegisterPayloads)
 	contracts := reg.Contracts()
@@ -219,6 +232,9 @@ func assertGoldenTriples(t *testing.T, entityID string, got []message.Triple, wa
 // processor/agentic-loop/graph_writer.go buildModelEndpointTriples at
 // 08660fc5 for a fully populated endpoint and for one with every optional
 // field zero (the five zero-gates; bool/int/float64 objects).
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestModelEndpointEntityMatchesBuilder(t *testing.T) {
 	const entityID = "acme.ops.model-registry.agent.endpoint.gpt4o"
 	const source = "agentic-loop"
@@ -251,6 +267,9 @@ func TestModelEndpointEntityMatchesBuilder(t *testing.T) {
 // processor/agentic-tools/emit_diagnosis.go buildEmitDiagnosisTriples at
 // 08660fc5: the full set, the %g confidence object, and the entity's
 // Confidence on every triple.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestOpsDiagnosisEntityMatchesBuilder(t *testing.T) {
 	const entityID = "acme.ops.diagnosis.ops.finding.550e8400-e29b-41d4-a716-446655440000"
 	const source = "ops-emit-diagnosis"
@@ -287,6 +306,9 @@ func TestOpsDiagnosisEntityMatchesBuilder(t *testing.T) {
 // equals the former inline builder — httprequest.go:257-266 (source
 // agent-http-request, seven unconditional predicates) and websearch.go:255-262
 // (source agent-web-search, six) at 08660fc5 — zero values included.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWebObservationEntityMatchesToolBuilders(t *testing.T) {
 	entityID, canonical, err := agentic.TryWebObservationEntityID(payloadTestOrg, payloadTestPlatform, "https://example.com/path?q=1")
 	require.NoError(t, err)
@@ -361,6 +383,9 @@ func TestWebObservationEntityMatchesToolBuilders(t *testing.T) {
 // agree only if canonicalisation is idempotent. Pinned on URLs with a
 // non-trivial path, percent-encoding, a default port, a fragment, userinfo,
 // and a query.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWebObservationEntityIDAgreesWithRawURLIdentity(t *testing.T) {
 	for _, raw := range []string{
 		"HTTPS://User:Secret@Example.COM:443/Docs/A%20B/c%2Fd/?q=x%26y&z=1#frag",

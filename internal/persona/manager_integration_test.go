@@ -281,6 +281,8 @@ func (s *ManagerIntegrationSuite) TestUpsertNonConflictErrorPropagates() {
 	s.Empty(keys, "no KV entries should exist after a failed Upsert of nil persona")
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestManagerIntegrationSuite(t *testing.T) {
 	suite.Run(t, new(ManagerIntegrationSuite))
 }

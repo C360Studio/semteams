@@ -2,6 +2,8 @@ package persona
 
 import "testing"
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestPersona_Validate(t *testing.T) {
 	tests := []struct {
 		name    string

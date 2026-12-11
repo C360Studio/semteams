@@ -16,6 +16,8 @@ func (fn exactReaderFunc) ReadExactEntity(ctx context.Context, entityID string) 
 	return fn(ctx, entityID)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNATSLoopTripleReaderUsesExactAuthorityResult(t *testing.T) {
 	const entityID = "acme.ops.agent.loop.run.001"
 	reader := &NATSLoopTripleReader{reader: exactReaderFunc(func(_ context.Context, got string) (*graph.ExactEntity, error) {
@@ -33,6 +35,8 @@ func TestNATSLoopTripleReaderUsesExactAuthorityResult(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNATSLoopTripleReaderMapsTypedEntityAbsenceOnly(t *testing.T) {
 	const entityID = "acme.ops.agent.loop.run.002"
 	reader := &NATSLoopTripleReader{reader: exactReaderFunc(func(context.Context, string) (*graph.ExactEntity, error) {

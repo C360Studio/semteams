@@ -50,6 +50,8 @@ func discardLogger() *slog.Logger {
 	return slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: slog.LevelError + 1}))
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestFileLoader_HappyPath(t *testing.T) {
 	root := t.TempDir()
 	// Two role directories, each with 2 fragment files.
@@ -96,6 +98,8 @@ func TestFileLoader_HappyPath(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestFileLoader_EmptyDirectory(t *testing.T) {
 	root := t.TempDir()
 	mgr := newFakeManager()
@@ -107,6 +111,8 @@ func TestFileLoader_EmptyDirectory(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestFileLoader_MissingDirectory(t *testing.T) {
 	root := filepath.Join(t.TempDir(), "does-not-exist")
 	mgr := newFakeManager()
@@ -118,6 +124,8 @@ func TestFileLoader_MissingDirectory(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestFileLoader_NonMarkdownFilesSkipped(t *testing.T) {
 	root := t.TempDir()
 	dir := filepath.Join(root, "ops")
@@ -148,6 +156,8 @@ func TestFileLoader_NonMarkdownFilesSkipped(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestFileLoader_HiddenFilesSkipped(t *testing.T) {
 	root := t.TempDir()
 	dir := filepath.Join(root, "ops")
@@ -173,6 +183,8 @@ func TestFileLoader_HiddenFilesSkipped(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestFileLoader_NestedDirectoriesSkipped(t *testing.T) {
 	root := t.TempDir()
 	// root/ops/sub/deep.md — depth 3, must be skipped.
@@ -200,6 +212,8 @@ func TestFileLoader_NestedDirectoriesSkipped(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestFileLoader_UnicodeContent(t *testing.T) {
 	root := t.TempDir()
 	dir := filepath.Join(root, "i18n")
@@ -224,6 +238,8 @@ func TestFileLoader_UnicodeContent(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestFileLoader_FragmentIDDerivation(t *testing.T) {
 	// Fragment IDs are namespaced by role to prevent cross-role collisions
 	// when the same filename appears in multiple role directories.
@@ -273,6 +289,9 @@ func TestFileLoader_FragmentIDDerivation(t *testing.T) {
 // walk order). Products using the documented <root>/<role>/<file>.md layout
 // with sensible shared filenames (00-identity.md, 10-output-contract.md)
 // were silently running on DefaultFragments() alone.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestFileLoader_MultiRoleSameFilename_NoOverwrite(t *testing.T) {
 	root := t.TempDir()
 
@@ -330,6 +349,8 @@ func TestFileLoader_MultiRoleSameFilename_NoOverwrite(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestFileLoader_RoleDerivation(t *testing.T) {
 	root := t.TempDir()
 	dir := filepath.Join(root, "custom-role-name")
@@ -353,6 +374,8 @@ func TestFileLoader_RoleDerivation(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestFileLoader_LargeFile(t *testing.T) {
 	root := t.TempDir()
 	dir := filepath.Join(root, "ops")
@@ -378,6 +401,8 @@ func TestFileLoader_LargeFile(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestFileLoader_UpsertErrorContinuesAndReturns(t *testing.T) {
 	// Even when upsert fails, the loader continues other files and returns
 	// the first error at the end.
@@ -432,6 +457,9 @@ func TestFileLoader_UpsertErrorContinuesAndReturns(t *testing.T) {
 //
 // If the platform surfaces ModeSymlink on the DirEntry, the guard fires and
 // the escape file is skipped with a warning; the test asserts the count.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestFileLoader_SymlinkEscapeSkipped(t *testing.T) {
 	if os.Getuid() == 0 {
 		t.Skip("symlink escape test skipped when running as root")
@@ -498,6 +526,9 @@ func TestFileLoader_SymlinkEscapeSkipped(t *testing.T) {
 
 // TestFileLoader_ContextCancellation verifies that a cancelled context stops
 // the walk before processing all files.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestFileLoader_ContextCancellation(t *testing.T) {
 	root := t.TempDir()
 	dir := filepath.Join(root, "ops")

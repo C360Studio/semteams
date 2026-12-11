@@ -14,6 +14,9 @@ import (
 // stored Persona shape to prompt.Fragment. Category is the interesting
 // bit — it's stored as int and re-typed into prompt.Category so the
 // registry ordering still works downstream.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestPersona_ToFragment(t *testing.T) {
 	p := &Persona{
 		ID:          "role-researcher",
@@ -38,6 +41,9 @@ func TestPersona_ToFragment(t *testing.T) {
 // TestPersona_ToFragment_CategoryValues spot-checks that every declared
 // prompt.Category constant round-trips through the int field. If a new
 // category is added to prompt/types.go this test is a cheap guard.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestPersona_ToFragment_CategoryValues(t *testing.T) {
 	cases := []struct {
 		stored int
@@ -60,6 +66,9 @@ func TestPersona_ToFragment_CategoryValues(t *testing.T) {
 // Fragments: callers wiring personas conditionally shouldn't have to
 // guard against a nil manager. Returning (nil, nil) keeps the caller's
 // UpsertAll into a prompt.Registry a clean no-op.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestManager_Fragments_Nil(t *testing.T) {
 	var m *Manager
 

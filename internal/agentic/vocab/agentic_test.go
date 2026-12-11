@@ -8,6 +8,8 @@ import (
 	"github.com/c360studio/semteams/internal/agentic/vocab"
 )
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestPredicateFormat(t *testing.T) {
 	// Verify all predicates follow the three-level dotted notation
 	predicates := []string{
@@ -113,6 +115,8 @@ func TestPredicateFormat(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestPredicateDomainPrefix(t *testing.T) {
 	// Verify all predicates use the "agent" domain
 	predicates := map[string]string{ // predicate-audit:unrelated {"column":16,"surface":"go-assignment:predicates","value":"","basis":"reviewed:runtime-predicate-metadata-collection"}
@@ -132,6 +136,8 @@ func TestPredicateDomainPrefix(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIRINamespaces(t *testing.T) {
 	// Verify namespace constants are properly formatted
 	namespaces := map[string]string{
@@ -153,6 +159,8 @@ func TestIRINamespaces(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIRIConstants(t *testing.T) {
 	// Verify IRI constants use correct namespaces
 	tests := []struct {
@@ -181,6 +189,8 @@ func TestIRIConstants(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRegistration(t *testing.T) {
 	// Clear registry before test
 	vocabulary.ClearRegistry()
@@ -224,6 +234,8 @@ func TestRegistration(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDelegationInverseRelationship(t *testing.T) {
 	vocabulary.ClearRegistry()
 	defer vocabulary.ClearRegistry()
@@ -247,6 +259,8 @@ func TestDelegationInverseRelationship(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestCapabilityConfidenceMetadata(t *testing.T) {
 	vocabulary.ClearRegistry()
 	defer vocabulary.ClearRegistry()
@@ -267,6 +281,8 @@ func TestCapabilityConfidenceMetadata(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestPredicateCount(t *testing.T) {
 	vocabulary.ClearRegistry()
 	defer vocabulary.ClearRegistry()
@@ -293,6 +309,8 @@ func TestPredicateCount(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestModelPredicatesRegistered(t *testing.T) {
 	vocabulary.ClearRegistry()
 	defer vocabulary.ClearRegistry()
@@ -326,6 +344,8 @@ func TestModelPredicatesRegistered(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopPredicatesRegistered(t *testing.T) {
 	vocabulary.ClearRegistry()
 	defer vocabulary.ClearRegistry()
@@ -369,6 +389,8 @@ func TestLoopPredicatesRegistered(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestStepPredicatesRegistered(t *testing.T) {
 	vocabulary.ClearRegistry()
 	defer vocabulary.ClearRegistry()
@@ -409,6 +431,8 @@ func TestStepPredicatesRegistered(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIdentityPredicatesRegistered(t *testing.T) {
 	vocabulary.ClearRegistry()
 	defer vocabulary.ClearRegistry()
@@ -440,6 +464,8 @@ func TestIdentityPredicatesRegistered(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTodoPredicatesRegistered(t *testing.T) {
 	vocabulary.ClearRegistry()
 	defer vocabulary.ClearRegistry()
@@ -487,6 +513,9 @@ func TestTodoPredicatesRegistered(t *testing.T) {
 // land with the right data types and rule-opaque flags. ScratchText is
 // rule-opaque per the LLM-authored-content discipline; the other three
 // (id, created_at, chars) stay rule-matchable as structural facts.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestScratchPredicatesRegistered(t *testing.T) {
 	vocabulary.ClearRegistry()
 	defer vocabulary.ClearRegistry()
@@ -525,6 +554,9 @@ func TestScratchPredicatesRegistered(t *testing.T) {
 // right data types and rule-opaque flags. Title, snippet, text, and
 // source_query are rule-opaque per the LLM-authored content discipline
 // (rules predicating on LLM-sampled values create Goodhart feedback loops).
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestWebPredicatesRegistered(t *testing.T) {
 	vocabulary.ClearRegistry()
 	defer vocabulary.ClearRegistry()
@@ -588,6 +620,9 @@ func TestWebPredicatesRegistered(t *testing.T) {
 // per the LLM-authored-content discipline (rules predicating on model-sampled
 // prose create Goodhart feedback loops); the enumerated/structural and
 // reference predicates stay rule-matchable so curation rules can gate on them.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLessonPredicatesRegistered(t *testing.T) {
 	vocabulary.ClearRegistry()
 	defer vocabulary.ClearRegistry()

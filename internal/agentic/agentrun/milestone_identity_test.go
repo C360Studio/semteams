@@ -22,6 +22,9 @@ import (
 // The two attempts are the same stored BYTES replayed, which is exactly what
 // JetStream redelivers — the identity therefore has to come off the wire envelope
 // and not from anything the subscriber computes per attempt.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMilestoneFanoutPresentsSameSourceMessageIDOnEveryAttempt(t *testing.T) {
 	t.Parallel()
 	reader := newFakeTripleReader()

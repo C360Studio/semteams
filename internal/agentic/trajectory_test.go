@@ -12,6 +12,8 @@ import (
 	"github.com/c360studio/semteams/internal/agentic"
 )
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectoryStep_JSONRoundTrip(t *testing.T) {
 	tests := []struct {
 		name string
@@ -98,6 +100,8 @@ func TestTrajectoryStep_JSONRoundTrip(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectoryStep_Validation(t *testing.T) {
 	tests := []struct {
 		name    string
@@ -183,6 +187,8 @@ func TestTrajectoryStep_Validation(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectory_JSONRoundTrip(t *testing.T) {
 	startTime := time.Now().UTC()
 	tests := []struct {
@@ -280,6 +286,8 @@ func TestTrajectory_JSONRoundTrip(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectory_AddStep(t *testing.T) {
 	tests := []struct {
 		name            string
@@ -440,6 +448,8 @@ func TestTrajectory_AddStep(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNewTrajectory(t *testing.T) {
 	tests := []struct {
 		name   string
@@ -484,6 +494,8 @@ func TestNewTrajectory(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectoryStep_JSONRoundTrip_AuditFields(t *testing.T) {
 	tests := []struct {
 		name string

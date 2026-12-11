@@ -10,6 +10,8 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAgentLessonEntityID(t *testing.T) {
 	t.Run("valid constructions", func(t *testing.T) {
 		tests := []struct {
@@ -92,6 +94,8 @@ func TestAgentLessonEntityID(t *testing.T) {
 
 // --- AgentLessonMessageType (ADR-080 typed-origin envelope) ---
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAgentLessonMessageType_Valid(t *testing.T) {
 	mt := agentic.AgentLessonMessageType()
 	if mt.Domain == "" {
@@ -108,6 +112,8 @@ func TestAgentLessonMessageType_Valid(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAgentLessonMessageType_KeyFormat(t *testing.T) {
 	key := agentic.AgentLessonMessageType().Key()
 	want := "agentic.agent_lesson.v1"

@@ -15,6 +15,9 @@ import (
 // unmarshalled under another would leave every cold classification reading an
 // empty string, which classifies every redelivered input as "no request
 // outstanding" — the fail-open shape I1 exists to close.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestPublishedRequestIDSurvivesTheDurableRoundTrip(t *testing.T) {
 	t.Parallel()
 
@@ -34,6 +37,9 @@ func TestPublishedRequestIDSurvivesTheDurableRoundTrip(t *testing.T) {
 // TestPublishedRequestIDIsOmittedWhenUnset keeps the field additive for every
 // record written before it existed and for every sister that decodes this
 // record into its own struct: an unset field writes no key at all.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestPublishedRequestIDIsOmittedWhenUnset(t *testing.T) {
 	t.Parallel()
 
@@ -53,6 +59,9 @@ func TestPublishedRequestIDIsOmittedWhenUnset(t *testing.T) {
 // the loop moves between workflow states, so the transition must carry it — a
 // transition that dropped it would make the very next cold read classify the
 // response for that request as "no request outstanding".
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTransitionToKeepsTheOutstandingRequest(t *testing.T) {
 	t.Parallel()
 
@@ -76,6 +85,9 @@ func TestTransitionToKeepsTheOutstandingRequest(t *testing.T) {
 // TestValidateIgnoresTheOutstandingRequest pins that the field is not a
 // validation gate: records written before it existed, and terminal records
 // adopted during recovery, must still validate.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestValidateIgnoresTheOutstandingRequest(t *testing.T) {
 	t.Parallel()
 

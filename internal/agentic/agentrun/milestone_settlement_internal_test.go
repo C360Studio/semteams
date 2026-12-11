@@ -271,6 +271,9 @@ func reasonOf(t *testing.T, s *MilestoneSubscriber, data []byte) (natsclient.Del
 // a terminal envelope decode the same way on every attempt, so the delivery is
 // terminated on first sight, counted, and never replayed — and no handler sees
 // an event that was never read.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMilestoneDecodeFailureTerminatesAndCounts(t *testing.T) {
 	t.Parallel()
 	var logs strings.Builder
@@ -308,6 +311,9 @@ func TestMilestoneDecodeFailureTerminatesAndCounts(t *testing.T) {
 // second handler is the one that decides, and it is the SAME delivery both
 // times, so an implementation that settles per handler or on the first one
 // cannot pass both halves.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMilestoneFanoutAcksOnlyWhenEveryHandlerReturnsNil(t *testing.T) {
 	t.Parallel()
 	runEntityID := agentic.ChainExecutionEntityID("acme", "ops", "unit-run")
@@ -344,6 +350,9 @@ func TestMilestoneFanoutAcksOnlyWhenEveryHandlerReturnsNil(t *testing.T) {
 
 // TestMilestoneFanoutRetriesOnTransientHandlerError pins the transient row: a
 // handler that is not ready yet gets the delivery back after the lane's delay.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMilestoneFanoutRetriesOnTransientHandlerError(t *testing.T) {
 	t.Parallel()
 	sub := quietSubscriber(&stubRunReader{err: lifecycle.ErrEntityNotFound}, stubTripleReader{}, "acme")
@@ -365,6 +374,9 @@ func TestMilestoneFanoutRetriesOnTransientHandlerError(t *testing.T) {
 // TestMilestoneFanoutTerminatesOnAllInvalid is owner ruling O1: invalid is a
 // per-message judgment, so an attempt where every handler rejected the payload
 // terminates THAT delivery instead of latching the lane for one bad message.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMilestoneFanoutTerminatesOnAllInvalid(t *testing.T) {
 	t.Parallel()
 	sub := quietSubscriber(&stubRunReader{err: lifecycle.ErrEntityNotFound}, stubTripleReader{}, "acme")
@@ -388,6 +400,9 @@ func TestMilestoneFanoutTerminatesOnAllInvalid(t *testing.T) {
 // TestMilestoneFanoutQuarantinesOnHandlerPanic is invariant I3: a quarantined
 // delivery is never settled by this owner, the lane stops admitting work, and
 // the cause reaches DeliveryFatal.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMilestoneFanoutQuarantinesOnHandlerPanic(t *testing.T) {
 	t.Parallel()
 	var secondRan atomic.Bool
@@ -416,6 +431,9 @@ func TestMilestoneFanoutQuarantinesOnHandlerPanic(t *testing.T) {
 // the 30s delay and burned the lane's finite MaxDeliver with the lane still
 // open and no fatal latch — a milestone whose disposition was decided by its
 // error WORDING.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMilestoneFanoutQuarantinesOnUnclassifiedHandlerError(t *testing.T) {
 	t.Parallel()
 	const unclassified = "commit timeout after write"
@@ -442,6 +460,9 @@ func TestMilestoneFanoutQuarantinesOnUnclassifiedHandlerError(t *testing.T) {
 // the test above: every word errs.IsTransient substring-matches is fatal here
 // when it arrives on an unclassified error, cancellation keeps its Retry by
 // sentinel identity, and an explicit class outranks everything.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestClassifyHandlerOutcomeReadsTheClassNotTheWording(t *testing.T) {
 	t.Parallel()
 	// The exact substring set errs.IsTransient scans for (pkg/errs/errs.go).
@@ -507,6 +528,9 @@ func TestClassifyHandlerOutcomeReadsTheClassNotTheWording(t *testing.T) {
 // TestMilestoneNotManagedEntityRetriesThenAcksAfterCreate is R2 / invariant I7:
 // the ADR-049 forward reference is a documented-transient condition, so it
 // retries until a later Create writes the phase triple, and then acknowledges.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMilestoneNotManagedEntityRetriesThenAcksAfterCreate(t *testing.T) {
 	t.Parallel()
 	runEntityID := agentic.ChainExecutionEntityID("acme", "ops", "late-run")
@@ -546,6 +570,9 @@ func TestMilestoneNotManagedEntityRetriesThenAcksAfterCreate(t *testing.T) {
 // workflow answers with the real ErrWorkflowNotRegistered. The condition is
 // process-wide — WorkflowName is a package constant — so terminating would
 // silently drop every milestone this process ever sees.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMilestoneUnregisteredWorkflowQuarantinesAndLatches(t *testing.T) {
 	t.Parallel()
 	unregistered := lifecycle.NewManager(nil, slog.New(slog.NewTextHandler(discard{}, nil)))
@@ -569,6 +596,9 @@ func TestMilestoneUnregisteredWorkflowQuarantinesAndLatches(t *testing.T) {
 // matchable resolution failures: entity-ID grammar, a non-string predicate
 // value, and a participant that is not an *AgentRun. Each is poison for this
 // delivery no matter how often it is replayed.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMilestoneResolutionInvalidTerminates(t *testing.T) {
 	t.Parallel()
 	// The poisoned loop entity, as the authority would really answer it: its
@@ -640,6 +670,9 @@ func TestMilestoneResolutionInvalidTerminates(t *testing.T) {
 // ResolveRun's %w chain carries it to the classifier. Unlike an Invalid row it
 // is not proven to be poison, so the delivery is left to JetStream and the lane
 // latches for an operator instead of being dropped.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMilestoneResolutionFatalQuarantines(t *testing.T) {
 	t.Parallel()
 	sub := quietSubscriber(
@@ -664,6 +697,9 @@ func TestMilestoneResolutionFatalQuarantines(t *testing.T) {
 // TestMilestoneNilReaderAndProjectionFailuresRetry pins the unmatchable half of
 // the matrix: a resolution failure the errs classes cannot place retries under
 // the lane's finite MaxDeliver rather than being dropped.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMilestoneNilReaderAndProjectionFailuresRetry(t *testing.T) {
 	t.Parallel()
 	// The nil exact reader is produced by the REAL Manager: a test-mode Manager
@@ -712,6 +748,9 @@ func TestMilestoneNilReaderAndProjectionFailuresRetry(t *testing.T) {
 // TestMilestoneNonAckDecisionsLogOnceAndCountOnce is invariant I5. Both halves
 // matter: the log line has to carry enough identity to find the delivery, and
 // the counter has to move exactly once so a rate is a rate.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMilestoneNonAckDecisionsLogOnceAndCountOnce(t *testing.T) {
 	t.Parallel()
 	var logs strings.Builder
@@ -760,6 +799,9 @@ func TestMilestoneNonAckDecisionsLogOnceAndCountOnce(t *testing.T) {
 //
 // It drives consumeLane, the closure the NATS callback actually is, not the
 // DeliveryWork underneath it.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMilestoneRefusedDeliveryIsNotLoggedAsASettlementFailure(t *testing.T) {
 	t.Parallel()
 	var logs strings.Builder

@@ -12,6 +12,8 @@ import (
 	"github.com/c360studio/semteams/internal/agentic"
 )
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAgentRequest_JSONRoundTrip(t *testing.T) {
 	tests := []struct {
 		name    string
@@ -116,6 +118,8 @@ func TestAgentRequest_JSONRoundTrip(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAgentRequest_Validation(t *testing.T) {
 	tests := []struct {
 		name    string
@@ -234,6 +238,8 @@ func TestAgentRequest_Validation(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAgentResponse_JSONRoundTrip(t *testing.T) {
 	tests := []struct {
 		name     string
@@ -331,6 +337,8 @@ func TestAgentResponse_JSONRoundTrip(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAgentResponse_Validation(t *testing.T) {
 	tests := []struct {
 		name     string
@@ -426,6 +434,8 @@ func TestAgentResponse_Validation(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestChatMessage_Validation(t *testing.T) {
 	tests := []struct {
 		name    string
@@ -541,6 +551,8 @@ func TestChatMessage_Validation(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestChatMessage_ReasoningAlias(t *testing.T) {
 	tests := []struct {
 		name          string
@@ -590,6 +602,8 @@ func TestChatMessage_ReasoningAlias(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestChatMessage_ReasoningRoundTrip(t *testing.T) {
 	// Marshal always uses reasoning_content (struct tag), never "reasoning"
 	msg := agentic.ChatMessage{
@@ -621,6 +635,8 @@ func TestChatMessage_ReasoningRoundTrip(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestModelConfig_Defaults(t *testing.T) {
 	tests := []struct {
 		name   string
@@ -681,6 +697,8 @@ func TestModelConfig_Defaults(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTokenUsage_Total(t *testing.T) {
 	tests := []struct {
 		name  string

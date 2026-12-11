@@ -9,6 +9,8 @@ import (
 	"github.com/c360studio/semengine/message"
 )
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectoryFactV1CanonicalBytesAreBoundedAndBodyFree(t *testing.T) {
 	fact := TrajectoryFactV1{
 		SchemaVersion:     TrajectorySchemaV1,
@@ -66,6 +68,8 @@ func TestTrajectoryFactV1CanonicalBytesAreBoundedAndBodyFree(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectoryFactKeyHashesExternalLoopIdentity(t *testing.T) {
 	loopID := "customer.raw.loop.id.with.secrets"
 	attemptID := strings.Repeat("d", 32)
@@ -86,6 +90,8 @@ func TestTrajectoryFactKeyHashesExternalLoopIdentity(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTrajectoryFactV1StoredEvidenceMetadataIsCoherent(t *testing.T) {
 	digest := strings.Repeat("c", 64)
 	valid := TrajectoryFactV1{

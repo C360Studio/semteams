@@ -31,6 +31,8 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopCompletedEventDecisionRoundTrip(t *testing.T) {
 	t.Parallel()
 
@@ -82,6 +84,8 @@ func TestLoopCompletedEventDecisionRoundTrip(t *testing.T) {
 	})
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIsUserFacingDecideActionTable(t *testing.T) {
 	t.Parallel()
 
@@ -114,6 +118,8 @@ func TestIsUserFacingDecideActionTable(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopCompletedEventValidateRejectsPresentDecisionWithEmptyActionOrReason(t *testing.T) {
 	t.Parallel()
 
@@ -158,6 +164,9 @@ func TestLoopCompletedEventValidateRejectsPresentDecisionWithEmptyActionOrReason
 // Only `const … = "decide"` definitions count. Operation labels passed to
 // errs.Wrap*, executor registration group keys, and e2e mock fixtures are a
 // different vocabulary and are deliberately out of scope.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDecideToolNameHasOneDefinitionInNonTestSources(t *testing.T) {
 	t.Parallel()
 

@@ -2,6 +2,8 @@ package graphmutation
 
 import "testing"
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestResolveSubjectAdmitsOnlyFourCanonicalOperations(t *testing.T) {
 	want := map[Operation]string{
 		CreateEntity:        "graph.mutation.entity.create",
@@ -33,6 +35,8 @@ func TestResolveSubjectAdmitsOnlyFourCanonicalOperations(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestResolveSubjectRejectsNonCanonicalFamily(t *testing.T) {
 	for _, family := range []string{"graph.mutation.*", "graph.mutation", "mutations.>"} {
 		if subject, err := ResolveSubject(family, CreateEntity); err == nil {

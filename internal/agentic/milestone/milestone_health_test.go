@@ -90,6 +90,9 @@ func TestMilestoneServiceHealthReportsDeliveryFatal(t *testing.T) {
 // starter does not report, so a renamed or resigned DeliveryFatal on the
 // production subscriber would silently turn the whole signal off; this fails
 // loudly instead.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMilestoneServiceHealthReadsTheProductionSubscriber(t *testing.T) {
 	subscriber := agentrun.NewMilestoneSubscriber(nil, nil, "acme", "ops", nil)
 	svc := NewService(subscriber, nil, agentrun.StartConfig{StreamName: agentrun.AgentStreamName}, nil)

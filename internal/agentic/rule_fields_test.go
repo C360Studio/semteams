@@ -16,6 +16,9 @@ import (
 // their OWNING registration (RegisterPayloads), not from a hand-written list,
 // so a payload added to the registry without a projection fails here instead of
 // being silently unreadable to every rule.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEveryRegisteredAgenticPayloadIsRuleReadable(t *testing.T) {
 	reg := payloadregistry.New()
 	if err := RegisterPayloads(reg); err != nil {
@@ -50,6 +53,9 @@ func TestEveryRegisteredAgenticPayloadIsRuleReadable(t *testing.T) {
 // TestAgenticRuleFieldsWithholdContent pins the structural-vs-content decision
 // per payload. A field listed here that starts appearing in a projection is a
 // content leak into the rule lane, not a widening.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestAgenticRuleFieldsWithholdContent(t *testing.T) {
 	for _, tc := range projectionCases() {
 		t.Run(tc.name, func(t *testing.T) {
@@ -332,6 +338,9 @@ func projectionCases() []projectionCase {
 // TestProjectionTableCoversEveryRegisteredPayload keeps the content table
 // honest against the registry: a payload added to the agentic domain without a
 // row here would otherwise be silently exempt from the content check.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestProjectionTableCoversEveryRegisteredPayload(t *testing.T) {
 	reg := payloadregistry.New()
 	if err := RegisterPayloads(reg); err != nil {
@@ -352,6 +361,9 @@ func TestProjectionTableCoversEveryRegisteredPayload(t *testing.T) {
 
 // TestToolResultErrorKindResolvesUnknown pins the documented default: a result
 // carrying an Error but no ErrorKind still reports the failure structurally.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestToolResultErrorKindResolvesUnknown(t *testing.T) {
 	t.Run("error without kind resolves to unknown", func(t *testing.T) {
 		fields := (&ToolResult{CallID: "c1", Error: "boom"}).RuleFields()
@@ -376,6 +388,9 @@ func TestToolResultErrorKindResolvesUnknown(t *testing.T) {
 // ToolErrorUnknown when the result carries an Error but no ErrorKind, so the
 // key can be present when the wire omits it. The table populates ErrorKind, so
 // the exception does not mask a drift here.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRuleFieldsMirrorWireNames(t *testing.T) {
 	for _, tc := range projectionCases() {
 		t.Run(tc.name, func(t *testing.T) {
@@ -406,6 +421,9 @@ func TestRuleFieldsMirrorWireNames(t *testing.T) {
 //
 // A ZERO payload is the probe precisely because its marshal output is exactly
 // the set of non-omitempty fields.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestZeroPayloadProjectionCoversMandatoryWireFields(t *testing.T) {
 	// How encoding/json renders a zero time.Time.
 	const zeroTimeWire = "0001-01-01T00:00:00Z"
@@ -472,6 +490,9 @@ func TestZeroPayloadProjectionCoversMandatoryWireFields(t *testing.T) {
 // distinguish. The empty return is the one that matters: reading ErrorKind
 // directly to answer "did this call fail" reads empty for an unclassified
 // executor error, which is the fail-open shape this method exists to close.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestEffectiveErrorKind(t *testing.T) {
 	tests := []struct {
 		name   string

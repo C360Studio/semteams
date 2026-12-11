@@ -91,6 +91,8 @@ func serveAbsentRunAuthority(ctx context.Context, t *testing.T, client *natsclie
 	require.NoError(t, err)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_D1_ProjectionRoundTrip(t *testing.T) {
 	tc := natstest.NewTestClient(t, natstest.WithFastStartup())
 	ctx := context.Background()
@@ -172,6 +174,9 @@ func TestIntegration_D1_ProjectionRoundTrip(t *testing.T) {
 // continuously for natsclient's stream-visibility budget", not "absent on one
 // probe". That is what makes the graceful skip safe on a clustered node that is
 // merely lagging, and it is why this test pays one budget in wall clock.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_MilestoneSubscriber_GracefulSkipWhenStreamAbsent(t *testing.T) {
 	tc := natstest.NewTestClient(t, natstest.WithKVBuckets(graph.BucketEntityStates))
 	ctx := context.Background()
@@ -210,6 +215,9 @@ func TestIntegration_MilestoneSubscriber_GracefulSkipWhenStreamAbsent(t *testing
 // wait's own traffic — a second $JS.API.STREAM.INFO.<stream> probe exists only
 // because the first was answered "stream not found" — so no delay stands in for
 // the proof.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_MilestoneSubscriberBindsAStreamThatAppearsDuringStart(t *testing.T) {
 	tc := natstest.NewTestClient(t, natstest.WithJetStream())
 	// A deadline, not a delay: nats.Conn.FlushWithContext refuses a
@@ -284,6 +292,9 @@ func TestIntegration_MilestoneSubscriberBindsAStreamThatAppearsDuringStart(t *te
 // that classification: doing so would report "no agentic components in this
 // deployment" for a boot that was merely cancelled — a positive claim about a
 // fact never established. If the two endings ever converge, this test fails.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_MilestoneSubscriberCancelledBootIsNotAGracefulSkip(t *testing.T) {
 	tc := natstest.NewTestClient(t, natstest.WithJetStream())
 	// The AGENT stream is absent, so Start enters the visibility wait; this
@@ -317,6 +328,9 @@ func TestIntegration_MilestoneSubscriberCancelledBootIsNotAGracefulSkip(t *testi
 // exactly that shape, so this test passed while the subscriber had silently
 // disabled itself — which is how a not-found from consumer CREATION, with the
 // stream present, went unnoticed.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_MilestoneSubscriber_StartsWhenStreamPresent(t *testing.T) {
 	tc := natstest.NewTestClient(t, natstest.WithKVBuckets(graph.BucketEntityStates))
 	ctx := t.Context()
@@ -355,6 +369,8 @@ func TestIntegration_MilestoneSubscriber_StartsWhenStreamPresent(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_MilestoneSubscriberDrainsBothHandlesBeforeWaiting(t *testing.T) {
 	tc := natstest.NewTestClient(t, natstest.WithJetStream(), natstest.WithStreams(
 		natstest.TestStreamConfig{Name: agentrun.AgentStreamName, Subjects: []string{"agent.>"}},
@@ -423,6 +439,8 @@ func TestIntegration_MilestoneSubscriberDrainsBothHandlesBeforeWaiting(t *testin
 	<-acquired.handle.Closed()
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_MilestoneSubscriberSecondFailureRollsBackFirstHandle(t *testing.T) {
 	tc := natstest.NewTestClient(t, natstest.WithJetStream(), natstest.WithStreams(
 		natstest.TestStreamConfig{Name: agentrun.AgentStreamName, Subjects: []string{"agent.>"}},
@@ -465,6 +483,8 @@ func TestIntegration_MilestoneSubscriberSecondFailureRollsBackFirstHandle(t *tes
 	<-incumbent.Closed()
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_MilestoneSubscriberProductionEnvelopeCallbacks(t *testing.T) {
 	tc := natstest.NewTestClient(t, natstest.WithJetStream(), natstest.WithStreams(
 		natstest.TestStreamConfig{Name: agentrun.AgentStreamName, Subjects: []string{"agent.>"}},

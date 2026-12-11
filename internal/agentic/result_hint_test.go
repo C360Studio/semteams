@@ -18,6 +18,9 @@ import (
 // changes the json tag (e.g. to "hint" or "result_hint_kind") would
 // silently break every consumer that already decodes ToolResults off
 // the wire.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestToolResult_ResultHint_JSONRoundTrip(t *testing.T) {
 	tests := []struct {
 		name string
@@ -65,6 +68,9 @@ func TestToolResult_ResultHint_JSONRoundTrip(t *testing.T) {
 // Error are NOT mutually exclusive on the wire. A tool that fails
 // partway through and returns partial data legitimately sets both
 // (Error documents the failure, ResultHint advises recovery).
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestToolResult_ResultHint_ComposesWithError(t *testing.T) {
 	original := agentic.ToolResult{
 		CallID:     "call-compose-test",
@@ -96,6 +102,9 @@ func TestToolResult_ResultHint_ComposesWithError(t *testing.T) {
 
 // TestToolDefinition_Paginated_JSONRoundTrip locks the wire shape of
 // the new Paginated bool flag on ToolDefinition.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestToolDefinition_Paginated_JSONRoundTrip(t *testing.T) {
 	tests := []struct {
 		name       string
@@ -142,6 +151,9 @@ func TestToolDefinition_Paginated_JSONRoundTrip(t *testing.T) {
 //
 // Update with care: changes to these values are BREAKING wire-format
 // changes and need e2e + downstream coordination.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMetadataKeys_AreStableStrings(t *testing.T) {
 	cases := map[string]string{
 		"MetadataKeyHasMore":    agentic.MetadataKeyHasMore,

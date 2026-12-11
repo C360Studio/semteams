@@ -24,6 +24,9 @@ func toolEffectRegistry(t *testing.T) *payloadregistry.Registry {
 // point of gh#749 is that missing metadata must not imply safety, so a test
 // that only asserted `== unknown` would still pass a future implementation that
 // happened to spell its permissive default differently.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestToolEffect_Canonical(t *testing.T) {
 	t.Parallel()
 
@@ -60,6 +63,9 @@ func TestToolEffect_Canonical(t *testing.T) {
 // NOT known (it is undeclared, which registration accepts) while every declared
 // member is. Collapsing those two states is exactly what would let a typo
 // register silently.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestToolEffect_Known(t *testing.T) {
 	t.Parallel()
 
@@ -92,6 +98,9 @@ func TestToolEffect_Known(t *testing.T) {
 // The absent case is the load-bearing one: `omitempty` means an undeclared tool
 // serializes with no `effect` key at all, and the decoded value must resolve to
 // unknown rather than being mistaken for a classification.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestToolDefinition_EffectJSONRoundTrip(t *testing.T) {
 	t.Parallel()
 
@@ -162,6 +171,9 @@ func TestToolDefinition_EffectJSONRoundTrip(t *testing.T) {
 // round-trip above depends on. If the tag were dropped, an undeclared tool would
 // serialize `"effect":""`, and a consumer distinguishing absent from empty would
 // silently change behavior.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestToolDefinition_AbsentEffectOmitsTheKey(t *testing.T) {
 	t.Parallel()
 
@@ -185,6 +197,9 @@ func TestToolDefinition_AbsentEffectOmitsTheKey(t *testing.T) {
 // truthful about the enum. Note this method has no production caller today —
 // registration enforces the same rule directly, because Validate additionally
 // requires Parameters and registration deliberately does not.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestToolDefinition_ValidateRejectsUnknownEffect(t *testing.T) {
 	t.Parallel()
 

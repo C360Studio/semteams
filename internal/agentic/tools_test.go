@@ -13,6 +13,8 @@ import (
 	"github.com/c360studio/semteams/internal/agentic"
 )
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestToolDefinition_JSONRoundTrip(t *testing.T) {
 	tests := []struct {
 		name string
@@ -88,6 +90,8 @@ func TestToolDefinition_JSONRoundTrip(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestToolDefinition_Validation(t *testing.T) {
 	tests := []struct {
 		name    string
@@ -170,6 +174,8 @@ func TestToolDefinition_Validation(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestToolCall_JSONRoundTrip(t *testing.T) {
 	tests := []struct {
 		name string
@@ -241,6 +247,8 @@ func TestToolCall_JSONRoundTrip(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestToolCall_Validation(t *testing.T) {
 	tests := []struct {
 		name    string
@@ -327,6 +335,8 @@ func TestToolCall_Validation(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestToolResult_JSONRoundTrip(t *testing.T) {
 	tests := []struct {
 		name   string
@@ -384,6 +394,8 @@ func TestToolResult_JSONRoundTrip(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestToolResult_Validation(t *testing.T) {
 	tests := []struct {
 		name    string
@@ -438,6 +450,8 @@ func TestToolResult_Validation(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestToolCall_TraceFields(t *testing.T) {
 	call := agentic.ToolCall{
 		ID:      "call-123",
@@ -467,6 +481,8 @@ func TestToolCall_TraceFields(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestToolResult_TraceFields(t *testing.T) {
 	result := agentic.ToolResult{
 		CallID:  "call-123",
@@ -493,6 +509,8 @@ func TestToolResult_TraceFields(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestValidateToolsAllowed(t *testing.T) {
 	tests := []struct {
 		name        string
@@ -631,6 +649,8 @@ func TestValidateToolsAllowed(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestToolCall_Metadata_JSONRoundTrip(t *testing.T) {
 	call := agentic.ToolCall{
 		ID:   "call-meta",
@@ -670,6 +690,9 @@ func TestToolCall_Metadata_JSONRoundTrip(t *testing.T) {
 // operating-curve observability primitives (ADR-033) aggregate
 // cross-arc lineage by predicate-prefix scan, so any drift here
 // would break consumer queries silently.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLineageTriplePredicate(t *testing.T) {
 	tests := []struct {
 		roleKey string
@@ -704,6 +727,8 @@ func TestLineageTriplePredicate(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLineageTriplePredicateAuthority(t *testing.T) {
 	predicate := "agent.lineage.research-reviewer"
 	if err := agentic.AuthorizeLineageTriplePredicate(agentic.LineageTripleProducer, predicate); err != nil {
@@ -716,6 +741,8 @@ func TestLineageTriplePredicateAuthority(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestToolCall_Metadata_OmitEmpty(t *testing.T) {
 	call := agentic.ToolCall{
 		ID:   "call-no-meta",

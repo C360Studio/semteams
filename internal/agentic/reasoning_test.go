@@ -15,6 +15,9 @@ import (
 // reachable shapes that traverse JSON boundaries (KV writes, NATS
 // payloads, trajectory exports) need explicit coverage so a future
 // field add can't silently lose data.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestReasoningRecord_JSONRoundTrip(t *testing.T) {
 	cases := []struct {
 		name string
@@ -80,6 +83,9 @@ func TestReasoningRecord_JSONRoundTrip(t *testing.T) {
 // TestChatMessage_ReasoningRecords_JSONRoundTrip pins that the new
 // ChatMessage.ReasoningRecords field survives a JSON round-trip
 // alongside the existing ChatMessage fields.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestChatMessage_ReasoningRecords_JSONRoundTrip(t *testing.T) {
 	in := agentic.ChatMessage{
 		Role:    "assistant",
@@ -120,6 +126,9 @@ func TestChatMessage_ReasoningRecords_JSONRoundTrip(t *testing.T) {
 // without ReasoningRecords don't emit an empty array on the wire.
 // JSON shape stability matters for sister-repo and trajectory
 // consumers that introspect fields presence/absence.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestChatMessage_NoReasoningRecords_OmitsField(t *testing.T) {
 	in := agentic.ChatMessage{Role: "user", Content: "hi"}
 	b, err := json.Marshal(in)

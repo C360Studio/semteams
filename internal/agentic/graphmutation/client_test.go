@@ -42,6 +42,8 @@ func (f *fakeRequester) RequestClassified(
 	return f.reply, f.err
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestClientAppendUsesCanonicalSubjectAndOneRequest(t *testing.T) {
 	request := graph.AppendTriplesRequest{Triples: []message.Triple{{
 		Subject: clientTestEntity, Predicate: "test.value.name", Object: "one", Source: clientTestSource, Timestamp: clientTestTime,
@@ -65,6 +67,8 @@ func TestClientAppendUsesCanonicalSubjectAndOneRequest(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestClientDoesNotRetryAmbiguousTransportFailure(t *testing.T) {
 	want := errors.New("timeout after possible delivery")
 	fake := &fakeRequester{err: want}
@@ -84,6 +88,8 @@ func TestClientDoesNotRetryAmbiguousTransportFailure(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestClientClassifiesDefiniteNonDelivery(t *testing.T) {
 	t.Run("no responder", func(t *testing.T) {
 		fake := &fakeRequester{err: nats.ErrNoResponders}
@@ -114,6 +120,8 @@ func TestClientClassifiesDefiniteNonDelivery(t *testing.T) {
 	})
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestClientPreservesDefiniteClassifiedRejection(t *testing.T) {
 	rejection := semerrs.ClassifiedCode(semerrs.ErrorInvalid, graph.ErrorCodeEntityNotFound, errors.New("missing"))
 	fake := &fakeRequester{err: rejection}
@@ -129,6 +137,8 @@ func TestClientPreservesDefiniteClassifiedRejection(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestClientClassifiesInvalidSuccessReplyAsCommitUnknown(t *testing.T) {
 	tests := []struct {
 		name  string
@@ -151,6 +161,8 @@ func TestClientClassifiesInvalidSuccessReplyAsCommitUnknown(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestClientAppendPreservesPartialOutcomeAndFailure(t *testing.T) {
 	other := "acme.ops.test.system.widget.002"
 	request := graph.AppendTriplesRequest{Triples: []message.Triple{
@@ -173,6 +185,8 @@ func TestClientAppendPreservesPartialOutcomeAndFailure(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestClientAppendRejectsErrorOnAppliedOutcome(t *testing.T) {
 	fake := &fakeRequester{reply: mustJSON(t, graph.AppendTriplesResponse{Results: []graph.AppendSubjectResult{{
 		EntityID: clientTestEntity,

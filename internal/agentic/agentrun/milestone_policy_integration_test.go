@@ -32,6 +32,9 @@ import (
 // ValidateHeartbeatDeliveryPolicy BEFORE acquiring the consumer, so a heartbeat
 // above AckWait/2 fails Start rather than letting a lease expire mid-fanout.
 // A successful Start here is that check passing for both lanes.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestIntegration_MilestoneLanesDeclareFiniteMaxDeliver(t *testing.T) {
 	tc := natstest.NewTestClient(t, natstest.WithKVBuckets(graph.BucketEntityStates))
 	ctx := t.Context()

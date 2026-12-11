@@ -25,6 +25,8 @@ import (
 
 // --- TaskMessage.InReplyTo ---
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTaskMessage_InReplyTo_RoundTrip(t *testing.T) {
 	t.Parallel()
 	task := agentic.TaskMessage{
@@ -44,6 +46,8 @@ func TestTaskMessage_InReplyTo_RoundTrip(t *testing.T) {
 	assert.Equal(t, "waiting-run-uuid", got.RunID)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTaskMessage_InReplyTo_OmittedWhenEmpty(t *testing.T) {
 	t.Parallel()
 	task := agentic.TaskMessage{
@@ -63,6 +67,9 @@ func TestTaskMessage_InReplyTo_OmittedWhenEmpty(t *testing.T) {
 // builtin registry decoder) — the exact path agentic-loop's handler uses to
 // decode an inbound task. A struct-level round-trip alone would not catch an
 // envelope/registration regression.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestTaskMessage_InReplyTo_ProductionWire(t *testing.T) {
 	t.Parallel()
 	task := &agentic.TaskMessage{
@@ -99,6 +106,8 @@ const (
 
 // --- UserMessage.RunID + InReplyTo (dispatch-inbound shape) ---
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestUserMessage_RunID_InReplyTo_RoundTrip(t *testing.T) {
 	t.Parallel()
 	msg := agentic.UserMessage{
@@ -120,6 +129,8 @@ func TestUserMessage_RunID_InReplyTo_RoundTrip(t *testing.T) {
 	assert.Equal(t, "asking-loop-uuid", got.ReplyTo)
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestUserMessage_RunID_InReplyTo_OmittedWhenEmpty(t *testing.T) {
 	t.Parallel()
 	msg := agentic.UserMessage{

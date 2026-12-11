@@ -12,6 +12,8 @@ import (
 	"github.com/c360studio/semteams/internal/agentic"
 )
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopState_String(t *testing.T) {
 	tests := []struct {
 		name  string
@@ -37,6 +39,8 @@ func TestLoopState_String(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopState_IsTerminal(t *testing.T) {
 	tests := []struct {
 		name  string
@@ -64,6 +68,8 @@ func TestLoopState_IsTerminal(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopEntity_JSONRoundTrip(t *testing.T) {
 	tests := []struct {
 		name   string
@@ -156,6 +162,8 @@ func TestLoopEntity_JSONRoundTrip(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopEntity_Validation(t *testing.T) {
 	tests := []struct {
 		name    string
@@ -262,6 +270,8 @@ func TestLoopEntity_Validation(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopEntity_StateTransitions(t *testing.T) {
 	tests := []struct {
 		name      string
@@ -338,6 +348,8 @@ func TestLoopEntity_StateTransitions(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestNewLoopEntity(t *testing.T) {
 	tests := []struct {
 		name          string
@@ -412,6 +424,8 @@ func TestNewLoopEntity(t *testing.T) {
 	}
 }
 
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopEntity_IncrementIteration(t *testing.T) {
 	tests := []struct {
 		name      string
@@ -506,6 +520,9 @@ func TestLoopEntity_IncrementIteration(t *testing.T) {
 // LoopManager.IncrementIteration, which can ALSO fail with an unrelated
 // "loop not found" error) rely on identity, not string content, to
 // distinguish budget exhaustion from other failures.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLoopEntity_IncrementIteration_ReturnsTypedSentinel(t *testing.T) {
 	entity := agentic.LoopEntity{
 		ID:            "loop-sentinel",

@@ -83,6 +83,9 @@ func newOwnerUnderTest(t *testing.T, s *MilestoneSubscriber) *ownerUnderTest {
 // TestMilestoneFatalDrainsOnlyTheFailedLane pins the blast radius of a fatal:
 // the lane that lost ownership stops consuming, and the other one keeps its
 // milestones flowing. A shared drain would take both down for one bad handler.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMilestoneFatalDrainsOnlyTheFailedLane(t *testing.T) {
 	t.Parallel()
 	sub := quietSubscriber(&stubRunReader{err: lifecycle.ErrEntityNotFound}, stubTripleReader{}, "acme")
@@ -107,6 +110,9 @@ func TestMilestoneFatalDrainsOnlyTheFailedLane(t *testing.T) {
 // design § 2.6: Stop is unconditional, so it reaches a lane the observer
 // already drained. The binding's drain-once is what makes that safe, and Stop
 // still joins both observers before it returns.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMilestoneStopAfterFatalWaitsClosedWithoutSecondDrain(t *testing.T) {
 	t.Parallel()
 	sub := quietSubscriber(&stubRunReader{err: lifecycle.ErrEntityNotFound}, stubTripleReader{}, "acme")
@@ -156,6 +162,9 @@ func TestMilestoneStopAfterFatalWaitsClosedWithoutSecondDrain(t *testing.T) {
 // An InProgress failure mid-fanout reaches the owner through the identical
 // seam — DeliveryResult.OwnerStopRequired, which the admission latches on —
 // and natsclient's own tests own the InProgress-to-owner-stop mapping.
+//
+// carried from SemStreams 8b99efe9 (inherited coverage)
+// spec: openspec/changes/semengine-swap/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestMilestoneUnavailableDeliveryMetadataQuarantinesAndStopsExactOwner(t *testing.T) {
 	t.Parallel()
 	var handled atomic.Int32
