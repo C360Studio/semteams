@@ -24,7 +24,7 @@ ATeam also supplies two optional roles that `ateam init` installs: the `coordina
 developer runs and stops at every owner gate, and the `judge` ([`.agents/contracts/judge.md`](contracts/judge.md))
 makes one ruling for a coordinator only while `.agents/review-policy.json` sets `hold_my_beer` (on here: owner decision
 of 2026-12-04 on #412; protocol § 4 *Hold-my-beer*). They are carried as ATeam ships them, with no Claude or Codex
-adapter and no routing row below; at ATeam `v0.6.1` their contracts default to the `frontier` tier and `mid` effort: the
+adapter and no routing row below; at ATeam `v0.6.5` their contracts default to the `frontier` tier and `mid` effort: the
 coordinator runs at `mid`, and it starts each judge at `high` (protocol § 4 *Hold-my-beer*; D4 of `adopt-ateam-v061`). Owner decision of 2026-12-04 on
 [#412](https://github.com/C360Studio/semteams/issues/412#issuecomment-7412995277) (item 4: `/coordinate` runs the
 port) and D7 of `adopt-ateam-v0414`. SemStreams' explorer contract is not carried. Add a role only with a recorded
@@ -37,15 +37,17 @@ reviewers run on a weaker model tier than the developers.
 
 | Role | Claude | Codex | Gemini (Antigravity) | Target effort |
 | --- | --- | --- | --- | --- |
-| `architect` | `opus`, `medium` | `gpt-6-astra`, `medium` | `inherit` or `pro` (`enable_write_tools = false`) | `medium` default; escalate to `high` for cross-cutting concurrency/boundary designs |
-| `go-developer` | `opus`, `medium` | `gpt-6-sol`, `medium` | `inherit` or `pro` (`enable_write_tools = true`) | `medium` default for bounded work; escalate to `high` for complex/failed-review rounds |
-| `go-reviewer` | `opus`, `high` | `gpt-6-astra`, `high` | `inherit` or `pro` (`enable_write_tools = false`) | `high` (single-pass audit of record against review-only rules) |
-| `svelte-developer` | `opus`, `medium` | `gpt-6-sol`, `medium` | `inherit` or `pro` (`enable_write_tools = true`) | `medium` default for bounded UI work; escalate to `high` for complex stores/failed-review rounds |
-| `svelte-reviewer` | `opus`, `high` | `gpt-6-astra`, `high` | `inherit` or `pro` (`enable_write_tools = false`) | `high` (single-pass audit of record for UI, accessibility, and contract truth) |
-| `technical-writer` | `sonnet`, `medium` | `gpt-6-sol`, `medium` | `inherit` (or `flash` when requested; `enable_write_tools = true`) | `low` or `medium` (mechanical doc and OpenSpec task-truth sync) |
+| `architect` | `opus`, `medium` | `gpt-6.3-astra`, `medium` | `inherit` or `pro` (`enable_write_tools = false`) | `medium` default; escalate to `high` for cross-cutting concurrency/boundary designs |
+| `go-developer` | `opus`, `medium` | `gpt-6.2-sol`, `medium` | `inherit` or `pro` (`enable_write_tools = true`) | `medium` default for bounded work; escalate to `high` for complex/failed-review rounds |
+| `go-reviewer` | `opus`, `high` | `gpt-6.3-astra`, `high` | `inherit` or `pro` (`enable_write_tools = false`) | `high` (single-pass audit of record against review-only rules) |
+| `svelte-developer` | `opus`, `medium` | `gpt-6.2-sol`, `medium` | `inherit` or `pro` (`enable_write_tools = true`) | `medium` default for bounded UI work; escalate to `high` for complex stores/failed-review rounds |
+| `svelte-reviewer` | `opus`, `high` | `gpt-6.3-astra`, `high` | `inherit` or `pro` (`enable_write_tools = false`) | `high` (single-pass audit of record for UI, accessibility, and contract truth) |
+| `technical-writer` | `sonnet`, `medium` | `gpt-6.2-sol`, `medium` | `inherit` (or `flash` when requested; `enable_write_tools = true`) | `low` or `medium` (mechanical doc and OpenSpec task-truth sync) |
 
 - **Model tier:** `architect`, `go-developer`, `go-reviewer`, `svelte-developer`, and `svelte-reviewer` run on the
-  frontier model (`opus` on Claude, `gpt-6-astra` / `gpt-6-sol` on Codex, `inherit` / `pro` on Gemini).
+  frontier model (`opus` on Claude, `gpt-6.3-astra` on Codex, `inherit` / `pro` on Gemini), except that Codex
+  developers run `gpt-6.2-sol`, which `.agents/review-policy.json` ranks `workhorse` (owner decision of 2026-12-12 on
+  #459, D5 of `adopt-ateam-v065`); a reviewer is never weaker than the implementer it reviews.
   `technical-writer` is non-decision-making (durable doc sync and conservative OpenSpec task ticking) and runs on a
   lighter tier where supported (`sonnet` on Claude, `flash` on Gemini when explicitly requested).
 - **Reasoning effort (`low -> medium -> high`):** Start `architect`, `go-developer`, and `svelte-developer` at `medium`
@@ -68,7 +70,7 @@ with Claude and Codex:
    `system_prompt` instructing: `Your first action is to read .agents/contracts/<role>.md fully and follow it as the
    behavioral authority for this role.`
 2. **Keep `Model = "inherit"` by default:** In `invoke_subagent`, always pass `Model = "inherit"` (inheriting the
-   active frontier session model, such as Gemini 4 Argon Medium/High) unless the user explicitly requests `"pro"` or
+   active frontier session model, such as Gemini 4 Carbon Medium/High) unless the user explicitly requests `"pro"` or
    `"flash"`. Never self-downgrade `architect`, `*-developer`, or `*-reviewer` to `"flash"` or `"flash_lite"`.
 3. **Carry target reasoning effort in the subagent brief:** Because `invoke_subagent` has no separate
    `model_reasoning_effort` field and the parent session may run at `Medium`, state the target effort posture
