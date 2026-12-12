@@ -17,7 +17,7 @@ The port landed straight on `main` (owner decision of 2026-12-04 on #412), in th
 - **Swap (#404, PR #454, `0a734349`).** `go.mod` requires `github.com/c360studio/semengine v0.1.0-alpha.16`
   ([go.mod:34](../../go.mod)) and no longer requires SemStreams. The agent runtime was copied from the frozen pin
   with provenance, then adapted ([semengine-swap design](../../openspec/changes/archive/2026-12-11-semengine-swap/design.md), D4).
-- **Rollback proof (#287, PR #456, `e8d65dd0`).** The absorbed components release a failed `Start` through
+- **Rollback proof (#287, PR #456, `e8d65dd0`).** The absorbed components attempt to release a failed `Start` through
   SemEngine's `lifecyclecleanup.RollbackFailedStart` (SemEngine `pkg/lifecyclecleanup/lifecyclecleanup.go:36` at
   `v0.1.0-alpha.16`; for example [loop/component.go:612](../../internal/agentic/loop/component.go)).
 - **Qualification (#408, PR #462, `6d0c7a11`).** The workload was graded at SemTeams head
@@ -36,17 +36,23 @@ Milestone 3 qualified.
 `github.com/c360studio/semstreams` is retired: no dual import, no compatibility shim, no adapter that reads SemStreams
 types. `TestNoSemStreamsImports` fails on any Go import of the module or a `go.mod` directive that brings it back
 ([semstreams_guard_test.go:141](../../test/contract/semstreams_guard_test.go)). The frozen pin remains the recorded
-source of the copied MIT-licensed code, which the manifest test verifies against its digests (swap design, D5). This
+source of the copied MIT-licensed code: the manifest test hashes the frozen donor files at that pin, not the adapted
+copies ([semengine_port_manifest_test.go:284-335](../../test/contract/semengine_port_manifest_test.go); swap design, D5). This
 record fixes the cutover pin; it sets no policy for later SemEngine pins.
 
-### 2. SemTeams owns the absorbed agent runtime and the trimmed gateway
+### 2. SemTeams owns the absorbed agent runtime and the trajectory route
 
 As ADR-061 §1 assigned, SemTeams now owns, under `internal/`: the agent model and payloads (`internal/agentic`),
 `agentrun`, `persona`, the loop, dispatch, model and tools components (`internal/agentic/{loop,dispatch,model,tools}`),
 the model wire types (`internal/agentic/modelwire`), and the `publish_agent` rule action, registered with SemEngine's
-rule processor ([rulefamily/register.go:49-57](../../internal/agentic/rulefamily/register.go)). The SemStreams
-`graph-gateway` is replaced by SemTeams's trimmed trajectory route (`internal/gateway/trajectory`, #406). SemEngine owns
-transport, graph, mutation, rule evaluation, lifecycle and generic durability.
+rule processor ([rulefamily/register.go:49-57](../../internal/agentic/rulefamily/register.go)). The frozen
+SemStreams `graph-gateway` is split in two. Graph reads go to SemEngine's `gateway/graph-gateway`, registered as
+`graph-gateway` and configured with only its `graph_queries` port; the UI reaches it on `POST /graph-gateway/graphql`.
+Trajectory reads go to SemTeams's `trajectory-gateway` (`internal/gateway/trajectory`, #406), which SemEngine's gateway
+refuses ([components.go:12,82-83](../../internal/runtimecatalog/components.go);
+[flow-bootstrap.json:711-757](../../configs/flow-bootstrap.json); `runtime-composition` spec, scenario "Graph queries on
+SemEngine's gateway and trajectory on a SemTeams route"). SemEngine owns transport, graph, graph queries, mutation, rule
+evaluation, lifecycle and generic durability.
 
 ### 3. One clean storage break
 
@@ -57,7 +63,14 @@ configuration bucket `semengine_config_<org>_<stem>` (SemEngine `config/bucket_n
 environment overrides (`config/doc.go:52-56`), and refuses rule configuration SemStreams accepted, such as
 `entity_watch_buckets` ([port ledger](../migrations/semengine-port-ledger.md), "First-read list", row 3).
 Restart on a store SemEngine itself wrote is qualified (qualification record §3); a SemStreams-era store is not.
-Rollback is reverting the swap's squash commit, again on fresh storage (swap design, Migration Plan). The first
+**Rollback is fix-forward.** The swap design's fallback, reverting its squash commit `0a734349` on fresh storage (swap
+design, Migration Plan), held only while that commit was `main`'s head. Later commits build on SemEngine and the
+absorbed runtime (for example
+[composed_restart_integration_test.go:11-15](../../cmd/semteams/composed_restart_integration_test.go)), so reverting
+`0a734349` alone conflicts in `openspec/specs/runtime-composition/spec.md` (`git merge-tree --trivial-merge 0a734349
+HEAD 0a734349^`) and would not build. The owner ruled on #412 (2026-12-04) to port on `main` and fix forward; a defect
+found on SemEngine is fixed on SemEngine. The only full fallback is deploying the pre-swap revision `053e8361`, which
+requires frozen SemStreams `8b99efe9`, on fresh storage again: SemEngine-era state does not carry back. The first
 SemEngine-backed release (#411) carries the break as a breaking note.
 
 ### 4. Preserved and changed contracts
@@ -76,8 +89,11 @@ Changed:
   `docs/adr/113-start-context-bounds-start.md` at `v0.1.0-alpha.16`).
   SemTeams still hands it the run context, which no signal or deadline ends ([main.go:131](../../cmd/semteams/main.go),
   [:1039-1042](../../cmd/semteams/main.go), [:1067](../../cmd/semteams/main.go)), so a boot cannot yet be cut short.
-  That improvement is #467.
-- **A failed `Start` releases what it acquired** through `lifecyclecleanup` (#287, proven by PR #456).
+  That improvement is #467. The guarantee is SemEngine's; SemTeams's absorbed components still derive continuing work
+  from the start context (for example [loop/component.go:602](../../internal/agentic/loop/component.go)), so #467 must
+  change that before it adds a deadline.
+- **A failed `Start` attempts to release what it acquired** through `lifecyclecleanup`; when that cleanup fails, the
+  errors are joined and the handles are kept for a later `Stop` (#287, proven by PR #456).
 - **A failed `publish_agent` is not retried**; the owner waived that gap pending
   [SemEngine #24](https://github.com/C360Studio/semengine/issues/24) ([swap proposal](../../openspec/changes/archive/2026-12-11-semengine-swap/proposal.md),
   approved 2026-12-11; swap design, D3).
