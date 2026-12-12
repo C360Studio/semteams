@@ -54,6 +54,13 @@ func TestRegisterToolCategory(t *testing.T) {
 	// Confirm the tool is not already registered.
 	require.Equal(t, CategoryCore, GetToolCategory(testTool), "precondition: tool should be unknown before registration")
 
+	// The registry is process-global: forget the tool so a repeated run
+	// (-count > 1, as task test:repeat runs it) starts from unknown again.
+	t.Cleanup(func() {
+		toolCategoryMu.Lock()
+		defer toolCategoryMu.Unlock()
+		delete(toolCategories, testTool)
+	})
 	RegisterToolCategory(testTool, CategoryMeta)
 
 	got := GetToolCategory(testTool)
