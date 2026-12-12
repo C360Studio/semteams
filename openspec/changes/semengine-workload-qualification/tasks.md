@@ -15,7 +15,7 @@
 
 ## 4. Playwright E2E and capability proofs (D1, D4)
 
-- [ ] 4.1 After #453 merges, merge `origin/main` and map each #408 capability to an observed assertion on that head: coordinator intake, `respond_direct`, `ask_user`/autonomous overlay; research fan-out (`1..4`), containment budget, synthesis, review retry, artifact, `/pulse`; the scheduled Pulse rule enabled in a probe and run to terminal; `/work` against the live GitHub WorkSource; overlays and inline workbench; a positive explicit `run.issue.ref` match; `approvalpause`, `chainpause`, cancellation, `ops` observer; the 5 `#280` autoresearch proofs. Run `task ui:test:e2e` and focused probes for gaps; reproduce ambiguous failures against `053e8361`. Hold: #453 (PR #461) must merge first. Acceptance: every capability names its assertion and result in the README; a missing proof keeps this task open.
+- [ ] 4.1 After #453 merges, merge `origin/main` and map each #408 capability to an observed assertion on that head: coordinator intake, `respond_direct`, `ask_user`/autonomous overlay; research fan-out (`1..4`), containment budget, synthesis, review retry, artifact, `/pulse`; the scheduled Pulse rule enabled in a probe and run to terminal; `/work` against the live GitHub WorkSource; overlays and inline workbench; a positive explicit `run.issue.ref` match; `approvalpause`, `chainpause`, cancellation, `ops` observer; the 5 `#280` autoresearch proofs. Run `task ui:test:e2e` and focused probes for gaps; reproduce ambiguous failures against `053e8361`. Acceptance: every capability names its assertion and result in the README; a missing proof keeps this task open.
 
 ## 5. Evidence (D3, D5)
 
