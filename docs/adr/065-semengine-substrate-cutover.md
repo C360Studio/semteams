@@ -20,8 +20,8 @@ The port landed straight on `main` (owner decision of 2026-12-04 on #412), in th
 - **Rollback proof (#287, PR #456, `e8d65dd0`).** The absorbed components release a failed `Start` through
   SemEngine's `lifecyclecleanup.RollbackFailedStart` (SemEngine `pkg/lifecyclecleanup/lifecyclecleanup.go:36` at
   `v0.1.0-alpha.16`; for example [loop/component.go:612](../../internal/agentic/loop/component.go)).
-- **Qualification (#408, PR #462, `6d0c7a11`).** The workload was graded against the pre-port floor at head
-  `00ab60c94fcfe43ac7b92c05efdc9bc654115284`, SemEngine commit `fc5b464e9a921702b0ab50a9589830023b2132f5`
+- **Qualification (#408, PR #462, `6d0c7a11`).** The workload was graded at SemTeams head
+  `00ab60c94fcfe43ac7b92c05efdc9bc654115284` against the pre-port floor, on SemEngine commit `fc5b464e9a921702b0ab50a9589830023b2132f5`
   ([qualification record](../migrations/semengine-qualification/README.md) §1).
 
 ADR-061 §4 forbids two substrates in one binary. Nothing yet records, in one place, what the cutover decided about
@@ -31,7 +31,8 @@ state left by SemStreams deployments, or which contracts changed.
 
 ### 1. SemEngine is the only substrate
 
-SemTeams's substrate is SemEngine `v0.1.0-alpha.16`, commit `fc5b464e`, the commit Milestone 3 qualified.
+SemTeams's substrate is SemEngine `v0.1.0-alpha.16`, commit `fc5b464e9a921702b0ab50a9589830023b2132f5`, the commit
+Milestone 3 qualified.
 `github.com/c360studio/semstreams` is retired: no dual import, no compatibility shim, no adapter that reads SemStreams
 types. `TestNoSemStreamsImports` fails on any Go import of the module or a `go.mod` directive that brings it back
 ([semstreams_guard_test.go:141](../../test/contract/semstreams_guard_test.go)). The frozen pin remains the recorded
@@ -69,14 +70,17 @@ stay unwired until SemDev absorption is separately qualified ([ADR-063](063-deve
 Changed:
 
 - **Stored rules apply before any component starts**, and the rule manager stops first
-  ([main.go:336-348](../../cmd/semteams/main.go); swap design, D1). The `rule-config` health service is gone.
-- **`StartAll`'s context bounds startup only** under SemEngine ADR-113 (SemEngine `service/service_manager.go:336-338`).
+  ([main.go:336-348](../../cmd/semteams/main.go), [`shutdown`, main.go:1087](../../cmd/semteams/main.go); swap design,
+  D1). The `rule-config` health service is gone (swap design, D1 cost).
+- **`StartAll`'s context bounds startup only** under SemEngine ADR-113 (SemEngine `service/service_manager.go:340-341` and
+  `docs/adr/113-start-context-bounds-start.md` at `v0.1.0-alpha.16`).
   SemTeams still hands it the run context, which no signal or deadline ends ([main.go:131](../../cmd/semteams/main.go),
   [:1039-1042](../../cmd/semteams/main.go), [:1067](../../cmd/semteams/main.go)), so a boot cannot yet be cut short.
   That improvement is #467.
 - **A failed `Start` releases what it acquired** through `lifecyclecleanup` (#287, proven by PR #456).
 - **A failed `publish_agent` is not retried**; the owner waived that gap pending
-  [SemEngine #24](https://github.com/C360Studio/semengine/issues/24) (swap design, D3).
+  [SemEngine #24](https://github.com/C360Studio/semengine/issues/24) ([swap proposal](../../openspec/changes/archive/2026-12-11-semengine-swap/proposal.md),
+  approved 2026-12-11; swap design, D3).
 - **Lost delivery ownership reports `degraded`** (swap design, D2).
 
 The `run.issue.ref` link is unwired on both runtimes (qualification record §4.3, #464); the cutover neither caused
