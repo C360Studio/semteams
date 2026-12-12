@@ -4,7 +4,7 @@ This is the after-port record for Milestone 3 (`semengine-port 3: end-to-end wor
 `main` on SemEngine against the frozen #403 floor ([`../semengine-port-baseline/README.md`](../semengine-port-baseline/README.md),
 measured at `e6cd847005833733a53343741a30248c45b25acf`). The #403 files are not edited. Where this record has a proof
 the floor never measured, its row says **no floor counterpart**. The design is
-`openspec/changes/semengine-workload-qualification/design.md` (D1–D5), approved on PR #462.
+`openspec/changes/archive/2026-12-12-semengine-workload-qualification/design.md` (D1–D5), approved on PR #462.
 
 **Qualification head: `00ab60c94fcfe43ac7b92c05efdc9bc654115284`.** It holds the fixed runtime, every probe spec and
 every fixture used here. Every result in §§2–4 was re-run at that head on a clean tree (review round 1 on PR #462).
@@ -83,7 +83,7 @@ checks four things:
 - all seven components start with no stream or consumer conflict;
 - a new loop ends in state `complete` (`agentic.LoopStateComplete`).
 
-Mutation evidence is in `openspec/changes/semengine-workload-qualification/notes/2.2.md`. Purging the loop bucket on
+Mutation evidence is in `openspec/changes/archive/2026-12-12-semengine-workload-qualification/notes/2.2.md`. Purging the loop bucket on
 acquire is detected, and so is a mock model that fails the second request.
 
 ## 4. Playwright E2E and capability proofs (task 4.1)

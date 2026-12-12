@@ -28,5 +28,5 @@
 
 ## 6. Review and archive
 
-- [ ] 6.1 Cross-agent `go-reviewer` and `svelte-reviewer` records approve the review head. Acceptance: `task merge:check -- <pr>` passes its review gate.
-- [ ] 6.2 Archive (`openspec archive semengine-workload-qualification`) after `Verdict: APPROVE`, one documents-only commit moving test citations to `openspec/specs/runtime-composition/spec.md`.
+- [x] 6.1 Cross-agent `go-reviewer` and `svelte-reviewer` records approve the review head. Acceptance: `task merge:check -- <pr>` passes its review gate.
+- [x] 6.2 Archive (`openspec archive semengine-workload-qualification`) after `Verdict: APPROVE`, one documents-only commit moving test citations to `openspec/specs/runtime-composition/spec.md`.

@@ -29,7 +29,7 @@ import (
 // the rig's bootstrap_complete wait, loop-bucket watches, rule records and
 // entity reads; no sleeps.
 //
-// spec: openspec/changes/semengine-workload-qualification/specs/runtime-composition/spec.md#Requirement: Composed stack restart keeps state on the same store
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Composed stack restart keeps state on the same store
 func TestComposedStackRestartRecoversState(t *testing.T) {
 	const (
 		respondDirectID = "coordinator_respond_direct"
