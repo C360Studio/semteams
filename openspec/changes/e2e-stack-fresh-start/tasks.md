@@ -18,6 +18,8 @@ Each probe injects its fault non-destructively (a copy of the file, restored and
 - [x] 3.2 Initial reset fails: the reset in `stack:up` fails; the journey exits non-zero, and neither `docker compose build` nor Playwright runs (no build or `npx playwright` line in the output).
 - [x] 3.3 Earlier failure: a Playwright failure still triggers the best-effort teardown (the project's volumes are gone afterwards) and the journey exits with Playwright's failure.
 
+- [x] 3.4 Review round 1 (HIGH, [record](https://github.com/C360Studio/semteams/pull/461#issuecomment-7654161548)): `create-change:gemini-smoke` pre-cleaned through the fixed-project `npm run test:e2e:cleanup`, tearing down `semteams-agentic` under any `COMPOSE_PROJECT_NAME`. Remove that pre-clean (the shared reset in `stack:up` replaces it). Acceptance: with an inert `GEMINI_API_KEY`, `COMPOSE_PROJECT_NAME=review461` and the recording `docker` wrapper failing the first `down`, the first `compose` call is `down -v` under `review461` with no `--project-name`, and no `build` or Playwright line runs.
+
 ## 4. Gates, review and archive
 
 - [ ] 4.1 Run `task validate` on a clean tree and request a cross-agent review (`ui/Taskfile.yml` makes this a code PR, protocol § 4). Acceptance: the result is quoted in the PR's `Review request`.

@@ -467,8 +467,6 @@ tasks:
         msg: "GEMINI_API_KEY is unset. Add it to the project-root .env (auto-loaded when invoking from root) or export it before running the Gemini create-change smoke."
     cmds:
       - 'echo "▶︎  create-change Gemini smoke starting; evidence will land in Playwright test-results/"'
-      - 'echo "▶︎  pre-cleaning agentic stack volumes so stale graph/message state cannot satisfy smoke assertions"'
-      - npm run test:e2e:cleanup
       - defer: { task: test:e2e:agentic:cleanup:on-failure, vars: { FAILED_WITH: '{{.EXIT_CODE}}' } }
       - defer: rm -f ../configs/flow-bootstrap-gemini-smoke.gen.json
       - |
