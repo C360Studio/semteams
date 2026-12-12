@@ -1,6 +1,6 @@
 # An operator retry of a paused failed loop continues in a run that can complete (#465)
 
-Approved-by:
+Approved-by: Coby Leuschke (2026-12-12) sha256:b59d06e27352
 
 Track: design. This change adds a `runtime-composition` Requirement, modifies a `framework-adoption` Requirement and
 changes run lifecycle behaviour (a silent failure class). Its tasks change no gate file (`.agents/review-policy.json`, `.agents/hosts/`,

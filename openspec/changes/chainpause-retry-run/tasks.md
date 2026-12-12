@@ -2,8 +2,7 @@
 
 ## 1. Approval
 
-- [ ] 1.1 Owner approves `proposal.md`, `design.md` (D1-D4 and the Round-limit read) and both spec deltas at the digest `task spec:queue` prints. After three judge Nos on this change the approval is the owner's, not a judge's.
-  Hold: OPEN-Q proposal awaits owner approval
+- [x] 1.1 Owner approves `proposal.md`, `design.md` (D1-D4 and the Round-limit read) and both spec deltas at the digest `task spec:queue` prints. After three judge Nos on this change the approval is the owner's, not a judge's.
 
 ## 2. Retry entry (D1, D3)
 
