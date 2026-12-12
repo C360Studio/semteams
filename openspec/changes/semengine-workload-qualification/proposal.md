@@ -5,7 +5,7 @@ Approved-by:
 Track: design. This change adds a `runtime-composition` Requirement (composed-stack restart on the same store),
 changes durability verification and the E2E broker pin. Its tasks change no gate file (`.agents/review-policy.json`,
 `.agents/hosts/`, `scripts/merge-check.sh`, `.github/workflows/`) and no agent instruction file. Revised to the judge
-ruling on PR #462 (No 1 of 3, D1–D5 and task 4.1).
+rulings on PR #462 (No 1 and No 2 of 3).
 
 ## Decisions you are making by approving
 
@@ -15,8 +15,8 @@ Approving accepts the recommended option of each decision unless you name anothe
   (`nats:2.15.0-alpine@sha256:ac8f88a6…`), the image the Go tests and SemEngine run. Qualification starts it on fresh
   storage for the E2E project only and records the running digest. The dev stack is unchanged (D1).
 - A new integration test stops the composed product and boots a fresh one on the same broker store. It fails unless
-  the loop and run facts read back, a stored rule that differs from its file default is the one in effect, startup
-  reports no stream or consumer conflict, and a new loop completes successfully (D2).
+  the first loop's stored record and its loop and run facts read back, a stored rule that differs from its file default is the one in effect, startup
+  reports no stream or consumer conflict, and a new loop's own state ends `complete`; failed or cancelled fails (D2).
 - No readiness poller is added: nothing in SemTeams reads the readiness gauges today. Any future steady-load
   readiness wait must accept only a present, known `staleness_seconds` sample below 30 s; missing or NaN fails (D3).
 - E2E results are compared by failure cause, not scenario name. A port regression in SemTeams is fixed here; an

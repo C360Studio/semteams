@@ -35,10 +35,15 @@ and no Requirement: the pin is a qualification input, and the dev stack mounts c
 **D2. Composed restart on the rig (recommended).** Reuse the rig's broker, shutdown and fresh boot with the composed
 E2E components enabled (loop, dispatch, model on mock-llm, tools, graph-query beside graph-ingest and rule). Boot 1:
 store an override of a shipped rule that differs from its file default, complete one loop and its run. Stop. Boot 2
-fresh on the same broker: assert the persisted loop and run facts read back, the stored override (not the file value)
-is what fires, startup returns no stream or consumer conflict error, and a new loop reaches `completed` (failed or
-cancelled fails the test). Synchronize on `bootstrap_complete` and entity reads, never sleeps. Mutation: purge the
-loop-state KV bucket between boots (isolated state loss) → detection. No stream/consumer inventory is asserted.
+fresh on the same broker: "After restart, read back the first loop's persisted record and the loop and run facts.
+Require the newly submitted loop's own state to equal `agentic.LoopStateComplete` (`complete`). Failed or cancelled
+loops fail the test." (judge ruling No 2 on PR #462). The first loop's record is read from the configured loop bucket
+(`AGENT_LOOPS`, separate from `ENTITY_STATES` in `configs/e2e-flow-bootstrap.json:486,568`), so losing it is
+observable even when graph facts survive. Also assert the stored override (not the file value) is what fires and that
+startup returns no stream or consumer conflict error. `complete` is the loop state (`internal/agentic/state.go:25`);
+`completed` is a run phase and is not the loop assertion. Synchronize on `bootstrap_complete` and entity reads, never
+sleeps. Mutation: purge the loop bucket between boots (isolated state loss) → detection. No stream/consumer inventory
+is asserted.
 
 **D3. Readiness under load: record, build nothing (recommended).** "Record the search and require a present, known
 staleness_seconds sample below 30 seconds for any steady-load readiness wait. Missing or NaN fails." The README

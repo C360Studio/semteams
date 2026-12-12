@@ -10,11 +10,11 @@ SHALL complete new work successfully after the restart.
 
 - **GIVEN** a booted product that completed a loop and its run, and a stored rule that differs from its file default
 - **WHEN** the product is stopped and a fresh composition boots on the same broker store
-- **THEN** the loop and run facts read back unchanged, and the stored rule, not the file default, is in effect
+- **THEN** the first loop's persisted record and the loop and run facts read back unchanged, and the stored rule, not the file default, is in effect
 - **AND** startup succeeds with no stream or consumer conflict
 
 #### Scenario: The restarted product completes new work
 
 - **GIVEN** a product restarted on the same store
 - **WHEN** a new loop is submitted
-- **THEN** it reaches the completed state; a failed or cancelled loop does not satisfy this scenario
+- **THEN** the loop's own state is `complete`; a failed or cancelled loop does not satisfy this scenario
