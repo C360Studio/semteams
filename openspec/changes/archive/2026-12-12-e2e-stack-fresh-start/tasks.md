@@ -22,5 +22,5 @@ Each probe injects its fault non-destructively (a copy of the file, restored and
 
 ## 4. Gates, review and archive
 
-- [ ] 4.1 Run `task validate` on a clean tree and request a cross-agent review (`ui/Taskfile.yml` makes this a code PR, protocol § 4). Acceptance: the result is quoted in the PR's `Review request`.
-- [ ] 4.2 After the approving review record, archive this change (`openspec archive e2e-stack-fresh-start`) in one documents-only commit that ticks every task above. Acceptance: `task spec:check` passes with `archived tasks: ok`.
+- [x] 4.1 Run `task validate` on a clean tree and request a cross-agent review (`ui/Taskfile.yml` makes this a code PR, protocol § 4). Acceptance: the result is quoted in the PR's `Review request`.
+- [x] 4.2 After the approving review record, archive this change (`openspec archive e2e-stack-fresh-start`) in one documents-only commit that ticks every task above. Acceptance: `task spec:check` passes with `archived tasks: ok`.
