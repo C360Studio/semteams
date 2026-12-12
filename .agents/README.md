@@ -24,7 +24,7 @@ ATeam also supplies two optional roles that `ateam init` installs: the `coordina
 developer runs and stops at every owner gate, and the `judge` ([`.agents/contracts/judge.md`](contracts/judge.md))
 makes one ruling for a coordinator only while `.agents/review-policy.json` sets `hold_my_beer` (on here: owner decision
 of 2026-12-04 on #412; protocol § 4 *Hold-my-beer*). They are carried as ATeam ships them, with no Claude or Codex
-adapter and no routing row below; at ATeam `v0.6.1` their contracts default to the `frontier` tier and `mid` effort: the
+adapter and no routing row below; at ATeam `v0.6.5` their contracts default to the `frontier` tier and `mid` effort: the
 coordinator runs at `mid`, and it starts each judge at `high` (protocol § 4 *Hold-my-beer*; D4 of `adopt-ateam-v061`). Owner decision of 2026-12-04 on
 [#412](https://github.com/C360Studio/semteams/issues/412#issuecomment-7412995277) (item 4: `/coordinate` runs the
 port) and D7 of `adopt-ateam-v0414`. SemStreams' explorer contract is not carried. Add a role only with a recorded

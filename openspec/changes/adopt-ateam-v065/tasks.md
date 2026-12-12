@@ -6,14 +6,14 @@
 
 ## 2. Pin and templates
 
-- [ ] 2.1 Bump `v0.6.1` to `v0.6.5` at `.agents/ateam.json:3`, `Taskfile.yml:10`, `scripts/doctor.sh:62,73`, `.github/workflows/ci.yml:40,135`, `.github/workflows/merge-check.yml:57,104`, `.agents/rules-index.md:48,49,63`, `.agents/contracts/architect.md:15` and `.agents/README.md:27`. Acceptance: `task tools:ateam` installs `v0.6.5`; `task doctor`; `go test ./test/contract/... -run 'TestMergeCheckWorkflow|TestCIWorkflowGate'`; `git grep -n 'ateam.*v0\.6\.1\|v0\.6\.1.*ateam' -- ':!openspec/changes/archive'` is empty.
-- [ ] 2.2 Run `scripts/ateam init` from the worktree root, without `--force` or a positional path. Acceptance: `git status --short` lists no new file and no `*.ateam-backup-*` file.
-- [ ] 2.3 Replace `.agents/contracts/{coordinator,judge}.md` and `.agents/skills/{cleanup,coordinate,design,handoff,pickup,prepare,review-pr}/SKILL.md` with the `v0.6.5` templates byte for byte, from a scratch `ateam init --dir <empty repo>` run with the pinned binary. Acceptance: `cmp` against the scratch copy for all nine files.
-- [ ] 2.4 `.agents/skills/ponytail/SKILL.md` step 6 takes the `v0.6.5` wording with `task mutate:check` kept (D3); `.agents/skills/preflight/SKILL.md` unchanged. Acceptance: `task ateam:doctor` passes with no violation.
+- [x] 2.1 Bump `v0.6.1` to `v0.6.5` at `.agents/ateam.json:3`, `Taskfile.yml:10`, `scripts/doctor.sh:62,73`, `.github/workflows/ci.yml:40,135`, `.github/workflows/merge-check.yml:57,104`, `.agents/rules-index.md:48,49,63`, `.agents/contracts/architect.md:15` and `.agents/README.md:27`. Acceptance: `task tools:ateam` installs `v0.6.5`; `task doctor`; `go test ./test/contract/... -run 'TestMergeCheckWorkflow|TestCIWorkflowGate'`; `git grep -n 'ateam.*v0\.6\.1\|v0\.6\.1.*ateam' -- ':!openspec/changes/archive'` is empty.
+- [x] 2.2 Run `scripts/ateam init` from the worktree root, without `--force` or a positional path. Acceptance: `git status --short` lists no new file and no `*.ateam-backup-*` file.
+- [x] 2.3 Replace `.agents/contracts/{coordinator,judge}.md` and `.agents/skills/{cleanup,coordinate,design,handoff,pickup,prepare,review-pr}/SKILL.md` with the `v0.6.5` templates byte for byte, from a scratch `ateam init --dir <empty repo>` run with the pinned binary. Acceptance: `cmp` against the scratch copy for all nine files.
+- [x] 2.4 `.agents/skills/ponytail/SKILL.md` step 6 takes the `v0.6.5` wording with `task mutate:check` kept (D3); `.agents/skills/preflight/SKILL.md` unchanged. Acceptance: `task ateam:doctor` passes with no violation.
 
 ## 3. Protocol sync
 
-- [ ] 3.1 In `.agents/protocol.md` § 4: delete the `Under consideration` exception at `:235-237` (D1); amend the third-`REQUEST CHANGES` bullet (`:216-220`) and table row (`:243`) and add the fourth-rejection **owner** row (D2). Acceptance: `go test ./test/contract/... -run 'TestAgentSetupParity|TestSharedWorkProtocolParity'`; `wc -c < AGENTS.md` unchanged and `git diff --stat origin/main -- AGENTS.md` empty.
+- [x] 3.1 In `.agents/protocol.md` § 4: delete the `Under consideration` exception at `:235-237` (D1); amend the third-`REQUEST CHANGES` bullet (`:216-220`) and table row (`:243`) and add the fourth-rejection **owner** row (D2). Acceptance: `go test ./test/contract/... -run 'TestAgentSetupParity|TestSharedWorkProtocolParity'`; `wc -c < AGENTS.md` unchanged and `git diff --stat origin/main -- AGENTS.md` empty.
 
 ## 4. Gates and archive
 

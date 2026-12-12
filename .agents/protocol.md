@@ -217,7 +217,8 @@ change's spec moves to `openspec/specs/` in the archive commit (owner ruling on 
     `review-rounds-continue: <n>` (`<n>` the number of such records) in a PR comment, which is the owner's line: no
     developer, reviewer or coordinator writes it (a judge may, § 4 *Hold-my-beer*). Instead of another round the owner
     or a judge may pick an outside design read ([architect contract](contracts/architect.md), *Round-limit read*,
-    ateam#639).
+    ateam#639). A pull request gets one judged continuation: a fourth or later `Verdict: REQUEST CHANGES` stops for
+    the owner, never a judge (ateam#783).
 - **Known flakes:** a known flake is an open issue labelled `class:flake`: a test or check that passes and fails on the
   same tree. A network fetch that did not answer is not one; record it on the pull request and re-run. A red you cannot
   explain by your diff is filed before the next push. An open `class:flake` the PR does not close fails `Merge check`,
@@ -232,15 +233,17 @@ change's spec moves to `openspec/specs/` in the archive commit (owner ruling on 
   list as the one `judge.md` means by `scripts/gate-files.sh`: a proposal whose `tasks.md` names a listed path gets
   "cannot decide". The Ponytail decision ladder `judge.md` names "in `AGENTS.md`" is
   [`skills/ponytail/SKILL.md`](skills/ponytail/SKILL.md) § 2. The coordinator runs at `mid` effort and starts every judge
-  at `high`, whatever default the `coordinate` skill names (D4 of `adopt-ateam-v061`). `judge.md`'s `Under consideration`
-  sentence does not apply here: this repository has no such milestone, so a judge places an unplaced issue by evidence
-  (D5). `judge_gate_proposals` stays unset (D6).
+  at `high`, whatever default the `coordinate` skill names (D4 of `adopt-ateam-v061`). The judge for a third
+  `Verdict: REQUEST CHANGES` runs on a provider different from both the implementer and the reviewer when the host
+  offers one, otherwise on a model different from both runs' models (and, with `cross_provider`, not on the
+  implementer's provider); when no run qualifies, the coordinator stops for the owner (ateam#783).
+  `judge_gate_proposals` stays unset (D6).
 
   | Gate | Under `hold_my_beer` |
   | --- | --- |
   | Proposal + design approval (`Hold: OPEN-Q`, empty `Approved-by:`) | judge writes `Judged-by: <agent> (<model>, <effort>) sha256:<12 hex>` below `Approved-by:` and removes the hold, uncommitted; the developer commits both |
   | Design question marked for the owner; a developer's question | judge rules; after a design question, a fresh judge approves the proposal |
-  | Third `Verdict: REQUEST CHANGES` | judge rules each finding blocking or not and ends with `review-rounds-continue: <n>`; never a record or an approval |
+  | Third `Verdict: REQUEST CHANGES` | judge reads the rejecting records as one trajectory, rules the cut of any argued mechanism no binding rule requires, rules each finding blocking or not and ends with `review-rounds-continue: <n>` (an outside-read ruling carries `review-rounds-continue: 3`); never a record or an approval |
   | Milestone scope or order, an unplaced issue | judge edits `Order:` or the issue's milestone; `After:` only where evidence settles it |
   | `status:needs-decision` (including a reviewer/implementer disagreement) | judge posts `Ruling:` and removes the label |
   | `status:blocked` with every `Depends on:` closed or merged | judge quotes each state and removes the label |
@@ -251,6 +254,7 @@ change's spec moves to `openspec/specs/` in the archive commit (owner ruling on 
   | `CONFIRM-CLOSE` | **owner** |
   | Tags and releases | **owner** |
   | A third judge ruling of No on one change | **owner** |
+  | A fourth or later `Verdict: REQUEST CHANGES` on one pull request | **owner** |
   | Fix or disclose a case users already reach | **owner** |
   | `Approved-by:` | **owner** only, never a judge; an owner's line wins over a `Judged-by:` |
 
