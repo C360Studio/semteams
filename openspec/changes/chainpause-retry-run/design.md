@@ -2,88 +2,88 @@
 
 ## Context
 
-- Retry builds a `TaskMessage` with no `RunID`, `ParentLoopID` or route fields
-  (`cmd/semteams/chainpause/decision_handler.go:230-243`) and publishes it to `agent.task.<role>` (`:245-248`). The
-  handler already reads the failed loop's run anchor (`:158-165`).
-- A loop gets `agent.loop.run` and `agent.run.entity-id` only from `TaskMessage.RunID`
-  (`internal/agentic/loop_execution_entity.go:136-140`). With no `RunID`, `research/07` cannot fill
-  `$entity.triple.agent.run.entity-id`, which is the "tokens that did not fill" log in #465.
-- A planner failure stamps `agent.run.outcome=failed` on the run (`configs/rules/research/09-loop-failed-run-outcome.json`)
-  and `agent-run/04` moves the run `executing→failed`. The same failure also pauses the chain (`research/08`). So the
-  run is already `failed` before an operator can retry.
-- `failed` has no out-edges (`internal/agentic/agentrun/agentrun.go:58-65`). SemEngine refuses any transition out of a
-  terminal phase: `pkg/lifecycle/manager.go:572-575` and `:793-796` at `v0.1.0-alpha.16` return `ErrTerminalPhase`.
-  `agent-run/03` (`executing→completed`) also requires `phase==executing`. So a retried chain that re-uses the failed
-  run's anchor can deliver a result but can never complete that run.
-- Terminal delivery resolves the origin route from the loop's `RunID` first and then walks parents
-  (`internal/agentic/dispatch/terminal_settlement.go:463-485`, `:507-551`). Rule-spawned loops carry `ParentLoopID`
-  (`internal/agentic/rulefamily/publish_agent.go:243`), so a walk from the failed loop reaches the routed coordinator.
-- `agentrun.Mint` (`agentrun.go:299`) creates a run in `dispatched` keyed by a canonical loop token, with a required
-  origin entity. `agent.run.parent-entity-id` (`agentrun.go:86`, `:141`) links a run to its parent. `agent-run/02`
-  moves `dispatched→executing` once `agent.run.handoff` is set on the run. `main.go:254` already builds the lifecycle
-  manager; `main.go:488` builds the decision handler without it.
-- No UI posts `chain-pause/decide` (`grep -r chain-pause ui/src` is empty); it is operator API only.
+- Retry publishes a `TaskMessage` with no `RunID`, `ParentLoopID` or lineage
+  (`cmd/semteams/chainpause/decision_handler.go:230-248`). The handler resolves the run only from
+  `agent.run.entity-id` and rejects a loop that lacks it (`:158-165`). Lineage-only autoresearch roles therefore cannot
+  be retried at all.
+- Research: `research/01` mints the run keyed by the coordinator loop (`run_scope: new`;
+  `internal/agentic/rulefamily/publish_agent.go:300-301`, origin = that coordinator). `research/02` fans gathers out
+  with plan lineage, `03a` records each completed subtopic on `agent.lineage.plan-loop-entity-id`, and `03b` synthesizes
+  from that plan. So a gather retried on its own cannot join a plan in the new run. A failure stamps
+  `agent.run.outcome=failed` (`research/09`) and `agent-run/04` moves the run to `failed`.
+- Autoresearch: `autoresearch/01` mints the run from the coordinator and spawns the baseline. Propose, synthesize and
+  reviewer descend from the run entity (`05`) and carry `agent.lineage.run-loop-entity-id`, not `RunID` (`13`). `08`
+  stamps approval on that run. `14` forwards approval to the origin only when the origin is the loop the run is keyed by,
+  and `15` answers only from a coordinator whose decision was `autoresearch`.
+- `failed` is terminal (`internal/agentic/agentrun/agentrun.go:58-65`). SemEngine refuses transitions out of a terminal
+  phase (`pkg/lifecycle/manager.go:572-575`, `:793-796` at `v0.1.0-alpha.16`).
+- `agentrun.Mint` (`agentrun.go:299`) is idempotent for the same key and origin and does not check phase.
+  `agent.run.parent-entity-id` (`agentrun.go:86`) links runs. `agent-run/02` moves `dispatched→executing` on
+  `agent.run.handoff`. A task carrying `LoopID` creates a loop with that ID (`internal/agentic/loop/handlers.go:931-951`).
+  Lineage travels in `Metadata[agent.related_loops]` (`publish_agent.go:476-497`).
+- Delivery resolves the route from `RunID`, then walks `ParentLoopID` (`internal/agentic/dispatch/terminal_settlement.go:463-551`).
+- No UI posts `chain-pause/decide`.
 
 ## Goals / Non-Goals
 
-Goals: the retried chain runs inside a run that reaches `completed` on success; its answer is delivered on the original
-channel; a retry that cannot be anchored fails before it spawns anything. Non-goals: as in `proposal.md`.
+Goals: each live retry path ends in a run that reaches `completed`, with its answer on the original channel. A failed
+setup or a repeated decision publishes nothing into a started or finished run. Non-goals: as in `proposal.md`.
 
 ## Decisions
 
-### D1. Which run the retried chain belongs to
+### D1. Where the retry starts and which run it belongs to
 
-- **A. A new run, linked to the failed one (recommended).** Retry mints a run keyed by the failed loop's ID (a
-  canonical loop token; origin = the failed loop entity), writes `agent.run.parent-entity-id` = the failed run, sets
-  `task.RunID` to the failed loop ID, and stamps `agent.run.handoff` on the new run only after `PublishTask` succeeds,
-  so `agent-run/02` moves it to `executing` as it does for a dispatched run. Research rules then complete or fail
-  the new run unchanged. Cost: about 40 lines in `chainpause` plus one wiring argument. The failed run keeps its
-  terminal phase, its failure answer and its ops diagnosis. `/work` and run lists show two runs for one request,
-  linked by the parent predicate. Retrying the same failed loop twice reaches the same run, because `Mint` is idempotent.
-- **B. Re-use the failed run's anchor (the issue's direction).** One line (`task.RunID` = the failed run's root).
-  Delivery works, but the run stays `failed` and gains a second `agent.run.outcome=success` triple, which
-  `agent-run/04` says is an audit divergence. This does not meet the owner's milestone reason.
-- **C. A pause parks the run instead of failing it.** Change `research/09` and `autoresearch/12`/`13` so that a pausable
-  failure moves the run to `awaiting_approval`, with retry going back to `executing` and kill going to `cancelled`.
-  The same run completes. Cost: changes to both live packs and new `agent-run` rules. The run-failed journeys break,
-  the ops observer no longer fires on a failed research run until someone kills it, and with no UI a failed request
-  would wait on an operator who has no view of it.
+- **A. A new linked run, started at the pack's first step (recommended).** The handler reads the failed loop's
+  `agent.loop.role` to pick the pack, and fails closed on any other role. It resolves the failed run from
+  `agent.run.entity-id`, or else from `agent.lineage.run-loop-entity-id`. It reads that run's
+  `agent.run.origin-entity-id` and requires a coordinator loop whose decision matches the pack. The retry loop ID is
+  a UUIDv5 of the failed loop ID. The handler mints the run keyed by that ID with origin = the original coordinator,
+  writes `agent.run.parent-entity-id` = the failed run, and publishes the first step with `LoopID` = `RunID` = the
+  retry loop ID and `ParentLoopID` = the original coordinator. Research starts at `researcher-research-plan`, which
+  reads the coordinator's decision. Autoresearch starts at `autoresearch-baseline` with `autoresearch-run` lineage =
+  the coordinator. Each first step's role, model, iteration ceiling, tool choice, decide allowlist and properties
+  mirror that pack's `01` rule, and a contract test fails on drift. Fan-out, join and the iteration driver then run on
+  the new run unchanged. Cost: autoresearch spends its budget again, and a failed late step redoes the whole arc.
+- **B. Resume at the failed role.** For a gather, synthesis or autoresearch step this needs plan or iteration state
+  copied into the new run, which is the judge's counterexample.
+- **C. Re-use the failed run (issue direction), or park instead of failing.** Re-use cannot complete a terminal run.
+  Parking changes both packs' failure semantics and breaks the run-failed journeys.
 
-Adopter seam: rule authors change nothing. A reader of a run that has `agent.run.parent-entity-id` should read it as
-an operator retry of the parent. If nothing is done, every retry stays detached and its run stays `failed`.
+Adopter seam: pack authors adding a live pack must add its first-step entry, or the retry is refused for its roles.
+A run that has `agent.run.parent-entity-id` is an operator retry of the parent. If nothing is done, retries stay
+detached and their runs never complete.
 
-### D2. Delivery route
+### D2. Answer on the original channel
 
-- **A. Rely on the run anchor (recommended).** With `RunID` set to the failed loop, terminal settlement loads that
-  loop and walks its `ParentLoopID` to the routed coordinator (`terminal_settlement.go:463-551`). No route fields are
-  copied.
-- **B. Copy `ChannelType`/`ChannelID`/`UserID` onto the retry task.** This needs a loop-record read that the handler
-  does not have today, and it creates a second source of truth for the route.
+- **A. Reuse existing paths (recommended).** Research: `research/07`'s wake-up coordinator inherits the retry `RunID`,
+  and the route walk reaches the original coordinator through `ParentLoopID`. Autoresearch: a new rule `14b` fires on a
+  `completed` run with one `autoresearch.reply.approved` and one `agent.run.parent-entity-id`. It copies the approval to
+  `agent.run.origin-entity-id` (the original coordinator), and `15` publishes the answer as it does today. `14`'s
+  equality guard keeps it off retry runs.
+- **B. Copy route fields onto the task, or retarget `14`.** Copying adds a second source of truth. Retargeting `14`
+  weakens its foreign-origin guard.
 
-### D3. Failure handling
+### D3. Failed setup and repeated decisions
 
-- **A. Fail closed before publishing (recommended).** A `Mint` error or a malformed loop token returns an error
-  (HTTP 500/400) and publishes nothing. A handoff-stamp error after a successful publish is returned and logged, naming the
-  run. That run stays `dispatched`, and a later loop failure still fails it through `agent-run/04b`.
-- **B. Publish anyway and log.** This is today's silent detachment.
+- **A. Deterministic key with a phase guard (recommended).** An invalid role, an unresolvable run or origin, or a
+  `Mint` or parent-link error returns an error and publishes nothing. On a repeat, `Mint` returns the same run, and the
+  handler refuses (HTTP 409) unless the phase is `dispatched`. In `dispatched` it publishes only if the retry loop's
+  entity is absent, and otherwise only re-stamps the handoff. The handoff is stamped only after publish succeeds.
+- **B. A random key per decision.** This avoids terminal runs, but every repeated POST spawns another run.
 
-### D4. Proof
+### D4. Proof per path
 
-Extend `ui/e2e/agentic/qualify-run-failed-retry.spec.ts`: the failed run stays `failed`; the retried planner carries
-`agent.run.entity-id` = `…chain.agent.execution.<failedLoopID>`; that run has `agent.run.parent-entity-id` = the failed
-run and reaches `completed`; a `user.response` with the coordinator's answer is delivered. Add unit tests for task
-shape, ordering and fail-closed behaviour, and a rule-rig integration test asserting `dispatched→executing` from the
-handoff stamp.
+Extend `ui/e2e/agentic/qualify-run-failed-retry.spec.ts` (planner). Add rule-rig integration tests for a research
+gather failure and for autoresearch: a retry run reaching `completed`, the parent link, the failed run still `failed`,
+and the answer-publishing coordinator task. Unit tests cover failed setup and the repeat matrix
+(terminal/executing → 409; dispatched without loop → publish; with loop → handoff only).
 
 ## Risks / Trade-offs
 
-- Two runs for one request (D1-A). The parent link makes this auditable, and the UI does not yet render the link.
-- Keying the new run by the failed loop ID means a double retry of one loop shares a run while spawning two planners.
-  This is today's double-spawn behaviour, now in one run.
-- Autoresearch roles below the iteration driver anchor on `agent.lineage.run-loop-entity-id`, not `RunID`
-  (`configs/rules/autoresearch/13-loop-failed-run-outcome.json`). A retried propose, synthesize or reviewer loop
-  gets the new run but not that lineage, so its run cannot complete through `autoresearch/08`. This change proves
-  research only. Task 4.1 files the autoresearch case as an issue, unless the probe shows it completes.
+- Two runs for one request; the UI does not render the link yet.
+- A repeat POST inside the graph-write window after a successful publish may republish. `CreateLoopWithID` then
+  attaches to the live loop or refuses it (`handlers.go:933-941`), so no second loop is created.
+- The first-step mirror duplicates `01` fields in Go; the contract test is the guard.
 
 ## Migration Plan
 
@@ -91,4 +91,4 @@ No stored-state change. The new behaviour applies to retries issued after deploy
 
 ## Open Questions
 
-1. D1: new linked run (A, recommended), re-used anchor (B), or park-instead-of-fail (C)? Owner ruling.
+1. D1-A for every live pack (recommended), or the owner scopes the release to planner-only? Owner ruling.

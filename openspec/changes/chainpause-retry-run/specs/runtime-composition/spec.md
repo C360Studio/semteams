@@ -2,20 +2,35 @@
 
 ### Requirement: Operator retry continues in a linked run
 
-An operator `retry` decision on a paused failed loop SHALL spawn the retried loop inside a new run, keyed by the
-failed loop's ID and linked to the failed run by `agent.run.parent-entity-id`. The new run SHALL move to `executing`
-only after the retry task is published. The failed run SHALL stay `failed`, and a retry whose run cannot be minted SHALL
-publish no task.
+An operator `retry` decision SHALL start the retry in a new run, linked by `agent.run.parent-entity-id`, at a step
+that can finish the chain there: planning for research, the baseline for autoresearch. Nothing SHALL be published
+before the retry run is minted and linked, the handoff SHALL be stamped only after publish, and a repeated decision
+SHALL never publish into a retry run that has left `dispatched`. The failed run SHALL stay `failed`.
 
-#### Scenario: Retried research chain completes its own run
+#### Scenario: Retried research planner completes its own run
 
-- **WHEN** a research planner loop fails, its run moves to `failed`, and the operator posts `verb: "retry"` for that loop
-- **THEN** the retried planner carries `agent.run.entity-id` naming the run keyed by the failed loop's ID
-- **AND** that run carries `agent.run.parent-entity-id` naming the failed run
-- **AND** once the reviewer approves and the coordinator answers, that run reaches `completed` and a `user.response`
-  with the answer is delivered, while the failed run stays `failed`
+- **WHEN** a research planner fails, its run is `failed`, and the operator posts `verb: "retry"` for it
+- **THEN** a retry run with `agent.run.parent-entity-id` naming the failed run reaches `completed`
+- **AND** the coordinator's answer is delivered on the original request's channel, and the failed run stays `failed`
 
-#### Scenario: Retry that cannot mint its run spawns nothing
+#### Scenario: Retried research gather restarts from planning
 
-- **WHEN** minting the retry's run fails
-- **THEN** the decision returns an error and no task is published on `agent.task.*`
+- **WHEN** a research gather fails and the operator retries it
+- **THEN** a planner is spawned in the retry run, the fan-out and join run under that planner, and the retry run
+  reaches `completed`
+
+#### Scenario: Retried autoresearch answers through the original coordinator
+
+- **WHEN** an autoresearch step fails and the operator retries it
+- **THEN** a baseline is spawned in the retry run, the retry run reaches `completed`, and its approval reaches the
+  original coordinator, which publishes the answer
+
+#### Scenario: Failed setup spawns nothing
+
+- **WHEN** minting the retry run or writing its parent link fails
+- **THEN** the decision returns an error and no task is published
+
+#### Scenario: Repeated decision never publishes into a started run
+
+- **WHEN** the operator repeats `retry` for the same failed loop after its retry run has left `dispatched`
+- **THEN** the decision is refused and no task is published
