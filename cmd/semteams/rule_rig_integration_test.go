@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -57,6 +58,7 @@ type ruleRig struct {
 	lifecycle *lifecycle.Manager
 	rules     []string
 	edit      func(map[string]any)
+	modelURL  string
 	status    jetstream.KeyValue
 	stopped   chan struct{}
 	done      chan error
@@ -68,12 +70,25 @@ type ruleRig struct {
 // edit, when set, changes the rule processor's configuration before boot.
 func startRuleRig(t *testing.T, rules []string, edit func(map[string]any)) *ruleRig {
 	t.Helper()
+	return startRig(t, rules, edit, "")
+}
+
+// startComposedRig boots the rig with the composed E2E components
+// (composedRigComponents) beside graph-ingest and the rule processor, the
+// model endpoints pointing at modelURL in place of the mock-llm service.
+func startComposedRig(t *testing.T, rules []string, modelURL string) *ruleRig {
+	t.Helper()
+	return startRig(t, rules, nil, modelURL)
+}
+
+func startRig(t *testing.T, rules []string, edit func(map[string]any), modelURL string) *ruleRig {
+	t.Helper()
 	agvocab.Register()
 	vocab.Register()
 	broker := natstest.New(t)
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(t.Context()), 2*time.Minute)
 	t.Cleanup(cancel)
-	r := &ruleRig{t: t, ctx: ctx, broker: broker, rules: rules, edit: edit}
+	r := &ruleRig{t: t, ctx: ctx, broker: broker, rules: rules, edit: edit, modelURL: modelURL}
 	r.boot()
 	t.Cleanup(func() {
 		if r.rt != nil {
@@ -125,7 +140,7 @@ func (r *ruleRig) tryBoot() error {
 	// A restart is a new process: the process-global command registry starts
 	// empty, as composeRuntime's registerProductCommands expects.
 	agenticdispatch.ClearGlobalCommands()
-	cfg := ruleRigConfig(r.t, r.broker.URL, r.rules, r.edit)
+	cfg := ruleRigConfig(r.t, r.broker.URL, r.modelURL, r.rules, r.edit)
 	rt, err := composeRuntime(r.ctx, cfg, r.broker.Client, quietLogger(), "", "")
 	if err != nil {
 		return err
@@ -198,7 +213,7 @@ func (r *ruleRig) statusRevision() uint64 {
 // pack of cron rules alone has none and publishes no readiness.
 func (r *ruleRig) entityPack() bool {
 	r.t.Helper()
-	cfg := ruleRigConfig(r.t, r.broker.URL, r.rules, r.edit)
+	cfg := ruleRigConfig(r.t, r.broker.URL, r.modelURL, r.rules, r.edit)
 	var c struct {
 		Ports struct {
 			Inputs []any `json:"inputs"`
@@ -232,12 +247,26 @@ func (r *ruleRig) restart() {
 	r.boot()
 }
 
+// composedRigComponents are the shipped e2e components a composed rig keeps
+// beside graph-ingest and the rule processor: the HTTP gateways and the
+// object store are left out.
+var composedRigComponents = []string{"graph-query", "teams-loop", "agentic-model", "agentic-tools", "teams-dispatch"}
+
+// e2eModelURL is the mock-llm service address the shipped e2e bootstrap names.
+const e2eModelURL = "http://mock-llm:8080"
+
 // ruleRigConfig is the shipped e2e bootstrap reduced to graph-ingest and the
 // rule processor, with the processor reading host paths of the chosen rules.
-func ruleRigConfig(t *testing.T, natsURL string, rules []string, edit func(map[string]any)) *config.Config {
+// A non-empty modelURL also keeps composedRigComponents and points the
+// model endpoints at it.
+func ruleRigConfig(t *testing.T, natsURL, modelURL string, rules []string, edit func(map[string]any)) *config.Config {
 	t.Helper()
 	data, err := os.ReadFile("../../configs/e2e-flow-bootstrap.json")
 	require.NoError(t, err)
+	if modelURL != "" {
+		require.Contains(t, string(data), e2eModelURL)
+		data = []byte(strings.ReplaceAll(string(data), e2eModelURL, modelURL))
+	}
 	cfg, err := config.NewLoader().LoadFromBytes(data)
 	require.NoError(t, err)
 	root, err := filepath.Abs("../../configs/rules")
@@ -252,7 +281,15 @@ func ruleRigConfig(t *testing.T, natsURL string, rules []string, edit func(map[s
 			edit(c)
 		}
 	})
-	cfg.Components = config.ComponentConfigs{"graph-ingest": cfg.Components["graph-ingest"], "rule": ruleComponent}
+	kept := config.ComponentConfigs{"graph-ingest": cfg.Components["graph-ingest"], "rule": ruleComponent}
+	if modelURL != "" {
+		for _, name := range composedRigComponents {
+			instance, ok := cfg.Components[name]
+			require.True(t, ok && instance.Enabled, "the e2e bootstrap enables %s", name)
+			kept[name] = instance
+		}
+	}
+	cfg.Components = kept
 	cfg.Services = types.ServiceConfigs{"component-manager": {Enabled: true, Config: json.RawMessage(`{}`)}}
 	cfg.NATS.URLs = []string{natsURL}
 	return cfg
