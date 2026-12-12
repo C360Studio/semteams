@@ -177,8 +177,8 @@ func (e *Executor) Execute(ctx context.Context, call agentic.ToolCall) (agentic.
 		return errResult(call, agentic.ToolErrorNetwork, "read autoresearch.best.value from %s: %v", runEntityID, readErr)
 	}
 	if !bestOK {
-		// Defensive: the run entity should have best.value seeded
-		// by emit_autoresearch_baseline before any execute fires.
+		// Defensive: rule 02 seeds best.value from the baseline
+		// before rule 05 spawns any propose/execute.
 		// Absent → structural ordering bug; surface explicitly so
 		// the chain wedges visibly rather than silently
 		// miscomputing outcome.

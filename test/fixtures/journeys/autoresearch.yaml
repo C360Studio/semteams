@@ -12,7 +12,7 @@ description: |
   actions + the emit stamps, not on those reads, and bash errors
   harmlessly under SEMTEAMS_SANDBOX_RUNNER=mock. The iteration loop
   is driven by rule 05 firing on the autoresearch.iteration.pending
-  marker that rule 01 seeds and rule 04a re-stamps each execute.
+  marker that rule 02 seeds and rule 04a re-stamps each execute.
 
   Chain (cap=2):
 
@@ -20,13 +20,12 @@ description: |
       1. query_sandbox_attestation → miss
       2. request_sandbox           → MockRunner Ready (go-backend@v1)
       3. decide(autoresearch)      → rule 01 → spawn baseline
-                                     + stamp run.status=active,
-                                       iteration.pending=initial
 
     Loop A  autoresearch-baseline
       4. emit_autoresearch_baseline (cap=2, baseline_value=1.20)
-         → stamps autoresearch.run.cap on the run entity → rule 05
-           Entered (iter 1) → spawn propose
+         → stamps autoresearch.run.cap on the run entity → rule 02
+           seeds run.status=active, best.*, iteration.pending=initial
+           → rule 05 Entered (iter 1) → spawn propose
       5. decide(propose)           (baseline terminal; no rule on it)
 
     Loop B  autoresearch-propose (iter 1)
