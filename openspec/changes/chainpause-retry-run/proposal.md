@@ -2,10 +2,10 @@
 
 Approved-by:
 
-Track: design. This change adds a `runtime-composition` Requirement and changes run lifecycle behaviour (a silent
-failure class). Its tasks change no gate file (`.agents/review-policy.json`, `.agents/hosts/`,
-`scripts/merge-check.sh`, `.github/workflows/`) and no agent instruction file. Revised to judge rulings No 1 and No 2 of 3
-on PR #469.
+Track: design. This change adds a `runtime-composition` Requirement, modifies a `framework-adoption` Requirement and
+changes run lifecycle behaviour (a silent failure class). Its tasks change no gate file (`.agents/review-policy.json`, `.agents/hosts/`,
+`scripts/merge-check.sh`, `.github/workflows/`) and no agent instruction file. Revised to the outside design read
+(`design.md` § Round-limit read) after judge rulings No 1–3 on PR #469.
 
 ## Decisions you are making by approving
 
@@ -15,13 +15,15 @@ Approving accepts the recommended option of each decision unless you name anothe
   the baseline for autoresearch. A failed gather, synthesis or review is redone from planning, and a failed autoresearch
   step is redone from the baseline, which spends the iteration budget again. The failed run stays `failed`, so the
   user still sees the original failure and the ops observer still diagnoses it (D1).
-- The answer from a successful retry reaches the person who asked, on the original channel. For autoresearch, one new
-  rule forwards the retried run's approval to the original coordinator, which already sends the answer today (D2).
-- A retry that cannot set up its run or link it to the failed run spawns nothing. A repeated decision for the same
-  failed loop never spawns work into a run that has already started or finished; it is refused (D3).
+- The retry run is its own starting point, linked back to the failed run, so the existing reply rules work on it
+  unchanged. An autoresearch retry sends its final answer, any mid-run clarifying question, and any second failure
+  report through the retry run's own entry step to the original channel. Research needs no rule change (D2).
+- A retry of something that cannot be retried, or that cannot set up and link its run, spawns nothing. A repeated
+  decision for the same failed loop never spawns work into a run that has already started or finished (D3).
 - Each retry path (planner, gather, autoresearch) gets a browser-suite probe that sees the answer reach the user on the
   original channel, separate from the earlier failure message. A rule test checks that a retried autoresearch run keeps
-  its experiment state on the new run. Unit tests cover failed setup and repeated decisions (D4).
+  its experiment state on the new run, and covers clarification and a second failure. Unit tests cover bad input,
+  failed setup and repeated decisions (D4).
 
 ## Why
 
@@ -33,15 +35,16 @@ then finishes, but the run stays `failed` and no answer reaches the user (#465, 
 
 ## What changes
 
-- `chainpause.DecisionHandler.retry` resolves the failed run and its origin coordinator, mints a retry run, links
-  it, publishes the pack's first step into it, and then stamps the handoff. `main.go` passes the lifecycle manager.
-- New rule `configs/rules/autoresearch/14b-retry-completed-result-to-origin.json`.
+- `chainpause.DecisionHandler.retry` validates the failed loop, walks to the root coordinator, mints a self-origin
+  retry run, links it, publishes the pack's first step into it, and then stamps the handoff. `main.go` passes the
+  lifecycle manager.
+- New rules `configs/rules/autoresearch/{15b,17b,19b}-retry-origin-*-to-coordinator.json`, wired in both bootstraps.
+- A `framework-adoption` MODIFIED delta adding a linked-retry scenario.
 - Unit tests, rule-rig integration tests, and the extended Playwright probe.
 
 ## Non-goals
 
 - Re-opening a terminal run, or changing the `agent-run` phase graph or the packs' failure rules.
-- A user message for a retry that fails again: the per-loop failure response still reaches the user.
 - A UI for chain-pause decisions; `kill`/`defer`; builder workspace reset (ADR-037 §D7).
 
 Closes #465.

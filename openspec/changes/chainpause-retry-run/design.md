@@ -34,76 +34,64 @@ setup or a repeated decision publishes nothing into a started or finished run. N
 
 ## Decisions
 
+Every decision below follows the Round-limit read (§ 3), which supersedes earlier rounds.
+
 ### D1. Where the retry starts and which run it belongs to
 
-- **A. A new linked run, started at the pack's first step (recommended).** The handler reads the failed loop's
-  `agent.loop.role` to pick the pack, and fails closed on any other role. It resolves the failed run from
-  `agent.run.entity-id`, or else from `agent.lineage.run-loop-entity-id`. It reads that run's
-  `agent.run.origin-entity-id` and requires a coordinator loop whose decision matches the pack. The retry loop ID is
-  a UUIDv5 of the failed loop ID. The handler mints the run keyed by that ID with origin = the original coordinator,
-  writes `agent.run.parent-entity-id` = the failed run, and publishes the first step with `LoopID` = `RunID` = the
-  retry loop ID R and `ParentLoopID` = the original coordinator C. Research starts at `researcher-research-plan`, which
-  reads C's decision. Autoresearch starts at `autoresearch-baseline`. C stays its origin, parent loop and the prompt's
-  `read_loop_result` target. R is its `LoopID`, `RunID`, `autoresearch-run` lineage and `run_loop_id` property, so the
-  baseline tool writes cap and baseline to R's run and `02`/`05` seed and dispatch there. Each first step matches its
-  pack's `01` rule in role, model, iteration ceiling, tools, decide allowlist and prompt meaning, and a contract test
-  checks those fields and, separately, which of C or R each resolved ID takes. Fan-out, join and the iteration driver then run on
-  the new run unchanged. Cost: autoresearch spends its budget again, and a failed late step redoes the whole arc.
-- **B. Resume at the failed role.** For a gather, synthesis or autoresearch step this needs plan or iteration state
-  copied into the new run, which is the judge's counterexample.
-- **C. Re-use the failed run (issue direction), or park instead of failing.** Re-use cannot complete a terminal run.
-  Parking changes both packs' failure semantics and breaks the run-failed journeys.
+- **A. A self-origin linked run, started at the pack's first step (recommended).** The handler checks that the failed
+  loop L has one live retryable role, has `agent.loop.outcome` in `[failed, truncated]`, and has one run or lineage
+  anchor F. It walks `agent.run.parent-entity-id` (at most 32 hops) to the root run, whose single same-authority origin
+  must be a coordinator C that decided the matching pack. Otherwise it returns HTTP 400. The retry ID R is a UUIDv5 of
+  L. The handler mints `run(R)` with origin `loop(R)`, writes `agent.run.parent-entity-id = run(F)`, and publishes the
+  first step with `LoopID = RunID = R` and `ParentLoopID = C`. Only after the publish does it stamp
+  `agent.run.handoff = C`. Research starts at `researcher-research-plan`, which reads C's decision. Autoresearch starts
+  at `autoresearch-baseline`: C is the prompt's read target, and R is its `autoresearch-run` lineage and `run_loop_id`,
+  so cap and baseline land on `run(R)` and `02`/`05` act there. A contract test checks each first step against its
+  pack's `01` rule and checks which of C or R each resolved ID takes. Cost: autoresearch spends its budget again.
+- **B. Origin = C (rounds 1–3), resume at the failed role, re-use F, or park.** These do not converge (read § 2).
 
-Adopter seam: pack authors adding a live pack must add its first-step entry, or the retry is refused for its roles.
-A run that has `agent.run.parent-entity-id` is an operator retry of the parent. If nothing is done, retries stay
-detached and their runs never complete.
+Adopter seam: a future live pack must register its retry entry, or retries of its roles fail closed. A run with
+`agent.run.parent-entity-id` is an operator retry of its parent.
 
 ### D2. Answer on the original channel
 
-- **A. Reuse existing paths (recommended).** Research: `research/07`'s wake-up coordinator inherits the retry `RunID`,
-  and the route walk reaches the original coordinator through `ParentLoopID`. Autoresearch: a new rule `14b` fires on a
-  `completed` run with one `autoresearch.reply.approved` and one `agent.run.parent-entity-id`. It copies the approval to
-  `agent.run.origin-entity-id` (the original coordinator), and `15` publishes the answer as it does today. `14`'s
-  equality guard keeps it off retry runs.
-- **B. Copy route fields onto the task, or retarget `14`.** Copying adds a second source of truth. Retargeting `14`
-  weakens its foreign-origin guard.
+- **A (recommended).** Research needs no rule change: its coordinators walk R → C (`terminal_settlement.go:463-551`).
+  Autoresearch keeps `14`/`16`/`18` unchanged, because `run(R)` meets their same-instance origin guard and they stamp
+  replies on `loop(R)`. The new rules `15b`/`17b`/`19b` on the self-rooted retry baseline spawn the coordinator with
+  `run_scope: new`. That coordinator delivers the answer, a mid-run clarification or a second failure report on C's
+  channel. A `framework-adoption` MODIFIED delta keeps the single-origin invariant and adds a linked-retry scenario.
+- **B. `14b`/`16b`/`18b` forwarding to C.** This collides with replies already on C and cannot verify the parent's
+  origin (read § 2).
 
 ### D3. Failed setup and repeated decisions
 
-- **A. Deterministic key with a phase guard (recommended).** An invalid role, an unresolvable run or origin, or a
-  `Mint` or parent-link error returns an error and publishes nothing. On a repeat, `Mint` returns the same run, and the
-  handler refuses (HTTP 409) unless the phase is `dispatched`. In `dispatched` it publishes only if the retry loop's
-  entity is absent, and otherwise only re-stamps the handoff. The handoff is stamped only after publish succeeds.
-- **B. A random key per decision.** This avoids terminal runs, but every repeated POST spawns another run.
+- **A (recommended).** Invalid input returns HTTP 400. A `Mint` or parent-link error returns an error, and nothing is
+  published in either case. On a repeat, `Mint` returns `run(R)`, and the handler returns HTTP 409 unless the phase is
+  `dispatched`. In `dispatched` it publishes only if `loop(R)` is absent, and otherwise only re-stamps the handoff.
+- **B. A random key per decision.** Every repeated POST would spawn another run.
 
 ### D4. Proof per path
 
-Delivery, for planner, gather and autoresearch, in mock-LLM E2E probes: extend
-`ui/e2e/agentic/qualify-run-failed-retry.spec.ts` (planner) and add gather and autoresearch probes. Each asserts the
-parent link, that the retry run reaches `completed`, that the original run stays `failed`, and that a
-`user.response.*` with the coordinator's answer reaches the original channel. Each reuses the `/message-logger`
-assertion of `research-fanout.spec.ts` and tells the answer apart from the earlier failure message. Autoresearch
-state, in a rule-rig integration test, for a failed baseline and for a lineage-only (propose) failure: cap and baseline
-land on R, `02` and `05` seed and dispatch on R, and descendants carry R and its run entity ID. A mutant swapping R
-back to C fails it. Unit tests cover failed setup and the repeat matrix (terminal/executing → 409; dispatched without
-loop → publish; with loop → handoff only).
+Mock-LLM E2E probes, for planner (extend `qualify-run-failed-retry.spec.ts`), gather and autoresearch, assert the
+parent link, that the retry run completes, that F stays `failed`, and that the answer `user.response.*` reaches the
+original channel, told apart from the failure message (the `/message-logger` check). A rule-rig test covers a failed
+baseline and a lineage-only failure: state lands on R and a swap to C is detected. It also covers a retried propose's
+clarification, a re-failed retry, and the rejection of parent-link-only, `origin=C` and non-self-rooted runs. Unit
+tests cover the 400/409 matrix.
 
 ## Risks / Trade-offs
 
 - Two runs for one request; the UI does not render the link yet.
-- A repeat POST inside the graph-write window after a successful publish may republish. `CreateLoopWithID` then
-  attaches to the live loop or refuses it (`handlers.go:933-941`), so no second loop is created.
-- The first-step mirror duplicates `01` fields in Go; the contract test is the guard.
-- A `needs_clarification` inside a retried autoresearch run is not forwarded to C: `16`'s origin guard excludes retry
-  runs. The descendant's own loop result stays readable. This is outside #465 and is filed as an issue at task 3.1.
+- A repeat POST in the graph-write window after a publish may republish; `CreateLoopWithID` attaches to the live loop
+  or refuses it (`handlers.go:933-941`), so no second loop is created.
 
 ## Migration Plan
 
-No stored-state change. The new behaviour applies to retries issued after deploy.
+No stored-state change; applies to retries issued after deploy.
 
 ## Open Questions
 
-1. D1-A for every live pack (recommended), or the owner scopes the release to planner-only? Owner ruling.
+1. Owner ruling at the new digest: approve the self-origin design for the full scope (recommended), or cut scope.
 
 ## Round-limit read
 
