@@ -2,7 +2,7 @@
 
 ## 1. Approval
 
-- [x] 1.1 Owner approves `proposal.md` and `design.md` (D1–D4) by filling `Approved-by: <name> (<YYYY-MM-DD>) sha256:<12 hex>` with the digest `task spec:queue` prints, removing this hold in the same edit. This change is approved by the owner, not a judge: it edits gate files (`.github/workflows/ci.yml`, `.github/workflows/merge-check.yml`).
+- [ ] 1.1 Owner approves `proposal.md` and `design.md` (D1–D5) by filling `Approved-by: <name> (<YYYY-MM-DD>) sha256:<12 hex>` with the digest `task spec:queue` prints, removing this hold in the same edit. This change is approved by the owner, not a judge: it edits gate files (`.github/workflows/ci.yml`, `.github/workflows/merge-check.yml`, `.agents/review-policy.json`). Hold: OPEN-Q proposal awaits owner approval
 
 ## 2. Pin and templates
 
@@ -13,10 +13,12 @@
 
 ## 3. Protocol sync
 
-- [x] 3.1 In `.agents/protocol.md` § 4: delete the `Under consideration` exception at `:235-237` (D1); amend the third-`REQUEST CHANGES` bullet (`:216-220`) and table row (`:243`) and add the fourth-rejection **owner** row (D2). Acceptance: `go test ./test/contract/... -run 'TestAgentSetupParity|TestSharedWorkProtocolParity'`; `wc -c < AGENTS.md` unchanged and `git diff --stat origin/main -- AGENTS.md` empty.
+- [x] 3.1 In `.agents/protocol.md` § 4: delete the `Under consideration` exception at `:235-237` (D1); amend the third-`REQUEST CHANGES` bullet (`:216-220`) and table row (`:243`) and add the fourth-rejection **owner** row (D2). Acceptance: `go test ./test/contract/... -run 'TestAgentSetupParity|TestSharedWorkProtocolParity'`; `wc -c < AGENTS.md` under 24,000.
+
+- [x] 3.2 Set `model_tiers` in `.agents/review-policy.json` per D5; Codex `architect`, `go-reviewer`, `svelte-reviewer` to `gpt-6.3-astra` and `go-developer`, `svelte-developer`, `technical-writer` to `gpt-6.2-sol` in `.codex/agents/*.toml`, `.agents/README.md` and `test/contract/shared_work_protocol_contract_test.go`; reword the model-tier row in `AGENTS.md` and `.agents/rules-index.md`. Acceptance: `task ateam:doctor` prints no `model_tiers` warning; `go test ./test/contract/...`; `wc -c < AGENTS.md` under 24,000.
 
 ## 4. Gates and archive
 
 - [ ] 4.1 Run the gates on a clean tree at the pinned binary. Acceptance: `task ateam:doctor`, `task spec:check`, `task test:spec` and `task validate` pass; `scripts/ateam state sync`, `scripts/ateam state queue-check` and `scripts/ateam state next` exit 0, each run on its own, with output quoted in a PR comment and `next` naming the issue it named before the bump.
-- [ ] 4.2 Name the gate files this PR touches (`.github/workflows/ci.yml`, `.github/workflows/merge-check.yml`) in the PR description, with the owner's gate approval listed as a step after the archive commit, at the final head; the approval itself is not a task of this change. Acceptance: `gh pr view --json body` names both files and that order.
+- [ ] 4.2 Name the gate files this PR touches (`.github/workflows/ci.yml`, `.github/workflows/merge-check.yml`, `.agents/review-policy.json`) in the PR description, with the owner's gate approval listed as a step after the archive commit, at the final head; the approval itself is not a task of this change. Acceptance: `gh pr view --json body` names both files and that order.
 - [ ] 4.3 After the approving review record, archive this change (`openspec archive adopt-ateam-v065`) in one documents-only commit that ticks every task above. Acceptance: `task spec:check` passes with `archived tasks: ok`.

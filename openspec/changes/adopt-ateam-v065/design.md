@@ -39,7 +39,8 @@ Inventory (claude `claude-opus-5-5`, 2026-12-12, at `e8d65dd0`): release notes `
 ## Goals / Non-Goals
 
 Goals: the pin and gates on `v0.6.5`; template files current; protocol § 4 truthful against the new contracts.
-Non-goals: see `proposal.md`; no `.agents/review-policy.json` edit, so D4 and D6 of `adopt-ateam-v061` stand.
+Non-goals: see `proposal.md`; `.agents/review-policy.json` changes only `model_tiers` (D5), so D4 and D6 of
+`adopt-ateam-v061` stand; D5 supersedes D7 of `adopt-ateam-v061`.
 
 ## Decisions
 
@@ -68,6 +69,17 @@ base. A, because B changes words, not behaviour.
 A: unchanged: judges start at `high` (D4 of `adopt-ateam-v061`), `judge_gate_proposals` unset. `v0.6.5`'s
 model-different-from-both rule constrains the model, not the effort, so it composes with D4.
 
+### D5. Model ranks and Codex roles — owner ruling of 2026-12-12
+
+`v0.6.5 doctor` warned that `model_tiers` disagrees with `internal/bootstrap/reference-tiers.json` (codex `gpt-6-sol`,
+`gpt-6.1-sol` and `gemini-4-argon` frontier here, workhorse there; `gemini-3.8-flash` workhorse here, light there; 8
+entries missing). Take the reference ranks, keep local aliases it does not list (`gemini:pro`, `flash`, `flash_lite`,
+older Opus/Sonnet ids), and add `codex:gpt-6.3-astra` (frontier) and `codex:gpt-6.2-sol` (workhorse), both newer than
+the table and listed in the local Codex model cache. Codex architect and reviewers move to `gpt-6.3-astra`; Codex
+developers and technical writer to `gpt-6.2-sol`, so Codex developers run one tier lower (owner chose this over moving
+them to astra). The model-tier rule (`AGENTS.md`, `.agents/rules-index.md`, `.agents/README.md`) and
+`TestAgentSetupParity`'s role table say so. A Claude `opus` implementer's Codex reviewer stays frontier.
+
 ## Risks / Trade-offs
 
 - Installing the pin moves the shared `.tools/bin/ateam` for every worktree on this host, including the open
@@ -77,4 +89,4 @@ model-different-from-both rule constrains the model, not the effort, so it compo
 ## Migration Plan and Open Questions
 
 One PR, tasks in `tasks.md`. Gate-file approval (`gate-change-approved`) at the final head after the archive commit.
-No open questions beyond D1–D4.
+No open questions beyond D1–D5.

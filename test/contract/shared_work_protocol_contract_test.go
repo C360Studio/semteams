@@ -35,12 +35,12 @@ type agentRoleSpec struct {
 
 var (
 	agentRoleSpecs = []agentRoleSpec{
-		{name: "architect", readOnly: true, claudeModel: "opus", claudeEffort: "medium", codexModel: "gpt-6-astra", codexEffort: "medium"},
-		{name: "go-developer", readOnly: false, claudeModel: "opus", claudeEffort: "medium", codexModel: "gpt-6-sol", codexEffort: "medium"},
-		{name: "go-reviewer", readOnly: true, claudeModel: "opus", claudeEffort: "high", codexModel: "gpt-6-astra", codexEffort: "high"},
-		{name: "svelte-developer", readOnly: false, claudeModel: "opus", claudeEffort: "medium", codexModel: "gpt-6-sol", codexEffort: "medium"},
-		{name: "svelte-reviewer", readOnly: true, claudeModel: "opus", claudeEffort: "high", codexModel: "gpt-6-astra", codexEffort: "high"},
-		{name: "technical-writer", readOnly: false, claudeModel: "sonnet", claudeEffort: "medium", codexModel: "gpt-6-sol", codexEffort: "medium"},
+		{name: "architect", readOnly: true, claudeModel: "opus", claudeEffort: "medium", codexModel: "gpt-6.3-astra", codexEffort: "medium"},
+		{name: "go-developer", readOnly: false, claudeModel: "opus", claudeEffort: "medium", codexModel: "gpt-6.2-sol", codexEffort: "medium"},
+		{name: "go-reviewer", readOnly: true, claudeModel: "opus", claudeEffort: "high", codexModel: "gpt-6.3-astra", codexEffort: "high"},
+		{name: "svelte-developer", readOnly: false, claudeModel: "opus", claudeEffort: "medium", codexModel: "gpt-6.2-sol", codexEffort: "medium"},
+		{name: "svelte-reviewer", readOnly: true, claudeModel: "opus", claudeEffort: "high", codexModel: "gpt-6.3-astra", codexEffort: "high"},
+		{name: "technical-writer", readOnly: false, claudeModel: "sonnet", claudeEffort: "medium", codexModel: "gpt-6.2-sol", codexEffort: "medium"},
 	}
 	// No Task, LSP, or other delegation tool: gopls is reached through Bash, and an unresolved
 	// tool name makes Claude Code refuse to launch the agent.
