@@ -20,7 +20,10 @@
 - `agentrun.Mint` (`agentrun.go:299`) is idempotent for the same key and origin and does not check phase.
   `agent.run.parent-entity-id` (`agentrun.go:86`) links runs. `agent-run/02` moves `dispatched→executing` on
   `agent.run.handoff`. A task carrying `LoopID` creates a loop with that ID (`internal/agentic/loop/handlers.go:931-951`).
-  Lineage travels in `Metadata[agent.related_loops]` (`publish_agent.go:476-497`).
+  Lineage travels in `Metadata[agent.related_loops]` (`publish_agent.go:476-497`). The baseline and measurement tools
+  write run state only to the run named by `related_loops["autoresearch-run"]`
+  (`cmd/semteams/tools/emitautoresearchbaseline/executor.go:126-133,158-168`;
+  `emitautoresearchmeasurement/executor.go:277-286`), not to `RunID`.
 - Delivery resolves the route from `RunID`, then walks `ParentLoopID` (`internal/agentic/dispatch/terminal_settlement.go:463-551`).
 - No UI posts `chain-pause/decide`.
 
@@ -39,10 +42,12 @@ setup or a repeated decision publishes nothing into a started or finished run. N
   `agent.run.origin-entity-id` and requires a coordinator loop whose decision matches the pack. The retry loop ID is
   a UUIDv5 of the failed loop ID. The handler mints the run keyed by that ID with origin = the original coordinator,
   writes `agent.run.parent-entity-id` = the failed run, and publishes the first step with `LoopID` = `RunID` = the
-  retry loop ID and `ParentLoopID` = the original coordinator. Research starts at `researcher-research-plan`, which
-  reads the coordinator's decision. Autoresearch starts at `autoresearch-baseline` with `autoresearch-run` lineage =
-  the coordinator. Each first step's role, model, iteration ceiling, tool choice, decide allowlist and properties
-  mirror that pack's `01` rule, and a contract test fails on drift. Fan-out, join and the iteration driver then run on
+  retry loop ID R and `ParentLoopID` = the original coordinator C. Research starts at `researcher-research-plan`, which
+  reads C's decision. Autoresearch starts at `autoresearch-baseline`. C stays its origin, parent loop and the prompt's
+  `read_loop_result` target. R is its `LoopID`, `RunID`, `autoresearch-run` lineage and `run_loop_id` property, so the
+  baseline tool writes cap and baseline to R's run and `02`/`05` seed and dispatch there. Each first step matches its
+  pack's `01` rule in role, model, iteration ceiling, tools, decide allowlist and prompt meaning, and a contract test
+  checks those fields and, separately, which of C or R each resolved ID takes. Fan-out, join and the iteration driver then run on
   the new run unchanged. Cost: autoresearch spends its budget again, and a failed late step redoes the whole arc.
 - **B. Resume at the failed role.** For a gather, synthesis or autoresearch step this needs plan or iteration state
   copied into the new run, which is the judge's counterexample.
@@ -73,10 +78,15 @@ detached and their runs never complete.
 
 ### D4. Proof per path
 
-Extend `ui/e2e/agentic/qualify-run-failed-retry.spec.ts` (planner). Add rule-rig integration tests for a research
-gather failure and for autoresearch: a retry run reaching `completed`, the parent link, the failed run still `failed`,
-and the answer-publishing coordinator task. Unit tests cover failed setup and the repeat matrix
-(terminal/executing → 409; dispatched without loop → publish; with loop → handoff only).
+Delivery, for planner, gather and autoresearch, in mock-LLM E2E probes: extend
+`ui/e2e/agentic/qualify-run-failed-retry.spec.ts` (planner) and add gather and autoresearch probes. Each asserts the
+parent link, that the retry run reaches `completed`, that the original run stays `failed`, and that a
+`user.response.*` with the coordinator's answer reaches the original channel. Each reuses the `/message-logger`
+assertion of `research-fanout.spec.ts` and tells the answer apart from the earlier failure message. Autoresearch
+state, in a rule-rig integration test, for a failed baseline and for a lineage-only (propose) failure: cap and baseline
+land on R, `02` and `05` seed and dispatch on R, and descendants carry R and its run entity ID. A mutant swapping R
+back to C fails it. Unit tests cover failed setup and the repeat matrix (terminal/executing → 409; dispatched without
+loop → publish; with loop → handoff only).
 
 ## Risks / Trade-offs
 
@@ -84,6 +94,8 @@ and the answer-publishing coordinator task. Unit tests cover failed setup and th
 - A repeat POST inside the graph-write window after a successful publish may republish. `CreateLoopWithID` then
   attaches to the live loop or refuses it (`handlers.go:933-941`), so no second loop is created.
 - The first-step mirror duplicates `01` fields in Go; the contract test is the guard.
+- A `needs_clarification` inside a retried autoresearch run is not forwarded to C: `16`'s origin guard excludes retry
+  runs. The descendant's own loop result stays readable. This is outside #465 and is filed as an issue at task 3.1.
 
 ## Migration Plan
 

@@ -18,12 +18,15 @@ SHALL never publish into a retry run that has left `dispatched`. The failed run 
 - **WHEN** a research gather fails and the operator retries it
 - **THEN** a planner is spawned in the retry run, the fan-out and join run under that planner, and the retry run
   reaches `completed`
+- **AND** the coordinator's answer is delivered on the original channel, and the failed run stays `failed`
 
 #### Scenario: Retried autoresearch answers through the original coordinator
 
 - **WHEN** an autoresearch step fails and the operator retries it
-- **THEN** a baseline is spawned in the retry run, the retry run reaches `completed`, and its approval reaches the
-  original coordinator, which publishes the answer
+- **THEN** a baseline is spawned in the retry run, its cap and baseline land on the retry run, and the iterations are
+  seeded and dispatched there
+- **AND** the retry run reaches `completed`, its approval reaches the original coordinator, and the coordinator's
+  answer is delivered on the original channel
 
 #### Scenario: Failed setup spawns nothing
 

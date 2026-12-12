@@ -4,8 +4,8 @@ Approved-by:
 
 Track: design. This change adds a `runtime-composition` Requirement and changes run lifecycle behaviour (a silent
 failure class). Its tasks change no gate file (`.agents/review-policy.json`, `.agents/hosts/`,
-`scripts/merge-check.sh`, `.github/workflows/`) and no agent instruction file. Revised to judge ruling No 1 of 3 on
-PR #469 (issuecomment-7660833065).
+`scripts/merge-check.sh`, `.github/workflows/`) and no agent instruction file. Revised to judge rulings No 1 and No 2 of 3
+on PR #469.
 
 ## Decisions you are making by approving
 
@@ -19,8 +19,9 @@ Approving accepts the recommended option of each decision unless you name anothe
   rule forwards the retried run's approval to the original coordinator, which already sends the answer today (D2).
 - A retry that cannot set up its run or link it to the failed run spawns nothing. A repeated decision for the same
   failed loop never spawns work into a run that has already started or finished; it is refused (D3).
-- Each retry path is proven: the extended planner probe in the browser suite, and focused rule tests for a research
-  gather failure and for autoresearch. The tests also cover failed setup and repeated decisions (D4).
+- Each retry path (planner, gather, autoresearch) gets a browser-suite probe that sees the answer reach the user on the
+  original channel, separate from the earlier failure message. A rule test checks that a retried autoresearch run keeps
+  its experiment state on the new run. Unit tests cover failed setup and repeated decisions (D4).
 
 ## Why
 
