@@ -17,11 +17,16 @@ Approving accepts the recommended option of each decision unless you name anothe
   name, so it cannot stand in for this project-aware reset.
 - **`DEBUG=1` / `KEEP_STACK_UP=1` skip end-of-journey teardown only (recommended).** The next journey's start resets
   the stack, so inspect a kept stack before launching another journey. No new flag or detection logic.
-- **Each journey runs teardown as a checked step on the success path (recommended).** After Playwright passes, the
-  journey calls the existing `test:e2e:agentic:cleanup` task as its last step, so a failed teardown fails that journey,
-  even as the last journey of a chain. When an earlier step failed, a deferred best-effort teardown gated on go-task's
-  `{{.EXIT_CODE}}` still runs and the earlier failure is preserved. The cleanup task honors the keep flags, and only its
-  `docker builder prune` may fail harmlessly.
+- **Reset and cleanup run one shared Compose teardown (recommended).** Reuse the same checked two-profile Compose
+  `down -v` for reset and cleanup in `ui/Taskfile.yml`. Honor the effective `COMPOSE_PROJECT_NAME` at both ends.
+  Supply the existing tenant-root fallback for direct cleanup. Apply the keep flags only in cleanup, propagate `down`
+  failure and allow only builder prune to fail harmlessly. The npm `test:e2e:cleanup` script, which pins
+  `--project-name semteams-agentic` (`ui/package.json:21`), stays unchanged and is no longer called by the cleanup task:
+  under `COMPOSE_PROJECT_NAME=<other>` it would report success while the journey's own project stayed up.
+- **Each journey runs teardown as a checked step on the success path (recommended).** After Playwright passes, the 33
+  Playwright journeys call `test:e2e:agentic:cleanup` as their last step, so a failed teardown fails that journey, even
+  as the last journey of a chain. When an earlier step failed, a deferred best-effort teardown gated on go-task's
+  `{{.EXIT_CODE}}` still runs and the earlier failure is preserved.
 - **When the checked teardown itself fails, the gated defer tries teardown once more (recommended).** go-task sets
   `EXIT_CODE` for that failure too, and `down -v` is idempotent; the journey still exits non-zero. Other option: a
   sentinel file so teardown never runs twice, which adds state to the harness for no observable gain.
@@ -39,14 +44,15 @@ journey stale state. A reset alone would still leave a single run green after it
 
 ## What changes
 
-- `test:e2e:agentic:stack:up`: the checked reset before build.
-- `test:e2e:agentic:cleanup`: exits with the teardown's status; the prune stays `|| true`.
+- One shared checked Compose `down -v` task, called by `stack:up` before build and by `test:e2e:agentic:cleanup`
+  (which exits with its status; the prune stays `|| true`).
 - The 36 journeys deferring cleanup, except the three smokes: `defer` becomes the `EXIT_CODE`-gated best-effort
   teardown, plus a final checked `task: test:e2e:agentic:cleanup` step.
 
 ## Non-goals
 
-- The npm `test:e2e:cleanup` script's fixed `--project-name`, `cleanup:orphans`, and the sandbox DooD smoke cleanup.
+- Any file but `ui/Taskfile.yml`: the npm `test:e2e:cleanup` script stays as is. `cleanup:orphans` and the sandbox
+  DooD smoke cleanup are untouched.
 - Playwright specs, compose files, or `task validate` lanes.
 
 Closes #453.
