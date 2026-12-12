@@ -6,7 +6,7 @@
 
 ## 2. Broker pin and restart safety (D1, D2)
 
-- [ ] 2.1 D1: set the `nats` service image in `ui/docker-compose.agentic-e2e.yml` to the exact `internal/natstest/nats-image` line. Acceptance: the stack boots on fresh `nats-agentic-data` storage and the running digest from `docker inspect` is recorded in the README.
+- [x] 2.1 D1: set the `nats` service image in `ui/docker-compose.agentic-e2e.yml` to the exact `internal/natstest/nats-image` line. Acceptance: the stack boots on fresh `nats-agentic-data` storage and the running digest from `docker inspect` is recorded in the README.
 - [x] 2.2 D2: `TestComposedStackRestartRecoversState` in `cmd/semteams` (integration tag) on the rule rig with the composed E2E components: after restart, read back the first loop's persisted record from the configured loop bucket and the loop and run facts; require the newly submitted loop's own state to equal `agentic.LoopStateComplete` (`complete`), failed or cancelled loops failing the test; a stored rule override distinguishable from its file default is in effect; startup has no stream or consumer conflict. Acceptance: `GOFLAGS=-tags=integration go test ./cmd/semteams/ -run TestComposedStackRestartRecoversState -race`; mutation purging the loop bucket between boots reports detection.
 
 ## 3. Go and UI parity (D4)
@@ -15,11 +15,11 @@
 
 ## 4. Playwright E2E and capability proofs (D1, D4)
 
-- [ ] 4.1 After #453 merges, merge `origin/main` and map each #408 capability to an observed assertion on that head: coordinator intake, `respond_direct`, `ask_user`/autonomous overlay; research fan-out (`1..4`), containment budget, synthesis, review retry, artifact, `/pulse`; the scheduled Pulse rule enabled in a probe and run to terminal; `/work` against the live GitHub WorkSource; overlays and inline workbench; a positive explicit `run.issue.ref` match; `approvalpause`, `chainpause`, cancellation, `ops` observer; the 5 `#280` autoresearch proofs. Run `task ui:test:e2e` and focused probes for gaps; reproduce ambiguous failures against `053e8361`. Acceptance: every capability names its assertion and result in the README; a missing proof keeps this task open.
+- [ ] 4.1 After #453 merges, merge `origin/main` and map each #408 capability to an observed assertion on that head: coordinator intake, `respond_direct`, `ask_user`/autonomous overlay; research fan-out (`1..4`), containment budget, synthesis, review retry, artifact, `/pulse`; the scheduled Pulse rule enabled in a probe and run to terminal; `/work` against the live GitHub WorkSource; overlays and inline workbench; a positive explicit `run.issue.ref` match; `approvalpause`, `chainpause`, cancellation, `ops` observer; the 5 `#280` autoresearch proofs. Run `task ui:test:e2e` and focused probes for gaps; reproduce ambiguous failures against `053e8361`. Acceptance: every capability names its assertion and result in the README; a missing proof keeps this task open. Hold: positive explicit `run.issue.ref` match is not provable on this runtime (no writer; predicate undeclared, #464); owner ruling asked on PR #462.
 
 ## 5. Evidence (D3, D5)
 
-- [ ] 5.1 `docs/migrations/semengine-qualification/README.md`: SemTeams and SemEngine SHAs, SemEngine `h1:`, running NATS digest, stack image IDs, gate counts, startup composition diagnostics compared with #403 §3.1, cold-start `/loops` observations compared with §3.2, scenario comparisons, the D3 readiness rule and its search; new proofs marked as having no floor counterpart. Acceptance: `task validate`; #403 files unchanged.
+- [x] 5.1 `docs/migrations/semengine-qualification/README.md`: SemTeams and SemEngine SHAs, SemEngine `h1:`, running NATS digest, stack image IDs, gate counts, startup composition diagnostics compared with #403 §3.1, cold-start `/loops` observations compared with §3.2, scenario comparisons, the D3 readiness rule and its search; new proofs marked as having no floor counterpart. Acceptance: `task validate`; #403 files unchanged.
 
 ## 6. Review and archive
 

@@ -6,13 +6,13 @@ measured at `e6cd847005833733a53343741a30248c45b25acf`). The #403 files are not 
 the floor never measured, its row says **no floor counterpart**. The design is
 `openspec/changes/semengine-workload-qualification/design.md` (D1–D5), approved on PR #462.
 
-Status: §§1–3 and §5 are measured. §4 (Playwright E2E and capability proofs, task 4.1) waits on #453 (PR #461).
+Status: all sections measured. One #408 proof is held: a positive explicit `run.issue.ref` match (§4.3, #464).
 
 ## 1. Identities
 
 | Subject | Value | Source |
 | --- | --- | --- |
-| SemTeams commit | `27bf49204349ab1b50ab077787289e8580547c5d` (branch `claude/semengine-qualification`, on `main` `3c64f0e5`), plus the two test-gate fixes in §2.3 | `git rev-parse HEAD` |
+| SemTeams commit | Go parity (§2): `27bf4920` plus the §2.3 fixes, on `main` `3c64f0e5`. E2E (§4): `e491b000`, on `main` `6a764114` (#461 merged) | `git rev-parse HEAD` |
 | SemEngine module | `github.com/c360studio/semengine v0.1.0-alpha.16`, commit `fc5b464e9a921702b0ab50a9589830023b2132f5`, `h1:bNuIpVhDajVAdGiw/N/ZaOyIhOM2ZwmD9+bqBbc1OnA=` | `go.mod:34`, `go mod download -json` |
 | SemStreams | not in the module graph | Requirement "SemEngine-only module graph" |
 | Go integration NATS | `nats:2.15.0-alpine@sha256:ac8f88a6494bffc2c2a5289a0ca61cb28a9145c11ba5677cf24265d07f46d8d4` | `internal/natstest/nats-image` (unchanged from #403 §1) |
@@ -82,13 +82,84 @@ acquire is detected, and so is a mock model that fails the second request.
 
 ## 4. Playwright E2E and capability proofs (task 4.1)
 
-Pending: this section waits on #453 (PR #461). It will name, for every #408 capability:
-- the observed assertion;
-- the running NATS digest (`docker inspect semteams-ui-agentic-nats`);
-- the cold-start `/teams-dispatch/loops` window, compared with #403 §3.2;
-- a comparison by failure cause with #403 §4.2.
+All runs used mock-LLM only, on head `e491b000` (`main` `6a764114` with #461 merged, plus this branch). Each run
+started on fresh storage for its own project, through `stack:up`'s project-scoped `down -v` (#461).
 
-#403 §4.3 is historical: #422 fixed #420 (`1a4c38eb`).
+### 4.1 Broker and cold start
+
+- **Running E2E NATS:** `docker inspect semteams-ui-agentic-nats` gives image
+  `nats:2.15.0-alpine@sha256:ac8f88a6494bffc2c2a5289a0ca61cb28a9145c11ba5677cf24265d07f46d8d4`, image ID
+  `sha256:ac8f88a6…`, and `nats-server: v2.15.0`. This is the `internal/natstest/nats-image` line (D1); #403 ran
+  `2.14.4`.
+- **Cold-start `GET /teams-dispatch/loops`** was sampled from the start of `task ui:test:e2e:agentic:dev`. Offsets
+  include the image build, so only the shape compares:
+
+  | Status | Seen at | Backend `/readyz` |
+  | --- | --- | --- |
+  | `000` | 0.02 s | not ready |
+  | `502` (proxy) | 14.86 s | not ready |
+  | **`503`** | 20.32 s | **ready** |
+  | `200` | 20.41 s | ready |
+
+  #403 §3.2 is the same shape: `503` while `/readyz` is already `200`, clearing in about 0.1 s.
+
+### 4.2 Suite and matrix
+
+| Surface | Result here | #403 §4.1 | Comparison by cause |
+| --- | --- | --- | --- |
+| `task ui:test:e2e` (23 journeys) | 18 passed (25 tests), 5 explicit skips, 0 failed | 9 passed, 5 skipped, 9 failed | better. Four failures were the `stack:up` `/loops` race, fixed by #422. Four were spec and fixture defects (§4.3 in #403), historical since #422 (`1a4c38eb`). `approval-pause` and `approval-resume` now pass |
+| `autoresearch`, `autoresearch-guardrails` | 2 passed, **after the port fix in §4.4**. The first run failed both | 2 passed | regressed by the port, then fixed here |
+| Boundary matrix: `run-approval-boundary`, `approval-boundary-{approve,reject,cancel}`, `autoresearch-{descended-clarification,propose-failed,descended-status}` | 7 passed | 7 passed | same. Run as `task ui:test:e2e:agentic:dev` with each scenario's fixture and the config from `scripts/qualify-migration-browser.py` `derive_scenario_config`, then `npx playwright test <spec> --retries=0` |
+
+Explicit skips, unchanged from #403 §4.4: `artifact-context-handoff`, `run-failed-coordinator`,
+`run-failed-coordinator-inherit`, `ask-user-pause`, `clarification-resume`.
+
+### 4.3 Capability map (#408)
+
+| #408 capability | Observed assertion | Result |
+| --- | --- | --- |
+| Coordinator intake, `respond_direct`, `ask_user` | `coordinator-routing-matrix`, `coordinator-readiness-gate`, `coordinator-team-spawn` | pass |
+| Autonomous clarification overlay | `clarification-autonomous` | pass |
+| Research fan-out, synthesis, artifact | `research-mvp`, `research-fanout`, `chain-drill-in` | pass |
+| Containment budget `1..4` (#272) | Go integration `TestResearchLoopBudgetTerminalBoundary` and `TestScheduledCron*` (§2.4) on a real broker | pass. **No floor counterpart** in E2E |
+| Review retry (`research/05`) | probe `qualify-research-review-retry.spec.ts`: reviewer actions `[approved, insufficient]`, plan, gather and synthesize each ran twice, run `completed`, one result `user.response` | pass. **No floor counterpart** |
+| `/pulse` | `action-chips` (`/pulse` chips) | pass. The interactive `/pulse` run has no journey spec of its own |
+| Scheduled Pulse profile | probe `qualify-scheduled-pulse.spec.ts`, rule 10 enabled: one cron-started coordinator task; plan, gather, synthesize and reviewer complete; `emit_research_artifact` succeeded; run `completed`; the 20h cooldown held later ticks | pass. **No floor counterpart** |
+| `/work` live GitHub WorkSource | probe `qualify-work-live-github.spec.ts`, anonymous REST on `C360Studio/semteams`: the newest open issue, read directly from api.github.com, renders with its live title and state | pass. The lookup is `partial` (`pulls truncated at 100 items`), which is the declared truncation. **No floor counterpart** |
+| Overlays and inline workbench | `work-board` (4 tests, fixture source) | pass |
+| Positive explicit `run.issue.ref` match | **not provable on this runtime**: nothing writes `run.issue.ref`, and SemEngine refuses an undeclared predicate in a rule (#464) | **held** (task 4.1; question on PR #462) |
+| Run-scoped approval (`approvalpause`) | `run-approval-boundary`, `approval-boundary-*`, `approval-pause`, `approval-resume` | pass |
+| Failure pause (`chainpause`) | `run-failed` (`chain.paused.marker`) | pass |
+| Pause retry | probe `qualify-run-failed-retry.spec.ts`: `POST /teams-loop/chain-pause/decide` `retry` is accepted, and the retried planner completes and hands off | pass. The retried chain detaches from its run, so the run stays `failed` (#465). This is independent: that file is unchanged since `053e8361` except for imports. **No floor counterpart** |
+| Cancellation | `approval-boundary-cancel` | pass |
+| `ops` terminal observer | `ops-agent` (`ops-run-terminal.spec.ts`) | pass |
+| `autoresearch` (5 `#280` proofs) | `autoresearch`, `autoresearch-guardrails`, and the three `autoresearch-*` matrix scenarios | pass, after §4.4 |
+
+How to reproduce the probes. They are not in `task ui:test:e2e`:
+- **Scheduled Pulse:** build the config with
+  `jq --slurpfile r configs/rules/research/10-scheduled-program-pulse.json '.components.rule.config.rules_files |= map(select(endswith("10-scheduled-program-pulse.json")|not)) | .components.rule.config.inline_rules = [$r[0] + {enabled:true, schedule:"@every 20s"}]' configs/e2e-flow-bootstrap.json > configs/qualify-scheduled-pulse.gen.json`.
+  Then run `task ui:test:e2e:agentic:dev FIXTURE=program-pulse.yaml AGENTIC_CONFIG=qualify-scheduled-pulse.gen.json`.
+- **Live GitHub:** on that stack, recreate only `ui` with a compose override. The override sets `WORK_SOURCE=github`,
+  `SEMTEAMS_PORTFOLIO_PATH=/portfolio/portfolio.json` and `GITHUB_TOKEN=`, and mounts a portfolio that names
+  `C360Studio/semteams`. Then run `QUALIFY_LIVE_GITHUB=1 npx playwright test e2e/agentic/qualify-work-live-github.spec.ts`.
+- **Review retry and pause retry:** run `task ui:test:e2e:agentic:dev` with
+  `FIXTURE=qualify-research-review-retry.yaml` or `qualify-run-failed-retry.yaml` and
+  `AGENTIC_CONFIG=e2e-flow-bootstrap.json`.
+
+### 4.4 Port regression found and fixed: autoresearch iteration stalled
+
+The first `autoresearch` run stopped after one execute, so no second propose spawned. The run entity held two
+`autoresearch.iteration.pending` statements: `"initial"` from source `autoresearch-emit-baseline` and the execute loop
+from `rule_engine`. It also held two `autoresearch.best.value` statements.
+
+SemEngine `reconcile_predicates` replaces only the writing source's statements
+(`semengine processor/graph-ingest/entity_writes.go:404-419`). So rule 05's clear never emptied the baseline tool's
+seed, and its `pending ≠ ""` condition never re-entered.
+
+The fix (`e491b000`): new rule `autoresearch/02-baseline-seed-run-state.json` seeds `run.status`, `best.value`,
+`best.experiment-id` and `iteration.pending` as the rule source, and the baseline tool no longer writes them.
+`TestAutoresearchBaselineSeedLetsTheDriverIterate` proves rule 05 re-enters. A mutant restoring the tool seed is
+detected. Both journeys and the three matrix scenarios then passed.
 
 ## 5. Startup composition diagnostics
 
