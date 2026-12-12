@@ -26,7 +26,7 @@
 - [x] 4.2 Gather delivery: a new mock-LLM probe and fixture in which a research gather fails and is retried. The planner in the retry run fans out and joins, and the probe makes the 4.1 assertions. Acceptance: passes on a fresh stack.
 - [x] 4.3 Autoresearch delivery: a new mock-LLM probe and fixture in which an autoresearch propose (lineage-only) fails and is retried. It makes the 4.1 assertions, with the answer published through `14` → `15b`. Acceptance: passes on a fresh stack; a mutant dropping `15b` fails it.
 - [x] 4.5 Autoresearch state and returns: a rule-rig integration test in a new `cmd/semteams/autoresearch_retry_integration_test.go` (integration tag), apart from PR #466's `rule_rig_integration_test.go`. It runs for a failed baseline and for a failed propose. After the baseline tool runs with the retry's actual metadata, cap and baseline land on `run(R)`, `02` seeds and `05` dispatches on R, and the descendants carry R and R's run entity ID. A retried propose's clarification flows through `16` → `17b`, and a re-failed retry flows through `18` → `19b`, with no return fact on C or the failed run. Parent-link-only, `origin = C` and non-self-rooted baselines are rejected. Acceptance: `GOFLAGS=-tags=integration go test ./cmd/semteams/ -run <Test> -race -p 1`; a mutant swapping R back to C is detected.
-- [ ] 4.4 `task validate` on a clean tree at the branch head.
+- [x] 4.4 `task validate` on a clean tree at the branch head. Passed at `45acf86d` (Go, UI, Governance); this tick is the only later change.
 
 ## 5. Review and archive
 
