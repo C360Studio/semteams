@@ -406,6 +406,67 @@
       }
     ]
   },
+  "autoresearch/15b-retry-origin-approved-to-coordinator.json#on_enter[0]": {
+    "error": false,
+    "mints": [
+      {
+        "entity_id": "c360.fixture.chain.agent.execution.00000009-0000-4000-8000-000000000001",
+        "origin": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001",
+        "phase": "dispatched"
+      }
+    ],
+    "published": [
+      {
+        "payload": {
+          "max_iterations": 8,
+          "metadata": {
+            "agent.decide.action_allowlist": [
+              "respond_direct"
+            ],
+            "agent.related_loops": {
+              "autoresearch-run": "00000009-0000-4000-8000-000000000001",
+              "terminal": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000013"
+            },
+            "category": "autoresearch",
+            "source_loop_entity_id": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000013",
+            "wakeup_mode": "chain_terminal_autoresearch"
+          },
+          "model": "coordinator",
+          "parent_loop_id": "00000009-0000-4000-8000-000000000001",
+          "prompt": "The autoresearch run reached completed after reviewer approval. Read the approved reviewer at c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000013 using read_loop_result(loop_id=\"c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000013\"). Summarize the actual artifact and measurement evidence: baseline, best, cap, kept/reverted/crashed iterations and remaining limits. Do not claim live empirical quality from mock data or infer evidence bodies from references. Finish with decide(action=\"respond_direct\", reason=\"\u003cplain user-facing result\u003e\"). This is result delivery, not another delegation.",
+          "role": "coordinator",
+          "run_id": "00000009-0000-4000-8000-000000000001",
+          "tool_choice": {
+            "mode": "required"
+          },
+          "tools": []
+        },
+        "subject": "agent.task.coordinator",
+        "type": {
+          "category": "task",
+          "domain": "agentic",
+          "version": "v1"
+        }
+      }
+    ],
+    "triples": [
+      {
+        "object": "00000009-0000-4000-8000-000000000001",
+        "predicate": "agent.loop.run",
+        "subject": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001"
+      },
+      {
+        "object": "c360.fixture.chain.agent.execution.00000009-0000-4000-8000-000000000001",
+        "predicate": "agent.run.entity-id",
+        "subject": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001"
+      },
+      {
+        "object": "rule-c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001-1796943053536539000",
+        "predicate": "rule.task.spawned",
+        "subject": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001"
+      }
+    ]
+  },
   "autoresearch/17-origin-clarification-to-coordinator.json#on_enter[0]": {
     "error": false,
     "mints": [
@@ -468,7 +529,130 @@
       }
     ]
   },
+  "autoresearch/17b-retry-origin-clarification-to-coordinator.json#on_enter[0]": {
+    "error": false,
+    "mints": [
+      {
+        "entity_id": "c360.fixture.chain.agent.execution.00000009-0000-4000-8000-000000000001",
+        "origin": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001",
+        "phase": "dispatched"
+      }
+    ],
+    "published": [
+      {
+        "payload": {
+          "max_iterations": 8,
+          "metadata": {
+            "agent.decide.action_allowlist": [
+              "respond_direct",
+              "ask_user"
+            ],
+            "agent.related_loops": {
+              "autoresearch-run": "00000009-0000-4000-8000-000000000001",
+              "rejecting": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000014"
+            },
+            "category": "autoresearch",
+            "source_loop_entity_id": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000014",
+            "wakeup_mode": "autoresearch_clarification"
+          },
+          "model": "coordinator",
+          "parent_loop_id": "00000009-0000-4000-8000-000000000001",
+          "prompt": "An autoresearch role could not continue and requested clarification. Read its terminal reason using read_loop_result(loop_id=\"c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000014\"). Explain the actual gap and partial progress. Use decide(action=\"ask_user\", reason=\"\u003cspecific question\u003e\") only for something the user can clarify; otherwise decide(action=\"respond_direct\", reason=\"\u003chonest limitation/status\u003e\"). Do not restart work or describe the run as successful. The existing restricted_decide_actions policy still governs ask_user.",
+          "role": "coordinator",
+          "run_id": "00000009-0000-4000-8000-000000000001",
+          "tool_choice": {
+            "mode": "required"
+          },
+          "tools": []
+        },
+        "subject": "agent.task.coordinator",
+        "type": {
+          "category": "task",
+          "domain": "agentic",
+          "version": "v1"
+        }
+      }
+    ],
+    "triples": [
+      {
+        "object": "00000009-0000-4000-8000-000000000001",
+        "predicate": "agent.loop.run",
+        "subject": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001"
+      },
+      {
+        "object": "c360.fixture.chain.agent.execution.00000009-0000-4000-8000-000000000001",
+        "predicate": "agent.run.entity-id",
+        "subject": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001"
+      },
+      {
+        "object": "rule-c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001-1796943053536692000",
+        "predicate": "rule.task.spawned",
+        "subject": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001"
+      }
+    ]
+  },
   "autoresearch/19-origin-failed-to-coordinator.json#on_enter[0]": {
+    "error": false,
+    "mints": [
+      {
+        "entity_id": "c360.fixture.chain.agent.execution.00000009-0000-4000-8000-000000000001",
+        "origin": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001",
+        "phase": "dispatched"
+      }
+    ],
+    "published": [
+      {
+        "payload": {
+          "max_iterations": 8,
+          "metadata": {
+            "agent.decide.action_allowlist": [
+              "respond_direct"
+            ],
+            "agent.related_loops": {
+              "autoresearch-run": "00000009-0000-4000-8000-000000000001",
+              "failed": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000015"
+            },
+            "category": "autoresearch",
+            "source_loop_entity_id": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000015",
+            "wakeup_mode": "autoresearch_failed"
+          },
+          "model": "coordinator",
+          "parent_loop_id": "00000009-0000-4000-8000-000000000001",
+          "prompt": "The autoresearch run failed. Read the failed source using read_loop_result(loop_id=\"c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000015\"). Report the observed failure and partial evidence plainly. A missing or incomplete result is not success. Finish with decide(action=\"respond_direct\", reason=\"\u003chonest failure summary\u003e\"). Do not retry, delegate, ask for tool approval, or claim the failed run completed successfully.",
+          "role": "coordinator",
+          "run_id": "00000009-0000-4000-8000-000000000001",
+          "tool_choice": {
+            "mode": "required"
+          },
+          "tools": []
+        },
+        "subject": "agent.task.coordinator",
+        "type": {
+          "category": "task",
+          "domain": "agentic",
+          "version": "v1"
+        }
+      }
+    ],
+    "triples": [
+      {
+        "object": "00000009-0000-4000-8000-000000000001",
+        "predicate": "agent.loop.run",
+        "subject": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001"
+      },
+      {
+        "object": "c360.fixture.chain.agent.execution.00000009-0000-4000-8000-000000000001",
+        "predicate": "agent.run.entity-id",
+        "subject": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001"
+      },
+      {
+        "object": "rule-c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001-1796943053536845000",
+        "predicate": "rule.task.spawned",
+        "subject": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001"
+      }
+    ]
+  },
+  "autoresearch/19b-retry-origin-failed-to-coordinator.json#on_enter[0]": {
     "error": false,
     "mints": [
       {
