@@ -1,6 +1,6 @@
 # Adopt ATeam v0.6.5 ahead of `semengine-port 3`
 
-Approved-by:
+Approved-by: Coby Leuschke (2026-12-12) sha256:651fe9170026
 
 Track: design. This change edits gate files (`.github/workflows/ci.yml`, `.github/workflows/merge-check.yml`) and agent
 instruction files (`.agents/protocol.md`, `.agents/rules-index.md`, `.agents/README.md`, contracts, skills). It changes
