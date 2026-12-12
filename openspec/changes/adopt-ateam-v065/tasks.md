@@ -19,6 +19,6 @@
 
 ## 4. Gates and archive
 
-- [ ] 4.1 Run the gates on a clean tree at the pinned binary. Acceptance: `task ateam:doctor`, `task spec:check`, `task test:spec` and `task validate` pass; `scripts/ateam state sync`, `scripts/ateam state queue-check` and `scripts/ateam state next` exit 0, each run on its own, with output quoted in a PR comment and `next` naming the issue it named before the bump.
-- [ ] 4.2 Name the gate files this PR touches (`.github/workflows/ci.yml`, `.github/workflows/merge-check.yml`, `.agents/review-policy.json`) in the PR description, with the owner's gate approval listed as a step after the archive commit, at the final head; the approval itself is not a task of this change. Acceptance: `gh pr view --json body` names both files and that order.
+- [x] 4.1 Run the gates on a clean tree at the pinned binary. Acceptance: `task ateam:doctor`, `task spec:check`, `task test:spec` and `task validate` pass; `scripts/ateam state sync`, `scripts/ateam state queue-check` and `scripts/ateam state next` exit 0, each run on its own, with output quoted in a PR comment and `next` naming the issue it named before the bump.
+- [x] 4.2 Name the gate files this PR touches (`.github/workflows/ci.yml`, `.github/workflows/merge-check.yml`, `.agents/review-policy.json`) in the PR description, with the owner's gate approval listed as a step after the archive commit, at the final head; the approval itself is not a task of this change. Acceptance: `gh pr view --json body` names both files and that order.
 - [ ] 4.3 After the approving review record, archive this change (`openspec archive adopt-ateam-v065`) in one documents-only commit that ticks every task above. Acceptance: `task spec:check` passes with `archived tasks: ok`.
