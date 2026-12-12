@@ -802,9 +802,9 @@ var coordinatorSpawnDisposition = map[string]string{
 	"autoresearch_origin_approved_to_coordinator":                 dispOriginReply,
 	"autoresearch_origin_clarification_to_coordinator":            dispOriginReply,
 	"autoresearch_origin_failed_to_coordinator":                   dispOriginReply,
-	"autoresearch_retry_origin_approved_to_coordinator":           dispOriginReply, // autoresearch/15b (linked retry)
-	"autoresearch_retry_origin_clarification_to_coordinator":      dispOriginReply, // autoresearch/17b (linked retry)
-	"autoresearch_retry_origin_failed_to_coordinator":             dispOriginReply, // autoresearch/19b (linked retry)
+	"autoresearch_retry_origin_approved_to_coordinator":           dispOriginReply,    // autoresearch/15b (linked retry)
+	"autoresearch_retry_origin_clarification_to_coordinator":      dispOriginReply,    // autoresearch/17b (linked retry)
+	"autoresearch_retry_origin_failed_to_coordinator":             dispOriginReply,    // autoresearch/19b (linked retry)
 	"research_reviewer_approved_to_coordinator":                   dispPostApproval,   // research/07
 	"dev_via_test_cbg_approved_to_coordinator":                    dispPostApproval,   // dev-via-test/07a
 	"dev_via_test_plan_approved_to_coordinator":                   dispAnchorThreaded, // dev-via-test/02b
