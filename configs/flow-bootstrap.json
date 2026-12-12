@@ -349,6 +349,7 @@
           "/app/configs/rules/research/09-loop-failed-run-outcome.json",
           "/app/configs/rules/research/10-scheduled-program-pulse.json",
           "/app/configs/rules/autoresearch/01-coordinator-autoresearch-spawn.json",
+          "/app/configs/rules/autoresearch/02-baseline-seed-run-state.json",
           "/app/configs/rules/autoresearch/03-propose-to-execute.json",
           "/app/configs/rules/autoresearch/04a-execute-stamp-completion.json",
           "/app/configs/rules/autoresearch/04b-execute-stamp-failed.json",

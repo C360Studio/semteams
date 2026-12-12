@@ -232,6 +232,8 @@ func TestReconcile_RuleActionsWithinDeclaredEnvelope(t *testing.T) {
 // written by a replace_owned action (not the non-atomic update_triple they used
 // 2026-06-03..2026-06-14, nor an appending add_triple). Keyed by (file,
 // predicate) so a reorder of actions within a rule does not flake the test.
+//
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestReconcile_MigratedRulesUseOwnedLane(t *testing.T) {
 	type target struct {
 		file      string
@@ -246,6 +248,12 @@ func TestReconcile_MigratedRulesUseOwnedLane(t *testing.T) {
 		{"../../configs/rules/autoresearch/04a-execute-stamp-completion.json", "autoresearch.iteration.pending"},
 		{"../../configs/rules/autoresearch/04b-execute-stamp-failed.json", "autoresearch.iteration.pending"},
 		{"../../configs/rules/autoresearch/05-iteration-dispatch.json", "autoresearch.iteration.pending"},
+		// The run's first values, seeded by a rule so the rules' reconciles
+		// replace them (SemEngine reconciles only the writer's statements).
+		{"../../configs/rules/autoresearch/02-baseline-seed-run-state.json", "autoresearch.run.status"},
+		{"../../configs/rules/autoresearch/02-baseline-seed-run-state.json", "autoresearch.best.value"},
+		{"../../configs/rules/autoresearch/02-baseline-seed-run-state.json", "autoresearch.best.experiment-id"},
+		{"../../configs/rules/autoresearch/02-baseline-seed-run-state.json", "autoresearch.iteration.pending"},
 		// The dev-via-test retry gates left this pin when the pack was PARKED
 		// (ADR-058) — those files stay on disk in the pre-beta.160 dialect
 		// (replace_owned) and are deliberately NOT audited. Re-add their rows

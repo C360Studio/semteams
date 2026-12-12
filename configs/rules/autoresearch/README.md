@@ -18,9 +18,19 @@ The origin coordinator loop and run are distinct entities with the same instance
 - Run: `{org}.{platform}.chain.agent.execution.{uuid}`.
 
 Rule 01 publishes the baseline with `run_scope: new`. The framework records the actual origin on the run and assigns
-native task ancestry. `emit_autoresearch_baseline` initializes parameters, baseline, running best, `run.status=active`
-and `iteration.pending=initial` on the run. Its parameters are command, allowed surface, cap and metric parser;
-the baseline persona extracts them from the coordinator's intent and the emitter validates the structured input.
+native task ancestry. `emit_autoresearch_baseline` stamps the parameters and baseline on the run. Its parameters are
+command, allowed surface, cap and metric parser; the baseline persona extracts them from the coordinator's intent and
+the emitter validates the structured input. When the cap lands, rule 02 seeds the run's rule-maintained state:
+`run.status=active`, best value (the baseline value, kept numeric), best experiment `baseline`, and last
+`iteration.pending=initial`, so rule 05's conditions go true together.
+
+Rules write every reconcile-mode predicate of the `autoresearch.run-projection` contract (run status, best value,
+best experiment, pending marker), including their first values. A SemEngine reconcile replaces only the writing
+source's statements (`processor/graph-ingest/entity_writes.go` `reconcileCandidate` at `v0.1.0-alpha.16`), and rule
+actions write as the rule source (`processor/rule/builtin_reconcile.go`). A first value written by the tool would
+survive every rule reconcile: rule 05 could not clear the marker, so the chain stopped after one iteration, and a kept
+best value sat beside the baseline. `TestAutoresearchBaselineSeedLetsTheDriverIterate` drives the tool and rules
+02, 04a, 04c and 05 on graph-ingest and the rule processor to pin this.
 
 The run owns the cap, current status, best value/experiment, pending marker and append-only experiment journal.
 The coordinator loop is not the run entity. Run-triggered iteration tasks retain category metadata in
@@ -58,6 +68,7 @@ is not the number of journal triples. Existing prompt-grounding limits are docum
 | Rules | Responsibility |
 |---|---|
 | 01 | Coordinator `autoresearch` decision creates/asserts the run and spawns baseline |
+| 02 | Baseline cap on the run seeds status, best value/experiment and the first pending marker |
 | 03 | Propose `measure` decision spawns execute |
 | 04a / 04b | Record clean / involuntarily failed execute attempts and re-arm the run marker |
 | 04c | Promote kept best value and experiment reference through owned reconciliation |
@@ -75,7 +86,8 @@ is not the number of journal triples. Existing prompt-grounding limits are docum
 
 Role personas are `autoresearch-baseline`, `autoresearch-propose`, `autoresearch-execute`,
 `autoresearch-synthesize` and `reviewer-autoresearch`, under `configs/personas/fragments/`.
-The file numbering preserves historical removals; there are no current rule 02 or 06 dispatchers.
+The file numbering preserves historical removals; there is no current rule 06. Rule 02 is a run-state seed, not the
+retired rule 02 dispatcher.
 
 ## Origin return and lifecycle
 

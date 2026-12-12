@@ -59,6 +59,7 @@ func runMetadata() map[string]any {
 	}
 }
 
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestExecutor_Happy(t *testing.T) {
 	pub := &fakePub{}
 	e := NewExecutor(pub, platform(), slog.Default())
@@ -80,22 +81,25 @@ func TestExecutor_Happy(t *testing.T) {
 		}
 	}
 
-	// Phase 3a: the run-lifecycle markers are now seeded here (were rule 01).
-	if st, ok := pub.find("autoresearch.run.status"); !ok || st != "active" {
-		t.Errorf("run.status = %v (ok=%v), want active", st, ok)
-	}
-	if ip, ok := pub.find("autoresearch.iteration.pending"); !ok || ip != "initial" {
-		t.Errorf("iteration.pending = %v (ok=%v), want initial", ip, ok)
+	// The reconcile-mode run-projection predicates belong to the rules
+	// (rule 02 seeds them): a SemEngine reconcile replaces only its writer's
+	// statements, so a seed under this tool's source could never be cleared.
+	for _, owned := range []string{
+		"autoresearch.run.status", "autoresearch.iteration.pending",
+		"autoresearch.best.value", "autoresearch.best.experiment-id",
+	} {
+		if v, ok := pub.find(owned); ok {
+			t.Errorf("%s = %v stamped by the tool; rules own it", owned, v)
+		}
 	}
 
-	// best.value seeded from baseline.value
-	bv, _ := pub.find("autoresearch.best.value")
-	if bv != float64(123.4) {
-		t.Errorf("best.value = %v, want 123.4", bv)
+	// Rule 02 substitutes baseline.value into best.value when run.cap
+	// lands, so both ride this one batch.
+	if bv, _ := pub.find("autoresearch.baseline.value"); bv != float64(123.4) {
+		t.Errorf("baseline.value = %v, want 123.4", bv)
 	}
-	exp, _ := pub.find("autoresearch.best.experiment-id")
-	if exp != "baseline" {
-		t.Errorf("best.experiment_id = %v, want baseline", exp)
+	if at, ok := pub.find("autoresearch.baseline.stamped-at"); !ok || at == "" {
+		t.Errorf("baseline.stamped-at = %v (ok=%v), want a timestamp", at, ok)
 	}
 	gotCap, _ := pub.find("autoresearch.run.cap")
 	if gotCap != 10 {

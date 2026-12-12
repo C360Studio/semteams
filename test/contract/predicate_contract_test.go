@@ -532,6 +532,9 @@ var unclassifiedRuleFamilies = map[string]string{
 	// TestReconcile_ResolvedTargetsWithinContractScope, which fails loudly if
 	// this pattern moves off the run family.
 	"05-iteration-dispatch.json": "TestReconcile_ResolvedTargetsWithinContractScope",
+	// Condition is autoresearch.run.cap; same subject-less reconcile seed of
+	// the run-projection groups, same fence.
+	"02-baseline-seed-run-state.json": "TestReconcile_ResolvedTargetsWithinContractScope",
 }
 
 // TestWiredRulesNarrowEntityPattern pins the successor to the blanket
@@ -700,8 +703,8 @@ func TestWiredPredicatesDeclaredWithoutBuiltinsAggregator(t *testing.T) {
 	vocab.Register()
 
 	rules := bootstrapLoadedRules(t)
-	if len(rules) != 49 {
-		t.Fatalf("bootstrapLoadedRules count = %d, want 49", len(rules))
+	if len(rules) != 50 {
+		t.Fatalf("bootstrapLoadedRules count = %d, want 50", len(rules))
 	}
 
 	var condCount, actCount, projCount int

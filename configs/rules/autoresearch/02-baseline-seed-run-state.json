@@ -1,0 +1,63 @@
+{
+  "id": "autoresearch_baseline_seed_run_state",
+  "type": "expression",
+  "name": "Baseline cap stamped on run → reconcile run.status, best.value, best.experiment-id, iteration.pending",
+  "description": "Seeds the run's rule-maintained state once emit_autoresearch_baseline has stamped the run. The four predicates are reconcile-mode groups of the autoresearch.run-projection contract, and a SemEngine reconcile replaces only the writing source's statements (graph-ingest entity_writes.go reconcileCandidate; rule actions always write as the rule source, processor/rule/builtin_reconcile.go). Rules 04a/04b/04c/05 maintain these predicates, so the rules must also write their first values: when the baseline tool seeded them under its own source, rule 05's clear left the tool's iteration.pending in place (no second iteration) and 04c's promotion left the baseline best.value beside the kept one. The tool now stamps only its own facts (parameters, baseline.*, stamped-at); the trigger is its run.cap (validated >= 1), which arrives in the same batch as baseline.value, so the substitution resolves. best.value takes the baseline value as a whole-token substitution, which keeps its numeric type. iteration.pending is reconciled LAST so rule 05's conditions (status active, cap > 0, pending present) go true together on that revision. No rule writes run.cap, so the match never exits and the seed runs once per run; max_iterations 1 keeps a recreated evaluator from re-seeding a run in progress.",
+  "enabled": true,
+  "entity": {
+    "pattern": "c360.*.chain.agent.execution.*"
+  },
+  "conditions": [
+    {
+      "field": "autoresearch.run.cap",
+      "operator": "gt",
+      "value": 0,
+      "required": true
+    }
+  ],
+  "logic": "and",
+  "on_enter": [
+    {
+      "id": "seed_run_status",
+      "type": "reconcile_predicates",
+      "max_iterations": 1,
+      "projection_contract": "autoresearch.run-projection",
+      "projection_group": "run-status",
+      "predicate": "autoresearch.run.status",
+      "object": "active"
+    },
+    {
+      "id": "seed_best_value",
+      "type": "reconcile_predicates",
+      "max_iterations": 1,
+      "projection_contract": "autoresearch.run-projection",
+      "projection_group": "best-value",
+      "predicate": "autoresearch.best.value",
+      "object": "$entity.triple.autoresearch.baseline.value"
+    },
+    {
+      "id": "seed_best_experiment_id",
+      "type": "reconcile_predicates",
+      "max_iterations": 1,
+      "projection_contract": "autoresearch.run-projection",
+      "projection_group": "best-experiment-id",
+      "predicate": "autoresearch.best.experiment-id",
+      "object": "baseline"
+    },
+    {
+      "id": "seed_iteration_pending",
+      "type": "reconcile_predicates",
+      "max_iterations": 1,
+      "projection_contract": "autoresearch.run-projection",
+      "projection_group": "iteration-pending",
+      "predicate": "autoresearch.iteration.pending",
+      "object": "initial"
+    }
+  ],
+  "on_exit": [],
+  "metadata": {
+    "pack": "autoresearch",
+    "fixes": "SemEngine port regression found in #408 qualification (PR #462): the chain stopped after iteration 1 because rule 05 could not clear the baseline tool's iteration.pending, and best.value held both the baseline and the kept value.",
+    "ownership": "Rules own every reconcile-mode predicate of autoresearch.run-projection; emit_autoresearch_baseline writes none of them."
+  }
+}
