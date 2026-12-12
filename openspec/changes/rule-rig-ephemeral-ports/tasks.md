@@ -7,7 +7,7 @@
 ## 2. Change
 
 - [ ] 2.1 In `ruleRigConfig` (`cmd/semteams/rule_rig_integration_test.go`), add `service-manager` with `http_port` and `metrics` with `port` and `path: /metrics`, each from a free-port probe (`net.Listen("tcp", "127.0.0.1:0")`, closed before use), with a `// shortcut:` comment naming the probe-to-bind race and the SemEngine ephemeral-port upgrade. Acceptance: `task lint` passes.
-- [ ] 2.2 Show the fix with the ports held: with listeners on `:8080` and `:9090` (`nc -lk 8080`, `nc -lk 9090`), `GOFLAGS=-tags=integration go test ./cmd/semteams/ -race -count=1 -p 1 -run 'TestReviewerRejectedRetry_PerEntityCounterScope|TestFrozenCapRoundsBeyondDefault|TestStoredRulesApplyBeforeComponentsStart|TestComposedStackRestartRecoversState'` fails with `address already in use` on `origin/main` and passes on this branch. Acceptance: both outputs quoted in the PR's `Review request`.
+- [ ] 2.2 Show the fix with the ports held: with dual-stack listeners on `:8080` and `:9090` (an IPv6 socket with `IPV6_V6ONLY=0`: on macOS an IPv4-only `*:8080` does not conflict with Go's `[::]:8080` bind; see `notes/2.2.md`), `GOFLAGS=-tags=integration go test ./cmd/semteams/ -race -count=1 -p 1 -run 'TestReviewerRejectedRetry_PerEntityCounterScope|TestFrozenCapRoundsBeyondDefault|TestStoredRulesApplyBeforeComponentsStart|TestComposedStackRestartRecoversState'` fails with `address already in use` on `origin/main` (the `origin/main` helper via `go test -overlay`) and passes on this branch. Acceptance: both outputs quoted in the PR's `Review request`.
 
 ## 3. Gates, review and archive
 
