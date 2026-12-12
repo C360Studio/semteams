@@ -258,12 +258,13 @@ tasks:
       FIXTURE: real-time-activity-stream.yaml
       AGENTIC_CONFIG: e2e-flow-bootstrap.json
     cmds:
-      - defer: { task: test:e2e:agentic:cleanup }
+      - defer: { task: test:e2e:agentic:cleanup:on-failure, vars: { FAILED_WITH: '{{.EXIT_CODE}}' } }
       - task: test:e2e:agentic:stack:up
         vars:
           FIXTURE: "{{.FIXTURE}}"
           AGENTIC_CONFIG: "{{.AGENTIC_CONFIG}}"
       - npx playwright test e2e/agentic/real-time-activity-stream.spec.ts
+      - task: test:e2e:agentic:cleanup
 
   test:e2e:agentic:ops-agent:
     desc: Run the ops run-terminal observation journey (ADR-027, re-wired)
@@ -284,12 +285,13 @@ tasks:
       FIXTURE: ops-run-terminal.yaml
       AGENTIC_CONFIG: e2e-flow-bootstrap.json
     cmds:
-      - defer: { task: test:e2e:agentic:cleanup }
+      - defer: { task: test:e2e:agentic:cleanup:on-failure, vars: { FAILED_WITH: '{{.EXIT_CODE}}' } }
       - task: test:e2e:agentic:stack:up
         vars:
           FIXTURE: "{{.FIXTURE}}"
           AGENTIC_CONFIG: "{{.AGENTIC_CONFIG}}"
       - npx playwright test e2e/agentic/ops-run-terminal.spec.ts
+      - task: test:e2e:agentic:cleanup
 
   test:e2e:agentic:research-mvp:
     desc: Run the ADR-042 MVP-5 research-category mock-LLM journey
@@ -316,12 +318,13 @@ tasks:
       FIXTURE: research-mvp.yaml
       AGENTIC_CONFIG: e2e-flow-bootstrap.json
     cmds:
-      - defer: { task: test:e2e:agentic:cleanup }
+      - defer: { task: test:e2e:agentic:cleanup:on-failure, vars: { FAILED_WITH: '{{.EXIT_CODE}}' } }
       - task: test:e2e:agentic:stack:up
         vars:
           FIXTURE: "{{.FIXTURE}}"
           AGENTIC_CONFIG: "{{.AGENTIC_CONFIG}}"
       - npx playwright test e2e/agentic/research-mvp.spec.ts
+      - task: test:e2e:agentic:cleanup
 
   test:e2e:agentic:research-fanout:
     desc: Prove two research gather identities join once and deliver the reviewed result
@@ -329,12 +332,13 @@ tasks:
       FIXTURE: research-fanout.yaml
       AGENTIC_CONFIG: e2e-flow-bootstrap.json
     cmds:
-      - defer: { task: test:e2e:agentic:cleanup }
+      - defer: { task: test:e2e:agentic:cleanup:on-failure, vars: { FAILED_WITH: '{{.EXIT_CODE}}' } }
       - task: test:e2e:agentic:stack:up
         vars:
           FIXTURE: "{{.FIXTURE}}"
           AGENTIC_CONFIG: "{{.AGENTIC_CONFIG}}"
       - npx playwright test e2e/agentic/research-fanout.spec.ts
+      - task: test:e2e:agentic:cleanup
 
   test:e2e:agentic:create-change:
     desc: PARKED (ADR-058, spec is describe.skip) — Run the ADR-057 §D5 create_change-category mock-LLM journey
@@ -362,12 +366,13 @@ tasks:
       FIXTURE: create-change.yaml
       AGENTIC_CONFIG: e2e-flow-bootstrap.json
     cmds:
-      - defer: { task: test:e2e:agentic:cleanup }
+      - defer: { task: test:e2e:agentic:cleanup:on-failure, vars: { FAILED_WITH: '{{.EXIT_CODE}}' } }
       - task: test:e2e:agentic:stack:up
         vars:
           FIXTURE: "{{.FIXTURE}}"
           AGENTIC_CONFIG: "{{.AGENTIC_CONFIG}}"
       - npx playwright test e2e/agentic/create-change.spec.ts
+      - task: test:e2e:agentic:cleanup
 
   test:e2e:agentic:mavlink-hard-spec:
     desc: PARKED (ADR-058, spec is describe.skip) — Run the MAVLink-hard OpenSpec production black-box journey
@@ -384,12 +389,13 @@ tasks:
       FIXTURE: mavlink-hard-spec.yaml
       AGENTIC_CONFIG: e2e-flow-bootstrap.json
     cmds:
-      - defer: { task: test:e2e:agentic:cleanup }
+      - defer: { task: test:e2e:agentic:cleanup:on-failure, vars: { FAILED_WITH: '{{.EXIT_CODE}}' } }
       - task: test:e2e:agentic:stack:up
         vars:
           FIXTURE: "{{.FIXTURE}}"
           AGENTIC_CONFIG: "{{.AGENTIC_CONFIG}}"
       - npx playwright test e2e/agentic/mavlink-hard-spec.spec.ts
+      - task: test:e2e:agentic:cleanup
 
   test:e2e:agentic:spec-to-dev-demo:
     desc: PARKED (ADR-058, spec is describe.skip) — Run the approved OpenSpec -> proof gate -> Ralph/CBG mock-LLM journey
@@ -419,12 +425,13 @@ tasks:
       FIXTURE: spec-to-dev-demo.yaml
       AGENTIC_CONFIG: e2e-flow-bootstrap.json
     cmds:
-      - defer: { task: test:e2e:agentic:cleanup }
+      - defer: { task: test:e2e:agentic:cleanup:on-failure, vars: { FAILED_WITH: '{{.EXIT_CODE}}' } }
       - task: test:e2e:agentic:stack:up
         vars:
           FIXTURE: "{{.FIXTURE}}"
           AGENTIC_CONFIG: "{{.AGENTIC_CONFIG}}"
       - npx playwright test e2e/agentic/spec-to-dev-demo.spec.ts
+      - task: test:e2e:agentic:cleanup
 
   test:e2e:agentic:create-change:gemini-smoke:
     desc: PARKED (ADR-058, spec is describe.skip) — Run the OpenSpec create_change real-LLM smoke on Gemini
@@ -462,7 +469,7 @@ tasks:
       - 'echo "▶︎  create-change Gemini smoke starting; evidence will land in Playwright test-results/"'
       - 'echo "▶︎  pre-cleaning agentic stack volumes so stale graph/message state cannot satisfy smoke assertions"'
       - npm run test:e2e:cleanup
-      - defer: { task: test:e2e:agentic:cleanup }
+      - defer: { task: test:e2e:agentic:cleanup:on-failure, vars: { FAILED_WITH: '{{.EXIT_CODE}}' } }
       - defer: rm -f ../configs/flow-bootstrap-gemini-smoke.gen.json
       - |
         jq '
@@ -477,6 +484,7 @@ tasks:
           AGENTIC_CONFIG: "{{.AGENTIC_CONFIG}}"
           COMPOSE_PROFILES: "{{.COMPOSE_PROFILES}}"
       - npx playwright test e2e/agentic/create-change-gemini-smoke.spec.ts
+      - task: test:e2e:agentic:cleanup
 
   test:e2e:agentic:create-change-recovery:
     desc: PARKED (ADR-058, spec is describe.skip) — Run the ADR-057 §D5 create_change REJECT-RECOVERY mock-LLM journey
@@ -503,12 +511,13 @@ tasks:
       FIXTURE: create-change-recovery.yaml
       AGENTIC_CONFIG: e2e-flow-bootstrap.json
     cmds:
-      - defer: { task: test:e2e:agentic:cleanup }
+      - defer: { task: test:e2e:agentic:cleanup:on-failure, vars: { FAILED_WITH: '{{.EXIT_CODE}}' } }
       - task: test:e2e:agentic:stack:up
         vars:
           FIXTURE: "{{.FIXTURE}}"
           AGENTIC_CONFIG: "{{.AGENTIC_CONFIG}}"
       - npx playwright test e2e/agentic/create-change-recovery.spec.ts
+      - task: test:e2e:agentic:cleanup
 
   test:e2e:agentic:run-failed:
     desc: Run the ADR-053 Phase 4a′ executing→failed run-transition journey
@@ -529,12 +538,13 @@ tasks:
       FIXTURE: run-failed.yaml
       AGENTIC_CONFIG: e2e-flow-bootstrap.json
     cmds:
-      - defer: { task: test:e2e:agentic:cleanup }
+      - defer: { task: test:e2e:agentic:cleanup:on-failure, vars: { FAILED_WITH: '{{.EXIT_CODE}}' } }
       - task: test:e2e:agentic:stack:up
         vars:
           FIXTURE: "{{.FIXTURE}}"
           AGENTIC_CONFIG: "{{.AGENTIC_CONFIG}}"
       - npx playwright test e2e/agentic/run-failed.spec.ts
+      - task: test:e2e:agentic:cleanup
 
   test:e2e:agentic:run-failed-coordinator:
     desc: Run the ADR-053 Phase 4b-1a threaded-recovery-coordinator-failed journey
@@ -558,12 +568,13 @@ tasks:
       FIXTURE: run-failed-coordinator.yaml
       AGENTIC_CONFIG: e2e-flow-bootstrap.json
     cmds:
-      - defer: { task: test:e2e:agentic:cleanup }
+      - defer: { task: test:e2e:agentic:cleanup:on-failure, vars: { FAILED_WITH: '{{.EXIT_CODE}}' } }
       - task: test:e2e:agentic:stack:up
         vars:
           FIXTURE: "{{.FIXTURE}}"
           AGENTIC_CONFIG: "{{.AGENTIC_CONFIG}}"
       - npx playwright test e2e/agentic/run-failed-coordinator.spec.ts
+      - task: test:e2e:agentic:cleanup
 
   test:e2e:agentic:run-failed-coordinator-inherit:
     desc: Run the ADR-053 Phase 4b-1a inherit-anchor-recovery-coordinator-failed journey
@@ -587,12 +598,13 @@ tasks:
       FIXTURE: run-failed-coordinator-inherit.yaml
       AGENTIC_CONFIG: e2e-flow-bootstrap.json
     cmds:
-      - defer: { task: test:e2e:agentic:cleanup }
+      - defer: { task: test:e2e:agentic:cleanup:on-failure, vars: { FAILED_WITH: '{{.EXIT_CODE}}' } }
       - task: test:e2e:agentic:stack:up
         vars:
           FIXTURE: "{{.FIXTURE}}"
           AGENTIC_CONFIG: "{{.AGENTIC_CONFIG}}"
       - npx playwright test e2e/agentic/run-failed-coordinator-inherit.spec.ts
+      - task: test:e2e:agentic:cleanup
 
   test:e2e:agentic:ask-user-pause:
     desc: PARKED (ADR-058, spec is describe.skip) — Run the ADR-053 Phase 4b-2 interactive-pause journey (in-run ask_user → awaiting_approval)
@@ -616,12 +628,13 @@ tasks:
       FIXTURE: ask-user-pause.yaml
       AGENTIC_CONFIG: e2e-flow-bootstrap.json
     cmds:
-      - defer: { task: test:e2e:agentic:cleanup }
+      - defer: { task: test:e2e:agentic:cleanup:on-failure, vars: { FAILED_WITH: '{{.EXIT_CODE}}' } }
       - task: test:e2e:agentic:stack:up
         vars:
           FIXTURE: "{{.FIXTURE}}"
           AGENTIC_CONFIG: "{{.AGENTIC_CONFIG}}"
       - npx playwright test e2e/agentic/ask-user-pause.spec.ts
+      - task: test:e2e:agentic:cleanup
 
   test:e2e:agentic:clarification-resume:
     desc: PARKED (ADR-058, spec is describe.skip) — Run the ADR-053 Phase 4b-2 PR-2 interactive-RESUME journey (operator reply → awaiting_approval→executing)
@@ -654,12 +667,13 @@ tasks:
       FIXTURE: clarification-resume.yaml
       AGENTIC_CONFIG: e2e-flow-bootstrap.json
     cmds:
-      - defer: { task: test:e2e:agentic:cleanup }
+      - defer: { task: test:e2e:agentic:cleanup:on-failure, vars: { FAILED_WITH: '{{.EXIT_CODE}}' } }
       - task: test:e2e:agentic:stack:up
         vars:
           FIXTURE: "{{.FIXTURE}}"
           AGENTIC_CONFIG: "{{.AGENTIC_CONFIG}}"
       - npx playwright test e2e/agentic/clarification-resume.spec.ts
+      - task: test:e2e:agentic:cleanup
 
   test:e2e:agentic:clarification-resume-ui:
     desc: Run the ADR-053 Phase 4b-2 run-waiting UI affordance journey (operator resumes a paused run THROUGH the UI)
@@ -688,12 +702,13 @@ tasks:
       FIXTURE: clarification-resume.yaml
       AGENTIC_CONFIG: e2e-flow-bootstrap.json
     cmds:
-      - defer: { task: test:e2e:agentic:cleanup }
+      - defer: { task: test:e2e:agentic:cleanup:on-failure, vars: { FAILED_WITH: '{{.EXIT_CODE}}' } }
       - task: test:e2e:agentic:stack:up
         vars:
           FIXTURE: "{{.FIXTURE}}"
           AGENTIC_CONFIG: "{{.AGENTIC_CONFIG}}"
       - npx playwright test e2e/agentic/clarification-resume-ui.spec.ts
+      - task: test:e2e:agentic:cleanup
 
   test:e2e:agentic:clarification-autonomous:
     desc: Run the ADR-053 4b clarification-policy AUTONOMOUS-mode journey
@@ -721,7 +736,7 @@ tasks:
       FIXTURE: clarification-autonomous.yaml
       AGENTIC_CONFIG: e2e-flow-bootstrap-autonomous.gen.json
     cmds:
-      - defer: { task: test:e2e:agentic:cleanup }
+      - defer: { task: test:e2e:agentic:cleanup:on-failure, vars: { FAILED_WITH: '{{.EXIT_CODE}}' } }
       - defer: rm -f ../configs/e2e-flow-bootstrap-autonomous.gen.json
       - jq '.components["agentic-tools"].config.restricted_decide_actions=["ask_user"]' ../configs/e2e-flow-bootstrap.json > ../configs/e2e-flow-bootstrap-autonomous.gen.json
       - task: test:e2e:agentic:stack:up
@@ -730,6 +745,7 @@ tasks:
           AGENTIC_CONFIG: "{{.AGENTIC_CONFIG}}"
           PERSONA_OVERLAY: configs/personas/fragments-autonomous
       - npx playwright test e2e/agentic/clarification-autonomous.spec.ts
+      - task: test:e2e:agentic:cleanup
 
   test:e2e:agentic:approval-pause:
     desc: Run the ADR-053 Phase 4c PR-1 tool-gate pause journey (in-run gated tool → awaiting_approval)
@@ -757,7 +773,7 @@ tasks:
       FIXTURE: approval-pause.yaml
       AGENTIC_CONFIG: e2e-flow-bootstrap-approval-4c.gen.json
     cmds:
-      - defer: { task: test:e2e:agentic:cleanup }
+      - defer: { task: test:e2e:agentic:cleanup:on-failure, vars: { FAILED_WITH: '{{.EXIT_CODE}}' } }
       - defer: rm -f ../configs/e2e-flow-bootstrap-approval-4c.gen.json
       - jq '.components["agentic-tools"].config.approval_required=["create_rule","bash"]' ../configs/e2e-flow-bootstrap.json > ../configs/e2e-flow-bootstrap-approval-4c.gen.json
       - task: test:e2e:agentic:stack:up
@@ -765,6 +781,7 @@ tasks:
           FIXTURE: "{{.FIXTURE}}"
           AGENTIC_CONFIG: "{{.AGENTIC_CONFIG}}"
       - npx playwright test e2e/agentic/approval-pause.spec.ts
+      - task: test:e2e:agentic:cleanup
 
   test:e2e:agentic:approval-resume:
     desc: Run the ADR-053 Phase 4c PR-2 tool-gate RESUME journey (approve gated tool → awaiting_approval→executing)
@@ -792,7 +809,7 @@ tasks:
       FIXTURE: approval-resume.yaml
       AGENTIC_CONFIG: e2e-flow-bootstrap-approval-4c.gen.json
     cmds:
-      - defer: { task: test:e2e:agentic:cleanup }
+      - defer: { task: test:e2e:agentic:cleanup:on-failure, vars: { FAILED_WITH: '{{.EXIT_CODE}}' } }
       - defer: rm -f ../configs/e2e-flow-bootstrap-approval-4c.gen.json
       - jq '.components["agentic-tools"].config.approval_required=["create_rule","bash"]' ../configs/e2e-flow-bootstrap.json > ../configs/e2e-flow-bootstrap-approval-4c.gen.json
       - task: test:e2e:agentic:stack:up
@@ -800,6 +817,7 @@ tasks:
           FIXTURE: "{{.FIXTURE}}"
           AGENTIC_CONFIG: "{{.AGENTIC_CONFIG}}"
       - npx playwright test e2e/agentic/approval-resume.spec.ts
+      - task: test:e2e:agentic:cleanup
 
   test:e2e:agentic:dev-via-test:
     desc: PARKED (ADR-058, spec is describe.skip) — Run the ADR-044 dev-via-test pack (Lisa/Ralph/CBG) mock-LLM journey
@@ -825,12 +843,13 @@ tasks:
       FIXTURE: dev-via-test.yaml
       AGENTIC_CONFIG: e2e-flow-bootstrap.json
     cmds:
-      - defer: { task: test:e2e:agentic:cleanup }
+      - defer: { task: test:e2e:agentic:cleanup:on-failure, vars: { FAILED_WITH: '{{.EXIT_CODE}}' } }
       - task: test:e2e:agentic:stack:up
         vars:
           FIXTURE: "{{.FIXTURE}}"
           AGENTIC_CONFIG: "{{.AGENTIC_CONFIG}}"
       - npx playwright test e2e/agentic/dev-via-test.spec.ts
+      - task: test:e2e:agentic:cleanup
 
   test:e2e:agentic:dev-via-test-replan:
     desc: PARKED (ADR-058, spec is describe.skip) — Run the dev-via-test PLAN-RETRY (re-plan) mock-LLM journey (ADR-053 Phase 3b rule 02g)
@@ -853,12 +872,13 @@ tasks:
       FIXTURE: dev-via-test-replan.yaml
       AGENTIC_CONFIG: e2e-flow-bootstrap.json
     cmds:
-      - defer: { task: test:e2e:agentic:cleanup }
+      - defer: { task: test:e2e:agentic:cleanup:on-failure, vars: { FAILED_WITH: '{{.EXIT_CODE}}' } }
       - task: test:e2e:agentic:stack:up
         vars:
           FIXTURE: "{{.FIXTURE}}"
           AGENTIC_CONFIG: "{{.AGENTIC_CONFIG}}"
       - npx playwright test e2e/agentic/dev-via-test-replan.spec.ts
+      - task: test:e2e:agentic:cleanup
 
   test:e2e:agentic:autoresearch:
     desc: Run the autoresearch pack (propose/execute iteration) mock-LLM journey
@@ -883,12 +903,13 @@ tasks:
       FIXTURE: autoresearch.yaml
       AGENTIC_CONFIG: e2e-flow-bootstrap.json
     cmds:
-      - defer: { task: test:e2e:agentic:cleanup }
+      - defer: { task: test:e2e:agentic:cleanup:on-failure, vars: { FAILED_WITH: '{{.EXIT_CODE}}' } }
       - task: test:e2e:agentic:stack:up
         vars:
           FIXTURE: "{{.FIXTURE}}"
           AGENTIC_CONFIG: "{{.AGENTIC_CONFIG}}"
       - npx playwright test e2e/agentic/autoresearch.spec.ts
+      - task: test:e2e:agentic:cleanup
 
   test:e2e:agentic:autoresearch-guardrails:
     desc: Run the autoresearch guardrail mock-LLM journey
@@ -909,12 +930,13 @@ tasks:
       FIXTURE: autoresearch-guardrails.yaml
       AGENTIC_CONFIG: e2e-flow-bootstrap.json
     cmds:
-      - defer: { task: test:e2e:agentic:cleanup }
+      - defer: { task: test:e2e:agentic:cleanup:on-failure, vars: { FAILED_WITH: '{{.EXIT_CODE}}' } }
       - task: test:e2e:agentic:stack:up
         vars:
           FIXTURE: "{{.FIXTURE}}"
           AGENTIC_CONFIG: "{{.AGENTIC_CONFIG}}"
       - npx playwright test e2e/agentic/autoresearch-guardrails.spec.ts
+      - task: test:e2e:agentic:cleanup
 
   test:e2e:agentic:coordinator-routing-matrix:
     desc: Run the coordinator routing-only mock-LLM matrix
@@ -945,7 +967,7 @@ tasks:
       FIXTURE: coordinator-routing-matrix.yaml
       AGENTIC_CONFIG: e2e-flow-bootstrap-routing-only.gen.json
     cmds:
-      - defer: { task: test:e2e:agentic:cleanup }
+      - defer: { task: test:e2e:agentic:cleanup:on-failure, vars: { FAILED_WITH: '{{.EXIT_CODE}}' } }
       - defer: rm -f ../configs/e2e-flow-bootstrap-routing-only.gen.json
       - |
         jq '
@@ -960,6 +982,7 @@ tasks:
           FIXTURE: "{{.FIXTURE}}"
           AGENTIC_CONFIG: "{{.AGENTIC_CONFIG}}"
       - npx playwright test e2e/agentic/coordinator-routing-matrix.spec.ts
+      - task: test:e2e:agentic:cleanup
 
   test:e2e:agentic:coordinator-readiness-gate:
     desc: Run the coordinator sandbox readiness fail-closed mock-LLM journey
@@ -978,12 +1001,13 @@ tasks:
       FIXTURE: coordinator-readiness-gate.yaml
       AGENTIC_CONFIG: e2e-flow-bootstrap.json
     cmds:
-      - defer: { task: test:e2e:agentic:cleanup }
+      - defer: { task: test:e2e:agentic:cleanup:on-failure, vars: { FAILED_WITH: '{{.EXIT_CODE}}' } }
       - task: test:e2e:agentic:stack:up
         vars:
           FIXTURE: "{{.FIXTURE}}"
           AGENTIC_CONFIG: "{{.AGENTIC_CONFIG}}"
       - npx playwright test e2e/agentic/coordinator-readiness-gate.spec.ts
+      - task: test:e2e:agentic:cleanup
 
   test:e2e:agentic:coordinator-team-spawn:
     desc: Run the coordinator handoff-only mock-LLM matrix
@@ -1006,7 +1030,7 @@ tasks:
       FIXTURE: coordinator-team-spawn.yaml
       AGENTIC_CONFIG: e2e-flow-bootstrap-team-spawn.gen.json
     cmds:
-      - defer: { task: test:e2e:agentic:cleanup }
+      - defer: { task: test:e2e:agentic:cleanup:on-failure, vars: { FAILED_WITH: '{{.EXIT_CODE}}' } }
       - defer: rm -f ../configs/e2e-flow-bootstrap-team-spawn.gen.json
       - |
         jq '
@@ -1021,6 +1045,7 @@ tasks:
           FIXTURE: "{{.FIXTURE}}"
           AGENTIC_CONFIG: "{{.AGENTIC_CONFIG}}"
       - npx playwright test e2e/agentic/coordinator-team-spawn.spec.ts
+      - task: test:e2e:agentic:cleanup
 
   test:e2e:agentic:sandbox-mvp:
     desc: Run the ADR-043 PR 4.4 sandbox-tools mock-LLM journey
@@ -1048,12 +1073,13 @@ tasks:
       FIXTURE: sandbox-mvp.yaml
       AGENTIC_CONFIG: e2e-flow-bootstrap.json
     cmds:
-      - defer: { task: test:e2e:agentic:cleanup }
+      - defer: { task: test:e2e:agentic:cleanup:on-failure, vars: { FAILED_WITH: '{{.EXIT_CODE}}' } }
       - task: test:e2e:agentic:stack:up
         vars:
           FIXTURE: "{{.FIXTURE}}"
           AGENTIC_CONFIG: "{{.AGENTIC_CONFIG}}"
       - npx playwright test e2e/agentic/sandbox-mvp.spec.ts
+      - task: test:e2e:agentic:cleanup
 
   test:e2e:agentic:task-story-trace:
     desc: Run the task-story / raw-activity right-rail journey (fixture-agnostic; uses research-mvp for backend activity)
@@ -1061,12 +1087,13 @@ tasks:
       FIXTURE: research-mvp.yaml
       AGENTIC_CONFIG: e2e-flow-bootstrap.json
     cmds:
-      - defer: { task: test:e2e:agentic:cleanup }
+      - defer: { task: test:e2e:agentic:cleanup:on-failure, vars: { FAILED_WITH: '{{.EXIT_CODE}}' } }
       - task: test:e2e:agentic:stack:up
         vars:
           FIXTURE: "{{.FIXTURE}}"
           AGENTIC_CONFIG: "{{.AGENTIC_CONFIG}}"
       - npx playwright test e2e/agentic/task-story-trace.spec.ts
+      - task: test:e2e:agentic:cleanup
 
   test:e2e:agentic:action-chips:
     desc: Run the persona action-chips journey (fixture-agnostic; uses research-mvp for backend activity)
@@ -1074,12 +1101,13 @@ tasks:
       FIXTURE: research-mvp.yaml
       AGENTIC_CONFIG: e2e-flow-bootstrap.json
     cmds:
-      - defer: { task: test:e2e:agentic:cleanup }
+      - defer: { task: test:e2e:agentic:cleanup:on-failure, vars: { FAILED_WITH: '{{.EXIT_CODE}}' } }
       - task: test:e2e:agentic:stack:up
         vars:
           FIXTURE: "{{.FIXTURE}}"
           AGENTIC_CONFIG: "{{.AGENTIC_CONFIG}}"
       - npx playwright test e2e/agentic/action-chips-personas.spec.ts
+      - task: test:e2e:agentic:cleanup
 
   test:e2e:agentic:task-title-aliases:
     desc: Run the editable-title + alias-chip journey (fixture-agnostic; uses research-mvp for backend activity)
@@ -1087,12 +1115,13 @@ tasks:
       FIXTURE: research-mvp.yaml
       AGENTIC_CONFIG: e2e-flow-bootstrap.json
     cmds:
-      - defer: { task: test:e2e:agentic:cleanup }
+      - defer: { task: test:e2e:agentic:cleanup:on-failure, vars: { FAILED_WITH: '{{.EXIT_CODE}}' } }
       - task: test:e2e:agentic:stack:up
         vars:
           FIXTURE: "{{.FIXTURE}}"
           AGENTIC_CONFIG: "{{.AGENTIC_CONFIG}}"
       - npx playwright test e2e/agentic/task-title-aliases.spec.ts
+      - task: test:e2e:agentic:cleanup
 
   test:e2e:agentic:admin-flows-inventory:
     desc: Run the read-only /admin/flows inventory journey (fixture-agnostic; uses research-mvp for backend activity)
@@ -1100,12 +1129,13 @@ tasks:
       FIXTURE: research-mvp.yaml
       AGENTIC_CONFIG: e2e-flow-bootstrap.json
     cmds:
-      - defer: { task: test:e2e:agentic:cleanup }
+      - defer: { task: test:e2e:agentic:cleanup:on-failure, vars: { FAILED_WITH: '{{.EXIT_CODE}}' } }
       - task: test:e2e:agentic:stack:up
         vars:
           FIXTURE: "{{.FIXTURE}}"
           AGENTIC_CONFIG: "{{.AGENTIC_CONFIG}}"
       - npx playwright test e2e/agentic/admin-flows-inventory.spec.ts
+      - task: test:e2e:agentic:cleanup
 
   test:e2e:agentic:chain-drill-in:
     desc: Run the chain drill-in + ArtifactCard journey (research-mvp fixture; exercises sub-task focus swap + emit_* rendering)
@@ -1113,12 +1143,13 @@ tasks:
       FIXTURE: research-mvp.yaml
       AGENTIC_CONFIG: e2e-flow-bootstrap.json
     cmds:
-      - defer: { task: test:e2e:agentic:cleanup }
+      - defer: { task: test:e2e:agentic:cleanup:on-failure, vars: { FAILED_WITH: '{{.EXIT_CODE}}' } }
       - task: test:e2e:agentic:stack:up
         vars:
           FIXTURE: "{{.FIXTURE}}"
           AGENTIC_CONFIG: "{{.AGENTIC_CONFIG}}"
       - npx playwright test e2e/agentic/chain-drill-in.spec.ts
+      - task: test:e2e:agentic:cleanup
 
   test:e2e:agentic:work-board:
     desc: Run the read-only work board journey (fixture board + a live research run with its ops control)
@@ -1138,12 +1169,13 @@ tasks:
       FIXTURE: ops-run-terminal.yaml
       AGENTIC_CONFIG: e2e-flow-bootstrap.json
     cmds:
-      - defer: { task: test:e2e:agentic:cleanup }
+      - defer: { task: test:e2e:agentic:cleanup:on-failure, vars: { FAILED_WITH: '{{.EXIT_CODE}}' } }
       - task: test:e2e:agentic:stack:up
         vars:
           FIXTURE: "{{.FIXTURE}}"
           AGENTIC_CONFIG: "{{.AGENTIC_CONFIG}}"
       - npx playwright test e2e/agentic/work-board.spec.ts
+      - task: test:e2e:agentic:cleanup
 
   test:e2e:agentic:artifact-context-handoff:
     desc: Run the artifact context handoff journey (research artifact -> editable coordinator-routed follow-up prompt)
@@ -1151,12 +1183,13 @@ tasks:
       FIXTURE: research-mvp.yaml
       AGENTIC_CONFIG: e2e-flow-bootstrap.json
     cmds:
-      - defer: { task: test:e2e:agentic:cleanup }
+      - defer: { task: test:e2e:agentic:cleanup:on-failure, vars: { FAILED_WITH: '{{.EXIT_CODE}}' } }
       - task: test:e2e:agentic:stack:up
         vars:
           FIXTURE: "{{.FIXTURE}}"
           AGENTIC_CONFIG: "{{.AGENTIC_CONFIG}}"
       - npx playwright test e2e/agentic/artifact-context-handoff.spec.ts
+      - task: test:e2e:agentic:cleanup
 
   # === Interactive dev-mode scenario tasks ===
   #
@@ -1962,6 +1995,11 @@ tasks:
       SEMTEAMS_TENANT_ROOT: "{{.SEMTEAMS_TENANT_ROOT}}"
       SOURCE_HASH: "{{.SOURCE_HASH}}"
     cmds:
+      # #453: start every journey on an empty project. A kept
+      # (DEBUG=1 / KEEP_STACK_UP=1) or interrupted run would otherwise
+      # hand this journey its NATS volume. A failed reset stops here,
+      # before build and Playwright.
+      - task: test:e2e:agentic:stack:down
       - echo "Stack config → AGENTIC_CONFIG={{.AGENTIC_CONFIG}} FIXTURE={{.FIXTURE}} PROFILES={{.COMPOSE_PROFILES}} TENANT_ROOT={{.SEMTEAMS_TENANT_ROOT}} SOURCE_HASH={{.SOURCE_HASH}}"
       - docker builder prune -f --keep-storage={{.BUILDKIT_KEEP_STORAGE}} >/dev/null 2>&1 || true
       - |
@@ -1996,19 +2034,32 @@ tasks:
         docker compose -f docker-compose.agentic-e2e.yml logs backend --tail 20
         exit 1
 
+  test:e2e:agentic:stack:down:
+    desc: Remove the agentic E2E project's containers and volumes (shared by stack:up's reset and cleanup)
+    internal: true
+    env:
+      # #453: compose interpolation needs a value even for `down`; same
+      # fallback stack:up uses. No --project-name: the effective
+      # COMPOSE_PROJECT_NAME (env above) selects the project, so an
+      # overridden project is the one torn down (the npm
+      # test:e2e:cleanup script pins semteams-agentic).
+      SEMTEAMS_TENANT_ROOT:
+        sh: printf '%s' "${SEMTEAMS_TENANT_ROOT:-{{.ROOT_DIR}}/.tenant-workspaces}"
+    cmds:
+      - docker compose -f docker-compose.agentic-e2e.yml --profile semsource --profile local-models down -v
+
   test:e2e:agentic:cleanup:
     desc: Tear down the agentic E2E Docker stack (skipped when DEBUG=1 or KEEP_STACK_UP=1)
     vars:
       BUILDKIT_KEEP_STORAGE: '{{.BUILDKIT_KEEP_STORAGE | default "8GB"}}'
     cmds:
-      - |
-        # DEBUG=1 / KEEP_STACK_UP=1: skip teardown so the operator can
-        # poke at the running stack post-mortem (docker exec into
-        # backend/sandbox, curl the dispatch endpoint, etc.). Smoke #25c
-        # taught us we lose all evidence with -v cleanup; this is the
-        # opt-in escape hatch. Run `task ui:test:e2e:agentic:cleanup`
-        # manually to tear down after inspection.
-        if [ "${DEBUG:-}" = "1" ] || [ "${KEEP_STACK_UP:-}" = "1" ]; then
+      # DEBUG=1 / KEEP_STACK_UP=1: skip teardown so the operator can
+      # poke at the running stack post-mortem (docker exec into
+      # backend/sandbox, curl the dispatch endpoint, etc.). Smoke #25c
+      # taught us we lose all evidence with -v cleanup; this is the
+      # opt-in escape hatch. The next journey's stack:up resets the
+      # stack, so inspect before starting another.
+      - cmd: |
           echo "▶︎  Stack teardown SKIPPED (DEBUG=1 / KEEP_STACK_UP=1)."
           echo "    Stack is still running. To inspect:"
           echo "      docker ps --format 'table {{`{{.Names}}\t{{.Status}}`}}' | grep agentic"
@@ -2017,10 +2068,24 @@ tasks:
           echo "      curl http://localhost:3100/teams-dispatch/loops | jq"
           echo "    To tear down when done:"
           echo "      task ui:test:e2e:agentic:cleanup  # (with DEBUG unset)"
-          exit 0
-        fi
-        npm run test:e2e:cleanup
-        docker builder prune -f --keep-storage={{.BUILDKIT_KEEP_STORAGE}} >/dev/null 2>&1 || true
+        if: '[ "${DEBUG:-}" = "1" ] || [ "${KEEP_STACK_UP:-}" = "1" ]'
+      # #453: a failed down fails this task (and the journey's checked
+      # final step); only the prune may fail harmlessly.
+      - task: test:e2e:agentic:stack:down
+        if: '[ "${DEBUG:-}" != "1" ] && [ "${KEEP_STACK_UP:-}" != "1" ]'
+      - cmd: docker builder prune -f --keep-storage={{.BUILDKIT_KEEP_STORAGE}} >/dev/null 2>&1 || true
+        if: '[ "${DEBUG:-}" != "1" ] && [ "${KEEP_STACK_UP:-}" != "1" ]'
+
+  test:e2e:agentic:cleanup:on-failure:
+    desc: Best-effort teardown deferred by journeys; runs only when an earlier step failed
+    internal: true
+    # #453: go-task ignores `if:` on a defer, but passes EXIT_CODE into a
+    # deferred task's vars. On success the journey's checked final
+    # cleanup step owns teardown; go-task also ignores this task's own
+    # failure, so the journey keeps its original error.
+    if: '[ -n "{{.FAILED_WITH}}" ]'
+    cmds:
+      - task: test:e2e:agentic:cleanup
 
   test:e2e:sandbox:dood:smoke:
     desc: Smoke #d′ — sandbox DooD trust-boundary verification (ADR-034 §addendum #2)
