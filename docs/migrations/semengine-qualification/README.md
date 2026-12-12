@@ -6,7 +6,7 @@ measured at `e6cd847005833733a53343741a30248c45b25acf`). The #403 files are not 
 the floor never measured, its row says **no floor counterpart**. The design is
 `openspec/changes/semengine-workload-qualification/design.md` (D1–D5), approved on PR #462.
 
-Status: all sections measured. One #408 proof is held: a positive explicit `run.issue.ref` match (§4.3, #464).
+Status: all sections measured. The explicit `run.issue.ref` link is unwired on both runtimes (§4.3, #464) and is recorded as such, not as a pass.
 
 ## 1. Identities
 
@@ -127,7 +127,8 @@ Explicit skips, unchanged from #403 §4.4: `artifact-context-handoff`, `run-fail
 | Scheduled Pulse profile | probe `qualify-scheduled-pulse.spec.ts`, rule 10 enabled: one cron-started coordinator task; plan, gather, synthesize and reviewer complete; `emit_research_artifact` succeeded; run `completed`; the 20h cooldown held later ticks | pass. **No floor counterpart** |
 | `/work` live GitHub WorkSource | probe `qualify-work-live-github.spec.ts`, anonymous REST on `C360Studio/semteams`: the newest open issue, read directly from api.github.com, renders with its live title and state | pass. The lookup is `partial` (`pulls truncated at 100 items`), which is the declared truncation. **No floor counterpart** |
 | Overlays and inline workbench | `work-board` (4 tests, fixture source) | pass |
-| Positive explicit `run.issue.ref` match | **not provable on this runtime**: nothing writes `run.issue.ref`, and SemEngine refuses an undeclared predicate in a rule (#464) | **held** (task 4.1; question on PR #462) |
+| Work-scoped run link (`work_item_ref`, #314) | probe `qualify-work-item-ref.spec.ts`, fresh stack, fixture source. Before any run: #314's lookup is `partial` with zero rows and `linked-runs-unknown`. Then a run is sent through dispatch with the `[Work item: c360studio/semteams#314 — …]` header that ChatBar sends; after it settles, the lookup is `complete` with exactly one row, the submitted coordinator's run, at stage `known`/`completed`. A mutant pointing the header at #311 stays `partial` (detection at `:103`; `cp` backup and SHA-256 restore verified) | pass. **No floor counterpart** |
+| Explicit `run.issue.ref` link | **unwired on both runtimes**: nothing writes `run.issue.ref` (`ui/src/lib/server/work/source.ts:56-57`), and SemEngine refuses the undeclared predicate in a rule. Tracked by #464. Judge ruling, PR #462 issuecomment-7656324594 | **not a pass**; retired from #408 by that ruling |
 | Run-scoped approval (`approvalpause`) | `run-approval-boundary`, `approval-boundary-*`, `approval-pause`, `approval-resume` | pass |
 | Failure pause (`chainpause`) | `run-failed` (`chain.paused.marker`) | pass |
 | Pause retry | probe `qualify-run-failed-retry.spec.ts`: `POST /teams-loop/chain-pause/decide` `retry` is accepted, and the retried planner completes and hands off | pass. The retried chain detaches from its run, so the run stays `failed` (#465). This is independent: that file is unchanged since `053e8361` except for imports. **No floor counterpart** |
@@ -142,6 +143,7 @@ How to reproduce the probes. They are not in `task ui:test:e2e`:
 - **Live GitHub:** on that stack, recreate only `ui` with a compose override. The override sets `WORK_SOURCE=github`,
   `SEMTEAMS_PORTFOLIO_PATH=/portfolio/portfolio.json` and `GITHUB_TOKEN=`, and mounts a portfolio that names
   `C360Studio/semteams`. Then run `QUALIFY_LIVE_GITHUB=1 npx playwright test e2e/agentic/qualify-work-live-github.spec.ts`.
+- **Work-scoped link:** run `task ui:test:e2e:agentic:dev FIXTURE=ops-run-terminal.yaml AGENTIC_CONFIG=e2e-flow-bootstrap.json`, then `npx playwright test e2e/agentic/qualify-work-item-ref.spec.ts` on that fresh stack.
 - **Review retry and pause retry:** run `task ui:test:e2e:agentic:dev` with
   `FIXTURE=qualify-research-review-retry.yaml` or `qualify-run-failed-retry.yaml` and
   `AGENTIC_CONFIG=e2e-flow-bootstrap.json`.
