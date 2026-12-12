@@ -1,6 +1,7 @@
 # Qualify the SemTeams workload end to end on SemEngine (#408)
 
 Approved-by:
+Judged-by: codex (gpt-6.3-astra, high) sha256:dce7310236b9
 
 Track: design. This change adds a `runtime-composition` Requirement (composed-stack restart on the same store),
 changes durability verification and the E2E broker pin. Its tasks change no gate file (`.agents/review-policy.json`,
