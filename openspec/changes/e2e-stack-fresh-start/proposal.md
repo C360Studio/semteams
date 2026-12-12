@@ -1,6 +1,7 @@
 # E2E journeys start on a fresh stack, and a failed teardown fails its journey
 
 Approved-by:
+Judged-by: codex (gpt-6.3-astra, high) sha256:d54e64db2e4e
 
 Track: quick. It edits `ui/Taskfile.yml` only: no gate file (protocol § 2 *Gate files*), no Requirement
 (`skip_specs: true`), no exported surface, and no product boot path or durability behavior (the E2E harness's Docker
