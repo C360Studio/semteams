@@ -27,7 +27,8 @@ Status: §§1–3 and §5 are measured. §4 (Playwright E2E and capability proof
 | Go unit (`-race`) | `scripts/gopkgs.sh go test -race -count=1 -json ./...` | PASS: 61 packages with tests (8 without); **2,654** top-level passed, 3 skipped, 0 failed; **2,778** subtests passed, 26 skipped, 0 failed | 756 / 2 / 0 top-level | same (0 failed). The count rose because #404 absorbed the agent runtime and its carried tests |
 | Go integration (`-p 1`) | `TESTCONTAINERS_RYUK_DISABLED=true scripts/gopkgs.sh go test -race -count=1 -tags=integration -p 1 -json ./...` | Full run: **2,850** top-level passed, 5 skipped, **1 failed** (`TestAutoresearchReplyNativeOrigin`, `listen tcp :8080: bind: address already in use`, #463). `cmd/semteams` rerun: 55/55 passed | 777 / 4 / 0 | same once the port clash is removed; the failure is an independent defect (§2.2) |
 | Go repeat | `task test:repeat` (`-count=5 -cpu 1 -shuffle=on`) | First run FAIL (§2.3); after the fixes PASS in 13m34s | not measured | **no floor counterpart** |
-| Full parity | `task validate` | see §2.4 | PASS | — |
+| UI Vitest | `npm --prefix ui run test:unit -- --run` (inside `task validate`) | PASS: **194** files, **3,988** tests, 0 failed, 0 skipped | 201 + 1 skipped files; 4,197 + 12 skipped tests | same (0 failed). #406 and #454 deleted 8 test files with the graph-gateway and NLQ clients (`ui/src/lib/server/{ai/toolExecutors*,graphql/client*}`, `ui/src/lib/services/graph{Api,Transform}*`); no test file was added |
+| Full parity | `task validate` (clean tree, head `6e5bb499`) | PASS in 14m03s: Go, UI (`svelte-check` 0 errors / 0 warnings) and Governance (`openspec` strict ok, `test-spec` all citations valid) | PASS | same |
 
 Integration skips: `cmd/openapi-generator` ×2 (as in #403), `TestHandleActivityStream_NoClient` (carried dispatch test),
 `test/integration` `TestSandboxDooDSmoke` and `TestSandboxProfileContract` (sandbox opt-in). The two paid-LLM tests
@@ -64,7 +65,6 @@ All of these passed in the integration run:
 
 The comparison with #403 §2 is the same for every suite.
 
-`task validate` result at the review head: recorded in the PR's `Review request`.
 
 ## 3. Restart safety (D2): **no floor counterpart**
 
