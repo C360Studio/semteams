@@ -7,11 +7,11 @@
 ## 2. Broker pin and restart safety (D1, D2)
 
 - [ ] 2.1 D1: set the `nats` service image in `ui/docker-compose.agentic-e2e.yml` to the exact `internal/natstest/nats-image` line. Acceptance: the stack boots on fresh `nats-agentic-data` storage and the running digest from `docker inspect` is recorded in the README.
-- [ ] 2.2 D2: `TestComposedStackRestartRecoversState` in `cmd/semteams` (integration tag) on the rule rig with the composed E2E components: after restart, read back the first loop's persisted record from the configured loop bucket and the loop and run facts; require the newly submitted loop's own state to equal `agentic.LoopStateComplete` (`complete`), failed or cancelled loops failing the test; a stored rule override distinguishable from its file default is in effect; startup has no stream or consumer conflict. Acceptance: `GOFLAGS=-tags=integration go test ./cmd/semteams/ -run TestComposedStackRestartRecoversState -race`; mutation purging the loop bucket between boots reports detection.
+- [x] 2.2 D2: `TestComposedStackRestartRecoversState` in `cmd/semteams` (integration tag) on the rule rig with the composed E2E components: after restart, read back the first loop's persisted record from the configured loop bucket and the loop and run facts; require the newly submitted loop's own state to equal `agentic.LoopStateComplete` (`complete`), failed or cancelled loops failing the test; a stored rule override distinguishable from its file default is in effect; startup has no stream or consumer conflict. Acceptance: `GOFLAGS=-tags=integration go test ./cmd/semteams/ -run TestComposedStackRestartRecoversState -race`; mutation purging the loop bucket between boots reports detection.
 
 ## 3. Go and UI parity (D4)
 
-- [ ] 3.1 `task validate`, `task test:repeat` and `task test:integration` (`-p 1`, serialized with other Docker users) on a clean tree at the branch head, compared by named gate and failure cause with #403 §2 and its #289/#293/#295/#268 boundary suites. Acceptance: results in the README; a SemTeams port regression fixed with a test, an upstream one held on this task, an independent defect filed and linked.
+- [x] 3.1 `task validate`, `task test:repeat` and `task test:integration` (`-p 1`, serialized with other Docker users) on a clean tree at the branch head, compared by named gate and failure cause with #403 §2 and its #289/#293/#295/#268 boundary suites. Acceptance: results in the README; a SemTeams port regression fixed with a test, an upstream one held on this task, an independent defect filed and linked.
 
 ## 4. Playwright E2E and capability proofs (D1, D4)
 
