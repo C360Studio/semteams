@@ -1,6 +1,7 @@
 # Boot the rule-rig integration tests on free ports instead of :8080 and :9090
 
 Approved-by:
+Judged-by: codex (gpt-6.3-astra, high) sha256:4bb8f3435220
 
 Track: quick. It edits one test helper, `ruleRigConfig` in `cmd/semteams/rule_rig_integration_test.go`: no gate file
 (protocol § 2 *Gate files*), no Requirement (`skip_specs: true`), no exported surface, and no boot-path, durability or
