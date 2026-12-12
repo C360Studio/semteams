@@ -7,9 +7,7 @@
 // The baseline persona parses four autoresearch parameters from the
 // coordinator's reason text (command, surface, cap, metric_parser),
 // runs the command via bash to establish a baseline measurement,
-// then calls this tool to stamp the run parameters AND initialize
-// best.{value,experiment_id} so the empirical-compare executor in
-// emit_autoresearch_measurement has a reference to compare against.
+// then calls this tool to stamp the run parameters and the baseline.
 //
 // Stamps on the RUN entity (agent.chain.execution.<runID>), whose id is
 // derived from the run loop id threaded in related_loops["autoresearch-run"]
@@ -17,12 +15,16 @@
 //
 //   - autoresearch.run.command, .surface, .cap, .metric_parser
 //   - autoresearch.baseline.value, .baseline.pass, .baseline.stdout_tail
-//   - autoresearch.best.value (= baseline.value initially)
-//   - autoresearch.best.experiment-id (= "baseline" initially)
-//   - autoresearch.run.status="active" + .iteration.pending="initial"
-//     (the run-lifecycle markers; ADR-053 Phase 3a moved these here from
-//     rule 01 so the iteration driver — rule 05, now firing on the run
-//     entity — sees all its conditions go true in one batch).
+//   - autoresearch.baseline.stamped-at
+//
+// It writes none of the reconcile-mode predicates of the
+// autoresearch.run-projection contract (best.value, best.experiment-id,
+// run.status, iteration.pending). A SemEngine reconcile replaces only the
+// writing source's statements, and rules maintain those predicates, so a
+// seed under this tool's source would never be cleared: rule 05 could not
+// clear the pending marker and rule 04c's promotion would sit beside the
+// baseline best. Rule 02 (02-baseline-seed-run-state.json) seeds them as
+// the rule source when it sees run.cap, with best.value = baseline.value.
 //
 // Discipline note (framework-alignment review): defensible
 // product-shell-local; migration target same as other emit tools.
@@ -56,8 +58,9 @@ const toolSource = "autoresearch-emit-baseline"
 // substitution), whereas autoresearch-run = $entity.instance is stable.
 const runLoopIDRoleKey = "autoresearch-run"
 
-// Predicate constants on the run entity. Rules 05/06 (continue/stop)
-// and emit_autoresearch_measurement's compare key off these.
+// Predicate constants on the run entity. Rule 02 seeds the run's
+// rule-maintained state from baseline.value once run.cap lands; rule 05
+// and emit_autoresearch_measurement's compare read the cap and best.
 const (
 	predicateCommand            = "autoresearch.run.command"
 	predicateSurface            = "autoresearch.run.surface"
@@ -66,15 +69,7 @@ const (
 	predicateBaselineValue      = "autoresearch.baseline.value"
 	predicateBaselinePass       = "autoresearch.baseline.pass"
 	predicateBaselineStdoutTail = "autoresearch.baseline.stdout-tail"
-	predicateBestValue          = "autoresearch.best.value"
-	predicateBestExperimentID   = "autoresearch.best.experiment-id"
 	predicateBaselineStampedAt  = "autoresearch.baseline.stamped-at"
-	// ADR-053 Phase 3a: the run-lifecycle markers move here from rule 01's
-	// add_triple (which seeded the coordinator loop). emit_baseline now seeds
-	// them on the RUN entity, in the same batch as cap/best.value, so rule 05's
-	// conditions go true together when the driver fires on the run entity.
-	predicateRunStatus        = "autoresearch.run.status"
-	predicateIterationPending = "autoresearch.iteration.pending"
 )
 
 // Executor implements agentic.ToolExecutor for emit_autoresearch_baseline.
@@ -100,7 +95,7 @@ func NewExecutor(publisher agentictools.TriplePublisher, platform types.Platform
 func (e *Executor) ListTools() []agentic.ToolDefinition {
 	return []agentic.ToolDefinition{{
 		Name:        ToolName,
-		Description: "Emit the autoresearch run parameters + baseline measurement. Stamps autoresearch.{command,surface,cap,metric_parser,baseline.value,baseline.pass,baseline.stdout_tail,best.value,best.experiment_id} on the run entity. best.value initializes to baseline.value so the empirical-compare executor in emit_autoresearch_measurement has an initial reference. Call exactly once per autoresearch arc.",
+		Description: "Emit the autoresearch run parameters + baseline measurement. Stamps autoresearch.{command,surface,cap,metric_parser,baseline.value,baseline.pass,baseline.stdout_tail} on the run entity; the run's best.value then starts at baseline.value, the reference emit_autoresearch_measurement compares against. Call exactly once per autoresearch arc.",
 		Parameters: map[string]any{
 			"type": "object",
 			"properties": map[string]any{
@@ -237,24 +232,14 @@ func (p *parsedArgs) triples(runEntityID string) []message.Triple {
 	out := []message.Triple{
 		base(predicateCommand, p.Command),
 		base(predicateSurface, p.Surface),
+		// run.cap triggers rule 02, which seeds best.*, run.status and
+		// iteration.pending under the rule source; baseline.value rides the
+		// same batch so that rule's substitution resolves.
 		base(predicateCap, p.Cap),
 		base(predicateMetricParser, p.MetricParser),
 		base(predicateBaselineValue, p.BaselineValue),
 		base(predicateBaselinePass, p.BaselinePass),
-		// Seed best.* from baseline.* — the empirical-compare
-		// executor in emit_autoresearch_measurement reads
-		// best.value to decide kept/reverted on the FIRST
-		// propose iteration.
-		base(predicateBestValue, p.BaselineValue),
-		base(predicateBestExperimentID, "baseline"),
 		base(predicateBaselineStampedAt, now.Format(time.RFC3339Nano)),
-		// ADR-053 Phase 3a: seed the run-lifecycle markers on the run
-		// entity in the SAME batch as cap/best.value so rule 05's
-		// conditions (run.status=active, cap>0, iteration.pending≠"")
-		// go true together when the iteration driver fires on the run
-		// entity. Previously seeded by rule 01 on the coordinator loop.
-		base(predicateRunStatus, "active"),
-		base(predicateIterationPending, "initial"),
 	}
 	if p.BaselineStdoutTail != "" {
 		out = append(out, base(predicateBaselineStdoutTail, p.BaselineStdoutTail))
