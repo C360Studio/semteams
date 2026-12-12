@@ -2,24 +2,24 @@
 
 ## 1. Approval
 
-- [ ] 1.1 Owner (or a judge under hold-my-beer; no gate file is touched) approves `proposal.md`, `design.md` (D1-D5) and the spec delta at the digest `task spec:queue` prints. Hold: OPEN-Q proposal awaits owner approval
+- [ ] 1.1 Owner (or a judge under hold-my-beer; no gate file is touched) approves `proposal.md`, `design.md` (D1-D5, task 4.1 mapping) and the spec delta at the digest `task spec:queue` prints. Hold: OPEN-Q proposal awaits owner approval
 
 ## 2. Broker pin and restart safety (D1, D2)
 
-- [ ] 2.1 D1: set the `nats` image in `ui/docker-compose.dev.yml` and `ui/docker-compose.agentic-e2e.yml` to the `internal/natstest/nats-image` line; add a contract test that fails on drift, naming the file and both images. Acceptance: `task test`; `task mutate:check` with a drifted compose copy reports detection.
-- [ ] 2.2 D2: `TestComposedStackRestartRecoversState` in `cmd/semteams` (integration tag) on the rule rig: run a loop and a run to terminal, record entities, stored rules and stream/consumer names; stop; boot fresh on the same broker; assert read-back, `bootstrap_complete`, no collision, and a new loop completing. Acceptance: `GOFLAGS=-tags=integration go test ./cmd/semteams/ -run TestComposedStackRestartRecoversState -race`; mutation wiping the KV bucket between boots reports detection.
+- [ ] 2.1 D1: set the `nats` service image in `ui/docker-compose.agentic-e2e.yml` to the exact `internal/natstest/nats-image` line. Acceptance: the stack boots on fresh `nats-agentic-data` storage and the running digest from `docker inspect` is recorded in the README.
+- [ ] 2.2 D2: `TestComposedStackRestartRecoversState` in `cmd/semteams` (integration tag) on the rule rig with the composed E2E components: persisted loop and run facts read back, a stored rule override distinguishable from its file default is in effect, startup has no stream or consumer conflict, and a new loop reaches `completed`. Acceptance: `GOFLAGS=-tags=integration go test ./cmd/semteams/ -run TestComposedStackRestartRecoversState -race`; mutation purging the loop-state bucket between boots reports detection.
 
 ## 3. Go and UI parity (D4)
 
-- [ ] 3.1 `task validate`, `task test:repeat` and `task test:integration` (`-p 1`, serialized with other Docker users) on a clean tree at the branch head; record pass/skip/fail counts per gate and compare by named gate with #403 §2, including the #289/#293/#295/#268 boundary suites. Acceptance: counts in `qualification.json`; every regression fixed with a test or filed with a hold on this task.
+- [ ] 3.1 `task validate`, `task test:repeat` and `task test:integration` (`-p 1`, serialized with other Docker users) on a clean tree at the branch head, compared by named gate and failure cause with #403 §2 and its #289/#293/#295/#268 boundary suites. Acceptance: results in the README; a SemTeams port regression fixed with a test, an upstream one held on this task, an independent defect filed and linked.
 
-## 4. Playwright E2E (D1, D4)
+## 4. Playwright E2E and capability proofs (D1, D4)
 
-- [ ] 4.1 After #453 (PR #461) merges, merge `origin/main`, `docker compose down -v`, then run `task ui:test:e2e`, the opt-in `autoresearch` journeys and the 7-scenario boundary matrix covering the #408 list (coordinator intake, `respond_direct`, `ask_user`/autonomous overlay; research fan-out and containment, synthesis, review retry, artifact, `/pulse` and the scheduled profile; `/work` live source, overlays, workbench, `run.issue.ref`; `approvalpause`, `chainpause`, cancellation, `ops` observer; the 5 `#280` autoresearch proofs). Hold: #453 (PR #461) must merge first. Acceptance: per-scenario result against #403 §4.2 in `qualification.json`; pre-existing failures linked to their issues.
+- [ ] 4.1 After #453 merges, merge `origin/main` and map each #408 capability to an observed assertion on that head: coordinator intake, `respond_direct`, `ask_user`/autonomous overlay; research fan-out (`1..4`), containment budget, synthesis, review retry, artifact, `/pulse`; the scheduled Pulse rule enabled in a probe and run to terminal; `/work` against the live GitHub WorkSource; overlays and inline workbench; a positive explicit `run.issue.ref` match; `approvalpause`, `chainpause`, cancellation, `ops` observer; the 5 `#280` autoresearch proofs. Run `task ui:test:e2e` and focused probes for gaps; reproduce ambiguous failures against `053e8361`. Hold: #453 (PR #461) must merge first. Acceptance: every capability names its assertion and result in the README; a missing proof keeps this task open.
 
 ## 5. Evidence (D3, D5)
 
-- [ ] 5.1 `docs/migrations/semengine-qualification/README.md` and `qualification.json`: SemTeams and SemEngine SHAs, SemEngine `h1:`, NATS digest, stack image IDs, startup composition diagnostics ledger compared row by row with #403 §3.1, cold-start `/loops` window compared with §3.2, the D3 readiness rule and its grep. Acceptance: `task validate`; every row names its #403 counterpart.
+- [ ] 5.1 `docs/migrations/semengine-qualification/README.md`: SemTeams and SemEngine SHAs, SemEngine `h1:`, running NATS digest, stack image IDs, gate counts, startup composition diagnostics compared with #403 §3.1, cold-start `/loops` observations compared with §3.2, scenario comparisons, the D3 readiness rule and its search; new proofs marked as having no floor counterpart. Acceptance: `task validate`; #403 files unchanged.
 
 ## 6. Review and archive
 
