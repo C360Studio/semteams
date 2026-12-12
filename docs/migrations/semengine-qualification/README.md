@@ -6,17 +6,23 @@ measured at `e6cd847005833733a53343741a30248c45b25acf`). The #403 files are not 
 the floor never measured, its row says **no floor counterpart**. The design is
 `openspec/changes/semengine-workload-qualification/design.md` (D1–D5), approved on PR #462.
 
+**Qualification head: `00ab60c94fcfe43ac7b92c05efdc9bc654115284`.** It holds the fixed runtime, every probe spec and
+every fixture used here. Every result in §§2–4 was re-run at that head on a clean tree (review round 1 on PR #462).
+The commit adding this record changes documents only. Earlier runs are kept only where they explain a cause (§§2.2–2.3,
+§4.4).
+
 Status: all sections measured. The explicit `run.issue.ref` link is unwired on both runtimes (§4.3, #464) and is recorded as such, not as a pass.
 
 ## 1. Identities
 
 | Subject | Value | Source |
 | --- | --- | --- |
-| SemTeams commit | Go parity (§2): `27bf4920` plus the §2.3 fixes, on `main` `3c64f0e5`. E2E (§4): `e491b000`, on `main` `6a764114` (#461 merged) | `git rev-parse HEAD` |
+| SemTeams commit | `00ab60c94fcfe43ac7b92c05efdc9bc654115284` (branch `claude/semengine-qualification`, `main` `6a764114` merged). The E2E runner recorded `dirty=0` at its start and end | `git rev-parse HEAD`, `git status --porcelain` |
 | SemEngine module | `github.com/c360studio/semengine v0.1.0-alpha.16`, commit `fc5b464e9a921702b0ab50a9589830023b2132f5`, `h1:bNuIpVhDajVAdGiw/N/ZaOyIhOM2ZwmD9+bqBbc1OnA=` | `go.mod:34`, `go mod download -json` |
 | SemStreams | not in the module graph | Requirement "SemEngine-only module graph" |
 | Go integration NATS | `nats:2.15.0-alpine@sha256:ac8f88a6494bffc2c2a5289a0ca61cb28a9145c11ba5677cf24265d07f46d8d4` | `internal/natstest/nats-image` (unchanged from #403 §1) |
-| Playwright E2E NATS | pinned to the same reference (D1); was `nats:2.14.4-alpine` with no digest | `ui/docker-compose.agentic-e2e.yml:28`. The running digest is recorded in §4 |
+| Playwright E2E NATS | pinned to the same reference (D1); was `nats:2.14.4-alpine` with no digest | `ui/docker-compose.agentic-e2e.yml:28` |
+| Built E2E stack images (`00ab60c9`) | `backend` (`semteams-agentic-backend`): `sha256:699ee3c5d077a1139d7108d6255858cf73a37e169794ca729ca527e5a7088324` · `mock-llm` (`semteams-agentic-mock-llm`): `sha256:1c6fa709f3732436420b60dead5f357862841ea3823544f4f45ead3a652b79e1` · `sandbox` (`semteams-sandbox:dev`): `sha256:3179beda43830925b00bfc8a798c8b2f0c811dd0c697117b26ce1afbe8f8c6d3` · `ui` (`semteams-agentic-ui`): `sha256:e67e544f6c8002d67ffdf973c11dec8fe9ae568a9b167ef95be646c1200b36f3` · `caddy` (`caddy:2-alpine`): `sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0` · `nats`: `sha256:ac8f88a6494bffc2c2a5289a0ca61cb28a9145c11ba5677cf24265d07f46d8d4` | `docker inspect -f '{{.Config.Image}} {{.Image}}'` on the first probe stack, booted after all journeys. The tree stayed clean, so `SOURCE_HASH` and the build inputs did not change during the run |
 
 ## 2. Go and UI parity
 
@@ -24,11 +30,11 @@ Status: all sections measured. The explicit `run.issue.ref` link is unwired on b
 
 | Gate | Command | Result here | #403 §2 | Comparison |
 | --- | --- | --- | --- | --- |
-| Go unit (`-race`) | `scripts/gopkgs.sh go test -race -count=1 -json ./...` | PASS: 61 packages with tests (8 without); **2,654** top-level passed, 3 skipped, 0 failed; **2,778** subtests passed, 26 skipped, 0 failed | 756 / 2 / 0 top-level | same (0 failed). The count rose because #404 absorbed the agent runtime and its carried tests |
-| Go integration (`-p 1`) | `TESTCONTAINERS_RYUK_DISABLED=true scripts/gopkgs.sh go test -race -count=1 -tags=integration -p 1 -json ./...` | Full run: **2,850** top-level passed, 5 skipped, **1 failed** (`TestAutoresearchReplyNativeOrigin`, `listen tcp :8080: bind: address already in use`, #463). `cmd/semteams` rerun: 55/55 passed | 777 / 4 / 0 | same once the port clash is removed; the failure is an independent defect (§2.2) |
-| Go repeat | `task test:repeat` (`-count=5 -cpu 1 -shuffle=on`) | First run FAIL (§2.3); after the fixes PASS in 13m34s | not measured | **no floor counterpart** |
-| UI Vitest | `npm --prefix ui run test:unit -- --run` (inside `task validate`) | PASS: **194** files, **3,988** tests, 0 failed, 0 skipped | 201 + 1 skipped files; 4,197 + 12 skipped tests | same (0 failed). #406 and #454 deleted 8 test files with the graph-gateway and NLQ clients (`ui/src/lib/server/{ai/toolExecutors*,graphql/client*}`, `ui/src/lib/services/graph{Api,Transform}*`); no test file was added |
-| Full parity | `task validate` (clean tree, head `6e5bb499`) | PASS in 14m03s: Go, UI (`svelte-check` 0 errors / 0 warnings) and Governance (`openspec` strict ok, `test-spec` all citations valid) | PASS | same |
+| Go unit (`-race`) | `scripts/gopkgs.sh go test -race -count=1 -json ./...` | PASS at `00ab60c9`: 61 packages with tests (8 without); **2,654** top-level passed, 3 skipped, 0 failed; **2,785** subtests passed, 26 skipped, 0 failed | 756 / 2 / 0 top-level | same (0 failed). The count rose because #404 absorbed the agent runtime and its carried tests |
+| Go integration (`-p 1`) | `TESTCONTAINERS_RYUK_DISABLED=true scripts/gopkgs.sh go test -race -count=1 -tags=integration -p 1 -json ./...` | PASS at `00ab60c9`: 62 packages with tests; **2,852** top-level passed, 5 skipped, 0 failed; **2,931** subtests passed, 26 skipped, 0 failed | 777 / 4 / 0 | same. An earlier run at `27bf4920` had 1 failure from a busy `:8080` (§2.2, #463) |
+| Go repeat | `task test:repeat` (`-count=5 -cpu 1 -shuffle=on -timeout 30m`) | PASS at `00ab60c9` in 13m34s. The first run, before the §2.3 fixes, failed | not measured | **no floor counterpart** |
+| UI Vitest | `npm --prefix ui run test:unit -- --run` (inside `task validate`) | PASS at `00ab60c9`: **194** files, **3,988** tests, 0 failed, 0 skipped | 201 + 1 skipped files; 4,197 + 12 skipped tests | same (0 failed). #406 and #454 deleted 8 test files with the graph-gateway and NLQ clients (`ui/src/lib/server/{ai/toolExecutors*,graphql/client*}`, `ui/src/lib/services/graph{Api,Transform}*`); no test file was added |
+| Full parity | `task validate` (clean tree, head `00ab60c9`; includes `task test:integration`) | PASS in 14m19s: Go, UI (`svelte-check` 0 errors / 0 warnings) and Governance (`openspec` strict ok, `test-spec` all citations valid) | PASS | same |
 
 Integration skips: `cmd/openapi-generator` ×2 (as in #403), `TestHandleActivityStream_NoClient` (carried dispatch test),
 `test/integration` `TestSandboxDooDSmoke` and `TestSandboxProfileContract` (sandbox opt-in). The two paid-LLM tests
@@ -82,7 +88,7 @@ acquire is detected, and so is a mock model that fails the second request.
 
 ## 4. Playwright E2E and capability proofs (task 4.1)
 
-All runs used mock-LLM only, on head `e491b000` (`main` `6a764114` with #461 merged, plus this branch). Each run
+All runs used mock-LLM only, at head `00ab60c9`: the 25 journeys, the 7 matrix scenarios and the 6 probes, run one after another by one script. Each run
 started on fresh storage for its own project, through `stack:up`'s project-scoped `down -v` (#461).
 
 ### 4.1 Broker and cold start
@@ -91,7 +97,7 @@ started on fresh storage for its own project, through `stack:up`'s project-scope
   `nats:2.15.0-alpine@sha256:ac8f88a6494bffc2c2a5289a0ca61cb28a9145c11ba5677cf24265d07f46d8d4`, image ID
   `sha256:ac8f88a6…`, and `nats-server: v2.15.0`. This is the `internal/natstest/nats-image` line (D1); #403 ran
   `2.14.4`.
-- **Cold-start `GET /teams-dispatch/loops`** was sampled from the start of `task ui:test:e2e:agentic:dev`. Offsets
+- **Cold-start `GET /teams-dispatch/loops`** (measured at `e491b000`; runtime code is the same as at `00ab60c9`, which changed only specs, fixtures and documents) was sampled from the start of `task ui:test:e2e:agentic:dev`. Offsets
   include the image build, so only the shape compares:
 
   | Status | Seen at | Backend `/readyz` |
@@ -108,7 +114,7 @@ started on fresh storage for its own project, through `stack:up`'s project-scope
 | Surface | Result here | #403 §4.1 | Comparison by cause |
 | --- | --- | --- | --- |
 | `task ui:test:e2e` (23 journeys) | 18 passed (25 tests), 5 explicit skips, 0 failed | 9 passed, 5 skipped, 9 failed | better. Four failures were the `stack:up` `/loops` race, fixed by #422. Four were spec and fixture defects (§4.3 in #403), historical since #422 (`1a4c38eb`). `approval-pause` and `approval-resume` now pass |
-| `autoresearch`, `autoresearch-guardrails` | 2 passed, **after the port fix in §4.4**. The first run failed both | 2 passed | regressed by the port, then fixed here |
+| `autoresearch`, `autoresearch-guardrails` | 2 passed at `00ab60c9`. Before the §4.4 port fix both failed | 2 passed | regressed by the port, then fixed here |
 | Boundary matrix: `run-approval-boundary`, `approval-boundary-{approve,reject,cancel}`, `autoresearch-{descended-clarification,propose-failed,descended-status}` | 7 passed | 7 passed | same. Run as `task ui:test:e2e:agentic:dev` with each scenario's fixture and the config from `scripts/qualify-migration-browser.py` `derive_scenario_config`, then `npx playwright test <spec> --retries=0` |
 
 Explicit skips, unchanged from #403 §4.4: `artifact-context-handoff`, `run-failed-coordinator`,
@@ -123,7 +129,7 @@ Explicit skips, unchanged from #403 §4.4: `artifact-context-handoff`, `run-fail
 | Research fan-out, synthesis, artifact | `research-mvp`, `research-fanout`, `chain-drill-in` | pass |
 | Containment budget `1..4` (#272) | Go integration `TestResearchLoopBudgetTerminalBoundary` and `TestScheduledCron*` (§2.4) on a real broker | pass. **No floor counterpart** in E2E |
 | Review retry (`research/05`) | probe `qualify-research-review-retry.spec.ts`: reviewer actions `[approved, insufficient]`, plan, gather and synthesize each ran twice, run `completed`, one result `user.response` | pass. **No floor counterpart** |
-| `/pulse` | `action-chips` (`/pulse` chips) | pass. The interactive `/pulse` run has no journey spec of its own |
+| `/pulse` operator command | probe `qualify-interactive-pulse.spec.ts` on a fresh stack with scheduling off. `/pulse qualify-408 …` sent through `POST /teams-dispatch/message` gives a coordinator task whose prompt equals `@pulse qualify-408 …`; that coordinator decides `research`, and a `researcher-research-plan` task names it. The mutant mapping `pulse` to `research` in `cmd/semteams/product_commands.go:33` was detected (`:73`; `cp` backup and SHA-256 restore verified). The `/pulse` chip render is covered by `action-chips` | pass. **No floor counterpart** |
 | Scheduled Pulse profile | probe `qualify-scheduled-pulse.spec.ts`, rule 10 enabled: one cron-started coordinator task; plan, gather, synthesize and reviewer complete; `emit_research_artifact` succeeded; run `completed`; the 20h cooldown held later ticks | pass. **No floor counterpart** |
 | `/work` live GitHub WorkSource | probe `qualify-work-live-github.spec.ts`, anonymous REST on `C360Studio/semteams`: the newest open issue, read directly from api.github.com, renders with its live title and state | pass. The lookup is `partial` (`pulls truncated at 100 items`), which is the declared truncation. **No floor counterpart** |
 | Overlays and inline workbench | `work-board` (4 tests, fixture source) | pass |
@@ -143,6 +149,8 @@ How to reproduce the probes. They are not in `task ui:test:e2e`:
 - **Live GitHub:** on that stack, recreate only `ui` with a compose override. The override sets `WORK_SOURCE=github`,
   `SEMTEAMS_PORTFOLIO_PATH=/portfolio/portfolio.json` and `GITHUB_TOKEN=`, and mounts a portfolio that names
   `C360Studio/semteams`. Then run `QUALIFY_LIVE_GITHUB=1 npx playwright test e2e/agentic/qualify-work-live-github.spec.ts`.
+- **Interactive `/pulse`:** run `task ui:test:e2e:agentic:dev FIXTURE=program-pulse.yaml AGENTIC_CONFIG=e2e-flow-bootstrap.json`, then `npx playwright test e2e/agentic/qualify-interactive-pulse.spec.ts`.
+- **All of §4 at one head:** the runner that produced these results ran each journey task, then each matrix scenario and probe as `task ui:test:e2e:agentic:dev` + `npx playwright test <spec> --retries=0`, tearing down between stacks.
 - **Work-scoped link:** run `task ui:test:e2e:agentic:dev FIXTURE=ops-run-terminal.yaml AGENTIC_CONFIG=e2e-flow-bootstrap.json`, then `npx playwright test e2e/agentic/qualify-work-item-ref.spec.ts` on that fresh stack.
 - **Review retry and pause retry:** run `task ui:test:e2e:agentic:dev` with
   `FIXTURE=qualify-research-review-retry.yaml` or `qualify-run-failed-retry.yaml` and
