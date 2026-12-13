@@ -703,8 +703,8 @@ func TestWiredPredicatesDeclaredWithoutBuiltinsAggregator(t *testing.T) {
 	vocab.Register()
 
 	rules := bootstrapLoadedRules(t)
-	if len(rules) != 50 {
-		t.Fatalf("bootstrapLoadedRules count = %d, want 50", len(rules))
+	if len(rules) != 53 {
+		t.Fatalf("bootstrapLoadedRules count = %d, want 53", len(rules))
 	}
 
 	var condCount, actCount, projCount int

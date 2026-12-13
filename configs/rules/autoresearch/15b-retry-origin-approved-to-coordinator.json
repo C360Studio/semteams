@@ -1,0 +1,80 @@
+{
+  "id": "autoresearch_retry_origin_approved_to_coordinator",
+  "type": "expression",
+  "name": "Retry-run origin baseline → routed autoresearch approved reply",
+  "description": "Linked-retry counterpart of 15-origin-approved-result-to-coordinator (openspec/changes/chainpause-retry-run, design.md § Round-limit read). An operator retry run R is its own origin: chainpause mints run(R) with agent.run.origin-entity-id = loop(R), the self-rooted autoresearch-baseline loop (agent.loop.run = R, parent loop = the original coordinator C). The unchanged same-instance return rule (14/16/18) therefore stamps autoresearch.reply.approved on loop(R), never on C or the failed run. This rule fires on that baseline and publishes the same reply coordinator as 15 with run_scope=new, which idempotently asserts run(R) (same key, same origin), so the coordinator's parent and run are R and typed dispatch walks R → C to deliver on C's channel. An ordinary rule-01 baseline has agent.loop.run = C, not its own instance, so it never matches.",
+  "enabled": true,
+  "entity": {
+    "pattern": "c360.*.agentic-loop.agent.execution.*"
+  },
+  "conditions": [
+    {
+      "field": "agent.loop.role",
+      "operator": "eq",
+      "value": "autoresearch-baseline",
+      "required": true
+    },
+    {
+      "field": "agent.loop.run",
+      "operator": "eq",
+      "value": "$entity.instance",
+      "required": true
+    },
+    {
+      "field": "agent.run.entity-id",
+      "operator": "eq",
+      "value": "$entity.org.$entity.platform.chain.agent.execution.$entity.instance",
+      "required": true
+    },
+    {
+      "field": "autoresearch.reply.approved",
+      "operator": "length_eq",
+      "value": 1,
+      "required": true
+    }
+  ],
+  "logic": "and",
+  "on_enter": [
+    {
+      "type": "publish_agent",
+      "max_iterations": 3,
+      "subject": "agent.task.coordinator",
+      "role": "coordinator",
+      "loop_max_iterations": "8",
+      "model": "coordinator",
+      "tools": [
+        "read_loop_result",
+        "bash",
+        "decide"
+      ],
+      "action_allowlist": [
+        "respond_direct"
+      ],
+      "properties": {
+        "wakeup_mode": "chain_terminal_autoresearch",
+        "source_loop_entity_id": "$entity.triple.autoresearch.reply.approved",
+        "category": "autoresearch"
+      },
+      "related_loops": {
+        "terminal": "$entity.triple.autoresearch.reply.approved",
+        "autoresearch-run": "$entity.instance"
+      },
+      "prompt": "The autoresearch run reached completed after reviewer approval. Read the approved reviewer at $entity.triple.autoresearch.reply.approved using read_loop_result(loop_id=\"$entity.triple.autoresearch.reply.approved\"). Summarize the actual artifact and measurement evidence: baseline, best, cap, kept/reverted/crashed iterations and remaining limits. Do not claim live empirical quality from mock data or infer evidence bodies from references. Finish with decide(action=\"respond_direct\", reason=\"<plain user-facing result>\"). This is result delivery, not another delegation.",
+      "tool_choice": {
+        "mode": "required"
+      },
+      "run_scope": "new"
+    }
+  ],
+  "on_exit": [],
+  "metadata": {
+    "iteration_budget_note": "8 allows reading the terminal or clarification handoff and delivering a response or question. Conservative engineering defaults, not successful-completion guarantees.",
+    "pack": "autoresearch",
+    "actor": "self-rooted retry-run baseline",
+    "contract": "linked-retry origin reply handoff",
+    "result": "approved",
+    "replay": "No on_recovery or rerun_on_recovery. Persisted matching state suppresses normal restart repeats.",
+    "run_assertion": "Idempotent assertion of the existing origin-rooted run; does not reset lifecycle phase.",
+    "sibling_of": "autoresearch_origin_approved_to_coordinator"
+  }
+}

@@ -10,9 +10,9 @@ import (
 
 	"github.com/c360studio/semengine/message"
 	"github.com/c360studio/semengine/natsclient"
-	"github.com/c360studio/semengine/pkg/errs"
 	"github.com/c360studio/semengine/types"
 	"github.com/c360studio/semteams/internal/agentic"
+	"github.com/c360studio/semteams/internal/agentic/agentrun"
 	agvocab "github.com/c360studio/semteams/internal/agentic/vocab"
 )
 
@@ -67,70 +67,67 @@ type TaskPublisher interface {
 	PublishTask(ctx context.Context, subject string, task *agentic.TaskMessage) error
 }
 
-// PauseDataReader reads the role and original model from the §D5 triple set
-// stamped on the chain entity at pause time (ADR-037 §D7, ADR-038 PR B
-// Phase 3 — pre-Phase-3 the triples lived on the failed loop's entity).
-//
-// The production implementation makes a graph.query.entity NATS request and
-// reads chain.paused.role + chain.paused.original-model from the returned
-// EntityState. Tests inject a static in-memory implementation.
-//
-// Returns ("", "", nil) when the entity is not found — callers fall back to
-// safe defaults ("dispatch", "claude-haiku").
-type PauseDataReader interface {
-	ReadPauseData(ctx context.Context, entityID string) (role, model string, err error)
-}
-
 // DecisionHandler handles operator decisions arriving at
 // POST /teams-loop/chain-pause/decide. Only "operator" authority is wired in v1;
 // the validator rejects coordinator and auto values at the HTTP boundary per ADR-037 §D3.
 //
-// ADR-038 PR B Phase 3: chain.decision.* / chain.resumed / chain.killed /
-// chain.deferred all land on the canonical chain entity, read from the
-// failed loop entity's agent.run.entity-id triple (ADR-053 Phase 5 — the
-// ancestry-walk Resolver is retired). PauseDataReader reads chain.paused.role
-// and chain.paused.original-model from the same chain entity at retry
-// time, so the role+model used for the retry spawn match what the
-// Pauser stamped at pause time.
+// The decision audit trail (chain.decision.*) lands on the failed loop's run,
+// read from the loop's run anchor. A retry starts a self-origin linked run at
+// its pack's first step (retry.go; openspec/changes/archive/2026-12-12-chainpause-retry-run).
 type DecisionHandler struct {
 	publisher TriplePublisher
 	tasks     TaskPublisher
-	pauseData PauseDataReader
 	entities  EntityReader
+	runs      agentrun.MintableManager
+	rules     RuleReader
+	tools     ToolLister
 	platform  types.PlatformMeta
 	logger    *slog.Logger
 }
 
-// EntityReader reads a single graph entity's predicate→object map. The
-// DecisionHandler uses it to read the failed loop entity's agent.run.entity-id
-// triple — the chain/run entity the §D5 writes + PauseDataReader queries target.
+// EntityReader reads a graph entity's predicate→objects map, keeping every
+// object of a repeated predicate. An absent entity is an empty map.
+// chain.NATSEntityReader satisfies it.
 type EntityReader interface {
-	ReadEntity(ctx context.Context, entityID string) (map[string]any, error)
+	ReadEntityAll(ctx context.Context, entityID string) (map[string][]any, error)
 }
 
-// NewDecisionHandler constructs a DecisionHandler. Unlike the Pauser (which reads
-// the run anchor off the failure EVENT), the operator-decision path has only the
-// HTTP-body failed_loop_id — no event, no ToolCall — so it reads the failed loop
-// entity's agent.run.entity-id triple via a single graph read (entities) rather
-// than the retired ancestry-walk Resolver (ADR-053 Phase 5 / semstreams#250).
-func NewDecisionHandler(pub TriplePublisher, tasks TaskPublisher, pauseData PauseDataReader, entities EntityReader, platform types.PlatformMeta, logger *slog.Logger) *DecisionHandler {
+// DecisionDeps are the DecisionHandler's collaborators: the triple and task
+// publishers, the graph reader, the agent-run lifecycle manager the retry
+// mints with, the effective rule set the retry reads its pack's first step
+// from, and the tool registry that step's tool names resolve against.
+type DecisionDeps struct {
+	Publisher TriplePublisher
+	Tasks     TaskPublisher
+	Entities  EntityReader
+	Runs      agentrun.MintableManager
+	Rules     RuleReader
+	Tools     ToolLister
+	Platform  types.PlatformMeta
+	Logger    *slog.Logger
+}
+
+// NewDecisionHandler constructs a DecisionHandler.
+func NewDecisionHandler(deps DecisionDeps) *DecisionHandler {
+	logger := deps.Logger
 	if logger == nil {
 		logger = slog.Default()
 	}
 	return &DecisionHandler{
-		publisher: pub,
-		tasks:     tasks,
-		pauseData: pauseData,
-		entities:  entities,
-		platform:  platform,
+		publisher: deps.Publisher,
+		tasks:     deps.Tasks,
+		entities:  deps.Entities,
+		runs:      deps.Runs,
+		rules:     deps.Rules,
+		tools:     deps.Tools,
+		platform:  deps.Platform,
 		logger:    logger,
 	}
 }
 
 // HandleDecision processes an operator's retry/kill/defer decision.
-// Returns an error for unknown or reserved verbs — callers translate to HTTP 400.
-// Partial triple write errors are returned but the action (retry/kill/defer) has
-// already been dispatched; callers log but do not roll back.
+// Unknown or reserved verbs and ErrInvalidDecision map to HTTP 400,
+// ErrRetryStarted to 409. A retry is validated before anything is written.
 func (h *DecisionHandler) HandleDecision(ctx context.Context, req DecisionRequest, actor string) error {
 	switch DecisionVerb(req.Verb) {
 	case VerbRetry, VerbKill, VerbDefer:
@@ -143,25 +140,26 @@ func (h *DecisionHandler) HandleDecision(ctx context.Context, req DecisionReques
 	}
 
 	reason := sanitiseReason(req.Reason)
-	// Read the failed loop entity's run anchor (agent.run.entity-id, stamped at
-	// spawn) — the chain/run entity the §D5 writes + pause-data query target.
-	// Single graph read, not the retired ancestry walk (semstreams#250).
-	//
 	// failed_loop_id is untrusted operator HTTP input, so use the non-panicking
-	// constructor: a dotted/malformed id returns a clean error here (→ HTTP 400)
-	// rather than panicking the request goroutine. The retired chain.ValidateLoopID
-	// used to own this guard; TryLoopExecutionEntityID subsumes it (ADR-053 Phase 5).
+	// constructor: a dotted/malformed id is refused here (HTTP 400).
 	loopEntityID, err := agentic.TryLoopExecutionEntityID(h.platform.Org, h.platform.Platform, req.FailedLoopID)
 	if err != nil {
-		return fmt.Errorf("chainpause.DecisionHandler: invalid failed_loop_id %q: %w", req.FailedLoopID, err)
+		return invalidf("failed_loop_id %q: %v", req.FailedLoopID, err)
 	}
-	triples, err := h.entities.ReadEntity(ctx, loopEntityID)
+	loop, err := h.entities.ReadEntityAll(ctx, loopEntityID)
 	if err != nil {
 		return fmt.Errorf("chainpause.DecisionHandler: read failed loop entity %q: %w", req.FailedLoopID, err)
 	}
-	entityID, _ := triples[agvocab.LoopRunEntityID].(string)
-	if entityID == "" {
-		return fmt.Errorf("chainpause.DecisionHandler: failed loop %q has no run anchor (%s); not part of a run", req.FailedLoopID, agvocab.LoopRunEntityID)
+	entityID, ok := failedRunAnchor(loop)
+	if !ok {
+		return invalidf("failed loop %q has no single run anchor (%s or %s); not part of a run",
+			req.FailedLoopID, agvocab.LoopRunEntityID, predicateLineageRunLoopEntity)
+	}
+	var plan retryPlan
+	if DecisionVerb(req.Verb) == VerbRetry {
+		if plan, err = h.planRetry(ctx, req.FailedLoopID, entityID, loop); err != nil {
+			return err
+		}
 	}
 	now := time.Now().UTC()
 
@@ -174,88 +172,15 @@ func (h *DecisionHandler) HandleDecision(ctx context.Context, req DecisionReques
 		// Do not return: the action (retry/kill/defer) must still be dispatched.
 	}
 
-	// Dispatch the action.
 	switch DecisionVerb(req.Verb) {
 	case VerbRetry:
-		return h.retry(ctx, entityID, req.FailedLoopID, now)
+		return h.retry(ctx, plan, now)
 	case VerbKill:
 		return h.kill(ctx, entityID, now)
 	case VerbDefer:
 		return h.deferChain(ctx, entityID, now)
 	}
 	return nil // unreachable: switch above is exhaustive
-}
-
-// retry re-publishes a fresh TaskMessage for the failed loop's role so the
-// chain resumes. The new loop reads upstream context via read_loop_result on
-// the prior_loop_id pointer. Per ADR-037 §D7: no state replay; new loop ID.
-//
-// Role and model are read from the §D5 triple set stamped at pause time
-// (chain.paused.role, chain.paused.original-model) so the retry faithfully
-// re-spawns the original spawn shape. A "dispatch" / "claude-haiku" fallback
-// is used only when the pause data reader cannot resolve the entity.
-//
-// If the retried loop still fails, another chain.paused.marker triple is
-// written and the operator decides again.
-func (h *DecisionHandler) retry(ctx context.Context, entityID, failedLoopID string, now time.Time) error {
-	// Read role + model from the §D5 triple set written by the Pauser.
-	role, model, err := h.pauseData.ReadPauseData(ctx, entityID)
-	if err != nil {
-		h.logger.Warn("chain-pause: pause data read failed; using fallback role=dispatch model=claude-haiku",
-			slog.String("entity_id", entityID),
-			slog.String("failed_loop_id", failedLoopID),
-			slog.String("error", err.Error()))
-	}
-	if role == "" {
-		role = "dispatch"
-	}
-	if model == "" {
-		model = "claude-haiku"
-	}
-
-	// TODO(adr-037-d7, adr-036-bootstrap_workspace): v1 leaves builder retry
-	// without workspace reset. If the failed role is builder, the
-	// retried loop will see prior partial work in the worktree. Wire
-	// bootstrap_workspace (ADR-036) before any real builder failure surfaces in
-	// smoke. Earns its slot when the first builder retry smoke run lands.
-	if role == "builder" {
-		h.logger.Warn("chain-pause: builder retry without workspace reset (ADR-037 §D7 v1 limitation); prior partial work may be visible",
-			slog.String("failed_loop_id", failedLoopID))
-	}
-
-	taskIDSuffix := failedLoopID
-	if len(taskIDSuffix) > 8 {
-		taskIDSuffix = taskIDSuffix[:8]
-	}
-	task := &agentic.TaskMessage{
-		TaskID: fmt.Sprintf("chain-retry-%s-%d", taskIDSuffix, now.UnixNano()),
-		Role:   role,
-		Model:  model,
-		Prompt: fmt.Sprintf("Chain retry initiated by operator. Prior failed loop: %s. Read context via read_loop_result(%s) and proceed per your role's persona.", failedLoopID, failedLoopID),
-		Metadata: map[string]any{
-			"chain_retry":   true,
-			"prior_loop_id": failedLoopID,
-			"decision_verb": "retry",
-		},
-	}
-
-	// Publish to agent.task.<role> on the AGENT JetStream so agentic-loop picks
-	// it up. Uses PublishToStream + NewBaseMessage envelope — the same pattern
-	// that agentic-dispatch uses when spawning tasks (C1 fix; ADR-037 §D7).
-	subject := "agent.task." + role
-	if err := h.tasks.PublishTask(ctx, subject, task); err != nil {
-		return fmt.Errorf("publish retry task: %w", err)
-	}
-
-	// Write chain.resumed triple with the new task ID as the value.
-	return h.publisher.Append(ctx, []message.Triple{{
-		Subject:    entityID,
-		Predicate:  "chain.decision.resumed-task-id",
-		Object:     task.TaskID,
-		Source:     "chainpause",
-		Timestamp:  now,
-		Confidence: 1.0,
-	}})
 }
 
 // kill terminates the chain cleanly. Writes chain.killed audit triple;
@@ -343,116 +268,4 @@ func (p *NATSTaskPublisher) PublishTask(ctx context.Context, subject string, tas
 		return fmt.Errorf("marshal base message: %w", err)
 	}
 	return p.client.PublishToStream(ctx, subject, data)
-}
-
-// NATSPauseDataReader reads role + model from the §D5 triple set on the chain
-// entity via a graph.query.entity NATS request (ADR-037 §D7, ADR-038 PR B
-// Phase 3). The triples chain.paused.role and chain.paused.original-model are
-// written at pause time by the Pauser; the DecisionHandler resolves the chain
-// entity ID for retry-time reads from the failed loop's agent.run.entity-id
-// triple (a single graph read; the chain.Resolver walk is retired, ADR-053 Phase 5).
-//
-// Returns ("", "", nil) when the entity is not found in the graph; callers fall
-// back to safe defaults. Network errors are returned so callers can log and fall
-// back.
-type NATSPauseDataReader struct {
-	client  *natsclient.Client
-	subject string
-}
-
-// DefaultGraphQueryEntitySubject is the upstream graph-query processor's
-// entity-read request/reply subject. Used as the fallback when
-// cmd/semteams/main.go cannot resolve the subject from the running
-// graph-query (or graph-ingest) component's port config — same shape
-// as chain.DefaultGraphQueryEntitySubject. See portresolver.SubjectOrDefault
-// wiring; operators can override per deployment.
-const DefaultGraphQueryEntitySubject = "graph.query.entity"
-
-// NewNATSPauseDataReader constructs a PauseDataReader backed by the given
-// NATS client. subject is the entity-read RPC subject; empty falls back
-// to DefaultGraphQueryEntitySubject. Mirrors chain.NewNATSEntityReader's
-// resolution flow.
-func NewNATSPauseDataReader(client *natsclient.Client, subject string) *NATSPauseDataReader {
-	if subject == "" {
-		subject = DefaultGraphQueryEntitySubject
-	}
-	return &NATSPauseDataReader{client: client, subject: subject}
-}
-
-// ReadPauseData queries graph.query.entity for the entity and extracts
-// chain.paused.role and chain.paused.original-model from the response triples.
-//
-// Uses natsclient.RequestClassified (beta.87+) so the handler-side
-// "not found: <id>" failure surfaces as a typed errs.IsInvalid error
-// rather than a raw error envelope our JSON decoder would mis-parse.
-// Per upstream's ADR-060 contract, request/reply handlers return either
-// a success body or a classified error; consumers that need to branch on
-// handler failures must use the classified client methods rather than
-// raw Request. Sibling migration to chain.NATSEntityReader (bae5706);
-// this site surfaced in the audit pass after that commit.
-//
-// Invalid-class err (graph-ingest's "entity doesn't exist" classification)
-// returns ("", "", nil) so the retry path's documented fallback at
-// DecisionHandler.retry kicks in as designed: role="dispatch", model=
-// "claude-haiku". Without classification, the legacy-body unmarshal
-// failure would surface as a wrapped "decode entity response" err that
-// retry() also handles as a Warn-and-fallback, BUT the operator sees
-// a confusing "invalid character 'e'" diagnostic instead of a clean
-// "entity not found" signal.
-func (r *NATSPauseDataReader) ReadPauseData(ctx context.Context, entityID string) (role, model string, err error) {
-	req := map[string]string{"id": entityID}
-	reqData, err := json.Marshal(req)
-	if err != nil {
-		return "", "", fmt.Errorf("marshal entity query: %w", err)
-	}
-
-	const queryTimeout = 3 * time.Second
-	queryCtx, cancel := context.WithTimeout(ctx, queryTimeout)
-	defer cancel()
-
-	respData, err := r.client.RequestClassified(queryCtx, r.subject, reqData, queryTimeout)
-	if err != nil {
-		// graph-ingest classifies "entity doesn't exist" as Invalid
-		// (see processor/graph-ingest/query.go handleQueryEntityNATS).
-		// For ReadPauseData's caller (DecisionHandler.retry) that's a
-		// clean "no §D5 triples yet" signal — return empty role + model
-		// + nil err so the documented fallback (role=dispatch,
-		// model=claude-haiku) triggers cleanly.
-		if errs.IsInvalid(err) {
-			return "", "", nil
-		}
-		return "", "", fmt.Errorf("graph entity query: %w", err)
-	}
-
-	// beta.160 exact-read envelope: the graph.query.entity responder
-	// returns ExactEntity {entity:{id,triples}, kvRevision}; the bare
-	// {id,triples} decode yields zero triples silently (same drift class
-	// that starved the autoresearch empirical compare, 2026-08-14).
-	var resp struct {
-		Entity struct {
-			ID      string `json:"id"`
-			Triples []struct {
-				Predicate string `json:"predicate"`
-				Object    any    `json:"object"`
-			} `json:"triples"`
-		} `json:"entity"`
-		KVRevision uint64 `json:"kvRevision"`
-	}
-	if err := json.Unmarshal(respData, &resp); err != nil {
-		return "", "", fmt.Errorf("decode entity response: %w", err)
-	}
-
-	for _, t := range resp.Entity.Triples {
-		switch t.Predicate {
-		case "chain.paused.role":
-			if s, ok := t.Object.(string); ok {
-				role = s
-			}
-		case "chain.paused.original-model":
-			if s, ok := t.Object.(string); ok {
-				model = s
-			}
-		}
-	}
-	return role, model, nil
 }

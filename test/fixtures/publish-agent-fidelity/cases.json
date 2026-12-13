@@ -299,6 +299,19 @@
       ]
     },
     {
+      "name": "autoresearch/15b-retry-origin-approved-to-coordinator.json#on_enter[0]",
+      "rule_file": "autoresearch/15b-retry-origin-approved-to-coordinator.json",
+      "list": "on_enter",
+      "index": 0,
+      "entity_id": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001",
+      "triples": [
+        {
+          "predicate": "autoresearch.reply.approved",
+          "object": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000013"
+        }
+      ]
+    },
+    {
       "name": "autoresearch/17-origin-clarification-to-coordinator.json#on_enter[0]",
       "rule_file": "autoresearch/17-origin-clarification-to-coordinator.json",
       "list": "on_enter",
@@ -312,8 +325,34 @@
       ]
     },
     {
+      "name": "autoresearch/17b-retry-origin-clarification-to-coordinator.json#on_enter[0]",
+      "rule_file": "autoresearch/17b-retry-origin-clarification-to-coordinator.json",
+      "list": "on_enter",
+      "index": 0,
+      "entity_id": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001",
+      "triples": [
+        {
+          "predicate": "autoresearch.reply.clarification",
+          "object": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000014"
+        }
+      ]
+    },
+    {
       "name": "autoresearch/19-origin-failed-to-coordinator.json#on_enter[0]",
       "rule_file": "autoresearch/19-origin-failed-to-coordinator.json",
+      "list": "on_enter",
+      "index": 0,
+      "entity_id": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001",
+      "triples": [
+        {
+          "predicate": "autoresearch.reply.failed",
+          "object": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000015"
+        }
+      ]
+    },
+    {
+      "name": "autoresearch/19b-retry-origin-failed-to-coordinator.json#on_enter[0]",
+      "rule_file": "autoresearch/19b-retry-origin-failed-to-coordinator.json",
       "list": "on_enter",
       "index": 0,
       "entity_id": "c360.fixture.agentic-loop.agent.execution.00000009-0000-4000-8000-000000000001",

@@ -294,7 +294,7 @@ func composeRuntime(
 	// Extracted to keep run() under revive's function-length threshold while
 	// keeping the ordering invariant: tools before svcDeps, preprocessors after.
 	wiring := effectiveWiringFrom(effective, logger)
-	chainPauseHTTP, err := setupToolsAndPreprocessor(ctx, toolRegistry, wiring, natsClient, platform, componentRegistry, personaMgr, ruleManager, substrate.mutation, slog.Default())
+	chainPauseHTTP, err := setupToolsAndPreprocessor(ctx, toolRegistry, lifecycleManager, wiring, natsClient, platform, componentRegistry, personaMgr, ruleManager, substrate.mutation, slog.Default())
 	if err != nil {
 		return nil, err
 	}
@@ -369,6 +369,7 @@ func composeRuntime(
 func setupToolsAndPreprocessor(
 	ctx context.Context,
 	toolRegistry *agentictools.ExecutorRegistry,
+	lifecycleManager *lifecycle.Manager,
 	wiring effectiveWiring,
 	natsClient *natsclient.Client,
 	platform types.PlatformMeta,
@@ -422,7 +423,7 @@ func setupToolsAndPreprocessor(
 	// Subscribes to agent.failed.> and stamps §D5 audit triples when a
 	// managed-arc loop fails. Returns the HTTP handler for POST
 	// /teams-loop/chain-pause/decide — mounted in productMiddleware.
-	chainPauseHTTP, err := startChainPauseSubscriber(ctx, wiring.loopFailedSubject, natsClient, platform, logger)
+	chainPauseHTTP, err := startChainPauseSubscriber(ctx, wiring.loopFailedSubject, natsClient, platform, lifecycleManager, ruleManager, toolRegistry, logger)
 	if err != nil {
 		return nil, fmt.Errorf("start chain-pause subscriber: %w", err)
 	}
@@ -459,14 +460,18 @@ func setupToolsAndPreprocessor(
 // TODO(adr-037-d3): When chain_failure_authority config field lands, validate
 // at config-load that only "operator" is accepted in v1. "coordinator" / "auto"
 // must reject with explicit migration message.
-func startChainPauseSubscriber(ctx context.Context, loopFailedSubject string, natsClient *natsclient.Client, platform types.PlatformMeta, logger *slog.Logger) (*chainpause.HTTPHandler, error) {
+func startChainPauseSubscriber(
+	ctx context.Context,
+	loopFailedSubject string,
+	natsClient *natsclient.Client,
+	platform types.PlatformMeta,
+	runs agentrun.MintableManager,
+	rules chainpause.RuleReader,
+	tools chainpause.ToolLister,
+	logger *slog.Logger,
+) (*chainpause.HTTPHandler, error) {
 	triplePublisher := agentictools.NewNATSTriplePublisher(natsClient)
 	taskPublisher := chainpause.NewNATSTaskPublisher(natsClient)
-
-	// SUBSCRIBE-side (agent.failed wildcard): config-derived (effectiveWiringFrom).
-	// REQUEST-side (graph.query.entity literal): constant — see
-	// startChainMilestoneSubscribers for the same rationale.
-	pauseDataReader := chainpause.NewNATSPauseDataReader(natsClient, chainpause.DefaultGraphQueryEntitySubject)
 
 	// ADR-038 PR B Phase 3: chainpause writes §D5 audit triples on the canonical
 	// chain entity. ADR-053 Phase 5 (semstreams#250): the Pauser reads the run
@@ -485,7 +490,21 @@ func startChainPauseSubscriber(ctx context.Context, loopFailedSubject string, na
 		slog.String("loop_failed_subject", loopFailedSubject))
 
 	chainEntityReader := chain.NewNATSEntityReader(natsClient, chain.DefaultGraphQueryEntitySubject)
-	decisionHandler := chainpause.NewDecisionHandler(triplePublisher, taskPublisher, pauseDataReader, chainEntityReader, platform, logger)
+	// SUBSCRIBE-side (agent.failed wildcard): config-derived (effectiveWiringFrom).
+	// REQUEST-side (graph.query.entity literal): constant — see
+	// startChainMilestoneSubscribers for the same rationale. A retry mints its
+	// linked run with the lifecycle manager and reads its pack's first step
+	// from the effective rule set (openspec/changes/archive/2026-12-12-chainpause-retry-run).
+	decisionHandler := chainpause.NewDecisionHandler(chainpause.DecisionDeps{
+		Publisher: triplePublisher,
+		Tasks:     taskPublisher,
+		Entities:  chainEntityReader,
+		Runs:      runs,
+		Rules:     rules,
+		Tools:     tools,
+		Platform:  platform,
+		Logger:    logger,
+	})
 	httpHandler := chainpause.NewHTTPHandler(decisionHandler, logger)
 	return httpHandler, nil
 }
