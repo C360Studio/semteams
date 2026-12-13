@@ -135,7 +135,8 @@ if entity.State.IsTerminal() {
 
 ### Reading trajectory observations
 
-Agentic-loop records facts automatically. Public callers query the GraphQL trajectory field and receive strict,
+Agentic-loop records facts automatically. Public callers read `GET /trajectory-gateway/trajectories/{loopId}` on the
+SemTeams `trajectory-gateway` (`internal/gateway/trajectory`) and receive strict,
 cursor-paged metadata plus `StorageReference` values with `coverage: observed`. The read never hydrates evidence or
 claims completeness. Authorized internal consumers retrieve a referenced body through the registered Store named by
 that reference; they do not read an aggregate trajectory from KV or process memory.

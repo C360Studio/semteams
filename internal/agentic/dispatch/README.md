@@ -109,15 +109,16 @@ Consumer naming: `agentic-dispatch-{port-name}`
 
 ## Custom Command Registration
 
-External packages can register custom commands using the global `init()` pattern:
+Packages inside this module can register custom commands with `RegisterCommand` (`global.go:36`); other modules
+cannot import `internal/`. The example below uses the global `init()` pattern:
 
 ```go
 package semspec
 
 import (
     "context"
-    "github.com/c360studio/semstreams/agentic"
-    agenticdispatch "github.com/c360studio/semstreams/processor/agentic-dispatch"
+    "github.com/c360studio/semteams/internal/agentic"
+    agenticdispatch "github.com/c360studio/semteams/internal/agentic/dispatch"
 )
 
 func init() {

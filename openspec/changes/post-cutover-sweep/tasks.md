@@ -43,6 +43,19 @@
 - [x] 4.4 File the D2 rename issue and the D3 dashboard-audit issue; link both from the PR (no closing keyword).
 - [x] 4.5 `task validate` passes on a clean tree at the review head.
 
-## 5. Archive
+## 5. Review round 1 (REQUEST CHANGES at `3ae29c57`)
 
-- [ ] 5.1 After `Verdict: APPROVE`, `openspec archive post-cutover-sweep` in one documents-only commit.
+- [x] 5.1 Escape Docker Go templates in `taskfiles/dev.yml` (`nats:start`, `nats:status`) as `ui/Taskfile.yml:1267`
+  does; move the standalone-broker warning before first use in `docs/getting-started.md`. Check: create, stop,
+  restart, status, clean and the image digest on a disposable `semstreams-nats` (`notes/review-1.md`).
+- [x] 5.2 Rewrite `.agents/skills/new-payload/SKILL.md` on SemEngine `message.Payload`, `message.NewBaseMessage` and
+  `message.NewDecoder`. Check: the assembled example passes, and a registration mismatch fails (`notes/review-1.md`).
+- [x] 5.3 Remove remaining current-state "future SemEngine switch", GraphQL-trajectory and SemStreams-import wording
+  from `openspec/{config.yaml,project.md,README.md}`, `framework-adoption` Purpose, `docs/demo-mvp-claims.md`,
+  `internal/agentic/{README.md,loop/README.md,dispatch/README.md,tools/README.md}` and
+  `configs/rules/research/README.md`.
+- [x] 5.4 Point the tool survey at `docs/ROADMAP.md` and SemEngine's issues, milestones and OpenSpec.
+
+## 6. Archive
+
+- [ ] 6.1 After `Verdict: APPROVE`, `openspec archive post-cutover-sweep` in one documents-only commit.

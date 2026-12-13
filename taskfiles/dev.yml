@@ -10,7 +10,7 @@ tasks:
     cmds:
       - |
         echo "[DEV] Starting NATS server with JetStream..."
-        if docker ps -a --format '{{.Names}}' | grep -q '^semstreams-nats$'; then
+        if docker ps -a --format '{{`{{.Names}}`}}' | grep -q '^semstreams-nats$'; then
           docker start semstreams-nats 2>/dev/null || true
         else
           docker run -d --name semstreams-nats -p 4222:4222 -p 8222:8222 nats:2.15.0-alpine@sha256:ac8f88a6494bffc2c2a5289a0ca61cb28a9145c11ba5677cf24265d07f46d8d4 -js -m 8222
@@ -39,9 +39,9 @@ tasks:
     desc: Check NATS server status
     cmds:
       - |
-        if docker ps --format '{{.Names}}' | grep -q '^semstreams-nats$'; then
+        if docker ps --format '{{`{{.Names}}`}}' | grep -q '^semstreams-nats$'; then
           echo "[OK] NATS is running"
-          docker ps --filter name=semstreams-nats --format "table {{.Status}}\t{{.Ports}}"
+          docker ps --filter name=semstreams-nats --format "table {{`{{.Status}}`}}\t{{`{{.Ports}}`}}"
         else
           echo "[--] NATS is not running"
           echo "     Start with: task dev:nats:start"

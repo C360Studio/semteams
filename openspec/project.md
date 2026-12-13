@@ -52,8 +52,8 @@ controls. This direction does not claim that pack activation or the future UI is
   graph exploration. The rule manager joins configuration through a registered key family and readiness barrier.
 - Evidence-body rendering and artifact handoff remain limited by #261. Program Pulse remains the target product,
   not shipped behavior. The absorbed development pack and new artifact/control UI are also future behavior.
-- SemSource-backed dogfooding waits for SemSource readiness. A later SemEngine switch needs its own approved consumer
-  contract; symbol and closure measurements are evidence, not permission to expand its first release.
+- SemSource-backed dogfooding waits for SemSource readiness. The SemEngine cutover is done (ADR-065): rollback is
+  fix-forward, the only full fallback is pre-swap `053e8361` on fresh storage, and boot is not yet bounded (#467).
 - ADR-061's future observable-work contracts cover work identity across attempts, artifact revisions, revision-bound
   decisions and invalidation, evidence ownership/provenance, command acceptance versus outcome, and authoritative
   current-state/change views. Implement and qualify their contracts before describing them as live behavior.

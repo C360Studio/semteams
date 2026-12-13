@@ -43,9 +43,12 @@ Before adding a new tool to this directory:
    `query_entities`, `submit_work`)? If yes: use it. If "near": port
    to it; do not fork.
 
-2. **Check the roadmaps.** Read SemEngine's and this repository's
-   `ROADMAP.md` and the `What's not built here` sections of the most
-   recent ADRs (for agentic infrastructure, frozen SemStreams
+2. **Check planned work.** Read this repository's
+   [`docs/ROADMAP.md`](../../../docs/ROADMAP.md). SemEngine has no
+   roadmap file; its planned work lives in its GitHub issues, milestones
+   and `openspec/changes/` (SemEngine `AGENTS.md:181-189` at `fc5b464e`).
+   Also read the `What's not built here` sections of the most recent
+   ADRs (for agentic infrastructure, frozen SemStreams
    [ADR-028](https://github.com/c360studio/semstreams/blob/8b99efe9c66a4faa4fa509f9f62cc6bad8392128/docs/adr/028-orchestration-architecture.md)
    is provenance). If the pattern is *planned* but not
    shipped, you may land a domain-specific instance here — but

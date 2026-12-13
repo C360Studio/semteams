@@ -67,7 +67,8 @@ and freshly reconciled change required to dereference each fact's `StorageRefere
 ## Non-Claims
 
 Program Pulse is the approved target MVP, not a delivered slice. SemSource-backed dogfooding is held until SemSource
-is ready. A future SemEngine switch requires its own consumer contract; this migration does not expand its first release.
+is ready. The SemEngine cutover (ADR-065) adds no demo claim: boot is not yet bounded (#467) and SemEngine #24's
+durability contracts are not shipped.
 
 Runtime saved-flow authoring/deployment is retired. `/admin/flows` displays admitted composition, not current liveness.
 Neither HTTP submission acknowledgement nor successful cancellation acknowledgement proves a terminal outcome.

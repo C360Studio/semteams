@@ -115,7 +115,7 @@ A failed result publication is retried by request redelivery, which republishes 
 executor. Reusing one execution ID for different canonical call content is a permanent collision and is terminated;
 reusing a provider CallID under a different RequestID produces a different execution ID.
 
-The tool registry follows ADR-029 Pattern A (boot-registry): the embedding binary constructs an `*ExecutorRegistry`, registers builtins and any custom tools at startup, then plumbs the registry through `component.Dependencies.ToolRegistry`. There is no package-level singleton — every process owns its registry explicitly. This mirrors how `component.Registry` is wired in `cmd/semstreams/main.go`.
+The tool registry follows ADR-029 Pattern A (boot-registry): the embedding binary constructs an `*ExecutorRegistry`, registers builtins and any custom tools at startup, then hands it to the factories through `runtimecatalog.Wiring.Tools` (`internal/runtimecatalog/components.go:26-41`), because SemEngine's `component.Dependencies` carries no tool registry. There is no package-level singleton — every process owns its registry explicitly, as `cmd/semteams/main.go` does.
 
 ### Shared Registration (Preferred)
 
@@ -125,10 +125,13 @@ The shared registry is built once at boot and is what all components in the proc
 package main
 
 import (
-    "github.com/c360studio/semstreams/component"
-    agentictools "github.com/c360studio/semstreams/processor/agentic-tools"
-    "github.com/c360studio/semstreams/processor/agentic-tools/executors"
-    mytools "example.com/mytools"
+    "context"
+
+    "github.com/c360studio/semengine/component"
+    agentictools "github.com/c360studio/semteams/internal/agentic/tools"
+    "github.com/c360studio/semteams/internal/agentic/tools/executors"
+    "github.com/c360studio/semteams/internal/runtimecatalog"
+    mytools "github.com/c360studio/semteams/cmd/semteams/tools/mytools"
 )
 
 func bootstrap(ctx context.Context /* ... */) error {
@@ -149,13 +152,11 @@ func bootstrap(ctx context.Context /* ... */) error {
         return err
     }
 
-    // Plumb into the dependencies that components see.
-    deps := component.Dependencies{
-        ToolRegistry: reg,
-        // ...nats client, etc...
-    }
-    _ = deps
-    return nil
+    // Hand the registry to the agent-runtime factories.
+    return runtimecatalog.RegisterComponents(component.NewRegistry(), runtimecatalog.Wiring{
+        Tools: reg,
+        // ...rule lifecycle manager and publish_agent config...
+    })
 }
 ```
 

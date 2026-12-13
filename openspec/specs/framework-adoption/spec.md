@@ -3,7 +3,7 @@
 ## Purpose
 
 Define evidence-backed framework adoption and native autoresearch return contracts while keeping SemTeams
-qualification, SemSource readiness and a future SemEngine consumer decision independent.
+qualification and SemSource readiness independent; the SemEngine cutover itself is recorded by ADR-065.
 ## Requirements
 ### Requirement: Frozen framework adoption preserves qualified product behavior
 

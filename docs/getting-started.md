@@ -82,6 +82,23 @@ This path uses a containerized proxy, so it does not need host Caddy.
 
 ### Fastest live path (chat UI)
 
+`task dev:research`, `task dev:start` and `task dev:nats:start` run a
+standalone `semstreams-nats` broker on the NATS image SemEngine qualified
+(`internal/natstest/nats-image`). An existing `semstreams-nats` container is
+restarted unchanged, so one created before the SemEngine cutover keeps its
+older image. Recreate it once with the dev tasks below. **Recreating discards
+that broker's local JetStream, KV and Object Store data**: SemStreams-era
+state SemEngine cannot read, and any SemEngine-written state the older
+container already holds, which SemEngine can read
+([ADR-065](adr/065-semengine-substrate-cutover.md) §3). Account for that
+data first.
+
+```bash
+task dev:nats:clean && task dev:nats:start
+docker inspect semstreams-nats --format '{{.Config.Image}}'   # shows nats:2.15.0-alpine@sha256:ac8f88a6…
+task dev:nats:status
+```
+
 ```bash
 cp .env.example .env                     # add GEMINI_API_KEY for the default registry
 task dev:research                        # NATS + backend + UI
@@ -115,18 +132,6 @@ that follow-up.
 task dev:nats:start                                 # if NATS isn't already up
 go build -o bin/semteams ./cmd/semteams
 ./bin/semteams --config configs/flow-bootstrap.json
-```
-
-`task dev:nats:start` runs the NATS image SemEngine qualified
-(`internal/natstest/nats-image`). It restarts an existing
-`semstreams-nats` container unchanged, so a container created before the
-SemEngine cutover keeps its older image. Recreate it once: **this discards
-that broker's local JetStream, KV and Object Store data**, which SemEngine
-does not read anyway ([ADR-065](adr/065-semengine-substrate-cutover.md) §3).
-
-```bash
-task dev:nats:clean && task dev:nats:start
-docker inspect semstreams-nats --format '{{.Config.Image}}'   # shows nats:2.15.0-alpine@sha256:ac8f88a6…
 ```
 
 The current runtime has **one** product-shell flow config:

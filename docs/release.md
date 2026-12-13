@@ -50,7 +50,8 @@ pushing or creating a release. Clearing `dry_run` fails verification: manual pub
 
 The first SemEngine-backed tag (#411) carries the one-time storage break of
 [ADR-065](adr/065-semengine-substrate-cutover.md) §3 as a breaking note: SemStreams-era NATS state is not read. A bad
-release is fixed forward; the only full fallback is the pre-swap revision `053e8361` on fresh storage again.
+release is fixed forward; the only full fallback is the pre-swap revision `053e8361` on fresh storage again. Boot is
+not yet bounded (#467): a hung start is stopped by the operator, not by a deadline.
 
 For publication itself:
 

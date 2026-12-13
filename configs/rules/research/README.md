@@ -85,7 +85,7 @@ framework's iteration-budget signal reports the effective budget for that
 loop; personas use that signal to leave room for their terminal decision.
 These ceilings contain individual loops. They do not guarantee evidence
 quality, successful completion, or a total run budget.
-The frozen runtime enforces exhaustion when handling a model response:
+The agent loop enforces exhaustion when handling a model response:
 one further request can be emitted before that guard rejects the response
 with `LoopFailedEvent` reason `max_iterations`, even if it looks like
 completion. The configured values are not exact provider-call or cost ceilings.

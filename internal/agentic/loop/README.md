@@ -326,7 +326,7 @@ keys preserve every visible attempt without claiming that the set is complete:
 ```
 
 Full prompts, messages, tool arguments/results, URLs, and raw errors live only in `TrajectoryEvidenceV1` through the
-registered Store. GraphQL returns cursor-paged fact metadata and durable evidence references only, always with
+registered Store. The trajectory gateway (`GET /trajectory-gateway/trajectories/{loopId}`) returns cursor-paged fact metadata and durable evidence references only, always with
 `coverage: observed`; it never hydrates evidence bodies. Treat `next_cursor` as opaque and pass it unchanged as the
 next request's `cursor`. Page totals and `terminal_observed` describe only that page. An authorized reader separately
 resolves `evidence.storage_instance` through its injected StoreRegistry and reads `evidence.key` from the registered
