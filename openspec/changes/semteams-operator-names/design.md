@@ -21,8 +21,13 @@ Inventory at `62c0dc64` (grep outside `archive/`, `docs/migrations/` and `node_m
   `semstreams_*` names as fixtures only (`runHealth.ts:309` matches on suffixes).
 - **Docs written as kept names (#473 D2):** `docs/getting-started.md:263-266,353,355`, `docker/Dockerfile:100-102`,
   `cmd/semteams/identity_test.go:59-60` ("must preserve ... contract").
-- **Not ours:** SemEngine metrics use `semengine` (SemEngine `metric/core.go:32` at `fc5b464e`). Dashboards query 11
-  `semstreams_*` series, all retired graph-processor names, none an agent-runtime metric (#475).
+- **Not ours / not renamed:** SemEngine metrics use `semengine` (SemEngine `metric/core.go:32` at `fc5b464e`).
+  `agentic_tool_web_emit_failures_total` (`internal/agentic/tools/executors/web_emit.go:43-50`) has its own namespace
+  and stays. The five dashboards reference 29 distinct `semstreams_*` names in panel expressions; none matches the six
+  subsystems of the 84 definitions (#475).
+- **Validation path:** `cmd/semteams/main.go:734-735` calls `parseFlags` then `validateFlags`, which returns early for
+  help and version (`flags.go:92-96`) and rejects a missing config file (`flags.go:99-101`). The NATS URL resolves
+  env, then config, then `nats://localhost:4222` (`main.go:827-835`).
 - **Out of scope defect:** five log lines (`internal/agentic/{loop,dispatch,model,tools}/component.go`,
   `agentrun/milestone_settlement.go:314`) cite `semstreams_nats_max_delivery_exhaustions_total`, which neither
   SemEngine at `fc5b464e` nor SemTeams registers. Filed as an issue; renaming it would cite another missing metric.
@@ -38,30 +43,34 @@ stale deployment fails loudly. Non-goals: see `proposal.md`.
 binary, image user (`Dockerfile:104` `semteams:semteams`) and service identity. (b) a generic `APP_*` prefix: collides
 with sidecars, forecloses nothing useful. Suffixes stay, so the mapping is mechanical.
 
-**D2 Metric namespace only.** (a, recommended) change `Namespace` and keep each `Subsystem`/`Name`, so
-`semstreams_agentic_loop_iterations_total` becomes `semteams_agentic_loop_iterations_total`. (b) also drop the
+**D2 Metric namespace only.** (a, recommended) each family formerly registered under `semstreams` moves to
+`semteams` with the same subsystem and name, so `semstreams_agentic_loop_iterations_total` becomes
+`semteams_agentic_loop_iterations_total`; families under other namespaces are untouched. (b) also drop the
 `agentic_` subsystem: a second, unasked rename. Adopter seam: PromQL on `semstreams_*` agent series returns nothing
 after upgrade; series history does not join across names.
 
-**D3 Old names.** (a, recommended) hard break plus a boot guard: before flag parsing, if any environment variable
-starts with `SEMSTREAMS_`, exit non-zero listing each with its `SEMTEAMS_` replacement. Without it, a bare-binary
-operator with `SEMSTREAMS_CONFIG` set boots on `configs/example.json` (`flags.go:32`), and `SEMSTREAMS_NATS_URLS`
-falls back to the config's NATS URL, both silently. Cost: one function and one test; the guard is not a hedge, it
-accepts no old name. (b) silent break: smallest, but fails open. (c) alias with a deprecation warning: two names to
-support and a second break later; against "break and fix". A container still mounting `/etc/semstreams` already fails
+**D3 Old names.** (a, recommended) hard break plus a startup check: before loading configuration, reject any of the
+eleven retired runtime keys present in the process environment. Report only their names and actual replacements.
+Ignore other keys, preserve help and version, and accept no legacy aliases. It runs in `validateFlags` after its
+help/version return. Motivation: with a valid `--config`, a stale `SEMSTREAMS_NATS_URLS` is silently ignored and the
+config's or the localhost broker is selected (`main.go:827-835`). The check sees only keys passed into the process:
+compose interpolation (`ui/docker-compose.agentic-e2e.yml:170`) can drop an old host override first, so the release
+note names that migration. (b) silent break: smallest, but fails open. (c) alias with a deprecation warning: two
+names and a second break later; against "break and fix". A container still mounting `/etc/semstreams` already fails
 loudly: `CMD` names `/etc/semteams/config.json`, which is then absent.
 
-**D4 Dashboards.** (a, recommended) stay with #475: no panel queries an agent metric, so nothing moves here; #475's
-step 3 (Prometheus job label) is unblocked by D1. (b) rename the job label here: touches a file #475 must re-audit
-against a live scrape anyway.
+**D4 Dashboards.** (a, recommended) dashboards and Prometheus labels stay with #475: of the 29 `semstreams_*` names
+the panels reference, none is an agent-runtime family, so nothing moves here; #475's step 3 (job label) is unblocked
+by D1. (b) rename the job label here: touches a file #475 must re-audit against a live scrape anyway.
 
-**D5 Enforcement.** A contract test scans production Go under `cmd/` and `internal/` and fails on a
-`Namespace: "semstreams"` or `"SEMSTREAMS_` literal outside the D3 guard's prefix constant, with a sensitivity test;
-a unit test drives the D3 guard; renamed metric tests assert `semteams_` full names.
+**D5 Enforcement.** Exercise the retired and replacement keys through startup validation, assert the renamed
+families in the metric tests, and check the scoped deployment files for stale names. A repository-wide literal ban
+is not used: it cannot tell an environment read from the migration diagnostic.
 
 ## Risks / Trade-offs
 
-- Operators who miss the release note hit the D3 refusal or a missing config file; both name the fix.
+- Operators who miss the release note hit the D3 refusal or a missing config file; both name the fix. A host-side
+  compose override the interpolation drops is not seen by the check; the release note covers it.
 - Grafana or alerting outside this repository on `semstreams_*` agent series goes empty; the release note names it.
 
 ## Migration Plan
