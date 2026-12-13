@@ -1,11 +1,11 @@
 # SemTeams Documentation
 
-SemTeams is an early program-manager product shell on top of the
-[semstreams](https://github.com/c360studio/semstreams) framework.
-Anything *framework-shaped* (components, graph, rule engine, NATS
-streams, payload registry) is documented upstream. Anything
-*product-shaped* (UI, configs, personas, rules, product-shell
-tools, journeys) is documented here.
+SemTeams is an early program-manager product shell and agent runtime
+on top of the [SemEngine](https://github.com/c360studio/semengine)
+substrate. Anything *substrate-shaped* (components, graph, rule engine,
+NATS streams, payload registry) is documented in SemEngine. Anything
+*product-shaped* (UI, configs, personas, rules, the agent runtime under
+`internal/agentic/`, product-shell tools, journeys) is documented here.
 
 ## If you are…
 
@@ -26,8 +26,8 @@ tools, journeys) is documented here.
   [`demo-mvp-claims.md`](demo-mvp-claims.md)
 - **proposing or implementing a governed change** →
   [`../openspec/README.md`](../openspec/README.md)
-- **looking for framework concepts** → upstream
-  [semstreams docs](https://github.com/c360studio/semstreams/tree/main/docs)
+- **looking for substrate concepts** →
+  [SemEngine docs](https://github.com/c360studio/semengine/tree/main/docs)
 
 ## What lives in this folder
 
@@ -55,11 +55,13 @@ directories (`basics/`, `concepts/`, `advanced/`, `operations/`,
 `contributing/`) imported verbatim during the initial subtree
 fork. They explained the framework, not the product, drifted
 independently of upstream, and were removed 2026-06-03 in favour
-of a single pointer at the canonical source:
+of a single pointer at the canonical source. Since the SemEngine
+cutover ([ADR-065](adr/065-semengine-substrate-cutover.md)) that source is:
 
-- **<https://github.com/c360studio/semstreams/tree/main/docs>** —
+- **<https://github.com/c360studio/semengine/tree/main/docs>** —
   Graphable interface, knowledge-graph model, NATS-stream wiring,
-  payload registry, component reference, agentic primitives.
+  payload registry, component reference. The agent runtime
+  (`internal/agentic/`) is SemTeams's own and documented here.
 
 `docs/ROADMAP.md` was a similar carry-over (the upstream SemStreams
 roadmap) and now holds a SemTeams pointer instead.

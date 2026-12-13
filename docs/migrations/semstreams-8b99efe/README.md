@@ -1,5 +1,7 @@
 # Frozen SemStreams migration evidence
 
+> **Historical (2026-12-12).** SemTeams now runs on SemEngine; see [ADR-065](../../adr/065-semengine-substrate-cutover.md). This record is kept as the frozen baseline and donor provenance.
+
 SemTeams moves from `v1.0.0-beta.160` at baseline `ce22c961d30014c463a09f8f8a2a90044ee1a1cf` to
 `v1.0.0-beta.162.0.20260930150212-8b99efe9c66a`, frozen SHA `8b99efe9c66a4faa4fa509f9f62cc6bad8392128`.
 [Issue #280](https://github.com/C360Studio/semteams/issues/280) owns the work;

@@ -42,9 +42,9 @@ On a code/UI pull request (any changed file that is not Markdown or under `opens
 
 ## SemTeams backend and pack audit gates
 
-- **ADR-029 composition-root ordering:** rule key family registered before config startup; rule-config service starts
-  after components inside `StartAll` and stops before them; initial rule reconciliation runs inside the readiness
-  barrier; `StopAll` uses a fresh bounded shutdown context; effective platform ID read after config starts (no
+- **ADR-029 composition-root ordering:** rule key family registered before config startup; `rules.Start` after
+  `ConfigureRulePackMutations` and before `StartAll`; `rules.Stop` first at shutdown with `StopAll` still attempted,
+  each on a fresh bounded context ([ADR-065](../../docs/adr/065-semengine-substrate-cutover.md) §4); effective platform ID read after config starts (no
   reconstruction of the platform segment from configured base alone).
 - **ADR-042 / ADR-058 / ADR-061 boundaries:** parked packs (`create-change`, `proof-readiness`, `dev-from-task`,
   `dev-via-test`) remain unwired; canonical 3-segment lower-kebab predicates enforced fail-closed; `e2e-flow-bootstrap.json`

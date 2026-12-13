@@ -6,7 +6,7 @@ This document defines the public words SemTeams should use for the agentic-dev
 experience. It does not rename internal predicates, payloads, ports, or rule
 actions. The goal is simpler: make the UI and product docs sound like the
 agentic-dev world users are already learning, while keeping SemTeams'
-SemStreams-native architecture intact.
+SemEngine-native architecture intact.
 
 ## Why this exists
 
@@ -19,7 +19,7 @@ SemTeams-specific labels like rule packs, lifecycle facts, trajectory, Ralph,
 CBG, proof readiness, or SKG.
 
 Use this map when naming UI tabs, docs sections, slash commands, OpenSpec
-exports, and sponsor-facing diagrams. Keep lower-level SemStreams nouns in
+exports, and sponsor-facing diagrams. Keep lower-level SemEngine nouns in
 developer docs where their precision matters.
 
 ## Source Vocabulary
@@ -62,7 +62,7 @@ Keep implementation nouns in technical docs:
 - lifecycle fact
 - NATS stream
 - projection contract
-- SemStreams component
+- SemEngine component
 
 Do not rename graph predicates or payload fields just to improve product copy.
 Prefer UI labels, display-name maps, and docs language over churn in stored
@@ -73,8 +73,8 @@ state.
 ### Harness
 
 The configured agentic system that can run work, prove state, and involve
-humans. Internally this is the SemTeams product shell over the SemStreams
-substrate. Use it in sponsor docs; do not introduce it as a new runtime
+humans. Internally this is the SemTeams product shell and agent runtime over the
+SemEngine substrate. Use it in sponsor docs; do not introduce it as a new runtime
 component.
 
 ### Workflow / Flow
@@ -82,7 +82,7 @@ component.
 A user-visible job path. The live beta.160 examples are research and
 autoresearch; spec authoring and implementation remain parked. Internally this
 is a category rule pack plus persona bundles. Avoid exposing "flow config"
-unless discussing SemStreams internals.
+unless discussing SemEngine internals.
 
 ### Run
 
@@ -234,7 +234,7 @@ vocabulary, not the current command or capability inventory.
 
 BuildAHarness is useful as vocabulary and product framing, not as a target
 architecture. SemTeams should not adopt FlowSpec as a new control plane, because
-SemStreams already owns flow execution and OpenSpec is the spec interchange
+SemEngine rules and the SemTeams agent runtime already own flow execution and OpenSpec is the spec interchange
 standard.
 
 Borrow these layer names when explaining SemTeams:
@@ -259,7 +259,7 @@ Do not borrow these as MVP direction:
 
 - Visual no-code canvas as the primary SemTeams surface.
 - FlowSpec as an interchange standard for SemTeams specs.
-- A second state machine beside SemStreams rules, lifecycle, and ownership.
+- A second state machine beside SemEngine rules, lifecycle, and ownership.
 - Silent skip behavior for unavailable proof tools.
 
 ## UI Labeling Guidance
@@ -394,5 +394,5 @@ When in doubt, name the user-facing thing by the question the user is asking:
 - "Who decides done?" -> Coordinator / Final Review Gate
 - "Can I take it elsewhere?" -> Export
 
-Everything below that line can keep the precise SemStreams and SemTeams
+Everything below that line can keep the precise SemEngine and SemTeams
 implementation vocabulary.

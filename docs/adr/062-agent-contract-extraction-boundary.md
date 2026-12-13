@@ -5,6 +5,8 @@
 [issue #284](https://github.com/C360Studio/semteams/issues/284). This decision admits an extraction design, not runtime
 copying, a module switch or shipped ownership transfer. It refines [ADR-061](061-agent-runtime-ownership-and-observable-work.md).
 
+**Note (2026-12-12):** Historical. The extraction landed with the SemEngine cutover; [ADR-065](065-semengine-substrate-cutover.md) records the shipped boundary.
+
 ## Context
 
 The foundation makes SemTeams' frozen registration surface explicit while retaining SemStreams implementations.

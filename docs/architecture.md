@@ -4,11 +4,13 @@ A new-user orientation to what happens when you send SemTeams a
 prompt, and the moving parts that make it happen.
 
 Framework background: SemTeams is a reference/demo product on top
-of [semstreams](https://github.com/c360studio/semstreams). The
-framework provides the agentic loop, the rule engine, NATS streams,
-and the graph. SemTeams contributes a thin product shell
-(`cmd/semteams/`), the personas + rules + tool executors in
-`configs/` and `cmd/semteams/tools/`, and the UI. This doc covers
+of [SemEngine](https://github.com/c360studio/semengine), which
+provides the rule engine, NATS streams, and the graph. SemTeams owns
+the agent loop, dispatch, model and tools components
+(`internal/agentic/`, absorbed from frozen SemStreams `8b99efe9`) and
+contributes the product shell (`cmd/semteams/`), the personas + rules
++ tool executors in `configs/` and `cmd/semteams/tools/`, and the UI
+([ADR-065](adr/065-semengine-substrate-cutover.md)). This doc covers
 what the *runtime* does — the sequence of agent loops that
 processes one user prompt end-to-end.
 
@@ -45,8 +47,9 @@ front door, not a bypass around the coordinator. Asks for the parked
 spec/build teams (ADR-058) get an honest direct answer.
 
 Research and autoresearch still write rendered artifacts and retain
-recoverable evidence, but beta.160's GraphQL trajectory surface gives
-the UI previews and `StorageReference` values, not evidence bodies.
+recoverable evidence, but the trajectory gateway
+(`GET /trajectory-gateway/trajectories/{loopId}`) gives the UI bounded
+previews and `StorageReference` values, not evidence bodies.
 `ArtifactCard` content and artifact-context handoff are therefore
 parked regressions under ADR-059, not current UI capabilities. Issue
 [#261](https://github.com/C360Studio/semteams/issues/261) owns the
@@ -501,8 +504,9 @@ loops' output), and their own loop terminal. Nothing else.
   `configs/personas/fragments/<role>/` — identity, output
   contract, iteration rules per role. Read like job descriptions.
 - **Product shell wiring:**
-  `cmd/semteams/main.go` — how the binary boots the substrate on top of
-  upstream semstreams primitives.
+  `cmd/semteams/main.go` — how the binary boots SemEngine substrate
+  primitives and the SemTeams agent runtime. `StartAll` does not yet
+  bound boot (#467; [ADR-065](adr/065-semengine-substrate-cutover.md) §4).
 - **Ops agent:** `configs/rules/ops/` + the `ops-chain-observer`
   persona dir.
 - **Sponsor packs:** `sponsor-packages/` — annotated trajectory

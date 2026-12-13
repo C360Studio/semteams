@@ -27,8 +27,8 @@ dedicated worktree, on the draft PR's head branch. Adapted from `C360Studio/seme
    Verify the worktree path and branch (`claude/<topic>`, `codex/<topic>`, or `gemini/<topic>`) match the claimed draft
    PR before the first edit and before every commit and push. Never commit from the primary checkout.
 2. **Locate before reading:** use `gopls` (`references`, `implementation`, `workspace_symbol`) for structural lookups
-   and read line ranges (`sed -n a,bp`) rather than whole files unless the whole file is the subject. For frozen
-   SemStreams, inspect the version pinned in `go.mod` (`go list -m -json github.com/c360studio/semstreams`).
+   and read line ranges (`sed -n a,bp`) rather than whole files unless the whole file is the subject. For SemEngine,
+   inspect the version pinned in `go.mod` (`go list -m -json github.com/c360studio/semengine`).
 3. Use TDD: write or update a behavior-level failing unit/contract test first, observe the intended failure, then
    implement the smallest complete change that satisfies the task.
 4. When component or payload registrations change, regenerate schemas and verify zero drift:
@@ -46,8 +46,9 @@ dedicated worktree, on the draft PR's head branch. Adapted from `C360Studio/seme
 Before adding any symbol, tool (`cmd/semteams/tools/`), rule action, payload type, KV bucket, stream, or config key,
 answer four questions with evidence and include them in your handoff:
 
-1. **Who owns this responsibility today?** Search this repository, the frozen SemStreams pin (`8b99efe9c66a`), and
-   SemEngine's admitted contracts ([ADR-061](../../docs/adr/061-agent-runtime-ownership-and-observable-work.md)). If an
+1. **Who owns this responsibility today?** Search this repository (including the agent runtime under
+   `internal/agentic/`), SemEngine `v0.1.0-alpha.16` (`fc5b464e`) and its admitted contracts, and the frozen SemStreams
+   pin (`8b99efe9c66a`) for provenance ([ADR-061](../../docs/adr/061-agent-runtime-ownership-and-observable-work.md)). If an
    owner exists, extend or reuse it; never add a competing execution journal, effect ledger, or workflow engine.
 2. **Is the premise true?** Verify any "X is missing" claim against the tree before writing code.
 3. **Who is it for?** Every new surface names a production caller in this repository, a category pack, or a spec
@@ -58,9 +59,9 @@ answer four questions with evidence and include them in your handoff:
 ## SemTeams backend and pack invariants
 
 - **Composition-root ordering ([ADR-029](../../docs/adr/029-product-shell-wiring.md)):** `cmd/semteams/main.go`
-  registers the rule key family before config startup; the rule-config service starts after components in `StartAll`
-  and stops before them; initial rule reconciliation runs inside the readiness barrier; `StopAll` uses a fresh bounded
-  shutdown context; local writers read the effective platform ID after config starts (never reconstruct the platform
+  registers the rule key family before config startup; `rules.Start` runs after `ConfigureRulePackMutations` and
+  before `StartAll`, so stored rules apply before any component starts; `rules.Stop` runs first at shutdown and
+  `StopAll` is still attempted, each on a fresh bounded context ([ADR-065](../../docs/adr/065-semengine-substrate-cutover.md) §4); local writers read the effective platform ID after config starts (never reconstruct the platform
   segment from the configured base alone).
 - **Predicates and packs ([ADR-042](../../docs/adr/042-coordinator-instantiated-flows-via-templates.md), [ADR-058](../../docs/adr/058-beta159-realignment-and-demo-lane-focus.md)):**
   live predicates use 3-segment lower-kebab (`domain.category.property`) and fail closed with no alias mode; parked
@@ -78,7 +79,7 @@ answer four questions with evidence and include them in your handoff:
 - Each test uses an independent oracle and is shown able to fail; structural guards carry paired sensitivity tests.
 - Integration tests run sequentially (`-p 1`) under `task test:integration`; serialize heavy Docker/testcontainers runs
   on a shared host.
-- Cite `file:line` at the pinned commit or a named test/probe for any claim about frozen SemStreams or NATS behavior.
+- Cite `file:line` at the pinned commit or a named test/probe for any claim about SemEngine, frozen SemStreams or NATS behavior.
 
 ## Handoff
 

@@ -48,6 +48,12 @@ pushing or creating a release. Clearing `dry_run` fails verification: manual pub
 
 ## Recovery
 
+The first SemEngine-backed tag (#411) carries the one-time storage break of
+[ADR-065](adr/065-semengine-substrate-cutover.md) §3 as a breaking note: SemStreams-era NATS state is not read. A bad
+release is fixed forward; the only full fallback is the pre-swap revision `053e8361` on fresh storage again.
+
+For publication itself:
+
 A tag pushed before `main`'s CI finishes fails verification with `Repository CI still running` or
 `no Required check-run found`. Wait for `Repository CI` to finish on that commit, then re-run the failed `Publish` run;
 do not move or re-push the tag. Runs publish one at a time: a second tag waits for the first, and GitHub keeps only

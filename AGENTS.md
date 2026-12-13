@@ -110,10 +110,10 @@ Short names in "Where": `arch`, `go-dev`, `go-rev`, `svelte-dev`, `svelte-rev`, 
 
 | Gate | Rule | Where |
 | --- | --- | --- |
-| `verify+review` | `cmd/semteams/` independently wires Pattern-A/B/C primitives per ADR-029; no imports from `cmd/semstreams/` | `go-dev`, `go-rev`; ADR-029 |
+| `verify+review` | `cmd/semteams/` independently wires Pattern-A/B/C primitives per ADR-029; no SemStreams import | `go-dev`, `go-rev`; `TestNoSemStreamsImports` |
 | `verify+review` | Rule key family registers before config startup; `rules.Start` runs after `ConfigureRulePackMutations`, before `StartAll`; `rules.Stop` runs first and `StopAll` is still attempted, each on a fresh bounded context | `go-dev`, `go-rev`; ADR-029; `cmd/semteams/main.go` |
 | `review` | Canonical IDs are 6 parts (`org.platform.system.domain.type.instance`); never reconstruct the platform segment from configured base alone — read effective platform ID after config starts | `go-dev`, `go-rev`; ADR-029 |
-| `verify+review` | `internal/runtimecatalog` explicitly registers the frozen component and payload surface; importing a package registers nothing, and `task schema:generate` keeps `schemas/` and `specs/openapi.v3.yaml` drift-free | `go-dev`, `go-rev`; `task validate` |
+| `verify+review` | `internal/runtimecatalog` explicitly registers the component and payload surface; importing a package registers nothing, and `task schema:generate` keeps `schemas/` and `specs/openapi.v3.yaml` drift-free | `go-dev`, `go-rev`; `task validate` |
 | `review` | Before adding a tool in `cmd/semteams/tools/`, rule action shape, local payload type, KV bucket, or stream, complete a framework-alignment review (`cmd/semteams/tools/README.md`) and classify as substrate (SemEngine), agent runtime (SemTeams), or pack | `arch`, `go-dev`, `go-rev`; ADR-061 |
 | `review` | Never build a competing generic execution journal, effect ledger, or workflow engine while SemEngine #24 durability contracts are pending | `arch`, `go-dev`, `go-rev`; ADR-061 |
 | `review` | Production structs never retain `context.Context`; failure paths fail closed and any skip, drop, or degrade is declared and tested | `go-dev`, `go-rev` |

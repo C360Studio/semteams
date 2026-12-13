@@ -2,9 +2,9 @@
 
 A practical guide for someone who just cloned the repo and wants to
 run SemTeams, change a flow, and debug it when something goes
-sideways. For framework concepts (graph, components, NATS streams,
-payload registry), follow the upstream
-[semstreams docs](https://github.com/c360studio/semstreams/tree/main/docs)
+sideways. For substrate concepts (graph, components, NATS streams,
+payload registry), follow the
+[SemEngine docs](https://github.com/c360studio/semengine/tree/main/docs)
 — this guide doesn't repeat them.
 
 ## Prereqs
@@ -46,9 +46,10 @@ caddy version       # required only for the live local UI path
                          └─────────────────┘
 ```
 
-Everything in the inner box is **upstream semstreams** — SemTeams
-contributes the `main.go` that wires it, plus product-shell tools,
-personas, and rules.
+The `agentic-*` components are SemTeams's own agent runtime
+(`internal/agentic/`); the rule processor and graph components come from
+**SemEngine**. SemTeams also contributes the `main.go` that wires them,
+plus product-shell tools, personas, and rules.
 
 > **Which port?** There are two run modes and they expose different
 > ports — match the curls below to how you booted:
@@ -101,8 +102,8 @@ The spec and build team commands are parked with their packs (ADR-058); the
 coordinator answers those asks directly.
 
 Research source evidence remains recoverable from graph and trajectory storage,
-but beta.160 exposes only previews and `StorageReference` values through the UI
-query. `ArtifactCard` content and artifact-context handoff are therefore parked
+but the trajectory gateway (`GET /trajectory-gateway/trajectories/{loopId}`)
+returns only bounded previews and `StorageReference` values to the UI. `ArtifactCard` content and artifact-context handoff are therefore parked
 regressions under ADR-059. A new issue-owned OpenSpec change must define an
 authorized evidence-fetch path before copy, attach, or context-chip behavior is
 restored; issue [#261](https://github.com/C360Studio/semteams/issues/261) owns
@@ -114,6 +115,18 @@ that follow-up.
 task dev:nats:start                                 # if NATS isn't already up
 go build -o bin/semteams ./cmd/semteams
 ./bin/semteams --config configs/flow-bootstrap.json
+```
+
+`task dev:nats:start` runs the NATS image SemEngine qualified
+(`internal/natstest/nats-image`). It restarts an existing
+`semstreams-nats` container unchanged, so a container created before the
+SemEngine cutover keeps its older image. Recreate it once: **this discards
+that broker's local JetStream, KV and Object Store data**, which SemEngine
+does not read anyway ([ADR-065](adr/065-semengine-substrate-cutover.md) §3).
+
+```bash
+task dev:nats:clean && task dev:nats:start
+docker inspect semstreams-nats --format '{{.Config.Image}}'   # shows nats:2.15.0-alpine@sha256:ac8f88a6…
 ```
 
 The current runtime has **one** product-shell flow config:
@@ -243,7 +256,9 @@ docker compose -f ui/docker-compose.agentic-e2e.yml logs --since=30s backend
 ```
 
 Set `--log-level=debug` (or `SEMSTREAMS_LOG_LEVEL=debug`) for the
-loud version. `--log-format=text` is easier to read at the
+loud version. The `SEMSTREAMS_*` variables and `/etc/semstreams` are
+SemTeams's own product-shell names (`cmd/semteams/flags.go`), kept
+through the SemEngine cutover; SemEngine's own overrides use `SEMENGINE_`. `--log-format=text` is easier to read at the
 terminal; default is `json` for pipelines.
 
 ### Inspect message flow (the message-logger gateway)
@@ -282,7 +297,7 @@ curl -s "http://localhost:8080/message-logger/kv/AGENT_LOOPS?limit=10" \
 curl -s "http://localhost:8080/message-logger/kv/AGENT_LOOPS/<loop_id>" | jq
 
 # Or via the loop trajectory endpoint (better for UI parity)
-curl -s "http://localhost:8080/teams-loop/trajectories/<loop_id>" | jq
+curl -s "http://localhost:8080/trajectory-gateway/trajectories/<loop_id>" | jq
 ```
 
 What to look at:
@@ -362,5 +377,5 @@ step time is wedged — abort, don't wait for the natural timeout.
 - **How do I write a journey?** —
   [`journeys/README.md`](journeys/README.md). The journey IS the
   Playwright test under `ui/e2e/agentic/`.
-- **Framework concepts I'm missing** — upstream
-  [semstreams docs](https://github.com/c360studio/semstreams/tree/main/docs).
+- **Substrate concepts I'm missing** —
+  [SemEngine docs](https://github.com/c360studio/semengine/tree/main/docs).

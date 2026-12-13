@@ -60,12 +60,15 @@ Other JSON files in this directory (`structural.json`,
 SemStreams graph-tier deployment examples carried over during the
 initial subtree fork. They are **not** SemTeams product configs.
 A couple are still wired into legacy e2e plumbing under `ui/`
-(see `ui/E2E_SETUP.md`); the rest are unused.
+(see `ui/E2E_SETUP.md`); the rest are unused. They predate the
+SemEngine cutover and are not qualified on it
+([ADR-065](../docs/adr/065-semengine-substrate-cutover.md)).
 
-For the upstream graph-tier deployment model (Structural /
-Statistical / Semantic tiers, graph component family, KV bucket
-layout), see
-<https://github.com/c360studio/semstreams/tree/main/docs>.
+The SemStreams-era graph-tier deployment model they illustrate
+(Structural / Statistical / Semantic tiers, KV bucket layout) is
+documented at <https://github.com/c360studio/semstreams/tree/main/docs>
+as history; current substrate docs are at
+<https://github.com/c360studio/semengine/tree/main/docs>.
 
 ## Further reading
 

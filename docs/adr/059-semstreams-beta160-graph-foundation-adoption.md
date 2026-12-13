@@ -2,6 +2,8 @@
 
 **Status:** Accepted (2026-08-14)
 
+**Note (2026-12-12):** Historical. SemStreams is no longer a dependency; [ADR-065](065-semengine-substrate-cutover.md) records the SemEngine cutover.
+
 ## Context
 
 Upstream published `v1.0.0-beta.160` on 2026-08-12 as "the downstream

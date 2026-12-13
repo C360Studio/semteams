@@ -48,39 +48,33 @@ func (m *YourMessage) MarshalJSON() ([]byte, error) {
 }
 ```
 
-## Step 3: Register in init()
+## Step 3: Add a RegisterPayloads Function
 
-Create a `payload_registry.go` file in your package:
+Registration is explicit: importing a package registers nothing (`AGENTS.md` § 1). Add a `RegisterPayloads`
+function on SemEngine's `payloadregistry` (pattern: `cmd/semteams/research/artifact.go:326`):
 
 ```go
 // yourpackage/payload_registry.go
 package yourpackage
 
-import "github.com/c360studio/semstreams/component"
+import "github.com/c360studio/semengine/payloadregistry"
 
-func init() {
-    err := component.RegisterPayload(&component.PayloadRegistration{
+func RegisterPayloads(reg *payloadregistry.Registry) error {
+    return reg.Register(&payloadregistry.Registration{
+        Factory:     func() any { return &YourMessage{} },
         Domain:      Domain,
         Category:    CategoryYourCat,
         Version:     Version,
         Description: "Description of your message type",
-        Factory:     func() any { return &YourMessage{} },
     })
-    if err != nil {
-        panic("failed to register YourMessage: " + err.Error())
-    }
 }
 ```
 
-## Step 4: Import the Package
+## Step 4: Call It From the Composition Root
 
-Ensure the package is imported somewhere so `init()` runs:
-
-```go
-import _ "github.com/c360studio/semstreams/yourpackage"
-```
-
-Check existing blank imports in `cmd/` or `service/` entry points for the pattern.
+Add the call to `registerProductPayloads` in `cmd/semteams/product_tools.go`, which runs after
+`runtimecatalog.RegisterPayloads` so product types layer on the framework set. Return the error; never `panic` or use
+`init()`.
 
 ## Step 5: Write Round-Trip Test
 
@@ -109,8 +103,8 @@ func TestYourMessage_RoundTrip(t *testing.T) {
 
 - [ ] Domain/Category/Version constants match between registration and MarshalJSON
 - [ ] MarshalJSON uses type alias (`type Alias YourMessage`) to prevent recursion
-- [ ] `payload_registry.go` exists with `init()` function
-- [ ] Package is imported (blank import if needed) in an entry point
+- [ ] `RegisterPayloads(*payloadregistry.Registry) error` exists and returns registration errors
+- [ ] It is called from `registerProductPayloads` (`cmd/semteams/product_tools.go`)
 - [ ] Round-trip test passes: `go test -run TestYourMessage_RoundTrip ./yourpackage/...`
 - [ ] `task schema:generate` produces no diff (commit schemas if changed)
 
@@ -120,17 +114,16 @@ func TestYourMessage_RoundTrip(t *testing.T) {
 |---------|-------|-----|
 | JSON missing `"type"` wrapper | Missing MarshalJSON | Implement MarshalJSON wrapping in BaseMessage |
 | Deserializes as `*message.GenericPayload` | Domain/Category/Version mismatch | Ensure constants match between registration and MarshalJSON |
-| Payload never appears in registry | Package not imported | Add blank import in entry point |
+| Payload never appears in registry | `RegisterPayloads` not called | Call it from `registerProductPayloads` |
 | Stack overflow on Marshal | No type alias in MarshalJSON | Add `type Alias YourMessage` before marshal call |
 | Schema validation fails in CI | Forgot `task schema:generate` | Run it and commit the generated files |
 
 ## Debugging
 
 ```go
-// List all registered payloads
-payloads := component.GlobalPayloadRegistry().ListPayloads()
-for msgType, reg := range payloads {
-    fmt.Printf("%s: %s\n", msgType, reg.Description)
+// List all payloads registered on the product registry
+for name, reg := range registry.List() {
+    fmt.Printf("%s: %s\n", name, reg.Description)
 }
 
 // Verify JSON structure
