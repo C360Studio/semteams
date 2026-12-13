@@ -101,8 +101,8 @@
 	 * Shorten metric name for display (remove common prefixes)
 	 */
 	function shortenMetricName(name: string): string {
-		// Remove common prefixes like "semstreams_"
-		return name.replace(/^semstreams_/, '');
+		// Remove the product (agent runtime) and substrate namespaces
+		return name.replace(/^(semteams|semengine)_/, '');
 	}
 </script>
 

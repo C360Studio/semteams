@@ -56,10 +56,10 @@ services:
       nats:
         condition: service_healthy
     environment:
-      - SEMSTREAMS_NATS_URLS=nats://nats:4222
-      - SEMSTREAMS_LOG_LEVEL=${LOG_LEVEL:-debug}
+      - SEMTEAMS_NATS_URLS=nats://nats:4222
+      - SEMTEAMS_LOG_LEVEL=${LOG_LEVEL:-debug}
     volumes:
-      - ${BACKEND_CONTEXT:-..}/configs/${BACKEND_CONFIG:-flow-bootstrap.json}:/etc/semstreams/config.json:ro
+      - ${BACKEND_CONTEXT:-..}/configs/${BACKEND_CONFIG:-flow-bootstrap.json}:/etc/semteams/config.json:ro
     # NO ports exposed - internal Docker network only
     healthcheck:
       test: ["CMD", "wget", "--spider", "-q", "http://localhost:8080/health"]

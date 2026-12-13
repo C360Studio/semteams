@@ -94,28 +94,28 @@ func getMetrics(registry *metric.MetricsRegistry) *routerMetrics {
 func createAndRegisterMetrics(registry *metric.MetricsRegistry) *routerMetrics {
 	m := &routerMetrics{
 		messagesReceived: prometheus.NewCounterVec(prometheus.CounterOpts{
-			Namespace: "semstreams",
+			Namespace: "semteams",
 			Subsystem: "router",
 			Name:      "messages_received_total",
 			Help:      "Total number of user messages received by channel type",
 		}, []string{"channel_type"}),
 
 		commandsExecuted: prometheus.NewCounterVec(prometheus.CounterOpts{
-			Namespace: "semstreams",
+			Namespace: "semteams",
 			Subsystem: "router",
 			Name:      "commands_executed_total",
 			Help:      "Total number of commands executed",
 		}, []string{"command"}),
 
 		tasksSubmitted: prometheus.NewCounter(prometheus.CounterOpts{
-			Namespace: "semstreams",
+			Namespace: "semteams",
 			Subsystem: "router",
 			Name:      "tasks_submitted_total",
 			Help:      "Total number of tasks submitted to agentic loops",
 		}),
 
 		routingDuration: prometheus.NewHistogram(prometheus.HistogramOpts{
-			Namespace: "semstreams",
+			Namespace: "semteams",
 			Subsystem: "router",
 			Name:      "routing_duration_seconds",
 			Help:      "Duration of message routing operations in seconds",
@@ -123,28 +123,28 @@ func createAndRegisterMetrics(registry *metric.MetricsRegistry) *routerMetrics {
 		}),
 
 		completionsReceived: prometheus.NewCounterVec(prometheus.CounterOpts{
-			Namespace: "semstreams",
+			Namespace: "semteams",
 			Subsystem: "router",
 			Name:      "completions_received_total",
 			Help:      "Total number of agent completions received by status",
 		}, []string{"status"}),
 
 		terminalSettlements: prometheus.NewCounterVec(prometheus.CounterOpts{
-			Namespace: "semstreams",
+			Namespace: "semteams",
 			Subsystem: "router",
 			Name:      "terminal_settlement_total",
 			Help:      "Terminal settlement attempts by fixed bounded reason",
 		}, []string{"reason"}),
 
 		deliveryRefusals: prometheus.NewCounterVec(prometheus.CounterOpts{
-			Namespace: "semstreams",
+			Namespace: "semteams",
 			Subsystem: "router",
 			Name:      "delivery_refusals_total",
 			Help:      "Deliveries refused unsettled by a latched lane, by port",
 		}, []string{"lane"}),
 
 		responsePublishFailures: prometheus.NewCounterVec(prometheus.CounterOpts{
-			Namespace: "semstreams",
+			Namespace: "semteams",
 			Subsystem: "router",
 			Name:      "response_publish_failures_total",
 			Help:      "User responses that did not reach the stream on an already-accepted lane, by lane",
@@ -152,14 +152,14 @@ func createAndRegisterMetrics(registry *metric.MetricsRegistry) *routerMetrics {
 
 		// HTTP endpoint metrics
 		httpRequestsTotal: prometheus.NewCounterVec(prometheus.CounterOpts{
-			Namespace: "semstreams",
+			Namespace: "semteams",
 			Subsystem: "router",
 			Name:      "http_requests_total",
 			Help:      "Total number of HTTP requests by endpoint and status",
 		}, []string{"endpoint", "method", "status"}),
 
 		httpRequestDuration: prometheus.NewHistogramVec(prometheus.HistogramOpts{
-			Namespace: "semstreams",
+			Namespace: "semteams",
 			Subsystem: "router",
 			Name:      "http_request_duration_seconds",
 			Help:      "Duration of HTTP requests in seconds",
@@ -168,7 +168,7 @@ func createAndRegisterMetrics(registry *metric.MetricsRegistry) *routerMetrics {
 
 		// Loop approval metrics
 		loopApprovalsSubmitted: prometheus.NewCounterVec(prometheus.CounterOpts{
-			Namespace: "semstreams",
+			Namespace: "semteams",
 			Subsystem: "router",
 			Name:      "loop_approvals_submitted_total",
 			Help:      "Total number of approval responses submitted via HTTP, labelled by decision and submission outcome (status: success/error)",
@@ -176,7 +176,7 @@ func createAndRegisterMetrics(registry *metric.MetricsRegistry) *routerMetrics {
 
 		// Loop admission metrics
 		loopAdmissionRefusals: prometheus.NewCounterVec(prometheus.CounterOpts{
-			Namespace: "semstreams",
+			Namespace: "semteams",
 			Subsystem: "router",
 			Name:      "loop_admission_refusals_total",
 			Help:      "Requests dispatch refused, by the seam they arrived on and the single mapped reason (form_malformed, existence_absent, existence_unreadable, existence_conflict, state_terminal, ownership_not_owner, ownership_not_permitted, submission_invalid, submission_undeliverable, route_ambiguous). seam=route is the active-loop resolver refusing to pick a loop for a user/channel route that matches more than one current loop (reason route_ambiguous); the user resolves it by naming a loop, which /loops lists",
@@ -184,21 +184,21 @@ func createAndRegisterMetrics(registry *metric.MetricsRegistry) *routerMetrics {
 
 		// SSE metrics
 		sseConnectionsActive: prometheus.NewGauge(prometheus.GaugeOpts{
-			Namespace: "semstreams",
+			Namespace: "semteams",
 			Subsystem: "router",
 			Name:      "sse_connections_active",
 			Help:      "Number of active SSE connections",
 		}),
 
 		sseEventsTotal: prometheus.NewCounterVec(prometheus.CounterOpts{
-			Namespace: "semstreams",
+			Namespace: "semteams",
 			Subsystem: "router",
 			Name:      "sse_events_total",
 			Help:      "Total number of SSE events sent by type",
 		}, []string{"event_type"}),
 
 		sseErrorsTotal: prometheus.NewCounterVec(prometheus.CounterOpts{
-			Namespace: "semstreams",
+			Namespace: "semteams",
 			Subsystem: "router",
 			Name:      "sse_errors_total",
 			Help:      "Total number of SSE errors by type",
@@ -206,49 +206,49 @@ func createAndRegisterMetrics(registry *metric.MetricsRegistry) *routerMetrics {
 
 		// Shared AGENT_LOOPS activity view metrics
 		activityViewCaughtUp: prometheus.NewGauge(prometheus.GaugeOpts{
-			Namespace: "semstreams",
+			Namespace: "semteams",
 			Subsystem: "router",
 			Name:      "activity_view_caught_up",
 			Help:      "1 when the shared AGENT_LOOPS activity view is caught up and its watcher healthy, 0 while bootstrapping or after watcher loss (staleness signal)",
 		}),
 
 		activityViewAppliedRevision: prometheus.NewGauge(prometheus.GaugeOpts{
-			Namespace: "semstreams",
+			Namespace: "semteams",
 			Subsystem: "router",
 			Name:      "activity_view_applied_revision",
 			Help:      "Highest AGENT_LOOPS KV revision applied by the shared activity view (watermark)",
 		}),
 
 		activityViewSubscribers: prometheus.NewGauge(prometheus.GaugeOpts{
-			Namespace: "semstreams",
+			Namespace: "semteams",
 			Subsystem: "router",
 			Name:      "activity_view_subscribers",
 			Help:      "Number of SSE subscriptions attached to the shared activity view",
 		}),
 
 		activityViewMaxPendingKeys: prometheus.NewGauge(prometheus.GaugeOpts{
-			Namespace: "semstreams",
+			Namespace: "semteams",
 			Subsystem: "router",
 			Name:      "activity_view_max_pending_keys",
 			Help:      "Largest per-subscriber pending-delta buffer observed at the last fan-out window (slow-client backlog)",
 		}),
 
 		activityViewPoisonedTotal: prometheus.NewCounter(prometheus.CounterOpts{
-			Namespace: "semstreams",
+			Namespace: "semteams",
 			Subsystem: "router",
 			Name:      "activity_view_poisoned_total",
 			Help:      "Total AGENT_LOOPS writes that failed validating decode and were surfaced as per-key poison (G6)",
 		}),
 
 		activityViewCoalescedDropsTotal: prometheus.NewCounter(prometheus.CounterOpts{
-			Namespace: "semstreams",
+			Namespace: "semteams",
 			Subsystem: "router",
 			Name:      "activity_view_coalesced_drops_total",
 			Help:      "Total pending deltas overwritten before delivery across subscribers (at-most-once coalescing on slow clients)",
 		}),
 
 		activityViewWatcherLostTotal: prometheus.NewCounter(prometheus.CounterOpts{
-			Namespace: "semstreams",
+			Namespace: "semteams",
 			Subsystem: "router",
 			Name:      "activity_view_watcher_lost_total",
 			Help:      "Total losses of the shared AGENT_LOOPS view watcher (each fails closed and requires re-bootstrap)",

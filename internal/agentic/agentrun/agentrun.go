@@ -590,13 +590,13 @@ func NewMilestoneSubscriberWithRunStateReader(
 		logger:   logger,
 		decoder:  message.NewDecoder(reg),
 		decisions: prometheus.NewCounterVec(prometheus.CounterOpts{
-			Namespace: "semstreams",
+			Namespace: "semteams",
 			Subsystem: "agentrun",
 			Name:      "milestone_decisions_total",
 			Help:      "Milestone deliveries that did not acknowledge, by lane, decision and reason",
 		}, []string{"lane", "decision", "reason"}),
 		refusals: prometheus.NewCounterVec(prometheus.CounterOpts{
-			Namespace: "semstreams",
+			Namespace: "semteams",
 			Subsystem: "agentrun",
 			Name:      "delivery_refusals_total",
 			Help:      "Milestone deliveries refused unsettled by a latched lane, by lane",

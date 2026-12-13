@@ -59,14 +59,14 @@ func getMetrics(registry *metric.MetricsRegistry) *modelMetrics {
 	metricsOnce.Do(func() {
 		metrics = &modelMetrics{
 			requestsTotal: prometheus.NewCounterVec(prometheus.CounterOpts{
-				Namespace: "semstreams",
+				Namespace: "semteams",
 				Subsystem: "agentic_model",
 				Name:      "requests_total",
 				Help:      "Total model requests by model and status",
 			}, []string{"model", "status"}),
 
 			requestDuration: prometheus.NewHistogramVec(prometheus.HistogramOpts{
-				Namespace: "semstreams",
+				Namespace: "semteams",
 				Subsystem: "agentic_model",
 				Name:      "request_duration_seconds",
 				Help:      "Model request latency in seconds",
@@ -74,21 +74,21 @@ func getMetrics(registry *metric.MetricsRegistry) *modelMetrics {
 			}, []string{"model"}),
 
 			requestsInFlight: prometheus.NewGaugeVec(prometheus.GaugeOpts{
-				Namespace: "semstreams",
+				Namespace: "semteams",
 				Subsystem: "agentic_model",
 				Name:      "requests_in_flight",
 				Help:      "Number of model requests currently in flight",
 			}, []string{"model"}),
 
 			errorsTotal: prometheus.NewCounterVec(prometheus.CounterOpts{
-				Namespace: "semstreams",
+				Namespace: "semteams",
 				Subsystem: "agentic_model",
 				Name:      "errors_total",
 				Help:      "Total model errors by model and error type",
 			}, []string{"model", "error_type"}),
 
 			toolCallsReturned: prometheus.NewHistogramVec(prometheus.HistogramOpts{
-				Namespace: "semstreams",
+				Namespace: "semteams",
 				Subsystem: "agentic_model",
 				Name:      "tool_calls_returned",
 				Help:      "Distribution of tool calls per response",
@@ -96,21 +96,21 @@ func getMetrics(registry *metric.MetricsRegistry) *modelMetrics {
 			}, []string{"model"}),
 
 			tokensTotal: prometheus.NewCounterVec(prometheus.CounterOpts{
-				Namespace: "semstreams",
+				Namespace: "semteams",
 				Subsystem: "agentic_model",
 				Name:      "tokens_total",
 				Help:      "Total tokens used by model and type (prompt/completion)",
 			}, []string{"model", "type"}),
 
 			streamChunksTotal: prometheus.NewCounterVec(prometheus.CounterOpts{
-				Namespace: "semstreams",
+				Namespace: "semteams",
 				Subsystem: "agentic_model",
 				Name:      "stream_chunks_total",
 				Help:      "Total streaming chunks received by model",
 			}, []string{"model"}),
 
 			streamTTFT: prometheus.NewHistogramVec(prometheus.HistogramOpts{
-				Namespace: "semstreams",
+				Namespace: "semteams",
 				Subsystem: "agentic_model",
 				Name:      "stream_ttft_seconds",
 				Help:      "Time-to-first-token for streaming requests",
@@ -118,35 +118,35 @@ func getMetrics(registry *metric.MetricsRegistry) *modelMetrics {
 			}, []string{"model"}),
 
 			rateLimitHits: prometheus.NewCounterVec(prometheus.CounterOpts{
-				Namespace: "semstreams",
+				Namespace: "semteams",
 				Subsystem: "agentic_model",
 				Name:      "rate_limit_hits_total",
 				Help:      "Total HTTP 429 rate-limit responses received by model",
 			}, []string{"model"}),
 
 			rateLimitRetries: prometheus.NewCounterVec(prometheus.CounterOpts{
-				Namespace: "semstreams",
+				Namespace: "semteams",
 				Subsystem: "agentic_model",
 				Name:      "rate_limit_retries_total",
 				Help:      "Total retry attempts after 429 rate-limit responses by model",
 			}, []string{"model"}),
 
 			lengthTruncationsTotal: prometheus.NewCounterVec(prometheus.CounterOpts{
-				Namespace: "semstreams",
+				Namespace: "semteams",
 				Subsystem: "agentic_model",
 				Name:      "length_truncations_total",
 				Help:      "Total responses truncated due to finish_reason=length (max_tokens hit)",
 			}, []string{"model"}),
 
 			endpointHealthState: prometheus.NewGaugeVec(prometheus.GaugeOpts{
-				Namespace: "semstreams",
+				Namespace: "semteams",
 				Subsystem: "agentic_model",
 				Name:      "endpoint_health_state",
 				Help:      "Circuit-breaker state for each endpoint (1 if endpoint is in this state, 0 otherwise). state label: closed, open, half_open.",
 			}, []string{"endpoint", "state"}),
 
 			requestBytes: prometheus.NewHistogramVec(prometheus.HistogramOpts{
-				Namespace: "semstreams",
+				Namespace: "semteams",
 				Subsystem: "agentic_model",
 				Name:      "request_bytes",
 				Help:      "Distribution of outgoing request body sizes by backend and model. Used to observe the stateless reasoning-echo cost on the Responses backend (ADR-051).",
@@ -154,7 +154,7 @@ func getMetrics(registry *metric.MetricsRegistry) *modelMetrics {
 			}, []string{"backend", "model"}),
 
 			deliveryRefusals: prometheus.NewCounterVec(prometheus.CounterOpts{
-				Namespace: "semstreams",
+				Namespace: "semteams",
 				Subsystem: "agentic_model",
 				Name:      "delivery_refusals_total",
 				Help:      "Deliveries refused unsettled by a latched lane, by port",

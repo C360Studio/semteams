@@ -99,21 +99,21 @@ func getMetrics(registry *metric.MetricsRegistry) *toolsMetrics {
 
 func newToolsMetrics() *toolsMetrics {
 	return &toolsMetrics{
-		executionsTotal:       prometheus.NewCounterVec(prometheus.CounterOpts{Namespace: "semstreams", Subsystem: "agentic_tools", Name: "executions_total", Help: "Total tool executions by tool name and status"}, []string{"tool_name", "status"}),
-		executionDuration:     prometheus.NewHistogramVec(prometheus.HistogramOpts{Namespace: "semstreams", Subsystem: "agentic_tools", Name: "execution_duration_seconds", Help: "Tool execution latency in seconds", Buckets: prometheus.ExponentialBuckets(0.001, 2, 12)}, []string{"tool_name"}),
-		errorsTotal:           prometheus.NewCounterVec(prometheus.CounterOpts{Namespace: "semstreams", Subsystem: "agentic_tools", Name: "errors_total", Help: "Total tool errors by tool name and error type"}, []string{"tool_name", "error_type"}),
-		timeoutTotal:          prometheus.NewCounterVec(prometheus.CounterOpts{Namespace: "semstreams", Subsystem: "agentic_tools", Name: "timeout_total", Help: "Total tool execution timeouts by tool name"}, []string{"tool_name"}),
-		filteredTotal:         prometheus.NewCounterVec(prometheus.CounterOpts{Namespace: "semstreams", Subsystem: "agentic_tools", Name: "filtered_total", Help: "Total tool calls filtered by reason"}, []string{"tool_name", "reason"}),
-		rejectionsTotal:       prometheus.NewCounterVec(prometheus.CounterOpts{Namespace: "semstreams", Subsystem: "agentic_tools", Name: "rejections_total", Help: "Total writer-gate rejections"}, []string{"tool_name", "reason"}),
-		retriesTotal:          prometheus.NewCounterVec(prometheus.CounterOpts{Namespace: "semstreams", Subsystem: "agentic_tools", Name: "retries_total", Help: "Total tool-call retries"}, []string{"tool_name", "error_kind"}),
-		retriesExhausted:      prometheus.NewCounterVec(prometheus.CounterOpts{Namespace: "semstreams", Subsystem: "agentic_tools", Name: "retries_exhausted_total", Help: "Total exhausted tool-call retry budgets"}, []string{"tool_name"}),
-		toolsRegistered:       prometheus.NewGauge(prometheus.GaugeOpts{Namespace: "semstreams", Subsystem: "agentic_tools", Name: "registered", Help: "Number of registered tools"}),
-		outcomeTotal:          prometheus.NewCounterVec(prometheus.CounterOpts{Namespace: "semstreams", Subsystem: "agentic_tools", Name: "outcome_total", Help: "Durable outcome paths"}, []string{"path"}),
-		outcomeStoreFailures:  prometheus.NewCounterVec(prometheus.CounterOpts{Namespace: "semstreams", Subsystem: "agentic_tools", Name: "outcome_store_failures_total", Help: "Outcome store failures"}, []string{"operation", "reason"}),
-		outcomeCollisions:     prometheus.NewCounter(prometheus.CounterOpts{Namespace: "semstreams", Subsystem: "agentic_tools", Name: "outcome_collisions_total", Help: "Immutable outcome collisions"}),
-		resultPublishFailures: prometheus.NewCounterVec(prometheus.CounterOpts{Namespace: "semstreams", Subsystem: "agentic_tools", Name: "result_publish_failures_total", Help: "Tool result publication failures"}, []string{"reason"}),
-		ambiguousRedeliveries: prometheus.NewCounterVec(prometheus.CounterOpts{Namespace: "semstreams", Subsystem: "agentic_tools", Name: "ambiguous_redeliveries_total", Help: "Redeliveries with potentially completed external effects"}, []string{"cause"}),
-		deliveryRefusals:      prometheus.NewCounterVec(prometheus.CounterOpts{Namespace: "semstreams", Subsystem: "agentic_tools", Name: "delivery_refusals_total", Help: "Deliveries refused unsettled by a latched lane, by port"}, []string{"lane"}),
+		executionsTotal:       prometheus.NewCounterVec(prometheus.CounterOpts{Namespace: "semteams", Subsystem: "agentic_tools", Name: "executions_total", Help: "Total tool executions by tool name and status"}, []string{"tool_name", "status"}),
+		executionDuration:     prometheus.NewHistogramVec(prometheus.HistogramOpts{Namespace: "semteams", Subsystem: "agentic_tools", Name: "execution_duration_seconds", Help: "Tool execution latency in seconds", Buckets: prometheus.ExponentialBuckets(0.001, 2, 12)}, []string{"tool_name"}),
+		errorsTotal:           prometheus.NewCounterVec(prometheus.CounterOpts{Namespace: "semteams", Subsystem: "agentic_tools", Name: "errors_total", Help: "Total tool errors by tool name and error type"}, []string{"tool_name", "error_type"}),
+		timeoutTotal:          prometheus.NewCounterVec(prometheus.CounterOpts{Namespace: "semteams", Subsystem: "agentic_tools", Name: "timeout_total", Help: "Total tool execution timeouts by tool name"}, []string{"tool_name"}),
+		filteredTotal:         prometheus.NewCounterVec(prometheus.CounterOpts{Namespace: "semteams", Subsystem: "agentic_tools", Name: "filtered_total", Help: "Total tool calls filtered by reason"}, []string{"tool_name", "reason"}),
+		rejectionsTotal:       prometheus.NewCounterVec(prometheus.CounterOpts{Namespace: "semteams", Subsystem: "agentic_tools", Name: "rejections_total", Help: "Total writer-gate rejections"}, []string{"tool_name", "reason"}),
+		retriesTotal:          prometheus.NewCounterVec(prometheus.CounterOpts{Namespace: "semteams", Subsystem: "agentic_tools", Name: "retries_total", Help: "Total tool-call retries"}, []string{"tool_name", "error_kind"}),
+		retriesExhausted:      prometheus.NewCounterVec(prometheus.CounterOpts{Namespace: "semteams", Subsystem: "agentic_tools", Name: "retries_exhausted_total", Help: "Total exhausted tool-call retry budgets"}, []string{"tool_name"}),
+		toolsRegistered:       prometheus.NewGauge(prometheus.GaugeOpts{Namespace: "semteams", Subsystem: "agentic_tools", Name: "registered", Help: "Number of registered tools"}),
+		outcomeTotal:          prometheus.NewCounterVec(prometheus.CounterOpts{Namespace: "semteams", Subsystem: "agentic_tools", Name: "outcome_total", Help: "Durable outcome paths"}, []string{"path"}),
+		outcomeStoreFailures:  prometheus.NewCounterVec(prometheus.CounterOpts{Namespace: "semteams", Subsystem: "agentic_tools", Name: "outcome_store_failures_total", Help: "Outcome store failures"}, []string{"operation", "reason"}),
+		outcomeCollisions:     prometheus.NewCounter(prometheus.CounterOpts{Namespace: "semteams", Subsystem: "agentic_tools", Name: "outcome_collisions_total", Help: "Immutable outcome collisions"}),
+		resultPublishFailures: prometheus.NewCounterVec(prometheus.CounterOpts{Namespace: "semteams", Subsystem: "agentic_tools", Name: "result_publish_failures_total", Help: "Tool result publication failures"}, []string{"reason"}),
+		ambiguousRedeliveries: prometheus.NewCounterVec(prometheus.CounterOpts{Namespace: "semteams", Subsystem: "agentic_tools", Name: "ambiguous_redeliveries_total", Help: "Redeliveries with potentially completed external effects"}, []string{"cause"}),
+		deliveryRefusals:      prometheus.NewCounterVec(prometheus.CounterOpts{Namespace: "semteams", Subsystem: "agentic_tools", Name: "delivery_refusals_total", Help: "Deliveries refused unsettled by a latched lane, by port"}, []string{"lane"}),
 	}
 }
 

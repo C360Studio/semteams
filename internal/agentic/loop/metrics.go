@@ -83,42 +83,42 @@ func getMetrics(registry *metric.MetricsRegistry) *loopMetrics {
 	metricsOnce.Do(func() {
 		metrics = &loopMetrics{
 			loopsCreated: prometheus.NewCounter(prometheus.CounterOpts{
-				Namespace: "semstreams",
+				Namespace: "semteams",
 				Subsystem: "agentic_loop",
 				Name:      "loops_created_total",
 				Help:      "Total number of agentic loops created",
 			}),
 
 			loopsCompleted: prometheus.NewCounter(prometheus.CounterOpts{
-				Namespace: "semstreams",
+				Namespace: "semteams",
 				Subsystem: "agentic_loop",
 				Name:      "loops_completed_total",
 				Help:      "Total number of agentic loops completed successfully",
 			}),
 
 			loopsFailed: prometheus.NewCounterVec(prometheus.CounterOpts{
-				Namespace: "semstreams",
+				Namespace: "semteams",
 				Subsystem: "agentic_loop",
 				Name:      "loops_failed_total",
 				Help:      "Total number of agentic loops that failed, counted once when the terminal owner commits the failure. reason is the committed LoopFailedEvent.Reason (a loop past its own deadline is reason=\"timeout\" on every lane), or \"cancelled\" for a cancelled loop.",
 			}, []string{"reason"}),
 
 			activeLoops: prometheus.NewGauge(prometheus.GaugeOpts{
-				Namespace: "semstreams",
+				Namespace: "semteams",
 				Subsystem: "agentic_loop",
 				Name:      "active_loops",
 				Help:      "Number of currently active agentic loops",
 			}),
 
 			iterationsTotal: prometheus.NewCounter(prometheus.CounterOpts{
-				Namespace: "semstreams",
+				Namespace: "semteams",
 				Subsystem: "agentic_loop",
 				Name:      "iterations_total",
 				Help:      "Total number of iterations across all loops",
 			}),
 
 			iterationsPerLoop: prometheus.NewHistogram(prometheus.HistogramOpts{
-				Namespace: "semstreams",
+				Namespace: "semteams",
 				Subsystem: "agentic_loop",
 				Name:      "iterations_per_loop",
 				Help:      "Distribution of iterations per loop",
@@ -126,7 +126,7 @@ func getMetrics(registry *metric.MetricsRegistry) *loopMetrics {
 			}),
 
 			loopDuration: prometheus.NewHistogramVec(prometheus.HistogramOpts{
-				Namespace: "semstreams",
+				Namespace: "semteams",
 				Subsystem: "agentic_loop",
 				Name:      "duration_seconds",
 				Help:      "Duration of agentic loops in seconds",
@@ -134,28 +134,28 @@ func getMetrics(registry *metric.MetricsRegistry) *loopMetrics {
 			}, []string{"status"}),
 
 			trajectorySteps: prometheus.NewCounterVec(prometheus.CounterOpts{
-				Namespace: "semstreams",
+				Namespace: "semteams",
 				Subsystem: "agentic_loop",
 				Name:      "trajectory_steps_total",
 				Help:      "Total trajectory steps by type",
 			}, []string{"step_type"}),
 
 			trajectoryAuditFailures: prometheus.NewCounterVec(prometheus.CounterOpts{
-				Namespace: "semstreams",
+				Namespace: "semteams",
 				Subsystem: "agentic_loop",
 				Name:      "trajectory_audit_failures_total",
 				Help:      "Best-effort trajectory audit failures by bounded stage, fact kind, and reason",
 			}, []string{"stage", "kind", "reason"}),
 
 			toolCallsDispatched: prometheus.NewCounterVec(prometheus.CounterOpts{
-				Namespace: "semstreams",
+				Namespace: "semteams",
 				Subsystem: "agentic_loop",
 				Name:      "tool_calls_dispatched_total",
 				Help:      "Total tool calls dispatched by tool name",
 			}, []string{"tool_name"}),
 
 			toolResultsReceived: prometheus.NewCounterVec(prometheus.CounterOpts{
-				Namespace: "semstreams",
+				Namespace: "semteams",
 				Subsystem: "agentic_loop",
 				Name:      "tool_results_received_total",
 				Help:      "Total tool results received by status",
@@ -166,35 +166,35 @@ func getMetrics(registry *metric.MetricsRegistry) *loopMetrics {
 			// mid-delivery, on every lane — approval answer, model response and
 			// sweeper auto-reject included (#1377, recordTerminalToolResultDropped).
 			toolResultsDropped: prometheus.NewCounterVec(prometheus.CounterOpts{
-				Namespace: "semstreams",
+				Namespace: "semteams",
 				Subsystem: "agentic_loop",
 				Name:      "tool_results_dropped_total",
 				Help:      "Total tool results acknowledged without effect, by reason. reason=\"stale_execution\": no loop mapping exists for the execution ID and the loop record is absent or terminal. reason=\"older_request\": the result names an earlier request than the loop record does, so the loop already applied it — counted on the warm lane and on the cold lane after the record has been brought forward to the loop newest retained request, whichever process holds the loop. reason=\"already_applied\": the result names the request the record names AND its execution is already in that record pending_tool_results, so this is a replay of work the loop kept — the unfinished siblings of its batch are untouched and go on running; an approval gate's approval_required placeholder counts only against another approval_required result, never against the approved call's own result. reason=\"terminal_unproven\": the loop is terminal, so no result can still be applied to it. reason=\"approval_inapplicable\": an approval RESPONSE (not a tool result) acknowledged without effect — its loop record is absent or terminal, or the loop is no longer awaiting that gate. The agent.approval_response echo of the timeout sweeper's own auto-reject is not an answer and is not counted. Sustained non-zero rate points at NATS redelivery or executor double-publish. A result the loop record still names is NOT counted here: it is retried until a process can apply it, and a result naming a request of no loop is quarantined rather than dropped.",
 			}, []string{"reason"}),
 
 			modelResponsesDropped: prometheus.NewCounterVec(prometheus.CounterOpts{
-				Namespace: "semstreams",
+				Namespace: "semteams",
 				Subsystem: "agentic_loop",
 				Name:      "model_responses_dropped_total",
 				Help:      "Total model responses acknowledged without advancing a loop, by reason. reason=\"stale_request_id\": the RequestID maps to no loop, or to one this process holds already terminal, and the loop record is absent or terminal — expected after a loop settles and releases its per-loop state. reason=\"superseded_request\": the response names an EARLIER request than the loop record does, so the loop already advanced past it — counted on the warm lane and on the cold lane after the record has been brought forward to the loop newest retained request, whichever process holds the loop. reason=\"already_applied\": the response names the request the record names AND the loop holding it is waiting on no request, so this process already used that answer — re-applying it would append the assistant turn a second time and re-dispatch its calls. A sustained rate on any of them points at NATS redelivery. A response the loop record still names is NOT counted here: it is retried until a process can apply it, and a response naming a request of no loop is quarantined rather than dropped.",
 			}, []string{"reason"}),
 
 			recoveryDegradations: prometheus.NewCounterVec(prometheus.CounterOpts{
-				Namespace: "semstreams",
+				Namespace: "semteams",
 				Subsystem: "agentic_loop",
 				Name:      "recovery_degradations_total",
 				Help:      "Total times a recovery path continued past a failure it could not repair, by site. site=\"tool_result_classification\": the loop was released between the routing lookup and the component-entry classification, so the redelivered tool result was handed to the handler unclassified — safe, because the handler answers that race as it did before the check existed, but the guard did not run. It drops no work and changes no delivery decision — it is a degraded continue that the matching log line names in full.",
 			}, []string{"site"}),
 
 			signalsDropped: prometheus.NewCounterVec(prometheus.CounterOpts{
-				Namespace: "semstreams",
+				Namespace: "semteams",
 				Subsystem: "agentic_loop",
 				Name:      "signals_dropped_total",
 				Help:      "Total control signals acknowledged without effect because the loop they name cannot receive one. reason=\"already_terminal\" is a cancel for a loop that already finished — idempotent and expected on redelivery; reason=\"stale_loop_id\" is a signal whose loop has no durable record at all. A signal for a loop that is live but held by another process is NOT counted here: it is retried, not dropped.",
 			}, []string{"reason"}),
 
 			requestTokensIn: prometheus.NewHistogram(prometheus.HistogramOpts{
-				Namespace: "semstreams",
+				Namespace: "semteams",
 				Subsystem: "agentic_loop",
 				Name:      "request_tokens_in",
 				Help:      "Prompt tokens per LLM request",
@@ -202,7 +202,7 @@ func getMetrics(registry *metric.MetricsRegistry) *loopMetrics {
 			}),
 
 			requestTokensOut: prometheus.NewHistogram(prometheus.HistogramOpts{
-				Namespace: "semstreams",
+				Namespace: "semteams",
 				Subsystem: "agentic_loop",
 				Name:      "request_tokens_out",
 				Help:      "Completion tokens per LLM request",
@@ -210,28 +210,28 @@ func getMetrics(registry *metric.MetricsRegistry) *loopMetrics {
 			}),
 
 			toolResultsTruncated: prometheus.NewCounter(prometheus.CounterOpts{
-				Namespace: "semstreams",
+				Namespace: "semteams",
 				Subsystem: "agentic_loop",
 				Name:      "tool_results_truncated_total",
 				Help:      "Total tool results truncated because they exceeded tool_result_max_bytes",
 			}),
 
 			contextUtilization: prometheus.NewGauge(prometheus.GaugeOpts{
-				Namespace: "semstreams",
+				Namespace: "semteams",
 				Subsystem: "agentic_loop",
 				Name:      "context_utilization",
 				Help:      "Current context window utilization (0.0-1.0)",
 			}),
 
 			contextCompactionsTotal: prometheus.NewCounter(prometheus.CounterOpts{
-				Namespace: "semstreams",
+				Namespace: "semteams",
 				Subsystem: "agentic_loop",
 				Name:      "context_compactions_total",
 				Help:      "Total number of context compactions performed",
 			}),
 
 			contextCompactionTokensSaved: prometheus.NewHistogram(prometheus.HistogramOpts{
-				Namespace: "semstreams",
+				Namespace: "semteams",
 				Subsystem: "agentic_loop",
 				Name:      "context_compaction_tokens_saved",
 				Help:      "Tokens saved per compaction (evicted minus summary)",
@@ -239,28 +239,28 @@ func getMetrics(registry *metric.MetricsRegistry) *loopMetrics {
 			}),
 
 			contextCompactedRegionTokens: prometheus.NewGauge(prometheus.GaugeOpts{
-				Namespace: "semstreams",
+				Namespace: "semteams",
 				Subsystem: "agentic_loop",
 				Name:      "context_compacted_region_tokens",
 				Help:      "Current tokens in compacted history region",
 			}),
 
 			graphWritePublishTimeouts: prometheus.NewCounterVec(prometheus.CounterOpts{
-				Namespace: "semstreams",
+				Namespace: "semteams",
 				Subsystem: "agentic_loop",
 				Name:      "graph_write_publish_timeout_total",
 				Help:      "Total times the graph-write-before-publish budget expired before WriteLoopCompletion/WriteLoopFailure returned. The agent.complete.* event is withheld and the joined delivery fails closed. Sustained non-zero rate points at graph-gateway latency or NATS subscription propagation issues; a tightenable budget is at graphWritePublishBudget in component.go.",
 			}, []string{"state"}),
 
 			taskIntakeRejections: prometheus.NewCounterVec(prometheus.CounterOpts{
-				Namespace: "semstreams",
+				Namespace: "semteams",
 				Subsystem: "agentic_loop",
 				Name:      "task_intake_rejections_total",
 				Help:      "Total tasks refused at intake, by bounded lane and reason. lane=\"decoded-task\", reason=\"structural-invalid\": the decoded task is structurally unusable (lineage identity), so the delivery is terminated rather than retried. lane=\"cold-fork\", reason=\"continuation_unheld\": the task's id differs from the one the live record names, and no process holds the loop — either a new turn submitted for a loop no process holds, or a redelivered task the record has already moved past. Either way the delivery cannot be applied here: it is acknowledged without effect, and a turn that was never applied must be re-sent once a redelivered input has rebuilt the loop. Sustained non-zero continuation_unheld points at work arriving for loops across a process replacement. lane=\"birth\", reason=\"record_exceeds_payload_ceiling\": the loop's record at birth exceeds the NATS payload ceiling, so the task is terminated and its loop-execution entity is stamped failed with that reason.",
 			}, []string{"lane", "reason"}),
 
 			deliveryRefusals: prometheus.NewCounterVec(prometheus.CounterOpts{
-				Namespace: "semstreams",
+				Namespace: "semteams",
 				Subsystem: "agentic_loop",
 				Name:      "delivery_refusals_total",
 				Help:      "Deliveries refused unsettled by a latched lane, by port",
@@ -271,7 +271,7 @@ func getMetrics(registry *metric.MetricsRegistry) *loopMetrics {
 			// both fast in-process rule fires and slow networked
 			// rule-engine paths.
 			governanceVerdictDuration: prometheus.NewHistogramVec(prometheus.HistogramOpts{
-				Namespace: "semstreams",
+				Namespace: "semteams",
 				Subsystem: "agentic_loop",
 				Name:      "tool_call_governance_verdict_duration_seconds",
 				Help:      "Time from proposed-call publish to verdict arrival. decision label is approved|rejected|timeout; mode is audit|enforce. Drives the timeout-tuning decision in beta.70 — wide range now, tighten after measurement.",
@@ -279,21 +279,21 @@ func getMetrics(registry *metric.MetricsRegistry) *loopMetrics {
 			}, []string{"decision", "mode"}),
 
 			governanceVerdictTotal: prometheus.NewCounterVec(prometheus.CounterOpts{
-				Namespace: "semstreams",
+				Namespace: "semteams",
 				Subsystem: "agentic_loop",
 				Name:      "tool_call_governance_verdict_total",
 				Help:      "Total tool-call governance verdicts by decision and mode. Sum of decision=approved + decision=rejected + decision=timeout equals total proposed-call publishes (modulo in-flight). Sustained decision=timeout signals undersized timeout config or stuck rule-engine path.",
 			}, []string{"decision", "mode"}),
 
 			governanceSubscribeBeforePublishFailures: prometheus.NewCounterVec(prometheus.CounterOpts{
-				Namespace: "semstreams",
+				Namespace: "semteams",
 				Subsystem: "agentic_loop",
 				Name:      "tool_call_governance_subscribe_before_publish_failures_total",
 				Help:      "Verdict deliveries that reached no waiter. reason=\"missing_waiter\" counts EVERY such delivery, before any classification; every other reason is a subset of it, counted at most once per delivery, naming how the delivery settled. Acknowledged: \"older_request\" (its request is older than the loop record's), \"already_applied\" (its execution is already in the record's pending tool results), \"loop_absent\" and \"loop_terminal\" — expected in normal operation. Terminated (JetStream Term: never redelivered, no dead-letter copy, the Error log line carries the identities; the lane keeps running): \"unrecoverable_loop_identity\" (the payload names no loop: neither a canonical loop_id nor a request_id in the <loopID>:req: grammar) and \"foreign_request\" (its request_id is not a request of its loop) — both point at a verdict rule; investigate. missing_waiter minus the sum of the other six is the deliveries Retried because the record says the verdict is still owed or could not be read; a sustained nonzero there is the signal to investigate (the subscribe-before-publish race regressing, ADR-039 race-fix option 3, or a verdict arriving after its call moved on). Do not sum across reasons: that counts each settled delivery twice.",
 			}, []string{"reason"}),
 
 			lessonInjection: prometheus.NewCounterVec(prometheus.CounterOpts{
-				Namespace: "semstreams",
+				Namespace: "semteams",
 				Subsystem: "agentic_loop",
 				Name:      "lesson_injection_total",
 				Help:      "Lessons pushed into agent briefs at assembly (ADR-080). kind=matched sums every active lesson whose scope matched the dispatched loop; kind=included sums those that survived the K + total-byte bounds. A sustained kind=matched greatly exceeding kind=included means briefs are truncating lessons — raise K/byte budget or tighten scope.",
@@ -393,7 +393,7 @@ func (m *loopMetrics) RecordGovernanceVerdict(decision, mode string, duration fl
 }
 
 // The reasons emitted on
-// semstreams_agentic_loop_tool_call_governance_subscribe_before_publish_failures_total.
+// semteams_agentic_loop_tool_call_governance_subscribe_before_publish_failures_total.
 // All are enumerated in the metric's Help; a value that is not one of these is
 // a bug. missing_waiter is counted by the dispatcher for every waiterless
 // delivery; each other reason is a subset of it, counted by the component

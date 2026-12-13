@@ -260,10 +260,11 @@ docker compose -f ui/docker-compose.agentic-e2e.yml logs -f backend
 docker compose -f ui/docker-compose.agentic-e2e.yml logs --since=30s backend
 ```
 
-Set `--log-level=debug` (or `SEMSTREAMS_LOG_LEVEL=debug`) for the
-loud version. The `SEMSTREAMS_*` variables and `/etc/semstreams` are
-SemTeams's own product-shell names (`cmd/semteams/flags.go`), kept
-through the SemEngine cutover; SemEngine's own overrides use `SEMENGINE_`. `--log-format=text` is easier to read at the
+Set `--log-level=debug` (or `SEMTEAMS_LOG_LEVEL=debug`) for the
+loud version. The `SEMTEAMS_*` variables and `/etc/semteams` are
+SemTeams's own product-shell names (`cmd/semteams/flags.go`); they replaced
+`SEMSTREAMS_*` and `/etc/semstreams` in v0.4.0 (#474, [release notes](release.md#recovery)),
+and boot refuses to start while a retired key is set. SemEngine's own overrides use `SEMENGINE_`. `--log-format=text` is easier to read at the
 terminal; default is `json` for pipelines.
 
 ### Inspect message flow (the message-logger gateway)
@@ -350,9 +351,9 @@ step time is wedged — abort, don't wait for the natural timeout.
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| `connect to NATS: ...` | NATS not running or wrong URL | `task dev:nats:start`, or set `SEMSTREAMS_NATS_URLS` |
+| `connect to NATS: ...` | NATS not running or wrong URL | `task dev:nats:start`, or set `SEMTEAMS_NATS_URLS` |
 | `defaults.model "<x>" does not match any endpoint` | Config drift — `defaults.model` must reference an endpoint name | Match against `model_registry.endpoints` keys |
-| `"loading persona fragments" path=<empty>` | `--persona-fragments` flag unset and default path missing | Pass `--persona-fragments=configs/personas/fragments` or set `SEMSTREAMS_PERSONA_FRAGMENTS_PATH` |
+| `"loading persona fragments" path=<empty>` | `--persona-fragments` flag unset and default path missing | Pass `--persona-fragments=configs/personas/fragments` or set `SEMTEAMS_PERSONA_FRAGMENTS_PATH` |
 | `agentic-tools registered but executor missing` | Pattern-A/B tool wiring drifted | Check `cmd/semteams/main.go` and `docs/architecture.md` — `executors.RegisterBuiltins` must be called |
 | Backend boots, UI shows "no flow" | UI auto-discovers the active flow via `/components/`; check `curl :8080/api/components` | Restart, or pick a flow under `/flows` |
 | Mock-LLM journey passes locally but flakes in CI | Stale `mock-llm` build (changes to mock fixtures don't trigger a rebuild on `compose restart`) | `docker compose ... build --no-cache mock-llm` (memory: `feedback_mock_llm_rebuild`) |

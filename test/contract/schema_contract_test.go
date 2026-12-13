@@ -185,18 +185,18 @@ func TestNoOrphanedSchemaFiles(t *testing.T) {
 
 func findRepoRoot() (string, error) {
 	// Check environment variable first
-	if envRoot := os.Getenv("SEMSTREAMS_ROOT"); envRoot != "" {
+	if envRoot := os.Getenv("SEMTEAMS_ROOT"); envRoot != "" {
 		schemasPath := filepath.Join(envRoot, "schemas")
 		if info, err := os.Stat(schemasPath); err == nil && info.IsDir() {
 			return envRoot, nil
 		}
 		return "", &PathResolutionError{
-			Message: "SEMSTREAMS_ROOT is set but schemas/ directory not found",
+			Message: "SEMTEAMS_ROOT is set but schemas/ directory not found",
 			Path:    schemasPath,
 			Solutions: []string{
-				"Verify SEMSTREAMS_ROOT points to semstreams repository root",
+				"Verify SEMTEAMS_ROOT points to semteams repository root",
 				"Run 'task schema:generate' to create schemas directory",
-				"Unset SEMSTREAMS_ROOT to use automatic detection",
+				"Unset SEMTEAMS_ROOT to use automatic detection",
 			},
 		}
 	}
@@ -232,11 +232,11 @@ func findRepoRoot() (string, error) {
 	}
 
 	return "", &PathResolutionError{
-		Message: "Could not find semstreams repository root",
+		Message: "Could not find semteams repository root",
 		Path:    cwd,
 		Solutions: []string{
-			"Run tests from within semstreams repository",
-			"Set SEMSTREAMS_ROOT environment variable",
+			"Run tests from within semteams repository",
+			"Set SEMTEAMS_ROOT environment variable",
 			"Ensure schemas/ directory exists (run 'task schema:generate')",
 		},
 		Docs: "docs/CONTRACT_TESTING.md",
@@ -273,7 +273,7 @@ func loadCommittedSchemas(schemasDir string) (map[string]map[string]interface{},
 			Solutions: []string{
 				"Run 'task schema:generate' to create schemas",
 				"Verify repository structure is correct",
-				"Set SEMSTREAMS_ROOT if running from unusual location",
+				"Set SEMTEAMS_ROOT if running from unusual location",
 			},
 			Docs: "docs/SCHEMA_GENERATION.md",
 		}
