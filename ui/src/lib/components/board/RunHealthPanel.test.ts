@@ -18,7 +18,7 @@ function makeHealth(overrides: Partial<RunHealth> = {}): RunHealth {
 }
 
 describe("RunHealthPanel", () => {
-  // spec: openspec/changes/semteams-operator-names/specs/runtime-composition/spec.md#Requirement: Operator-facing names carry the SemTeams identity
+  // spec: openspec/specs/runtime-composition/spec.md#Requirement: Operator-facing names carry the SemTeams identity
   it("renders Prometheus metrics evidence in the full panel", () => {
     render(RunHealthPanel, {
       props: {

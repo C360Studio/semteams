@@ -30,7 +30,7 @@ func TestBannerUsesSemTeamsIdentity(t *testing.T) {
 	}
 }
 
-// spec: openspec/changes/semteams-operator-names/specs/runtime-composition/spec.md#Requirement: Operator-facing names carry the SemTeams identity
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Operator-facing names carry the SemTeams identity
 func TestPrintDetailedHelpUsesSemTeamsHeaderAndDocumentsEnvContract(t *testing.T) {
 	origStderr := os.Stderr
 	r, w, err := os.Pipe()

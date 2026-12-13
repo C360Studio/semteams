@@ -37,7 +37,7 @@ func validCLI(t *testing.T) *CLIConfig {
 	return &CLIConfig{ConfigPath: validConfig(t), LogLevel: "info", LogFormat: "json"}
 }
 
-// spec: openspec/changes/semteams-operator-names/specs/runtime-composition/spec.md#Requirement: Operator-facing names carry the SemTeams identity
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Operator-facing names carry the SemTeams identity
 func TestValidateFlagsRejectsStaleNATSURLsWithValidConfig(t *testing.T) {
 	t.Setenv("SEMSTREAMS_NATS_URLS", "nats://old-broker:4222")
 
@@ -52,7 +52,7 @@ func TestValidateFlagsRejectsStaleNATSURLsWithValidConfig(t *testing.T) {
 	}
 }
 
-// spec: openspec/changes/semteams-operator-names/specs/runtime-composition/spec.md#Requirement: Operator-facing names carry the SemTeams identity
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Operator-facing names carry the SemTeams identity
 func TestValidateFlagsNamesEveryRetiredKeySet(t *testing.T) {
 	// Independent oracle: the eleven keys SemTeams read before #474, written out.
 	retired := []string{
@@ -70,7 +70,7 @@ func TestValidateFlagsNamesEveryRetiredKeySet(t *testing.T) {
 	}
 }
 
-// spec: openspec/changes/semteams-operator-names/specs/runtime-composition/spec.md#Requirement: Operator-facing names carry the SemTeams identity
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Operator-facing names carry the SemTeams identity
 func TestValidateFlagsIgnoresUnrelatedSemstreamsKey(t *testing.T) {
 	clearRetiredEnv(t)
 	t.Setenv("SEMSTREAMS_ROOT", "/somewhere") // contract-test key, never a runtime key
@@ -79,7 +79,7 @@ func TestValidateFlagsIgnoresUnrelatedSemstreamsKey(t *testing.T) {
 	}
 }
 
-// spec: openspec/changes/semteams-operator-names/specs/runtime-composition/spec.md#Requirement: Operator-facing names carry the SemTeams identity
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Operator-facing names carry the SemTeams identity
 func TestValidateFlagsPreservesHelpAndVersionWithRetiredKey(t *testing.T) {
 	t.Setenv("SEMSTREAMS_CONFIG", "/etc/semstreams/config.json")
 	for _, cfg := range []*CLIConfig{{ShowHelp: true}, {ShowVersion: true}} {
@@ -89,7 +89,7 @@ func TestValidateFlagsPreservesHelpAndVersionWithRetiredKey(t *testing.T) {
 	}
 }
 
-// spec: openspec/changes/semteams-operator-names/specs/runtime-composition/spec.md#Requirement: Operator-facing names carry the SemTeams identity
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Operator-facing names carry the SemTeams identity
 func TestParseFlagsReadsSemTeamsEnv(t *testing.T) {
 	origCommandLine, origArgs, origUsage := flag.CommandLine, os.Args, flag.Usage
 	t.Cleanup(func() { flag.CommandLine, os.Args, flag.Usage = origCommandLine, origArgs, origUsage })

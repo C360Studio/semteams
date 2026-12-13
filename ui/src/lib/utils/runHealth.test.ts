@@ -187,7 +187,7 @@ describe("runHealth", () => {
     expect(health.currentGate).toBe("Accepted");
   });
 
-  // spec: openspec/changes/semteams-operator-names/specs/runtime-composition/spec.md#Requirement: Operator-facing names carry the SemTeams identity
+  // spec: openspec/specs/runtime-composition/spec.md#Requirement: Operator-facing names carry the SemTeams identity
   it("derives Prometheus freshness and pressure signals without changing workflow state", () => {
     const metrics = deriveMetricsEvidence({
       connected: true,

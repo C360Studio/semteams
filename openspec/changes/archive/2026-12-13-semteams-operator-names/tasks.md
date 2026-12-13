@@ -41,7 +41,7 @@
 ## 5. Verification
 
 - [x] 5.1 `task validate`, `task test:integration`, `task ui:test:e2e` on the renamed compose; evidence in the PR.
-- [ ] 5.2 Archive: `openspec archive semteams-operator-names` in one documents-only commit after `Verdict: APPROVE`.
+- [x] 5.2 Archive: `openspec archive semteams-operator-names` in one documents-only commit after `Verdict: APPROVE`.
 
 ## 6. Review round 1 (REQUEST CHANGES at 175203e7)
 
