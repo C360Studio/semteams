@@ -56,7 +56,7 @@ The `agentic-model` component routes agent requests to OpenAI-compatible LLM end
 ```
 
 Endpoint configurations including rate limits are defined in the top-level `model_registry` config block,
-not inline in this component. See the [Model Registry](../../docs/advanced/08-agentic-components.md) section
+not inline in this component. See the [Model Registry](https://github.com/c360studio/semstreams/blob/8b99efe9c66a4faa4fa509f9f62cc6bad8392128/docs/advanced/08-agentic-components.md) section
 for endpoint configuration.
 
 ### Configuration Options
@@ -86,7 +86,7 @@ endpoint now supports rate limiting controls:
 
 ### Provider-Specific Notes
 
-**Ollama.** The `/v1/chat/completions` layer can't set context size per-request — long prompts silently truncate on the server unless the model is pre-built with a Modelfile. On first request to an Ollama endpoint, agentic-model probes `/api/show` and emits one WARN if the model's `num_ctx` is below `endpoint.max_tokens`. See [docs/operations/04-ollama-setup.md](../../docs/operations/04-ollama-setup.md) for the Modelfile recipe.
+**Ollama.** The `/v1/chat/completions` layer can't set context size per-request — long prompts silently truncate on the server unless the model is pre-built with a Modelfile. On first request to an Ollama endpoint, agentic-model probes `/api/show` and emits one WARN if the model's `num_ctx` is below `endpoint.max_tokens`. See [docs/operations/04-ollama-setup.md](https://github.com/c360studio/semstreams/blob/8b99efe9c66a4faa4fa509f9f62cc6bad8392128/docs/operations/04-ollama-setup.md) for the Modelfile recipe.
 
 ### Model Aliases
 
@@ -281,6 +281,6 @@ the configured `requests_per_minute` is too close to the actual provider limit a
 
 ## Related Components
 
-- [agentic-loop](../agentic-loop/) - Loop orchestration
-- [agentic-tools](../agentic-tools/) - Tool execution
+- [agentic-loop](../loop/) - Loop orchestration
+- [agentic-tools](../tools/) - Tool execution
 - [agentic types](../../agentic/) - Shared type definitions

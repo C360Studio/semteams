@@ -6,7 +6,7 @@ entity.
 
 It does not subscribe to raw NATS subjects and it does not inspect
 `formal_claims.finding.<id>.*` with wildcard predicate logic. The analyzer emits
-exact route summary predicates because the SemStreams rule engine matches
+exact route summary predicates because the rule engine matches
 literal graph predicates:
 
 ```text

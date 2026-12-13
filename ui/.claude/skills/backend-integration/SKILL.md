@@ -1,6 +1,6 @@
 ---
 name: backend-integration
-description: Connect the UI to semstreams backend APIs. Covers proxy routing, fetch patterns, SSR considerations, and real-time data. Use when adding new backend integrations or debugging API issues.
+description: Connect the UI to the SemTeams backend APIs (SemEngine substrate plus the SemTeams agent runtime). Covers proxy routing, fetch patterns, SSR considerations, and real-time data. Use when adding new backend integrations or debugging API issues.
 argument-hint: [API endpoint or integration being added]
 ---
 

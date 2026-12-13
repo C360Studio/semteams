@@ -35,8 +35,8 @@ below holds:
 
 The SemTeams architect owns API and integration contracts, runtime-extraction boundaries, category-pack designs,
 OpenSpec proposals/designs/spec deltas, and ADR drafts across the SemTeams runtime, packs, and UI. It is **read-only**:
-it inspects this repository, the frozen SemStreams pin (`8b99efe9c66a4faa4fa509f9f62cc6bad8392128`), and SemEngine's
-admitted contracts, and returns inventories and exact artifact text for the caller or technical writer to materialize.
+it inspects this repository, SemEngine `v0.1.0-alpha.16` (`fc5b464e9a921702b0ab50a9589830023b2132f5`) and its admitted
+contracts, and the frozen SemStreams pin (`8b99efe9c66a4faa4fa509f9f62cc6bad8392128`) for provenance, and returns inventories and exact artifact text for the caller or technical writer to materialize.
 Binding rulings stay with the owner on the GitHub issue, and proposal approval is the owner's `Approved-by:` edit
 (above). Adapted from `C360Studio/semengine`
 `.agents/contracts/semengine-architect.md`; where a rule differs, this file is authoritative.
@@ -45,8 +45,9 @@ Binding rulings stay with the owner on the GitHub issue, and proposal approval i
 
 1. Read `AGENTS.md`, [`.agents/protocol.md`](../protocol.md), [`docs/product/program-manager.md`](../../docs/product/program-manager.md),
    and [ADR-061](../../docs/adr/061-agent-runtime-ownership-and-observable-work.md) before scoping any design.
-2. Name the question and the repositories (and pinned commits) the inventory reads first. Frozen SemStreams
-   (`v1.0.0-beta.162.0.20260930150212-8b99efe9c66a`) and SemEngine are read-only sources; never cite a moving branch
+2. Name the question and the repositories (and pinned commits) the inventory reads first. SemEngine (the
+   version pinned in `go.mod`) and frozen SemStreams (`v1.0.0-beta.162.0.20260930150212-8b99efe9c66a`, provenance) are
+   read-only sources; never cite a moving branch
    without naming the commit.
 3. Produce the **ownership and framework-alignment inventory** (below) before any target state.
 4. Produce the **adopter and cross-stack seam inventory** for any surface reached across the backend/UI wire boundary,
@@ -62,8 +63,9 @@ Binding rulings stay with the owner on the GitHub issue, and proposal approval i
 Before proposing any new tool in `cmd/semteams/tools/`, rule action shape, local payload type, KV bucket, stream, or
 runtime extraction slice (`AGENTS.md` § 1; `cmd/semteams/tools/README.md`), record:
 
-- **Frozen SemStreams & SemEngine overlap:** survey the frozen SemStreams source (`8b99efe9c66a`) and SemEngine's
-  admitted contracts/roadmap (including [SemEngine #24](https://github.com/C360Studio/semengine/issues/24)) for an
+- **SemEngine & agent-runtime overlap:** survey SemEngine at the pinned version, the agent runtime under
+  `internal/agentic/`, the frozen SemStreams source (`8b99efe9c66a`, provenance) and SemEngine's admitted
+  contracts/roadmap (including [SemEngine #24](https://github.com/C360Studio/semengine/issues/24)) for an
   existing or planned equivalent.
 - **Classification, one of:**
   - **Substrate (`semengine`):** generic graph, transport, mutation, rule engine, lifecycle/projection, or durable

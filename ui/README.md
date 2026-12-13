@@ -194,7 +194,7 @@ points:
 | `ToolCallCard`       | Loop trajectory events                          |
 | `RuleDiffCard`       | `create_rule` / `update_rule` tool args         |
 | `/agents` page       | `GET /teams-dispatch/loops` + activity SSE    |
-| `TrajectoryViewer`   | GraphQL `trajectory(loopId:)` via `/graphql`  |
+| `TrajectoryViewer`   | `GET /trajectory-gateway/trajectories/{loopId}` (bounded previews and `StorageReference` values, no evidence bodies) |
 
 See `docs/ui-integration-notes.md` at the semteams repo root for the full
 backend API reference, signal types, and attachment shape definitions.

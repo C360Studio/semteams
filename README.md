@@ -1,7 +1,7 @@
 # SemTeams
 
 > An always-on program manager for a configurable portfolio, built on the
-> [semstreams](https://github.com/c360studio/semstreams) framework.
+> [SemEngine](https://github.com/c360studio/semengine) substrate.
 
 SemTeams observes work across programs and projects, explains what changed,
 identifies where attention is needed, and helps an operator carry approved
@@ -11,29 +11,29 @@ MVP boundary are defined in
 [`docs/product/program-manager.md`](docs/product/program-manager.md).
 
 The current repository is the early product shell — UI, configs, personas,
-rules, `internal/runtimecatalog`, and a small set of product-shell tools — proving the multi-agent runtime
-on top of SemStreams. It has **no custom Go
-components**: every processor (graph, rule, agentic-dispatch,
-agentic-loop, agentic-model, agentic-tools, …) is imported from the
-upstream framework.
+rules, `internal/runtimecatalog`, and a small set of product-shell tools — plus the agent runtime it owns. SemEngine
+supplies the substrate components (graph ingest and query, rule processor, object store, graph gateway). SemTeams owns
+the agent loop, dispatch, model and tools components under `internal/agentic/` (absorbed from frozen SemStreams
+`8b99efe9`, MIT) and the `trajectory-gateway` under `internal/gateway/trajectory`
+([ADR-065](docs/adr/065-semengine-substrate-cutover.md) §1–2).
 
-The approved next architecture assigns the agent runtime to SemTeams, the shared substrate and generic durability to
-SemEngine, and absorbs SemDev as a separately qualified development pack. That is a migration direction, not shipped
-behavior. The dev workflow retains issue → OpenSpec → implementation → verification → PR. See
-[ADR-061](docs/adr/061-agent-runtime-ownership-and-observable-work.md) for ownership, observable-work goals and limits.
+[ADR-061](docs/adr/061-agent-runtime-ownership-and-observable-work.md) records that ownership boundary; absorbing SemDev
+as a separately qualified development pack is still a direction, not shipped behavior. The dev workflow retains issue
+→ OpenSpec → implementation → verification → PR.
 
-If you are looking for the framework itself (component model,
-knowledge graph, NATS streams, GraphQL gateway), see
-[semstreams](https://github.com/c360studio/semstreams). This README
+If you are looking for the substrate itself (component model,
+knowledge graph, NATS streams, GraphQL graph gateway), see
+[SemEngine](https://github.com/c360studio/semengine). This README
 covers what SemTeams adds on top.
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │                       SemTeams                              │
 │  Svelte UI · configs · personas · rules · product tools     │
+│  agent runtime (internal/agentic) · trajectory-gateway      │
 ├─────────────────────────────────────────────────────────────┤
-│              semstreams (Go module dependency)              │
-│  components · graph · rule engine · agentic loop · NATS     │
+│              SemEngine (Go module dependency)               │
+│  components · graph · rule engine · graph gateway · NATS    │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -46,12 +46,12 @@ covers what SemTeams adds on top.
 | Category packs | `configs/rules/<category>/` | Live: `research/` (MVP supporting capability) and `autoresearch/` (retained framework demonstration). Support: `coordinator/`, `agent-run/`, and `ops/`. Parked dev packs are donor material; see [ADR-058](docs/adr/058-beta159-realignment-and-demo-lane-focus.md). New task classes add a pack, not a component. |
 | Personas | `configs/personas/fragments/<role>/*.md` | Role-specific prompt fragments loaded by the category packs. See [`configs/README.md`](configs/README.md) for the current inventory. |
 | Product tools | `cmd/semteams/tools/` | Tool executors that don't belong upstream: source ingest, artifact/spec emission, proof analysis/projection, sandbox bootstrap, and pack-specific measurement emitters. |
-| Runtime catalog | `internal/runtimecatalog/` | Explicit frozen component and payload registration surface shared by `cmd/semteams` and `cmd/openapi-generator`. |
+| Runtime catalog | `internal/runtimecatalog/` | Explicit component and payload registration surface (10 factories) shared by `cmd/semteams` and `cmd/openapi-generator`. |
 | Product shell | `cmd/semteams/main.go` | ~600 LoC binary that wires the framework primitives directly for this product shell |
 
-Current `agentic-*` processors, the rule engine, graph and NATS wiring remain in SemStreams.
-`internal/runtimecatalog` makes the complete frozen component/payload registration surface explicit for the runtime
-and generators; it does not activate extra components or packs.
+The `agentic-*` processors live in `internal/agentic/`; the rule engine, graph and NATS wiring come from SemEngine.
+`internal/runtimecatalog` makes the complete component/payload registration surface explicit for the runtime and
+generators; it does not activate extra components or packs.
 
 ## Frozen framework migration
 
@@ -66,9 +66,11 @@ blocker was repaired and qualified; the retained evidence also names the remaini
 Use fresh, isolated NATS and graph state for this migration. Canonical entity
 identity and approval markers changed; retained beta.160 state conversion is
 not implemented. This instruction does not authorize deleting production data.
-SemSource-backed dogfooding waits for SemSource readiness. A later SemEngine
-switch needs its own approved consumer contract; dependency measurements do
-not expand SemEngine's first release automatically.
+SemSource-backed dogfooding waits for SemSource readiness. The SemEngine swap
+is a second one-time storage break: SemStreams-era state is not read, and
+rollback is fix-forward; the only full fallback is the pre-swap revision
+`053e8361` on fresh storage
+([ADR-065](docs/adr/065-semengine-substrate-cutover.md) §3).
 
 ## Run it
 
@@ -142,7 +144,8 @@ qualification. Do not reintroduce parked packs as a shortcut to that transfer or
 
 Research results retain recoverable source evidence, but the current UI does
 not render the evidence bodies needed by `ArtifactCard` or
-artifact-context handoff. GraphQL exposes trajectory previews and
+artifact-context handoff. The trajectory gateway
+(`GET /trajectory-gateway/trajectories/{loopId}`) returns bounded previews and
 `StorageReference` values; an authorized evidence-fetch pass must land
 before copy, attach, context-chip, or cross-team artifact reuse can be
 claimed live. ADR-059 records this accepted regression; issue
@@ -186,9 +189,9 @@ pack does and **how the sandbox is created**.
 - **You want different product composition** → edit the bootstrap config
   and category packs, then restart. `/admin/flows` shows read-only admitted
   composition; runtime saved-flow authoring/deployment is retired.
-- **You want framework concepts (graph, rules, NATS streams,
-  Graphable, payload registry)** → upstream
-  [semstreams docs](https://github.com/c360studio/semstreams/tree/main/docs).
+- **You want substrate concepts (graph, rules, NATS streams,
+  Graphable, payload registry)** →
+  [SemEngine docs](https://github.com/c360studio/semengine/tree/main/docs).
   This repo doesn't re-document them.
 
 ## Develop

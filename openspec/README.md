@@ -4,8 +4,8 @@ SemTeams uses [OpenSpec](https://github.com/Fission-AI/OpenSpec) for governed, s
 the accepted behavior of product capabilities; a claimed pull request carries any proposed delta and the tasks needed
 to implement it. OpenSpec is not the work backlog.
 
-Read [`project.md`](project.md) before scoping a change. It defines SemTeams' purpose, its boundary with SemStreams, and
-the beta.160 live/parked product posture.
+Read [`project.md`](project.md) before scoping a change. It defines SemTeams' purpose, its boundary with SemEngine, and
+the live/parked product posture.
 
 ## Authority Split
 

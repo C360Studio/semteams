@@ -89,7 +89,7 @@ inside the USER stream duplicate window. Transient KV reads are delayed-NAKed.
 An ambiguous response publication leaves the source unsettled and stops its exact delivery owner;
 it is not assumed safe to retry immediately. Malformed terminals and routing collisions are Termed, and the
 terminal consumers have unlimited attempts only while the source remains in
-AGENT. See [Agent terminal settlement](../../docs/operations/38-agent-terminal-settlement.md).
+AGENT. See [Agent terminal settlement](https://github.com/c360studio/semstreams/blob/8b99efe9c66a4faa4fa509f9f62cc6bad8392128/docs/operations/38-agent-terminal-settlement.md).
 
 Terminal response reconstruction requires both the retained source event and its exact routing records. Unreadable
 authority remains retryable; a confirmed absent own loop record is reported as unavailable, never reconstructed
@@ -109,15 +109,16 @@ Consumer naming: `agentic-dispatch-{port-name}`
 
 ## Custom Command Registration
 
-External packages can register custom commands using the global `init()` pattern:
+Packages inside this module can register custom commands with `RegisterCommand` (`global.go:36`); other modules
+cannot import `internal/`. The example below uses the global `init()` pattern:
 
 ```go
 package semspec
 
 import (
     "context"
-    "github.com/c360studio/semstreams/agentic"
-    agenticdispatch "github.com/c360studio/semstreams/processor/agentic-dispatch"
+    "github.com/c360studio/semteams/internal/agentic"
+    agenticdispatch "github.com/c360studio/semteams/internal/agentic/dispatch"
 )
 
 func init() {
@@ -220,7 +221,7 @@ type CommandConfig struct {
 The former `semstreams_router_active_loops` gauge is removed. Use `/loops` while the shared view is caught up;
 the separate loop execution gauge is process-local telemetry, not a durable loop count. `/loops` and `/debug/state`
 return 503 when current-state truth is unavailable instead of reporting zero loops. Debug output includes readiness
-and current poison diagnostics. See the [migration notes](../../docs/operations/migration-beta162-to-beta163.md).
+and current poison diagnostics. See the [migration notes](https://github.com/c360studio/semstreams/blob/8b99efe9c66a4faa4fa509f9f62cc6bad8392128/docs/operations/migration-beta162-to-beta163.md).
 
 ## Integration Example
 
@@ -237,6 +238,5 @@ comp.Start(ctx)
 
 ## See Also
 
-- [CLI Input Component](../../input/cli/README.md) - Terminal interface
-- [Agentic Components](../../docs/advanced/08-agentic-components.md) - Loop, model, tools
-- [Input Router Spec](../../docs/architecture/specs/semstreams-input-router-spec.md) - Full specification
+- [Agentic Components](https://github.com/c360studio/semstreams/blob/8b99efe9c66a4faa4fa509f9f62cc6bad8392128/docs/advanced/08-agentic-components.md) - Loop, model, tools (frozen SemStreams donor documentation, historical)
+- [`../loop/README.md`](../loop/README.md), [`../tools/README.md`](../tools/README.md) - the SemTeams agent runtime

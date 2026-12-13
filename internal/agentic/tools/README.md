@@ -115,7 +115,7 @@ A failed result publication is retried by request redelivery, which republishes 
 executor. Reusing one execution ID for different canonical call content is a permanent collision and is terminated;
 reusing a provider CallID under a different RequestID produces a different execution ID.
 
-The tool registry follows ADR-029 Pattern A (boot-registry): the embedding binary constructs an `*ExecutorRegistry`, registers builtins and any custom tools at startup, then plumbs the registry through `component.Dependencies.ToolRegistry`. There is no package-level singleton — every process owns its registry explicitly. This mirrors how `component.Registry` is wired in `cmd/semstreams/main.go`.
+The tool registry follows ADR-029 Pattern A (boot-registry): the embedding binary constructs an `*ExecutorRegistry`, registers builtins and any custom tools at startup, then hands it to the factories through `runtimecatalog.Wiring.Tools` (`internal/runtimecatalog/components.go:26-41`), because SemEngine's `component.Dependencies` carries no tool registry. There is no package-level singleton — every process owns its registry explicitly, as `cmd/semteams/main.go` does.
 
 ### Shared Registration (Preferred)
 
@@ -125,10 +125,13 @@ The shared registry is built once at boot and is what all components in the proc
 package main
 
 import (
-    "github.com/c360studio/semstreams/component"
-    agentictools "github.com/c360studio/semstreams/processor/agentic-tools"
-    "github.com/c360studio/semstreams/processor/agentic-tools/executors"
-    mytools "example.com/mytools"
+    "context"
+
+    "github.com/c360studio/semengine/component"
+    agentictools "github.com/c360studio/semteams/internal/agentic/tools"
+    "github.com/c360studio/semteams/internal/agentic/tools/executors"
+    "github.com/c360studio/semteams/internal/runtimecatalog"
+    mytools "github.com/c360studio/semteams/cmd/semteams/tools/mytools"
 )
 
 func bootstrap(ctx context.Context /* ... */) error {
@@ -149,13 +152,11 @@ func bootstrap(ctx context.Context /* ... */) error {
         return err
     }
 
-    // Plumb into the dependencies that components see.
-    deps := component.Dependencies{
-        ToolRegistry: reg,
-        // ...nats client, etc...
-    }
-    _ = deps
-    return nil
+    // Hand the registry to the agent-runtime factories.
+    return runtimecatalog.RegisterComponents(component.NewRegistry(), runtimecatalog.Wiring{
+        Tools: reg,
+        // ...rule lifecycle manager and publish_agent config...
+    })
 }
 ```
 
@@ -166,7 +167,9 @@ Duplicate registration returns an error — boot-time conflicts surface immediat
 For component-specific tools, register after creating the component:
 
 ```go
-comp, _ := agentictools.NewComponent(rawConfig, deps)
+// shared is the *ExecutorRegistry built at boot. SemEngine's component.Dependencies
+// carries no tool registry, so pass it explicitly; NewComponent(raw, deps) wires none.
+comp, _ := agentictools.NewComponentWithToolRegistry(rawConfig, deps, shared)
 toolsComp := comp.(*agentictools.Component)
 
 // Register component-specific executors
@@ -178,7 +181,7 @@ lc.Initialize()
 lc.Start(ctx)
 ```
 
-The component-local registry is dispatched first; the shared registry from `deps.ToolRegistry` is the fallback. **Local beats shared** — register a thin `ToolExecutor` wrapper locally to override or post-process a builtin without disturbing the shared registry that other components see.
+The component-local registry is dispatched first; the shared registry passed to `NewComponentWithToolRegistry` (`component.go:164-168`) is the fallback. **Local beats shared** — register a thin `ToolExecutor` wrapper locally to override or post-process a builtin without disturbing the shared registry that other components see.
 
 ### Extending an existing tool (wrapping pattern)
 
@@ -196,7 +199,7 @@ func (l loggedHTTP) Execute(ctx context.Context, call agentic.ToolCall) (agentic
 }
 
 // In the binary that owns the component:
-shared := /* the deps.ToolRegistry built at boot */
+// shared is the same *ExecutorRegistry passed to NewComponentWithToolRegistry above.
 inner := shared.GetTool("http_request")
 toolsComp.RegisterToolExecutor(loggedHTTP{inner: inner}) // local wins for this component
 ```
@@ -341,6 +344,6 @@ Blocked tools return an error result (not a Go error):
 
 ## Related Components
 
-- [agentic-loop](../agentic-loop/) - Loop orchestration
-- [agentic-model](../agentic-model/) - LLM endpoint integration
+- [agentic-loop](../loop/) - Loop orchestration
+- [agentic-model](../model/) - LLM endpoint integration
 - [agentic types](../../agentic/) - Shared type definitions

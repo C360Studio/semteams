@@ -117,8 +117,8 @@ briefs.
 - **A design gets three review rounds.** Findings still open after the third go to the owner on the issue, with the
   choice stated, instead of a fourth round.
 - **Scope an inventory before it starts.** An inventory names its question and the repositories (and pinned commits) it
-  reads first: this repository, the frozen SemStreams pin (`8b99efe9c66a4faa4fa509f9f62cc6bad8392128`), and SemEngine's
-  admitted contracts.
+  reads first: this repository, SemEngine at the `go.mod` pin and its admitted contracts, and the frozen SemStreams pin
+  (`8b99efe9c66a4faa4fa509f9f62cc6bad8392128`) for provenance.
 
 ## Shared work protocol and rule index
 

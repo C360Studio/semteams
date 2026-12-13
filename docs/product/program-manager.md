@@ -90,8 +90,8 @@ SemTeams grows through one coherent loop:
 4. **Plan** sequencing, milestones, issues, and coordination steps.
 5. **Design** product or technical proposals when a recommendation needs deeper treatment.
 6. **Act** under explicit authority by filing issues, reviewing pull requests, and monitoring outcomes.
-7. **Learn** from outcomes locally and push eligible lessons to SemMem over SemStreams federation, as every
-   SemStreams-based instance can. SemTeams is a lesson source as well as an observer of the SOP process.
+7. **Learn** from outcomes locally and push eligible lessons to SemMem; the transport is not yet promised (SemEngine
+   carries no federation identity, SemEngine `AGENTS.md:72` at `fc5b464e`). SemTeams is a lesson source as well as an observer of the SOP process.
 
 Every report separates observed facts from recommendations. A factual claim carries recoverable evidence: repository,
 object identity, state, timestamp, link, and relevant issue/PR/release relationships. Recommendations state the
@@ -100,8 +100,8 @@ reasoning that connects the evidence to the proposed attention or action.
 ## Capability packs
 
 The user experiences one program manager; capabilities remain bounded category packs on a shared agent runtime.
-Today that runtime and substrate come from frozen SemStreams. ADR-061 assigns the target agent runtime to SemTeams
-and the shared substrate and generic durability to SemEngine; those transfers are not yet implemented.
+SemEngine supplies the substrate and SemTeams owns the agent runtime under `internal/agentic/`, as ADR-061 assigned
+and ADR-065 records. SemEngine's generic durability contracts (SemEngine #24) are not yet shipped.
 
 | Capability | Purpose | Product posture |
 |---|---|---|
@@ -189,15 +189,16 @@ are not implied by always-on operation.
 
 ## Sem ecosystem boundaries
 
-- **SemStreams** is the frozen source of the current runtime and migration baseline.
-- **SemEngine** owns the target shared graph, transport, mutation, rule, lifecycle/projection and generic durability
-  contracts. Generic attempt/effect/replay mechanics remain planned work, not a shipped guarantee for SemTeams.
+- **SemStreams** is retired as a dependency; frozen `8b99efe9` is the provenance of the absorbed agent runtime and the
+  prior migration baseline.
+- **SemEngine** owns the shared graph, transport, mutation, rule, lifecycle/projection and generic durability
+  contracts and is SemTeams's only substrate (ADR-065). Generic attempt/effect/replay mechanics remain planned work, not a shipped guarantee for SemTeams.
 - **SemTeams** owns portfolio configuration, program observation, synthesis, recommendations and operator-facing
-  journeys. ADR-061 also assigns it the agent runtime and pack integration as extraction proceeds.
+  journeys, and the agent runtime and pack integration ADR-061 assigned to it.
 - **SemDev** currently implements the maker-side issue-to-reviewed-PR workflow. It will be absorbed as a development
   pack with its harness-owned outcomes, sandbox execution and clean-room verification preserved.
 - **SemSource** supplies code, documentation, and change evidence through its supported service interfaces.
-- **SemMem** ingests lessons pushed from any SemStreams-based instance, curates them into ecosystem practices, and owns
+- **SemMem** ingests lessons pushed from Sem ecosystem instances, curates them into ecosystem practices, and owns
   the org SOP repository's content policy. It files SOP items as structured issues; it does not author PRs. Practices
   reach consumers as versioned SOP releases, which are the trigger, and over MCP for runtime retrieval, which is never
   the trigger.

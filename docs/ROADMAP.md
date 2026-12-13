@@ -24,15 +24,18 @@ current runnable truth remains the shipped configs, journeys, and
 - **Governed repository workflow** — issues, OpenSpec changes where behavior
   changes, draft PR claims, explicit closure authority, and a readable
   Repository CI baseline.
-- **Frozen runtime baseline** — one SemStreams-backed substrate and agent runtime
-  with bounded category packs. [ADR-061](adr/061-agent-runtime-ownership-and-observable-work.md)
-  assigns future agent-runtime ownership to SemTeams and the shared substrate
-  to SemEngine; neither transfer is shipped by this baseline.
+- **SemEngine-backed runtime baseline** — SemEngine `v0.1.0-alpha.16` as the
+  only substrate and the SemTeams-owned agent runtime under `internal/agentic/`,
+  with bounded category packs, as [ADR-061](adr/061-agent-runtime-ownership-and-observable-work.md)
+  assigned and [ADR-065](adr/065-semengine-substrate-cutover.md) records.
+  Bounded boot (#467) and SemEngine #24's durability contracts remain open.
 
 ## Parked beta.160 regression (ADR-059)
 
 Artifact-card content and artifact-context handoff lost their evidence-body
-source when the UI moved to the beta.160 GraphQL trajectory surface. The
+source when the UI moved to the beta.160 GraphQL trajectory surface; the
+SemTeams trajectory gateway that replaced it carries the same previews and
+`StorageReference` values, not evidence bodies. The
 pre-cutover OpenSpec change is retained in Git history, not the active queue.
 Issue [#261](https://github.com/C360Studio/semteams/issues/261) owns an
 authorized `StorageReference` evidence-fetch contract and the freshly
@@ -97,9 +100,9 @@ This stage is read-only. It does not file issues or review pull requests.
   repository; inter-manager execution remains separately qualified.
 - Monitor the outcomes of approved actions.
 - Add operator-selected notification and cadence policies.
-- Retain project-local lessons and push eligible ones to SemMem over
-  SemStreams federation, as any SemStreams-based instance can; SemTeams is a
-  lesson source as well as an observer of the SOP process. Institutional
+- Retain project-local lessons and push eligible ones to SemMem; the transport
+  is not yet promised (SemEngine carries no federation identity, SemEngine
+  `AGENTS.md:72` at `fc5b464e`). SemTeams is a lesson source as well as an observer of the SOP process. Institutional
   knowledge flows back to products only through SOP releases.
 - Add generic MCP consumption when a governed client primitive is qualified;
   keep SemSource-specific integration product-local. MCP is
@@ -118,8 +121,9 @@ consumer-contract, recovery, state, and product qualification gates
 
 ## Framework boundary
 
-The current binary composes frozen SemStreams components. The target boundary
-in [ADR-061](adr/061-agent-runtime-ownership-and-observable-work.md) assigns
+The binary composes SemEngine substrate components with the SemTeams agent
+runtime ([ADR-065](adr/065-semengine-substrate-cutover.md)). The boundary in
+[ADR-061](adr/061-agent-runtime-ownership-and-observable-work.md) assigns
 graph, transport, mutation, rule evaluation, lifecycle/projection, and generic
 durability to SemEngine. SemTeams owns the agent loop, dispatch, model/tool
 orchestration, context, agent-specific approvals, trajectories and rule

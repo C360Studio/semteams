@@ -139,7 +139,7 @@ autoresearch change is kept.
 
 ### Requirement: Governed State Instead Of Private Workflow Buckets
 
-The system SHALL represent live routing and category progress through SemStreams graph facts, lifecycle, component
+The system SHALL represent live routing and category progress through SemEngine graph facts, lifecycle, component
 ports, rules, and registered payload contracts rather than a product-local workflow bucket.
 
 #### Scenario: Research rules fan out and join through governed state
@@ -158,13 +158,14 @@ ports, rules, and registered payload contracts rather than a product-local workf
 
 ### Requirement: Run Health Surface
 
-The system SHALL describe run and trajectory evidence according to the beta.160 GraphQL surface actually available.
+The system SHALL describe run and trajectory evidence according to the surfaces actually available: SemEngine serves
+graph queries, and the UI reads trajectory pages from SemTeams via `GET /trajectory-gateway/trajectories/{loopId}`.
 
 #### Scenario: Trajectory facts omit evidence bodies
 
-- GIVEN the UI reads a beta.160 trajectory
-- WHEN GraphQL returns its facts
-- THEN the UI receives previews and `StorageReference` values rather than tool-argument evidence bodies
+- GIVEN the UI reads a trajectory page from the SemTeams trajectory gateway
+- WHEN the page returns its facts
+- THEN the UI receives bounded previews and `StorageReference` values rather than tool-argument evidence bodies
 - AND ArtifactCard content, artifact-context handoff, rich model prose, and proof-card rendering are not claimed live
 
 #### Scenario: Terminal lifecycle remains visible
@@ -255,3 +256,4 @@ The system SHALL let users converse with the coordinator before a live specialis
 - WHEN the coordinator evaluates the message
 - THEN it emits `respond_direct` explaining that the requested team is not wired in this deployment
 - AND it does not emit `create_change`, `proof_readiness`, `dev_from_task`, or `dev_via_test`
+

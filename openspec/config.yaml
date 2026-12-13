@@ -20,15 +20,16 @@ context: |
   explicit skips and the autoresearch delivery repair. Fresh isolated
   NATS/graph state is required; no retained-state conversion or production
   wipe is authorized. Evidence-body rendering remains limited by #261;
-  Program Pulse is a target. SemSource dogfooding is held until ready;
-  SemEngine adoption needs its own approved consumer contract.
+  Program Pulse is a target. SemSource dogfooding is held until ready.
+  The SemEngine cutover is done (ADR-065): rollback is fix-forward and boot
+  is not yet bounded (#467).
 
   The future development pack preserves issue -> OpenSpec -> implementation
   -> verification -> PR, harness outcomes and clean-room verification on one
   shared runtime. Observable-work identity, revisions, decisions, evidence,
   controls and current-state views are design commitments, not shipped APIs.
-  Explicit registration preserves the complete frozen catalog; availability
-  does not activate a component or pack.
+  Explicit registration preserves the complete 10-factory catalog;
+  availability does not activate a component or pack.
 
   Repository CI runs unconditional Go, UI, and Governance/OpenSpec jobs for
   pull requests to main and reports one Required aggregate. The live main

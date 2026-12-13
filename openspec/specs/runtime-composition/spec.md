@@ -5,28 +5,19 @@ Keep SemTeams runtime registration, generated interfaces and contract qualificat
 ## Requirements
 ### Requirement: Product-owned registration boundary
 
-SemTeams SHALL explicitly register only the 9 composed component factories (`graph-ingest`, `graph-query`,
-`rule-processor`, `objectstore`, `agentic-loop`, `agentic-model`, `agentic-tools`, `agentic-dispatch`, and
-`graph-gateway`), the five required framework payload owner families (`message`, `agentic`, `storage/objectstore`,
-`pkg/lifecycle`, and `graph/inference`), and its boot predicate vocabularies (`vocabulary/agentic` plus
-`cmd/semteams/vocab` via `vocabulary.Register`) using their package-owned registration functions, without importing
-dropped framework aggregator or helper packages (`componentregistry`, `payloadbuiltins`, `vocabulary/builtins`,
-`pkg/logging`). Names, factory metadata, schemas, port declarations, registered payload type identities, concrete
-factory types, metadata, decoding behavior, declared boot predicates for all wired rules and projection contracts, and
-`log/slog` stdout + NATS `logs.<LEVEL>.<source>` wire subject routing, entry keys, level filtering, and
-`log-forwarder` `exclude_sources` prefix filtering SHALL be preserved (resolving `slog.LogValuer` attributes, keying
-`AddSource` on parsed debug level, and bounding async NATS publish deadlines). Uncomposed framework component
-factories, framework payload owners with no composed consumer (`processor/gated-dag`, `governance`), and unused
-reference rule-pack vocabularies (`vocabulary/rulepacks`) SHALL NOT be registered by the product composition root.
-Product bootstrap and generated component interfaces SHALL use the same 9-factory component catalog. Registration
-errors SHALL fail startup rather than leave a partial admitted catalog.
+SemTeams SHALL register exactly the 10 composed component factories (`graph-ingest`, `graph-query`, `rule-processor`,
+`objectstore`, `agentic-loop`, `agentic-model`, `agentic-tools`, `agentic-dispatch`, `graph-gateway`,
+`trajectory-gateway`), the five framework payload owner families and its boot predicate vocabularies through
+package-owned registration functions. Bootstrap and generated interfaces SHALL use that one catalog; a registration
+error SHALL fail startup.
 
 #### Scenario: Supported bootstrap admission
 
-- **GIVEN** either the production or mock bootstrap and the explicit 9-factory SemTeams catalog
+- **GIVEN** either the production or mock bootstrap and the explicit 10-factory SemTeams catalog
 - **WHEN** the composition is admitted
 - **THEN** every configured factory is registered in the catalog, every catalog factory is exercised by the shipped bootstrap compositions, and its existing composition contract is retained
 - **AND** registered availability does not claim that a parked pack is running
+- **AND** no dropped framework aggregator or helper package (`componentregistry`, `payloadbuiltins`, `vocabulary/builtins`, `pkg/logging`) is imported, and no uncomposed factory, payload owner without a composed consumer (`processor/gated-dag`, `governance`) or `vocabulary/rulepacks` vocabulary is registered
 
 #### Scenario: Registration fails
 
@@ -37,25 +28,25 @@ errors SHALL fail startup rather than leave a partial admitted catalog.
 
 #### Scenario: Generated interfaces match the product
 
-- **GIVEN** the explicit 9-factory product component catalog
+- **GIVEN** the explicit 10-factory product component catalog
 - **WHEN** component schemas, OpenAPI, and frontend OpenAPI types are generated
-- **THEN** they describe the exact 9 registered factories used by the product bootstrap with no orphaned uncomposed component schemas
+- **THEN** they describe the exact 10 registered factories used by the product bootstrap with no orphaned uncomposed component schemas
 - **AND** regeneration is reproducible
 
-#### Scenario: Frozen public catalog preservation
+#### Scenario: Public catalog preservation
 
-- **GIVEN** the package-owned registration functions of the 9 composed factories and five framework payload owners from the frozen baseline
+- **GIVEN** the package-owned registration functions of the 10 composed factories (SemEngine substrate, the absorbed agent runtime under `internal/agentic/`, and `internal/gateway/trajectory`) and the five framework payload owners (`message`, `agentic`, `storage/objectstore`, `pkg/lifecycle`, `graph/inference`)
 - **WHEN** the product-owned catalog and payload registry are constructed without `componentregistry` or `payloadbuiltins`
 - **THEN** every admitted component retains its metadata, schema, and port declarations
-- **AND** all five framework payload owners and existing product payload owners retain their registrations and wire round-trip decoding contracts
-- **AND** uncomposed factories and payload owners with no composed consumer (`processor/gated-dag`, `governance`) remain unregistered
+- **AND** all five framework payload owners and existing product payload owners retain registered payload type identities, concrete types returned by their factories, registration metadata and wire round-trip decoding contracts
 
 #### Scenario: Boot vocabulary and logger preservation without unported helpers
 
 - **GIVEN** the SemTeams composition root without `vocabulary/builtins`, `vocabulary/rulepacks`, or `pkg/logging`
-- **WHEN** boot vocabulary registration (`vocabulary/agentic.Register()` + `cmd/semteams/vocab.Register()` via `vocabulary.Register`) and product-owned `setupLogger` run
+- **WHEN** boot vocabulary registration (`internal/agentic/vocab.Register()` + `cmd/semteams/vocab.Register()`, `cmd/semteams/main.go:82-83`) and product-owned `setupLogger` run
 - **THEN** every predicate referenced by the shipped bootstrap-wired rules and projection contracts satisfies `vocabulary.RequireDeclaredPredicate` with preserved `PredicateMetadata` (`Description`, `DataType`) while `vocabulary/rulepacks`-only predicates remain unregistered
-- **AND** `setupLogger` preserves JSON/text stdout formatting, level filtering, `source > component > service > "system"` subject routing to `logs.<LEVEL>.<source>`, and `log-forwarder` `exclude_sources` prefix filtering
+- **AND** `setupLogger` preserves JSON/text stdout formatting, level filtering, `source > component > service > "system"` subject routing to `logs.<LEVEL>.<source>`, and `log-forwarder` `exclude_sources` prefix filtering, resolving `slog.LogValuer` attributes, keying `AddSource` on parsed debug level and bounding async NATS publish deadlines
+- **AND** NATS log entries preserve the keys `timestamp`, `level`, `source`, `message` and optional `fields`
 
 ### Requirement: Single-authority extraction admission
 
