@@ -67,4 +67,4 @@
 
 ## 7. Archive
 
-- [ ] 7.1 After `Verdict: APPROVE`, `openspec archive post-cutover-sweep` in one documents-only commit.
+- [x] 7.1 After `Verdict: APPROVE`, `openspec archive post-cutover-sweep` in one documents-only commit.
