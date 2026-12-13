@@ -42,7 +42,7 @@ def derive_scenario_config(scenario, base_config, compose_config, env):
     config = copy.deepcopy(base_config)
     name = scenario["name"]
     compose_config["services"]["mock-llm"]["environment"]["FIXTURE"] = scenario["fixture"]
-    compose_config["services"]["backend"]["environment"]["SEMSTREAMS_PERSONA_OVERLAY_PATH"] = ""
+    compose_config["services"]["backend"]["environment"]["SEMTEAMS_PERSONA_OVERLAY_PATH"] = ""
     if name == "coordinator-routing-matrix":
         config["components"]["rule"]["config"]["rules_files"] = [
             "/app/configs/rules/coordinator/03b-respond-direct.json",
@@ -55,7 +55,7 @@ def derive_scenario_config(scenario, base_config, compose_config, env):
         config["components"]["rule"]["config"]["inline_rules"] = []
     elif name == "clarification-autonomous":
         config["components"]["agentic-tools"]["config"]["restricted_decide_actions"] = ["ask_user"]
-        compose_config["services"]["backend"]["environment"]["SEMSTREAMS_PERSONA_OVERLAY_PATH"] = "configs/personas/fragments-autonomous"
+        compose_config["services"]["backend"]["environment"]["SEMTEAMS_PERSONA_OVERLAY_PATH"] = "configs/personas/fragments-autonomous"
     if name == "run-approval-boundary":
         config["components"]["agentic-tools"]["config"]["approval_required"] = ["emit_plan"]
     elif name in ("approval-pause", "approval-resume"):
@@ -135,7 +135,7 @@ def main():
         config_path = directory / "config.json"
         save(config_path, config)
         for volume in compose_config["services"]["backend"]["volumes"]:
-            if volume["target"] == "/etc/semstreams/config.json":
+            if volume["target"] == "/etc/semteams/config.json":
                 volume["source"] = str(config_path)
         compose_path = directory / "compose.json"
         save(compose_path, compose_config)

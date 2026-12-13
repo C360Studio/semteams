@@ -236,11 +236,24 @@ describe("MetricsTab", () => {
       });
     });
 
+    // spec: openspec/changes/semteams-operator-names/specs/runtime-composition/spec.md#Requirement: Operator-facing names carry the SemTeams identity
     it("should display metric names (shortened)", async () => {
       const metricsData = createMetricsState([
         {
           component: "objectstore",
-          metric: "semstreams_cache_misses_total",
+          metric: "semengine_cache_misses_total",
+          value: 0,
+          rate: 0,
+        },
+        {
+          component: "agentic-loop",
+          metric: "semteams_agentic_loop_iterations_total",
+          value: 0,
+          rate: 0,
+        },
+        {
+          component: "legacy",
+          metric: "semstreams_retired_total",
           value: 0,
           rate: 0,
         },
@@ -255,8 +268,10 @@ describe("MetricsTab", () => {
       render(MetricsTab, { flowId: "test-flow", isActive: true });
 
       await waitFor(() => {
-        // Should strip 'semstreams_' prefix
+        // Strips the substrate and agent-runtime namespaces only.
         expect(screen.getByText("cache_misses_total")).toBeTruthy();
+        expect(screen.getByText("agentic_loop_iterations_total")).toBeTruthy();
+        expect(screen.getByText("semstreams_retired_total")).toBeTruthy();
       });
     });
 

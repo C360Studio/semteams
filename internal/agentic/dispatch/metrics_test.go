@@ -186,7 +186,7 @@ func TestRouterMetricsRetiresActiveLoopGauge(t *testing.T) {
 	families, err := registry.PrometheusRegistry().Gather()
 	require.NoError(t, err)
 	for _, family := range families {
-		require.NotEqual(t, "semstreams_router_active_loops", family.GetName())
+		require.NotEqual(t, "semteams_router_active_loops", family.GetName())
 	}
 }
 

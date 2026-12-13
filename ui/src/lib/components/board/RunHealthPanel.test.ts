@@ -18,6 +18,7 @@ function makeHealth(overrides: Partial<RunHealth> = {}): RunHealth {
 }
 
 describe("RunHealthPanel", () => {
+  // spec: openspec/changes/semteams-operator-names/specs/runtime-composition/spec.md#Requirement: Operator-facing names carry the SemTeams identity
   it("renders Prometheus metrics evidence in the full panel", () => {
     render(RunHealthPanel, {
       props: {
@@ -38,9 +39,9 @@ describe("RunHealthPanel", () => {
                 kind: "queue_depth",
                 severity: "warning",
                 label: "teams-dispatch queue depth 7",
-                detail: "semstreams_rule_queue_depth",
+                detail: "semengine_rule_queue_depth",
                 component: "teams-dispatch",
-                metricName: "semstreams_rule_queue_depth",
+                metricName: "semengine_rule_queue_depth",
                 value: 7,
               },
             ],

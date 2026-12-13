@@ -97,11 +97,12 @@ COPY --from=builder --chown=semteams:semteams /build/configs /app/configs
 # ui/docker-compose.agentic-e2e.yml + production compose).
 COPY --from=builder --chown=semteams:semteams /build/.devcontainer /app/.devcontainer
 
-# Create config directory for mounted configs. The /etc/semstreams path and
-# the SEMSTREAMS_* env prefix are a live contract with the compose files and
-# the product shell (ADR-029); renaming them is a separate contract change.
-RUN mkdir -p /etc/semstreams && \
-    chown semteams:semteams /etc/semstreams
+# Create config directory for mounted configs. The /etc/semteams path and
+# the SEMTEAMS_* env prefix are a live contract with the compose files and
+# the product shell (ADR-029). They replaced the SemStreams-era names
+# in v0.4.0 (#474); boot rejects the retired runtime keys.
+RUN mkdir -p /etc/semteams && \
+    chown semteams:semteams /etc/semteams
 
 # Create data directory
 RUN mkdir -p /data && \
@@ -135,8 +136,8 @@ HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
 ENTRYPOINT ["/app/semteams"]
 
 # Default command: use mounted config or fall back to example
-# Users should mount their config at /etc/semstreams/config.json
-CMD ["--config", "/etc/semstreams/config.json"]
+# Users should mount their config at /etc/semteams/config.json
+CMD ["--config", "/etc/semteams/config.json"]
 
 # Labels
 ARG VERSION

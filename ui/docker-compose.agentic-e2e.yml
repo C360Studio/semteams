@@ -110,8 +110,8 @@ services:
       sandbox:
         condition: service_healthy
     environment:
-      - SEMSTREAMS_NATS_URLS=nats://nats:4222
-      - SEMSTREAMS_LOG_LEVEL=debug
+      - SEMTEAMS_NATS_URLS=nats://nats:4222
+      - SEMTEAMS_LOG_LEVEL=debug
       - AGENTIC_LLM_URL=http://mock-llm:8080/v1
       # Program Pulse / github_read (#267, #273) — point github_read at the
       # operator-configured C360 portfolio and the mock-llm GitHub REST API
@@ -167,7 +167,7 @@ services:
       # clarification-autonomous journey sets it to the autonomous coordinator
       # overlay so the coordinator resolves ambiguity via respond_direct upfront
       # instead of attempting a policy-barred ask_user.
-      - SEMSTREAMS_PERSONA_OVERLAY_PATH=${SEMSTREAMS_PERSONA_OVERLAY_PATH:-}
+      - SEMTEAMS_PERSONA_OVERLAY_PATH=${SEMTEAMS_PERSONA_OVERLAY_PATH:-}
       # ADR-043 PR 4.5 F6 — tenant-root path used by the sandbox
       # manager when computing per-(profile, requirements) workspace
       # folders. MUST equal the host path bound onto the sandbox
@@ -177,7 +177,7 @@ services:
       # path and exports the env var; required for `up -d`.
       - SEMTEAMS_TENANT_ROOT=${SEMTEAMS_TENANT_ROOT:?SEMTEAMS_TENANT_ROOT must be set to an absolute host path (Taskfile target sets it via stack:up)}
     volumes:
-      - ${BACKEND_CONTEXT:-..}/configs/${AGENTIC_CONFIG:-e2e-flow-bootstrap.json}:/etc/semstreams/config.json:ro
+      - ${BACKEND_CONTEXT:-..}/configs/${AGENTIC_CONFIG:-e2e-flow-bootstrap.json}:/etc/semteams/config.json:ro
       - ${BACKEND_CONTEXT:-..}/testdata:/data/testdata:ro
       # Shared artifacts volume — backend writes emit_*_artifact markdown
       # here; sandbox mounts the SAME volume at /artifacts ro so bash-

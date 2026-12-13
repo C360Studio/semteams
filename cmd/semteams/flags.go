@@ -5,8 +5,43 @@ import (
 	"fmt"
 	"os"
 	"strconv"
+	"strings"
 	"time"
 )
+
+// retiredEnvSuffixes are the runtime keys SemTeams read under the SEMSTREAMS_
+// prefix before v0.4.0 (#474). Each now reads under SEMTEAMS_ with the same
+// suffix. Boot rejects a retired key that is still set rather than ignoring it:
+// a dropped SEMSTREAMS_NATS_URLS would otherwise silently select the config's
+// or the localhost broker. Other SEMSTREAMS_ keys are not ours and are ignored.
+var retiredEnvSuffixes = []string{
+	"CONFIG",
+	"PERSONA_FRAGMENTS_PATH",
+	"PERSONA_OVERLAY_PATH",
+	"LOG_LEVEL",
+	"LOG_FORMAT",
+	"DEBUG",
+	"DEBUG_PORT",
+	"SHUTDOWN_TIMEOUT",
+	"HEALTH_PORT",
+	"NATS_URLS",
+	"LOG_FULL_PAYLOAD",
+}
+
+// checkRetiredEnv returns an error naming every retired runtime key present in
+// the process environment with its replacement. No retired key is ever read.
+func checkRetiredEnv() error {
+	var found []string
+	for _, suffix := range retiredEnvSuffixes {
+		if _, ok := os.LookupEnv("SEMSTREAMS_" + suffix); ok {
+			found = append(found, fmt.Sprintf("SEMSTREAMS_%s (use SEMTEAMS_%s)", suffix, suffix))
+		}
+	}
+	if len(found) == 0 {
+		return nil
+	}
+	return fmt.Errorf("retired environment variables are set and are not read: %s", strings.Join(found, ", "))
+}
 
 // CLIConfig holds command-line configuration
 type CLIConfig struct {
@@ -29,44 +64,44 @@ func parseFlags() *CLIConfig {
 
 	// Define flags with environment variable fallback
 	flag.StringVar(&cfg.ConfigPath, "config",
-		getEnv("SEMSTREAMS_CONFIG", "configs/example.json"),
-		"Path to configuration file (env: SEMSTREAMS_CONFIG)")
+		getEnv("SEMTEAMS_CONFIG", "configs/example.json"),
+		"Path to configuration file (env: SEMTEAMS_CONFIG)")
 
 	flag.StringVar(&cfg.ConfigPath, "c",
-		getEnv("SEMSTREAMS_CONFIG", "configs/example.json"),
-		"Path to configuration file (env: SEMSTREAMS_CONFIG)")
+		getEnv("SEMTEAMS_CONFIG", "configs/example.json"),
+		"Path to configuration file (env: SEMTEAMS_CONFIG)")
 
 	flag.StringVar(&cfg.PersonaFragmentsPath, "persona-fragments",
-		getEnv("SEMSTREAMS_PERSONA_FRAGMENTS_PATH", "configs/personas/fragments"),
-		"Directory tree of per-role persona fragment files (env: SEMSTREAMS_PERSONA_FRAGMENTS_PATH). Missing dir is a warning, not fatal.")
+		getEnv("SEMTEAMS_PERSONA_FRAGMENTS_PATH", "configs/personas/fragments"),
+		"Directory tree of per-role persona fragment files (env: SEMTEAMS_PERSONA_FRAGMENTS_PATH). Missing dir is a warning, not fatal.")
 
 	flag.StringVar(&cfg.PersonaOverlayPath, "persona-overlay",
-		getEnv("SEMSTREAMS_PERSONA_OVERLAY_PATH", ""),
-		"Optional second persona-fragments tree loaded AFTER the base tree; same-id fragments overwrite the base (LoadFromDirectory upsert semantics). Used to select a deployment-mode persona variant — e.g. the autonomous coordinator overlay (ADR-053 §4b clarification policy). Empty = base only (env: SEMSTREAMS_PERSONA_OVERLAY_PATH).")
+		getEnv("SEMTEAMS_PERSONA_OVERLAY_PATH", ""),
+		"Optional second persona-fragments tree loaded AFTER the base tree; same-id fragments overwrite the base (LoadFromDirectory upsert semantics). Used to select a deployment-mode persona variant — e.g. the autonomous coordinator overlay (ADR-053 §4b clarification policy). Empty = base only (env: SEMTEAMS_PERSONA_OVERLAY_PATH).")
 
 	flag.StringVar(&cfg.LogLevel, "log-level",
-		getEnv("SEMSTREAMS_LOG_LEVEL", "info"),
-		"Log level: debug, info, warn, error (env: SEMSTREAMS_LOG_LEVEL)")
+		getEnv("SEMTEAMS_LOG_LEVEL", "info"),
+		"Log level: debug, info, warn, error (env: SEMTEAMS_LOG_LEVEL)")
 
 	flag.StringVar(&cfg.LogFormat, "log-format",
-		getEnv("SEMSTREAMS_LOG_FORMAT", "json"),
-		"Log format: json, text (env: SEMSTREAMS_LOG_FORMAT)")
+		getEnv("SEMTEAMS_LOG_FORMAT", "json"),
+		"Log format: json, text (env: SEMTEAMS_LOG_FORMAT)")
 
 	flag.BoolVar(&cfg.Debug, "debug",
-		getEnvBool("SEMSTREAMS_DEBUG", false),
-		"Enable debug mode (env: SEMSTREAMS_DEBUG)")
+		getEnvBool("SEMTEAMS_DEBUG", false),
+		"Enable debug mode (env: SEMTEAMS_DEBUG)")
 
 	flag.IntVar(&cfg.DebugPort, "debug-port",
-		getEnvInt("SEMSTREAMS_DEBUG_PORT", 8083),
-		"Debug server port, 0 to disable (env: SEMSTREAMS_DEBUG_PORT)")
+		getEnvInt("SEMTEAMS_DEBUG_PORT", 8083),
+		"Debug server port, 0 to disable (env: SEMTEAMS_DEBUG_PORT)")
 
 	flag.DurationVar(&cfg.ShutdownTimeout, "shutdown-timeout",
-		getEnvDuration("SEMSTREAMS_SHUTDOWN_TIMEOUT", 30*time.Second),
-		"Graceful shutdown timeout (env: SEMSTREAMS_SHUTDOWN_TIMEOUT)")
+		getEnvDuration("SEMTEAMS_SHUTDOWN_TIMEOUT", 30*time.Second),
+		"Graceful shutdown timeout (env: SEMTEAMS_SHUTDOWN_TIMEOUT)")
 
 	flag.IntVar(&cfg.HealthPort, "health-port",
-		getEnvInt("SEMSTREAMS_HEALTH_PORT", 8080),
-		"Health check port, 0 to disable (env: SEMSTREAMS_HEALTH_PORT)")
+		getEnvInt("SEMTEAMS_HEALTH_PORT", 8080),
+		"Health check port, 0 to disable (env: SEMTEAMS_HEALTH_PORT)")
 
 	flag.BoolVar(&cfg.ShowVersion, "version", false, "Show version information")
 	flag.BoolVar(&cfg.ShowVersion, "v", false, "Show version information")
@@ -93,6 +128,11 @@ func validateFlags(cfg *CLIConfig) error {
 	// Skip validation for special flags
 	if cfg.ShowVersion || cfg.ShowHelp {
 		return nil
+	}
+
+	// Before configuration loads: a retired key must fail loudly (#474).
+	if err := checkRetiredEnv(); err != nil {
+		return err
 	}
 
 	// Validate config file exists
@@ -142,8 +182,8 @@ Examples:
   %s --log-level=debug --log-format=text
 
   # Run with environment variables
-  export SEMSTREAMS_CONFIG=/etc/semstreams/config.json
-  export SEMSTREAMS_LOG_LEVEL=debug
+  export SEMTEAMS_CONFIG=/etc/semteams/config.json
+  export SEMTEAMS_LOG_LEVEL=debug
   %s
 
   # Validate configuration only

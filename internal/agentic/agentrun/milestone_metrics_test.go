@@ -25,7 +25,7 @@ func milestoneDecisionSeries(t *testing.T, registry *metric.MetricsRegistry) map
 	require.NoError(t, err)
 	series := map[string]float64{}
 	for _, family := range families {
-		if family.GetName() != "semstreams_agentrun_milestone_decisions_total" {
+		if family.GetName() != "semteams_agentrun_milestone_decisions_total" {
 			continue
 		}
 		for _, m := range family.GetMetric() {
@@ -115,7 +115,7 @@ func TestMilestoneDecisionsCounterCarriesTheRuledIdentity(t *testing.T) {
 
 	var found *prometheus.Labels
 	for _, family := range families {
-		if family.GetName() != "semstreams_agentrun_milestone_decisions_total" {
+		if family.GetName() != "semteams_agentrun_milestone_decisions_total" {
 			continue
 		}
 		labels := prometheus.Labels{}
@@ -124,7 +124,7 @@ func TestMilestoneDecisionsCounterCarriesTheRuledIdentity(t *testing.T) {
 		}
 		found = &labels
 	}
-	require.NotNil(t, found, "semstreams_agentrun_milestone_decisions_total is not published")
+	require.NotNil(t, found, "semteams_agentrun_milestone_decisions_total is not published")
 	assert.Equal(t, prometheus.Labels{
 		"lane": milestoneLaneFailed, "decision": "terminate", "reason": reasonDecode,
 	}, *found)

@@ -187,6 +187,7 @@ describe("runHealth", () => {
     expect(health.currentGate).toBe("Accepted");
   });
 
+  // spec: openspec/changes/semteams-operator-names/specs/runtime-composition/spec.md#Requirement: Operator-facing names carry the SemTeams identity
   it("derives Prometheus freshness and pressure signals without changing workflow state", () => {
     const metrics = deriveMetricsEvidence({
       connected: true,
@@ -198,10 +199,10 @@ describe("runHealth", () => {
       metrics: [
         {
           component: "teams-dispatch",
-          metricName: "semstreams_rule_queue_depth",
+          metricName: "semengine_rule_queue_depth",
           rate: null,
           raw: {
-            name: "semstreams_rule_queue_depth",
+            name: "semengine_rule_queue_depth",
             type: "gauge",
             value: 7,
             labels: { component: "teams-dispatch" },
@@ -209,10 +210,10 @@ describe("runHealth", () => {
         },
         {
           component: "agentic-loop",
-          metricName: "semstreams_tool_latency_seconds",
+          metricName: "semteams_tool_latency_seconds",
           rate: null,
           raw: {
-            name: "semstreams_tool_latency_seconds",
+            name: "semteams_tool_latency_seconds",
             type: "gauge",
             value: 1.2,
             labels: { component: "agentic-loop" },
@@ -220,10 +221,10 @@ describe("runHealth", () => {
         },
         {
           component: "agentic-tools",
-          metricName: "semstreams_tool_errors_total",
+          metricName: "semteams_tool_errors_total",
           rate: 0.5,
           raw: {
-            name: "semstreams_tool_errors_total",
+            name: "semteams_tool_errors_total",
             type: "counter",
             value: 12,
             labels: { component: "agentic-tools" },

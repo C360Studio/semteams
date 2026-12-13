@@ -35,7 +35,7 @@ import (
 // any sane allowlist.
 var decideSAPCoercedTotal = promauto.NewCounterVec(
 	prometheus.CounterOpts{
-		Namespace: "semstreams",
+		Namespace: "semteams",
 		Subsystem: "decide_tool",
 		Name:      "action_allowlist_sap_coerced_total",
 		Help:      "Number of action_allowlist matches resolved via SAP normalisation rather than exact match. High rate signals model/persona drift; fix the persona prompt or model choice rather than raising MaxIterations.",
@@ -58,7 +58,7 @@ var decideSAPCoercedTotal = promauto.NewCounterVec(
 // stays at the size of that list.
 var decideActionRestrictedTotal = promauto.NewCounterVec(
 	prometheus.CounterOpts{
-		Namespace: "semstreams",
+		Namespace: "semteams",
 		Subsystem: "decide_tool",
 		Name:      "action_restricted_total",
 		Help:      "Number of decide calls rejected by the deployment-level decide-action restriction policy (gh#239). High rate signals the persona prose and the restriction policy disagree; fix the persona prompt rather than loosening the policy.",

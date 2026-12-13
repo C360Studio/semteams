@@ -47,7 +47,7 @@ OpenAPI spec not found at: %s
 Solutions:
   1. Run 'task schema:generate' to generate OpenAPI spec
   2. Verify specs/ directory exists
-  3. Set SEMSTREAMS_ROOT if running from unusual location
+  3. Set SEMTEAMS_ROOT if running from unusual location
 
 For more info, see: docs/OPENAPI_INTEGRATION.md
 `, openapiPath)
