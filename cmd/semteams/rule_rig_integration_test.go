@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net"
 	"os"
 	"path/filepath"
 	"strings"
@@ -290,9 +291,34 @@ func ruleRigConfig(t *testing.T, natsURL, modelURL string, rules []string, edit 
 		}
 	}
 	cfg.Components = kept
-	cfg.Services = types.ServiceConfigs{"component-manager": {Enabled: true, Config: json.RawMessage(`{}`)}}
+	httpPort, metricsPort := freePorts(t)
+	cfg.Services = types.ServiceConfigs{
+		"component-manager": {Enabled: true, Config: json.RawMessage(`{}`)},
+		// Set here so ensureServiceManagerConfig and ensureMetricsConfig keep
+		// them instead of adding the fixed :8080 and :9090 defaults (#463).
+		"service-manager": {Enabled: true, Config: json.RawMessage(fmt.Sprintf(`{"http_port":%d}`, httpPort))},
+		"metrics":         {Enabled: true, Config: json.RawMessage(fmt.Sprintf(`{"port":%d,"path":"/metrics"}`, metricsPort))},
+	}
 	cfg.NATS.URLs = []string{natsURL}
 	return cfg
+}
+
+// freePorts returns two distinct loopback ports the kernel reported free. Both
+// probes stay open until both ports are chosen, so the two cannot match.
+// shortcut: another process can take a port between the probe's close and the
+// runtime's bind; upgrade to a native ephemeral bind once SemEngine offers one
+// (http_port 0 and metrics port 0 map to 8080 and 9090 at
+// semengine@v0.1.0-alpha.16 service/service_manager.go:165-166 and
+// service/metrics.go:77-78), when a run records that race.
+func freePorts(t *testing.T) (int, int) {
+	t.Helper()
+	first, err := net.Listen("tcp", "127.0.0.1:0")
+	require.NoError(t, err)
+	defer first.Close()
+	second, err := net.Listen("tcp", "127.0.0.1:0")
+	require.NoError(t, err)
+	defer second.Close()
+	return first.Addr().(*net.TCPAddr).Port, second.Addr().(*net.TCPAddr).Port
 }
 
 // loopID and runID are canonical entity IDs on the rig's effective platform.
