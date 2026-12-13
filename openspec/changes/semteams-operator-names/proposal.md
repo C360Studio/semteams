@@ -1,6 +1,7 @@
 # Rename SemTeams-owned SemStreams env, config path and agent metrics
 
 Approved-by:
+Judged-by: codex (gpt-6.3-astra, high) sha256:149cfbad25bb
 
 Track: design. The change touches the boot path (`cmd/semteams/flags.go`, `cmd/semteams/main.go`, `docker/Dockerfile`,
 both compose files) and adds a Requirement to `runtime-composition`. It touches no gate file (protocol § 2 *Gate
