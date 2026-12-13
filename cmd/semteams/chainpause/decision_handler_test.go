@@ -307,7 +307,7 @@ func assertFirstStep(t *testing.T, call publishCall, ruleID string, runFields ma
 // the retry mints a run keyed by R whose origin is loop(R), links it to the
 // failed run, publishes the planner, and stamps the handoff only afterwards.
 //
-// spec: openspec/changes/chainpause-retry-run/specs/runtime-composition/spec.md#Requirement: Operator retry continues in a linked run
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Operator retry continues in a linked run
 func TestRetry_ResearchPlannerStartsSelfOriginLinkedRun(t *testing.T) {
 	hs := newHarness(t, "researcher-research-plan", "research")
 	if err := hs.retry(); err != nil {
@@ -347,7 +347,7 @@ func TestRetry_ResearchPlannerStartsSelfOriginLinkedRun(t *testing.T) {
 // review failures: each restarts at the planner so the fan-out and join belong
 // to the retry run.
 //
-// spec: openspec/changes/chainpause-retry-run/specs/runtime-composition/spec.md#Requirement: Operator retry continues in a linked run
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Operator retry continues in a linked run
 func TestRetry_ResearchLaterRolesRestartFromPlanning(t *testing.T) {
 	for _, role := range []string{"researcher-research-gather", "researcher-research-synthesize", "reviewer-research"} {
 		t.Run(role, func(t *testing.T) {
@@ -367,7 +367,7 @@ func TestRetry_ResearchLaterRolesRestartFromPlanning(t *testing.T) {
 // with R as its run lineage and run_loop_id (so cap and baseline land on R)
 // and C as its parent and read target.
 //
-// spec: openspec/changes/chainpause-retry-run/specs/runtime-composition/spec.md#Requirement: Operator retry continues in a linked run
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Operator retry continues in a linked run
 func TestRetry_AutoresearchLineageOnlyStartsBaselineOnRetryRun(t *testing.T) {
 	hs := newHarness(t, "autoresearch-propose", "autoresearch")
 	failed := hs.graph.entities[loopEnt(failedLoop)]
@@ -389,7 +389,7 @@ func TestRetry_AutoresearchLineageOnlyStartsBaselineOnRetryRun(t *testing.T) {
 // TestRetry_WalksParentRunsToRootCoordinator covers a retry of a loop inside an
 // earlier retry run: the root coordinator is found through the parent link.
 //
-// spec: openspec/changes/chainpause-retry-run/specs/runtime-composition/spec.md#Requirement: Operator retry continues in a linked run
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Operator retry continues in a linked run
 func TestRetry_WalksParentRunsToRootCoordinator(t *testing.T) {
 	hs := newHarness(t, "researcher-research-gather", "research")
 	hs.graph.entities[runEnt(earlierLoop)] = map[string][]any{
@@ -411,7 +411,7 @@ func TestRetry_WalksParentRunsToRootCoordinator(t *testing.T) {
 // TestRetry_InvalidInputPublishesNothing covers every refused input: each maps
 // to HTTP 400 and leaves no publish, triple or mint behind.
 //
-// spec: openspec/changes/chainpause-retry-run/specs/runtime-composition/spec.md#Requirement: Operator retry continues in a linked run
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Operator retry continues in a linked run
 func TestRetry_InvalidInputPublishesNothing(t *testing.T) {
 	cases := map[string]func(hs *harness){
 		"non-retryable role": func(hs *harness) { hs.graph.entities[loopEnt(failedLoop)][agvocab.LoopRole] = []any{"dispatch"} },
@@ -461,7 +461,7 @@ func TestRetry_InvalidInputPublishesNothing(t *testing.T) {
 // TestRetry_FailedSetupPublishesNothing covers a mint failure and a parent-link
 // failure: the retry returns an error and publishes no task.
 //
-// spec: openspec/changes/chainpause-retry-run/specs/runtime-composition/spec.md#Requirement: Operator retry continues in a linked run
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Operator retry continues in a linked run
 func TestRetry_FailedSetupPublishesNothing(t *testing.T) {
 	t.Run("mint", func(t *testing.T) {
 		hs := newHarness(t, "researcher-research-plan", "research")
@@ -499,7 +499,7 @@ func TestRetry_FailedSetupPublishesNothing(t *testing.T) {
 // "dispatched" is refused with 409; in "dispatched" the task is published only
 // when the retry loop does not exist yet, otherwise only the handoff is stamped.
 //
-// spec: openspec/changes/chainpause-retry-run/specs/runtime-composition/spec.md#Requirement: Operator retry continues in a linked run
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Operator retry continues in a linked run
 func TestRetry_RepeatedDecision(t *testing.T) {
 	r := expectedRetryLoop()
 	seed := func(hs *harness, phase string) {
@@ -547,7 +547,7 @@ func TestRetry_RepeatedDecision(t *testing.T) {
 // TestDecision_KillAndDeferUseLineageAnchor covers kill and defer on a
 // lineage-only loop: their audit triples land on the run the lineage names.
 //
-// spec: openspec/changes/chainpause-retry-run/specs/runtime-composition/spec.md#Requirement: Operator retry continues in a linked run
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Operator retry continues in a linked run
 func TestDecision_KillAndDeferUseLineageAnchor(t *testing.T) {
 	for verb, pred := range map[string]string{"kill": "chain.decision.killed-at", "defer": "chain.decision.deferred-at"} {
 		t.Run(verb, func(t *testing.T) {
@@ -571,7 +571,7 @@ func TestDecision_KillAndDeferUseLineageAnchor(t *testing.T) {
 // TestDecision_InputErrors covers verb validation, a malformed loop id and a
 // graph read failure, with their HTTP statuses.
 //
-// spec: openspec/changes/chainpause-retry-run/specs/runtime-composition/spec.md#Requirement: Operator retry continues in a linked run
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Operator retry continues in a linked run
 func TestDecision_InputErrors(t *testing.T) {
 	cases := []struct {
 		name, loop, verb string
@@ -602,7 +602,7 @@ func TestDecision_InputErrors(t *testing.T) {
 // one run, so a second retry starts from it: a new run linked to the retry run,
 // under the root coordinator.
 //
-// spec: openspec/changes/chainpause-retry-run/specs/runtime-composition/spec.md#Requirement: Operator retry continues in a linked run
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Operator retry continues in a linked run
 func TestRetry_RestatedAnchorRetriesTheRetryRun(t *testing.T) {
 	hs := newHarness(t, "autoresearch-baseline", "autoresearch")
 	hs.graph.entities[runEnt(earlierLoop)] = map[string][]any{
@@ -646,7 +646,7 @@ func (e editedRules) GetRule(ctx context.Context, id string) (*rulepkg.Definitio
 // one with its loop still gets only the handoff, because neither needs a task.
 // A first publish still fails closed on the field it cannot decode.
 //
-// spec: openspec/changes/chainpause-retry-run/specs/runtime-composition/spec.md#Requirement: Operator retry continues in a linked run
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Operator retry continues in a linked run
 func TestRetry_RepeatedDecisionIgnoresTheCurrentRule(t *testing.T) {
 	r := expectedRetryLoop()
 	setup := func(t *testing.T, phase string) *harness {
@@ -688,7 +688,7 @@ func TestRetry_RepeatedDecisionIgnoresTheCurrentRule(t *testing.T) {
 // TestRetry_ParentWalkBound covers the 32-edge ancestry bound: a root 32
 // parent links up is reached, one more is refused.
 //
-// spec: openspec/changes/chainpause-retry-run/specs/runtime-composition/spec.md#Requirement: Operator retry continues in a linked run
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Operator retry continues in a linked run
 func TestRetry_ParentWalkBound(t *testing.T) {
 	for edges, ok := range map[int]bool{31: true, 32: true, 33: false} {
 		t.Run(fmt.Sprint(edges), func(t *testing.T) {

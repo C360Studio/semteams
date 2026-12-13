@@ -1013,7 +1013,7 @@ func coordSpawnContract(r ruleDoc) (allowlist, tools []string) {
 
 // isRetryOriginBaseline reports the linked-retry origin fence: the rule fires
 // only on a self-rooted autoresearch baseline, whose run is keyed by its own
-// loop (openspec/changes/chainpause-retry-run, design.md § Round-limit read).
+// loop (openspec/changes/archive/2026-12-12-chainpause-retry-run, design.md § Round-limit read).
 func isRetryOriginBaseline(r ruleDoc) bool {
 	return r.hasCondition("agent.loop.role", "eq", "autoresearch-baseline") &&
 		r.hasCondition("agent.loop.run", "eq", "$entity.instance") &&
@@ -1026,7 +1026,7 @@ func isRetryOriginBaseline(r ruleDoc) bool {
 // replaced by the self-rooted baseline fence, and the reply-kind condition is
 // kept. A drift in either the action or the fence fails here.
 //
-// spec: openspec/changes/chainpause-retry-run/specs/framework-adoption/spec.md#Requirement: Autoresearch returns use the run's authoritative origin
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Autoresearch returns use the run's authoritative origin
 func TestRetryOriginRepliesMirrorOriginReplies(t *testing.T) {
 	pairs := map[string]string{
 		"15-origin-approved-result-to-coordinator.json": "15b-retry-origin-approved-to-coordinator.json",

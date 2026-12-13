@@ -3,7 +3,7 @@ import type { APIRequestContext } from "@playwright/test";
 import { expectRetryDelivered } from "./retry-probe";
 
 /**
- * Planner retry probe (#465, openspec/changes/chainpause-retry-run task 4.1;
+ * Planner retry probe (#465, openspec/changes/archive/2026-12-12-chainpause-retry-run task 4.1;
  * first written for #408): a paused failed run can be retried, the retry runs
  * in a new linked run that completes, and its answer is delivered.
  *
@@ -50,7 +50,7 @@ async function listLoops(request: APIRequestContext): Promise<Loop[]> {
   return resp.ok() ? ((await resp.json()) as Loop[]) : [];
 }
 
-// spec: openspec/changes/chainpause-retry-run/specs/runtime-composition/spec.md#Requirement: Operator retry continues in a linked run
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Operator retry continues in a linked run
 test("an operator retry of a paused failed planner completes a linked run and delivers the answer", async ({
   request,
 }, testInfo) => {

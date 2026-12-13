@@ -494,7 +494,7 @@ func startChainPauseSubscriber(
 	// REQUEST-side (graph.query.entity literal): constant — see
 	// startChainMilestoneSubscribers for the same rationale. A retry mints its
 	// linked run with the lifecycle manager and reads its pack's first step
-	// from the effective rule set (openspec/changes/chainpause-retry-run).
+	// from the effective rule set (openspec/changes/archive/2026-12-12-chainpause-retry-run).
 	decisionHandler := chainpause.NewDecisionHandler(chainpause.DecisionDeps{
 		Publisher: triplePublisher,
 		Tasks:     taskPublisher,

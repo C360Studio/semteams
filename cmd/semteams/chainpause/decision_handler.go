@@ -73,7 +73,7 @@ type TaskPublisher interface {
 //
 // The decision audit trail (chain.decision.*) lands on the failed loop's run,
 // read from the loop's run anchor. A retry starts a self-origin linked run at
-// its pack's first step (retry.go; openspec/changes/chainpause-retry-run).
+// its pack's first step (retry.go; openspec/changes/archive/2026-12-12-chainpause-retry-run).
 type DecisionHandler struct {
 	publisher TriplePublisher
 	tasks     TaskPublisher

@@ -2,7 +2,7 @@ import { expect, type APIRequestContext } from "@playwright/test";
 
 /**
  * Shared steps for the chain-pause retry probes (#465,
- * openspec/changes/chainpause-retry-run, design.md D4). An operator retry
+ * openspec/changes/archive/2026-12-12-chainpause-retry-run, design.md D4). An operator retry
  * starts a new run R keyed by the retry loop's own id, linked to the failed
  * run F by agent.run.parent-entity-id. Each probe proves, from independent
  * reads (graph triples, the loop list, the message logger), that R completes,

@@ -20,7 +20,7 @@ import (
 )
 
 // Sentinel errors the HTTP handler maps to a status (design D3 of
-// openspec/changes/chainpause-retry-run).
+// openspec/changes/archive/2026-12-12-chainpause-retry-run).
 var (
 	// ErrInvalidDecision marks a decision whose input cannot be acted on:
 	// a malformed loop id, a loop outside any run, or a loop that is not a

@@ -53,7 +53,8 @@ baseline and the provenance of the absorbed agent runtime.
 
 SemTeams SHALL deliver approved results, descended clarification and non-budgeted failure reports through the
 existing run origin using native typed coordinator ancestry, without moving iteration-state ownership or requiring
-SemStreams changes.
+SemStreams changes. An operator retry run SHALL be its own origin, and a parent link alone SHALL never authorize
+forwarding.
 
 #### Scenario: Approved result preserves current run association
 
@@ -80,4 +81,14 @@ SemStreams changes.
 - **THEN** it does not rearm the iteration driver or duplicate a persisted return action
 - **AND** configured caps above three remain governed by the run cap
 - **AND** no transactional publication guarantee is asserted across a publication/state-persistence crash
+
+#### Scenario: Linked retry run returns through its own entry step
+
+- **GIVEN** an operator retry run R whose origin is its own self-rooted `autoresearch-baseline` loop
+  (`agent.loop.run` equals R, parent loop is the original coordinator C, `agent.run.parent-entity-id` names the failed run)
+- **WHEN** R reaches an approved result, a descended clarification or a non-budgeted failure
+- **THEN** the unchanged same-instance return rules stamp the reply on R's origin loop
+- **AND** a result, clarification or failure coordinator is published with parent and run identifiers naming R
+- **AND** typed dispatch delivers the reply to C's user channel
+- **AND** no return fact is written on C or on the failed run
 

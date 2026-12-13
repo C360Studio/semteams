@@ -9,7 +9,7 @@ import {
 } from "./retry-probe";
 
 /**
- * Autoresearch retry probe (#465, openspec/changes/chainpause-retry-run task 4.3).
+ * Autoresearch retry probe (#465, openspec/changes/archive/2026-12-12-chainpause-retry-run task 4.3).
  *
  * A propose loop fails at its iteration budget; autoresearch/11 pauses it and
  * the original coordinator answers the failure (rule 19). The retry restarts at
@@ -29,7 +29,7 @@ import {
 const PROMPT =
   "Optimize the wallclock of go test ./... on this repo, cap 2 iterations.";
 
-// spec: openspec/changes/chainpause-retry-run/specs/framework-adoption/spec.md#Requirement: Autoresearch returns use the run's authoritative origin
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Autoresearch returns use the run's authoritative origin
 test("an operator retry of a paused failed propose restarts at baseline in a linked run and delivers the answer", async ({
   request,
 }, testInfo) => {

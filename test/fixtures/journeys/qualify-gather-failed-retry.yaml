@@ -1,6 +1,6 @@
 ---
 name: qualify-gather-failed-retry
-description: '#465 gather retry probe (openspec/changes/chainpause-retry-run task 4.2). The planner emits a plan with one subtopic; the gather bucket serves eight non-terminal scratchpad calls, so the gather exhausts its 8-iteration budget (e2e-flow-bootstrap max_iterations), fails, and research/08 pauses it. The operator retry restarts at planning in a linked run: the planner bucket serves a second emit_plan and decide(gather), and the retried gather reads web_search then decide(synthesize), so synthesis, review and the coordinator answer run in the retry run. Paired spec: ui/e2e/agentic/qualify-gather-failed-retry.spec.ts.'
+description: '#465 gather retry probe (openspec/changes/archive/2026-12-12-chainpause-retry-run task 4.2). The planner emits a plan with one subtopic; the gather bucket serves eight non-terminal scratchpad calls, so the gather exhausts its 8-iteration budget (e2e-flow-bootstrap max_iterations), fails, and research/08 pauses it. The operator retry restarts at planning in a linked run: the planner bucket serves a second emit_plan and decide(gather), and the retried gather reads web_search then decide(synthesize), so synthesis, review and the coordinator answer run in the retry run. Paired spec: ui/e2e/agentic/qualify-gather-failed-retry.spec.ts.'
 responses_by_role:
 - match: Delegation rules
   responses:

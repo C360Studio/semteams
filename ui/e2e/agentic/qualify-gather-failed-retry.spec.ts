@@ -10,7 +10,7 @@ import {
 } from "./retry-probe";
 
 /**
- * Gather retry probe (#465, openspec/changes/chainpause-retry-run task 4.2).
+ * Gather retry probe (#465, openspec/changes/archive/2026-12-12-chainpause-retry-run task 4.2).
  *
  * A research gather fails at its iteration budget and research/08 pauses it.
  * Retrying the gather alone could not join a plan in a new run (research/02,
@@ -29,7 +29,7 @@ import {
 const PROMPT =
   "Compare MQTT vs NATS for IoT edge deployments — which has lower latency on constrained ARM devices?";
 
-// spec: openspec/changes/chainpause-retry-run/specs/runtime-composition/spec.md#Requirement: Operator retry continues in a linked run
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Operator retry continues in a linked run
 test("an operator retry of a paused failed gather restarts from planning in a linked run and delivers the answer", async ({
   request,
 }, testInfo) => {

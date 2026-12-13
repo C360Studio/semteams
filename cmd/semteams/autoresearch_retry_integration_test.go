@@ -23,7 +23,7 @@ import (
 // test stands in for it by writing the retry loop's spawn facts
 // (loop_execution_entity.go:129-140) and by running the baseline tool with the
 // published task's own metadata, as the loop passes it to the tool call.
-// openspec/changes/chainpause-retry-run, design.md D1-D4 and § Round-limit read.
+// openspec/changes/archive/2026-12-12-chainpause-retry-run, design.md D1-D4 and § Round-limit read.
 
 // retryRigRules are the rules the retry path crosses: run handoff and terminal
 // transitions, the autoresearch seed and driver, the descendant outcome stamps,
@@ -245,7 +245,7 @@ func requireRetryReply(t *testing.T, rig *ruleRig, f retryFixture, kind, source 
 // result, a descendant clarification and a second failure each reach C's
 // channel through R's own entry step (15b/17b/19b), never through C.
 //
-// spec: openspec/changes/chainpause-retry-run/specs/runtime-composition/spec.md#Requirement: Operator retry continues in a linked run
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Operator retry continues in a linked run
 func TestAutoresearchRetryRunsOnTheRetryRun(t *testing.T) {
 	rig := startRuleRig(t, retryRigRules, nil)
 	failures := map[string]func(failedRun string) map[string]any{
@@ -333,7 +333,7 @@ func TestAutoresearchRetryRunsOnTheRetryRun(t *testing.T) {
 // answer for: a linked run whose origin is C (14's same-instance guard keeps
 // its approval off every loop) and an ordinary baseline whose loop run is C.
 //
-// spec: openspec/changes/chainpause-retry-run/specs/framework-adoption/spec.md#Requirement: Autoresearch returns use the run's authoritative origin
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Autoresearch returns use the run's authoritative origin
 func TestAutoresearchRetryReplyRejectsOtherShapes(t *testing.T) {
 	rig := startRuleRig(t, retryRigRules, nil)
 	token := func(k int) string { return fmt.Sprintf("%08d-0000-4000-8000-%012d", 990, k) }

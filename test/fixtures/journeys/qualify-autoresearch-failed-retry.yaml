@@ -1,6 +1,6 @@
 name: qualify-autoresearch-failed-retry
 description: |
-  Retry qualification for #465 (openspec/changes/chainpause-retry-run task 4.3).
+  Retry qualification for #465 (openspec/changes/archive/2026-12-12-chainpause-retry-run task 4.3).
   The first propose loop only calls scratchpad, so it fails at max_iterations=8;
   autoresearch/11 pauses it and the original coordinator answers the failure
   (rule 19). The operator retries the failed propose: the retry restarts at

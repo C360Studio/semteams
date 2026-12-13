@@ -30,5 +30,5 @@
 
 ## 5. Review and archive
 
-- [ ] 5.1 `go-reviewer` lane cross-agent review records `Verdict: APPROVE` at the head.
-- [ ] 5.2 `openspec archive chainpause-retry-run` in one documents-only commit.
+- [x] 5.1 `go-reviewer` lane cross-agent review records `Verdict: APPROVE` at the head. codex (gpt-6.3-astra, high) at `e4c8ffd4`, after one round of REQUEST CHANGES at `432ee668`.
+- [x] 5.2 `openspec archive chainpause-retry-run` in one documents-only commit.
