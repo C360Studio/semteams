@@ -13,7 +13,11 @@ component starts (§4, :85-87). ADR-065 :110 leaves the doc sweep to #410. Inven
 - **Stale as current state:** `README.md:4,13-18,25-37,52-54` (SemStreams as the module dependency; "no custom Go
   components", false since `internal/agentic/` exists); `docs/ROADMAP.md:27-30,121`; `docs/product/program-manager.md:93-94,103-104`
   (lesson push "over SemStreams federation"; SemEngine admits no federation identity field, SemEngine `AGENTS.md:72`);
-  `docs/product/vocabulary-map.md:9,22,76,237,262`; `configs/README.md:60-68`.
+  `docs/product/vocabulary-map.md:9,22,76,237,262`; `configs/README.md:60-68`; `docs/README.md:3-8`,
+  `docs/architecture.md:6-12,48`, `docs/getting-started.md:49-51` (upstream SemStreams as the agent loop's home);
+  `README.md:145` (GraphQL as the trajectory surface); `docs/ROADMAP.md:100-102` (federation promise);
+  `docs/product/program-manager.md:192-200` (ownership table); the required tool survey
+  `cmd/semteams/tools/README.md:34-45` (sends agents to `semstreams@<current>`).
 - **Stale in agent instruction files:** `.agents/contracts/go-developer.md:31` (`go list -m ... semstreams`) and `:61`,
   `.agents/contracts/go-reviewer.md:45-46` (rule-config service inside `StartAll`, retired per ADR-065 §4);
   `.agents/skills/new-payload/SKILL.md:59,80` (SemStreams `init()` registration, contrary to the `AGENTS.md` row
@@ -21,12 +25,20 @@ component starts (§4, :85-87). ADR-065 :110 leaves the doc sweep to #410. Inven
   `payloadregistry`); `.agents/contracts/architect.md:38,48-49,65` and `.agents/README.md:120` name frozen SemStreams
   as the only pinned read source; `AGENTS.md:113` and `.agents/rules-index.md:14` cite `cmd/semstreams/` imports,
   enforced today by `TestNoSemStreamsImports` (`test/contract/semstreams_guard_test.go:141`).
-- **Spec wording:** `openspec/specs/agentic-sdd/spec.md:142` ("SemStreams graph facts");
-  `openspec/specs/research-containment/spec.md:39-40` ("on the frozen runtime").
+- **Specs teaching the retired runtime:** `agentic-sdd/spec.md:142` ("SemStreams graph facts") and `:159-168` (Run
+  Health Surface: "beta.160 GraphQL" returns trajectories; shipped: `GET /trajectory-gateway/trajectories/{loopId}`,
+  `ui/src/lib/services/agentApi.ts:13,27-28`, pages carry bounded previews and a `StorageReference`,
+  `internal/agentic/trajectory_fact.go:164-171`); `runtime-composition/spec.md:8-47` (a 9-factory catalog; the
+  shipped one registers 10 with `trajectory-gateway`, `internal/runtimecatalog/components.go:49-83`; boot vocabulary
+  is `internal/agentic/vocab`, `cmd/semteams/main.go:82-83`); `research-containment/spec.md:4-27` ("frozen executor",
+  "frozen runtime"; the executor is SemTeams's `publish_agent`, `internal/agentic/rulefamily/register.go:49-57`) and
+  `:39-40` ("on the frozen runtime").
 - **NATS pin:** SemEngine's one pin is `nats:2.15.0-alpine@sha256:ac8f88a6…` (SemEngine
   `internal/harness/natsfixture/nats-image:6`); SemTeams matches in `internal/natstest/nats-image:5` and
   `ui/docker-compose.agentic-e2e.yml:28`, but `ui/docker-compose.dev.yml:25` runs `2.14.4` and `taskfiles/dev.yml:16`
-  runs `2.12`.
+  runs `2.12`. `task dev:nats:start` restarts an existing `semstreams-nats` container unchanged
+  (`taskfiles/dev.yml:13-14`), so a new image reaches it only after `nats:clean` (`:29-37`); compose `down -v` does not
+  touch that container.
 - **Retained `semstreams` names that are SemTeams-owned contracts, not SemEngine's:** `SEMSTREAMS_*` flags
   (`cmd/semteams/flags.go:32-69`, `main.go:812`), `/etc/semstreams` (`docker/Dockerfile:100-104`), and the absorbed
   agent runtime's metric namespace `semstreams` (84 definitions under `internal/agentic/{loop,dispatch,model,tools,agentrun}`).
@@ -41,7 +53,8 @@ component starts (§4, :85-87). ADR-065 :110 leaves the doc sweep to #410. Inven
 
 Goals: no operator- or agent-facing document teaches SemStreams as the runtime; every behaviour sentence touched cites
 ADR-065 or a `file:line` at `fc5b464e`; retained names are labelled as SemTeams's own. Non-goals: renaming any flag,
-path or metric; editing historical record bodies; any Go, rule, persona or UI behaviour change; gate files.
+path or metric; editing historical record bodies; any Go, rule, persona or UI behaviour change; gate files. The spec
+deltas correct three capabilities' text to shipped behaviour (D7) and add no Requirement.
 
 ## Decisions
 
@@ -71,8 +84,19 @@ on those files from search takes them as current.
 SemEngine `file:line` promises federation (SemEngine `AGENTS.md:72` forbids its identity fields), so AGENTS.md §4
 leaves "not promised" as the only truthful wording.
 
-**D6 — Align the dev compose and `task dev` NATS image to SemEngine's pin (recommended)** vs. leaving `2.14.4`/`2.12`.
-Two image lines; the dev stack restarts on fresh volumes, which ADR-065 §3 already requires.
+**D6 — Use the qualified digest from `internal/natstest/nats-image` for both dev launch paths (recommended)** vs.
+leaving `2.14.4`/`2.12`. Two image lines. For an existing standalone `semstreams-nats`, docs give the one-time clean and
+recreate with the existing dev tasks (`nats:clean`, then `nats:start`), warn that cleaning discards local data, and
+show how to verify the running image (`docker inspect`). No automatic deletion or migration code; the clean-storage
+break stays scoped to cutover (ADR-065 §3). Doing nothing leaves local dev on brokers SemEngine never qualified.
+
+**D7 — Correct the three live specs to shipped behaviour (recommended)** vs. leaving them for a later change. The
+deltas rewrite `agentic-sdd` (graph facts; trajectory surface, keeping the evidence-body limitation),
+`runtime-composition` (10-factory catalog; detail moved from the requirement body into scenarios to fit OpenSpec's
+500-character requirement limit, normative content unchanged) and `research-containment` (SemTeams executor and loop,
+keeping the response-side guard caveat). No test changes: `TestComponentsMatchComposedCatalog` and `TestComponentsMatchShippedBootstraps`
+(`internal/runtimecatalog/catalog_test.go:93,126`) already assert
+the shipped catalog. Leaving them keeps `task spec:check` green but the specs false.
 
 ## Risks / Trade-offs
 

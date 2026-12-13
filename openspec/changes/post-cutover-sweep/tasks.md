@@ -9,7 +9,12 @@
   graph gateway (ADR-065 §2). Check: no sentence presents SemStreams as current.
 - [ ] 2.2 `docs/ROADMAP.md:27-30,121` and `docs/product/program-manager.md:93-94,103-104`: shipped runtime/substrate;
   SemMem lesson transport stated as not promised (D5). Check: grep shows SemStreams only as history.
-- [ ] 2.3 `docs/product/vocabulary-map.md:9,22,76,237,262` and `configs/README.md:60-68`: SemEngine nouns where current.
+- [ ] 2.3 `docs/product/vocabulary-map.md:9,22,76,237,262`, `configs/README.md:60-68`, `docs/README.md:3-8`,
+  `docs/architecture.md:6-12,48`, `docs/getting-started.md:49-51`, `README.md:145`, `docs/ROADMAP.md:100-102`,
+  `docs/product/program-manager.md:192-200`: SemEngine substrate, SemTeams agent runtime, trajectory gateway; history
+  intact. Check: no current-state sentence attributes the agent loop or trajectories to SemStreams.
+- [ ] 2.5 `cmd/semteams/tools/README.md:34-45`: "SemEngine supplies the substrate. SemTeams owns the agent runtime
+  under `internal/agentic/`. Consult those sources first and use frozen SemStreams for provenance."
 - [ ] 2.4 `docs/demo-mvp-claims.md` and `docs/release.md`: add fix-forward rollback and `053e8361` fallback (ADR-065 §3)
   and unbounded boot (#467) where they state recovery or release posture; leave history intact.
 
@@ -26,8 +31,11 @@
 
 ## 4. Specs, compose, history, follow-ups
 
-- [ ] 4.1 Apply the two MODIFIED deltas (`agentic-sdd`, `research-containment`). Check: `task spec:check`.
-- [ ] 4.2 `ui/docker-compose.dev.yml:25` and `taskfiles/dev.yml:16` → `nats:2.15.0-alpine@sha256:ac8f88a6…` (D6).
+- [ ] 4.1 Apply the MODIFIED deltas (`agentic-sdd`, `runtime-composition`, `research-containment`; D7). Check:
+  `task spec:check`; specs match `internal/runtimecatalog/components.go:49-83` and `ui/src/lib/services/agentApi.ts:13`.
+- [ ] 4.2 `ui/docker-compose.dev.yml:25` and `taskfiles/dev.yml:16` → the digest in `internal/natstest/nats-image:5`
+  (D6); document the one-time `task dev:nats:clean` + `dev:nats:start` recreate with a data-loss warning in the dev
+  docs. Check: `docker inspect semstreams-nats --format '{{.Config.Image}}'` shows the digest after recreate.
 - [ ] 4.3 One dated pointer line each in ADR-059, ADR-062 status and `docs/migrations/semstreams-8b99efe/README.md` (D4).
 - [ ] 4.4 File the D2 rename issue and the D3 dashboard-audit issue; link both from the PR (no closing keyword).
 - [ ] 4.5 `task validate` passes on a clean tree at the review head.
