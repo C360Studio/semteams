@@ -42,3 +42,11 @@
 
 - [x] 5.1 `task validate`, `task test:integration`, `task ui:test:e2e` on the renamed compose; evidence in the PR.
 - [ ] 5.2 Archive: `openspec archive semteams-operator-names` in one documents-only commit after `Verdict: APPROVE`.
+
+## 6. Review round 1 (REQUEST CHANGES at 175203e7)
+
+- [x] 6.1 `cmd/semteams/retired_env_test.go`: tests control their env inputs: the parse test pins `SEMTEAMS_DEBUG=false`
+  and restores `flag.Usage`; the unrelated-key test unsets the eleven retired keys and restores them. Check:
+  `SEMTEAMS_DEBUG=true` and `SEMSTREAMS_DEBUG=true` reproductions pass.
+- [x] 6.2 Non-blocking: `internal/agentic/model/debug_log_request_test.go` default case clears
+  `SEMTEAMS_LOG_FULL_PAYLOAD`; `.env.example` names `SEMTEAMS_NATS_URLS` and the `:8083` debug port.
