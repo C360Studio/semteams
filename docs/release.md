@@ -53,20 +53,8 @@ The first SemEngine-backed tag (#411) carries the one-time storage break of
 release is fixed forward; the only full fallback is the pre-swap revision `053e8361` on fresh storage again. Boot is
 not yet bounded (#467): a hung start is stopped by the operator, not by a deadline.
 
-The same tag renames SemTeams's own operator-facing names (#474), with no aliases:
-
-- Environment variables `SEMSTREAMS_<suffix>` become `SEMTEAMS_<suffix>` (same suffix): `CONFIG`,
-  `PERSONA_FRAGMENTS_PATH`, `PERSONA_OVERLAY_PATH`, `LOG_LEVEL`, `LOG_FORMAT`, `DEBUG`, `DEBUG_PORT`,
-  `SHUTDOWN_TIMEOUT`, `HEALTH_PORT`, `NATS_URLS`, `LOG_FULL_PAYLOAD`. Boot refuses to start while any of these eleven
-  retired keys is set in its environment and names the replacement (`cmd/semteams/flags.go`, `checkRetiredEnv`).
-- The container config mount moves from `/etc/semstreams` to `/etc/semteams`; the image runs
-  `--config /etc/semteams/config.json`.
-- Agent-runtime Prometheus families move from `semstreams_` to `semteams_` with the same subsystem and name, for
-  example `semteams_agentic_loop_iterations_total`. Queries and alerts on the old names return nothing, and series
-  history does not join across the rename. SemEngine's `semengine_` families are unchanged.
-- Rename host-side overrides too. Compose substitutes `${SEMTEAMS_PERSONA_OVERLAY_PATH:-}` from the host
-  (`ui/docker-compose.agentic-e2e.yml`), so a host still exporting `SEMSTREAMS_PERSONA_OVERLAY_PATH` is silently
-  dropped before the container starts and the boot check never sees it.
+The same tag renames SemTeams's own operator-facing names (#474), with no aliases; the mapping and the upgrade
+steps are in [v0.4.0](#v040).
 
 For publication itself:
 
@@ -131,9 +119,9 @@ release; there are no aliases.
   `_SHUTDOWN_TIMEOUT`, `_HEALTH_PORT`, `_NATS_URLS` and `_LOG_FULL_PAYLOAD` become `SEMTEAMS_CONFIG` and so on.
   `SEMSTREAMS_ROOT`, used only by contract tests, becomes `SEMTEAMS_ROOT`.
 - **Startup refusal:** when any of those eleven retired variables is set, `semteams` exits before loading its
-  configuration and names each one with its replacement. `--help` and `--version` still work, and other variables
-  are ignored. Without this, a stale `SEMSTREAMS_NATS_URLS` beside a valid config would be ignored and SemTeams would
-  connect to the config's broker or `nats://localhost:4222`.
+  configuration and names each one with its replacement (`checkRetiredEnv` in `cmd/semteams/flags.go`). `--help` and
+  `--version` still work, and other variables are ignored. Without this, a stale `SEMSTREAMS_NATS_URLS` beside a
+  valid config would be ignored and SemTeams would connect to the config's broker or `nats://localhost:4222`.
 - **Host-side compose overrides:** the refusal sees only variables that reach the process. Compose files pass some
   settings through from the host, for example `SEMTEAMS_PERSONA_OVERLAY_PATH=${SEMTEAMS_PERSONA_OVERLAY_PATH:-}`
   (`ui/docker-compose.agentic-e2e.yml:170`). A host that still exports the old name passes nothing and nothing is
