@@ -1,6 +1,6 @@
 # agentic
 
-Shared types for the SemStreams agentic processing system.
+Shared types for the SemTeams agent runtime (absorbed from frozen SemStreams `8b99efe9`, MIT).
 
 ## Overview
 
@@ -170,7 +170,7 @@ The state machine supports these states:
 
 States are fluid checkpoints. The loop can move backward except from terminal states.
 
-There is no `paused` state. SemStreams supports cancellation, durable human approval, safe retry/restart
+There is no `paused` state. The agent runtime supports cancellation, durable human approval, safe retry/restart
 and operational quiescing; it does not support arbitrary execution pause/resume, and a state with no
 framework semantics is not kept as a valid value (owner ruling, #1239, 2026-09-03). Exported transitions
 refuse `paused` and a persisted `"state":"paused"` fails validation — there is no shim, alias or
@@ -222,6 +222,6 @@ private active-loop mechanics.
 
 ## Related Components
 
-- [agentic-loop](../processor/agentic-loop/) - Loop orchestration
-- [agentic-model](../processor/agentic-model/) - LLM endpoint integration
-- [agentic-tools](../processor/agentic-tools/) - Tool execution framework
+- [agentic-loop](loop/) - Loop orchestration
+- [agentic-model](model/) - LLM endpoint integration
+- [agentic-tools](tools/) - Tool execution framework

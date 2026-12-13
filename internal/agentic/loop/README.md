@@ -118,7 +118,7 @@ The existing `loops` KV-write output selects the loop bucket, defaulting to `AGE
 To use another bucket, override that named output's `config.bucket`; the removed top-level `loops_bucket` key
 is rejected even if it matches the port. Startup observes History 10, TTL 24h and nonbinding MaxBytes before work.
 The 12-hour approval limit leaves nominal grace, not a recovery guarantee; replacement preserves existing deadlines.
-See the [migration notes](../../docs/operations/migration-beta162-to-beta163.md#loop-bucket-declaration-and-approval-wait-limit-1146).
+See the [migration notes](https://github.com/c360studio/semstreams/blob/8b99efe9c66a4faa4fa509f9f62cc6bad8392128/docs/operations/migration-beta162-to-beta163.md#loop-bucket-declaration-and-approval-wait-limit-1146).
 
 ### Context Configuration
 
@@ -183,7 +183,7 @@ exploring → planning → architecting → executing → reviewing → complete
 
 States are fluid checkpoints - loops can transition backward except from terminal states.
 
-There is no `paused` state. SemStreams supports cancellation, durable human approval, safe retry/restart
+There is no `paused` state. The agent runtime supports cancellation, durable human approval, safe retry/restart
 and operational quiescing; it does not support arbitrary execution pause/resume, and a state with no
 framework semantics is not kept as a valid value (owner ruling, #1239, 2026-09-03). Exported transitions
 refuse `paused` and a persisted `"state":"paused"` fails validation — there is no shim, alias or
@@ -428,8 +428,8 @@ for observability. The OTel span collector (`output/otel`) consumes them via its
 
 ## Related Components
 
-- [agentic-model](../agentic-model/) - LLM endpoint integration
-- [agentic-tools](../agentic-tools/) - Tool execution
-- [agentic-dispatch](../agentic-dispatch/) - User message routing
-- [workflow](../workflow/) - Multi-step orchestration
+- [agentic-model](../model/) - LLM endpoint integration
+- [agentic-tools](../tools/) - Tool execution
+- [agentic-dispatch](../dispatch/) - User message routing
+- workflow - frozen SemStreams multi-step orchestration; not carried into SemTeams
 - [agentic types](../../agentic/) - Shared type definitions

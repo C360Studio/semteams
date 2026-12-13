@@ -34,7 +34,7 @@ When PR 4 lands, run:
 
 ```
 go test -tags live_llm -run TestOpenAIResponses_CaptureFixtures \
-    ./processor/agentic-model/...
+    ./internal/agentic/model/...
 ```
 
 with `OPENAI_API_KEY` set. The test issues a small set of canned

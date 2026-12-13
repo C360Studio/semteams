@@ -11,9 +11,15 @@ tasks:
       - |
         echo "[DEV] Starting NATS server with JetStream..."
         if docker ps -a --format '{{`{{.Names}}`}}' | grep -q '^semstreams-nats$'; then
-          docker start semstreams-nats 2>/dev/null || true
+          if ! docker start semstreams-nats; then
+            echo "[ERR] could not restart semstreams-nats (is another NATS using 4222/8222?)" >&2
+            exit 1
+          fi
         else
-          docker run -d --name semstreams-nats -p 4222:4222 -p 8222:8222 nats:2.15.0-alpine@sha256:ac8f88a6494bffc2c2a5289a0ca61cb28a9145c11ba5677cf24265d07f46d8d4 -js -m 8222
+          if ! docker run -d --name semstreams-nats -p 4222:4222 -p 8222:8222 nats:2.15.0-alpine@sha256:ac8f88a6494bffc2c2a5289a0ca61cb28a9145c11ba5677cf24265d07f46d8d4 -js -m 8222; then
+            echo "[ERR] could not create semstreams-nats" >&2
+            exit 1
+          fi
         fi
         echo "[OK] NATS running at nats://localhost:4222"
         echo "     Monitor at http://localhost:8222"

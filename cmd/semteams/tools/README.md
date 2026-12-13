@@ -103,10 +103,10 @@ should read the cited reasoning before re-opening the question.
 
 ## When upstream ships a generalising primitive
 
-The framework's roadmap explicitly anticipates an artifact-tool
-suite (ADR-028 §What's not built here). When `write_artifact` /
-`read_artifact` / `list_artifacts` ship in upstream's
-`processor/agentic-tools/`:
+Frozen SemStreams ADR-028 (§What's not built here) anticipated an
+artifact-tool suite. When `write_artifact` / `read_artifact` /
+`list_artifacts` ship in the agent runtime's built-in tools
+(`internal/agentic/tools/`) or as a SemEngine primitive:
 
 1. Open a tracking issue / ADR addendum in this repo evaluating
    migration of `emit_research_artifact` onto the generic primitive.

@@ -167,7 +167,9 @@ Duplicate registration returns an error — boot-time conflicts surface immediat
 For component-specific tools, register after creating the component:
 
 ```go
-comp, _ := agentictools.NewComponent(rawConfig, deps)
+// shared is the *ExecutorRegistry built at boot. SemEngine's component.Dependencies
+// carries no tool registry, so pass it explicitly; NewComponent(raw, deps) wires none.
+comp, _ := agentictools.NewComponentWithToolRegistry(rawConfig, deps, shared)
 toolsComp := comp.(*agentictools.Component)
 
 // Register component-specific executors
@@ -179,7 +181,7 @@ lc.Initialize()
 lc.Start(ctx)
 ```
 
-The component-local registry is dispatched first; the shared registry from `deps.ToolRegistry` is the fallback. **Local beats shared** — register a thin `ToolExecutor` wrapper locally to override or post-process a builtin without disturbing the shared registry that other components see.
+The component-local registry is dispatched first; the shared registry passed to `NewComponentWithToolRegistry` (`component.go:164-168`) is the fallback. **Local beats shared** — register a thin `ToolExecutor` wrapper locally to override or post-process a builtin without disturbing the shared registry that other components see.
 
 ### Extending an existing tool (wrapping pattern)
 
@@ -197,7 +199,7 @@ func (l loggedHTTP) Execute(ctx context.Context, call agentic.ToolCall) (agentic
 }
 
 // In the binary that owns the component:
-shared := /* the deps.ToolRegistry built at boot */
+// shared is the same *ExecutorRegistry passed to NewComponentWithToolRegistry above.
 inner := shared.GetTool("http_request")
 toolsComp.RegisterToolExecutor(loggedHTTP{inner: inner}) // local wins for this component
 ```
@@ -342,6 +344,6 @@ Blocked tools return an error result (not a Go error):
 
 ## Related Components
 
-- [agentic-loop](../agentic-loop/) - Loop orchestration
-- [agentic-model](../agentic-model/) - LLM endpoint integration
+- [agentic-loop](../loop/) - Loop orchestration
+- [agentic-model](../model/) - LLM endpoint integration
 - [agentic types](../../agentic/) - Shared type definitions

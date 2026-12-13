@@ -56,6 +56,15 @@
   `configs/rules/research/README.md`.
 - [x] 5.4 Point the tool survey at `docs/ROADMAP.md` and SemEngine's issues, milestones and OpenSpec.
 
-## 6. Archive
+## 6. Review round 2 (REQUEST CHANGES at `29555358`)
 
-- [ ] 6.1 After `Verdict: APPROVE`, `openspec archive post-cutover-sweep` in one documents-only commit.
+- [x] 6.1 `taskfiles/dev.yml` `nats:start`: a failed `docker start` or `docker run` prints the error and exits
+  nonzero, with no success line. Check: stopped broker plus a separate container holding 4222 (`notes/review-2.md`).
+- [x] 6.2 Correct `ui/README.md:197`, the `internal/agentic/tools/README.md` shared-registry examples
+  (`NewComponentWithToolRegistry`), SemStreams attributions in `internal/agentic/{README.md,loop/README.md}` and
+  `ui/.claude/skills/backend-integration/SKILL.md`, and dead old-layout links in `internal/agentic/**/README.md`.
+  Check: search and dead-link scan in `notes/review-2.md`. Follow-up: #476 (smoke capture helper).
+
+## 7. Archive
+
+- [ ] 7.1 After `Verdict: APPROVE`, `openspec archive post-cutover-sweep` in one documents-only commit.

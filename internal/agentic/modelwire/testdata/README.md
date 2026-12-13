@@ -4,7 +4,7 @@ Captured wire-format JSON for `model/wire` round-trip tests.
 
 ## Status (2026-05-10)
 
-The fixtures here are **hand-crafted from public provider documentation**, sufficient to exercise the JSON shape coverage required by chunks 2-5 of [ADR-037](../../../docs/adr/037-self-hosted-llm-wire-package.md).
+The fixtures here are **hand-crafted from public provider documentation**, sufficient to exercise the JSON shape coverage required by chunks 2-5 of [ADR-037](https://github.com/c360studio/semstreams/blob/8b99efe9c66a4faa4fa509f9f62cc6bad8392128/docs/adr/037-self-hosted-llm-wire-package.md) (frozen SemStreams).
 
 The full live-capture pass (ADR-037 chunk 1) is deferred to a separate session with provider access. When that lands, fixtures will be regenerated against real responses from OpenAI, Anthropic-via-OpenRouter, Gemini 2.5, Ollama, and vLLM/sparky.
 
