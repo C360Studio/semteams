@@ -28,6 +28,7 @@ func newBufferDebugClient(buf *bytes.Buffer) *Client {
 // carried from SemStreams 8b99efe9 (inherited coverage)
 // spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestDebugLogRequest_DefaultOmitsBody(t *testing.T) {
+	t.Setenv(fullPayloadLogEnvVar, "") // the default case must not inherit an ambient opt-in
 	const secret = "FULL-CONVERSATION-BODY-DO-NOT-DUMP"
 	payload := debugTestPayload{Model: "test-model", Secret: secret}
 	body, err := json.Marshal(payload)

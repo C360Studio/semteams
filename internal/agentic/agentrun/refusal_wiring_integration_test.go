@@ -109,7 +109,7 @@ func refusalSeries(t *testing.T, registry *metric.MetricsRegistry) map[string]fl
 	require.NoError(t, err)
 	series := map[string]float64{}
 	for _, family := range families {
-		if family.GetName() != "semstreams_agentrun_delivery_refusals_total" {
+		if family.GetName() != "semteams_agentrun_delivery_refusals_total" {
 			continue
 		}
 		for _, m := range family.GetMetric() {

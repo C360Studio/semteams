@@ -464,7 +464,7 @@ func (c *Client) ChatCompletion(ctx context.Context, req agentic.AgentRequest) (
 // payload, so dumping it on every model call produces multi-GB logs and
 // grep-poisons docker logs (prompt text matches event patterns). Set to
 // "1" only for targeted repros. See semspec#165.
-const fullPayloadLogEnvVar = "SEMSTREAMS_LOG_FULL_PAYLOAD"
+const fullPayloadLogEnvVar = "SEMTEAMS_LOG_FULL_PAYLOAD"
 
 // debugLogRequest emits a debug log of the outgoing chat completion
 // payload when logger debug is enabled. Generic across SDK and wire
@@ -472,7 +472,7 @@ const fullPayloadLogEnvVar = "SEMSTREAMS_LOG_FULL_PAYLOAD"
 //
 // By default it logs only the size, a short content hash, and the message
 // count — enough to correlate and dedup requests without the volume. The
-// full body is emitted only when SEMSTREAMS_LOG_FULL_PAYLOAD=1.
+// full body is emitted only when SEMTEAMS_LOG_FULL_PAYLOAD=1.
 func (c *Client) debugLogRequest(requestID, model string, messageCount int, payload any) {
 	if c.logger == nil || !c.logger.Enabled(context.Background(), slog.LevelDebug) {
 		return

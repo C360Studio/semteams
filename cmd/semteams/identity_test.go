@@ -30,7 +30,8 @@ func TestBannerUsesSemTeamsIdentity(t *testing.T) {
 	}
 }
 
-func TestPrintDetailedHelpUsesSemTeamsHeaderAndPreservesEnvContract(t *testing.T) {
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Operator-facing names carry the SemTeams identity
+func TestPrintDetailedHelpUsesSemTeamsHeaderAndDocumentsEnvContract(t *testing.T) {
 	origStderr := os.Stderr
 	r, w, err := os.Pipe()
 	if err != nil {
@@ -56,8 +57,11 @@ func TestPrintDetailedHelpUsesSemTeamsHeaderAndPreservesEnvContract(t *testing.T
 	if strings.Contains(help, "Semantic Stream Processing") {
 		t.Fatalf("help still contains Semantic Stream Processing:\n%s", help)
 	}
-	if !strings.Contains(help, "SEMSTREAMS_CONFIG=/etc/semstreams/config.json") {
-		t.Fatalf("help must preserve SEMSTREAMS_CONFIG=/etc/semstreams/config.json contract:\n%s", help)
+	if !strings.Contains(help, "SEMTEAMS_CONFIG=/etc/semteams/config.json") {
+		t.Fatalf("help must document the SEMTEAMS_CONFIG=/etc/semteams/config.json contract:\n%s", help)
+	}
+	if strings.Contains(help, "SEMSTREAMS_") || strings.Contains(help, "/etc/semstreams") {
+		t.Fatalf("help still names a retired SemStreams key or path:\n%s", help)
 	}
 }
 

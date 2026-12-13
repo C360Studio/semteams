@@ -593,7 +593,7 @@ func loadPersonaFragments(ctx context.Context, natsClient *natsclient.Client, ro
 	}
 	if overlay != "" {
 		if fi, statErr := os.Stat(overlay); statErr != nil || !fi.IsDir() {
-			slog.Warn("persona overlay path does not resolve to a directory; overlay NOT applied (base persona only) — check -persona-overlay / SEMSTREAMS_PERSONA_OVERLAY_PATH",
+			slog.Warn("persona overlay path does not resolve to a directory; overlay NOT applied (base persona only) — check -persona-overlay / SEMTEAMS_PERSONA_OVERLAY_PATH",
 				"path", overlay,
 				"error", statErr)
 		} else {
@@ -828,7 +828,7 @@ func createNATSClient(cfg *config.Config) (*natsclient.Client, error) {
 	natsURLs := "nats://localhost:4222"
 
 	// Environment variable override takes precedence
-	if envURL := os.Getenv("SEMSTREAMS_NATS_URLS"); envURL != "" {
+	if envURL := os.Getenv("SEMTEAMS_NATS_URLS"); envURL != "" {
 		natsURLs = envURL
 	} else if len(cfg.NATS.URLs) > 0 {
 		natsURLs = strings.Join(cfg.NATS.URLs, ",")

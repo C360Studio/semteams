@@ -58,7 +58,7 @@ func TestOutcomeMetricVocabularyIsExactAndBounded(t *testing.T) {
 		sort.Strings(got[family.GetName()])
 	}
 	assert.Equal(t, []string{"path=compact", "path=new", "path=rejection", "path=replay"},
-		got["semstreams_agentic_tools_outcome_total"])
+		got["semteams_agentic_tools_outcome_total"])
 	assert.Equal(t, []string{
 		"operation=create", "operation=create", "operation=create",
 		"operation=get", "operation=get", "operation=get",
@@ -66,12 +66,12 @@ func TestOutcomeMetricVocabularyIsExactAndBounded(t *testing.T) {
 		"reason=corrupt", "reason=corrupt", "reason=corrupt",
 		"reason=oversize", "reason=oversize", "reason=oversize",
 		"reason=transport", "reason=transport", "reason=transport",
-	}, got["semstreams_agentic_tools_outcome_store_failures_total"])
-	assert.Empty(t, got["semstreams_agentic_tools_outcome_collisions_total"])
+	}, got["semteams_agentic_tools_outcome_store_failures_total"])
+	assert.Empty(t, got["semteams_agentic_tools_outcome_collisions_total"])
 	assert.Equal(t, []string{"reason=marshal", "reason=oversize", "reason=transport"},
-		got["semstreams_agentic_tools_result_publish_failures_total"])
+		got["semteams_agentic_tools_result_publish_failures_total"])
 	assert.Equal(t, []string{"cause=heartbeat", "cause=panic", "cause=shutdown", "cause=store_failure"},
-		got["semstreams_agentic_tools_ambiguous_redeliveries_total"])
+		got["semteams_agentic_tools_ambiguous_redeliveries_total"])
 }
 
 // carried from SemStreams 8b99efe9 (inherited coverage)

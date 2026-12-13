@@ -247,7 +247,7 @@ The `ollama` endpoint has no limits configured — local models typically do not
 Rate limit events are tracked via:
 
 ```
-semstreams_agentic_model_rate_limit_hits_total{model="gpt-4"}
+semteams_agentic_model_rate_limit_hits_total{model="gpt-4"}
 ```
 
 This counter increments each time a request encounters an HTTP 429. A sustained high rate suggests
