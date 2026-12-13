@@ -17,7 +17,12 @@ component starts (§4, :85-87). ADR-065 :110 leaves the doc sweep to #410. Inven
   `docs/architecture.md:6-12,48`, `docs/getting-started.md:49-51` (upstream SemStreams as the agent loop's home);
   `README.md:145` (GraphQL as the trajectory surface); `docs/ROADMAP.md:100-102` (federation promise);
   `docs/product/program-manager.md:192-200` (ownership table); the required tool survey
-  `cmd/semteams/tools/README.md:34-45` (sends agents to `semstreams@<current>`).
+  `cmd/semteams/tools/README.md:34-45` (sends agents to `semstreams@<current>`); framework-doc pointers
+  `README.md:190-191`, `docs/README.md:29-30,60`, `docs/getting-started.md:5-7,365-366`, `configs/README.md:68`; the
+  boot claim `docs/architecture.md:504-505`; the UI-parity example `docs/getting-started.md:284-285` calls the deleted
+  `/teams-loop/trajectories/<loop_id>` (now `/trajectory-gateway/trajectories/<loop_id>`, `ui/src/lib/types/agent.ts:235-239`).
+  Historical tracking docs stay as written: `docs/governed-skg-readiness.md`, `docs/governed-skg-upstream-feedback-draft.md`,
+  `docs/ui-integration-notes.md`, `docs/proposals/*`, and `semstreams#n` references (`docs/architecture.md:228,413`).
 - **Stale in agent instruction files:** `.agents/contracts/go-developer.md:31` (`go list -m ... semstreams`) and `:61`,
   `.agents/contracts/go-reviewer.md:45-46` (rule-config service inside `StartAll`, retired per ADR-065 §4);
   `.agents/skills/new-payload/SKILL.md:59,80` (SemStreams `init()` registration, contrary to the `AGENTS.md` row
@@ -42,7 +47,7 @@ component starts (§4, :85-87). ADR-065 :110 leaves the doc sweep to #410. Inven
 - **Retained `semstreams` names that are SemTeams-owned contracts, not SemEngine's:** `SEMSTREAMS_*` flags
   (`cmd/semteams/flags.go:32-69`, `main.go:812`), `/etc/semstreams` (`docker/Dockerfile:100-104`), and the absorbed
   agent runtime's metric namespace `semstreams` (84 definitions under `internal/agentic/{loop,dispatch,model,tools,agentrun}`).
-  SemEngine's own metrics use `semengine` (SemEngine `metric/core.go:32`) and its env overrides `SEMENGINE_`.
+  SemEngine's own metrics use `semengine` (SemEngine `metric/core.go:32`) and its env overrides `SEMENGINE_` (ADR-065 §3).
 - **Observability profile:** five Grafana dashboards query 29 `semstreams_*` series, mostly retired graph-processor
   names (`indexmanager_*`, `cache_*`, `datamanager_*`); `configs/prometheus/prometheus.yml:12,19` label the job
   `semstreams`. Both run only under compose profile `observability` (`docker/compose/services.yml:147,190`).
@@ -93,10 +98,12 @@ break stays scoped to cutover (ADR-065 §3). Doing nothing leaves local dev on b
 **D7 — Correct the three live specs to shipped behaviour (recommended)** vs. leaving them for a later change. The
 deltas rewrite `agentic-sdd` (graph facts; trajectory surface, keeping the evidence-body limitation),
 `runtime-composition` (10-factory catalog; detail moved from the requirement body into scenarios to fit OpenSpec's
-500-character requirement limit, normative content unchanged) and `research-containment` (SemTeams executor and loop,
+500-character requirement limit; the scenarios keep payload type identities, factory concrete types, registration
+metadata, wire round-trip decoding and the NATS log entry keys, held by `TestPayloadsMatchRetainedOwners`
+(`internal/runtimecatalog/catalog_test.go:171-193`) and `TestNATSLogHandlerSourcePrecedenceAndPayload`
+(`cmd/semteams/logging_test.go:177-246`)) and `research-containment` (SemTeams executor and loop,
 keeping the response-side guard caveat). No test changes: `TestComponentsMatchComposedCatalog` and `TestComponentsMatchShippedBootstraps`
-(`internal/runtimecatalog/catalog_test.go:93,126`) already assert
-the shipped catalog. Leaving them keeps `task spec:check` green but the specs false.
+(`catalog_test.go:93,126`) already assert the shipped catalog. Leaving them keeps the specs false.
 
 ## Risks / Trade-offs
 
@@ -106,8 +113,8 @@ the shipped catalog. Leaving them keeps `task spec:check` green but the specs fa
 
 ## Migration Plan
 
-Docs-and-instruction PR; no state migration. Rollback is reverting the squash commit.
+Docs-and-instruction PR; no state migration. Rollback reverts the squash commit.
 
 ## Open Questions
 
-None beyond D1–D6, each needing an owner (or judge) ruling at proposal approval; recommended options as marked.
+None beyond D1–D7, each needing an owner (or judge) ruling at proposal approval; recommended options as marked.

@@ -35,7 +35,7 @@ error SHALL fail startup.
 - **GIVEN** the package-owned registration functions of the 10 composed factories (SemEngine substrate, the absorbed agent runtime under `internal/agentic/`, and `internal/gateway/trajectory`) and the five framework payload owners (`message`, `agentic`, `storage/objectstore`, `pkg/lifecycle`, `graph/inference`)
 - **WHEN** the product-owned catalog and payload registry are constructed without `componentregistry` or `payloadbuiltins`
 - **THEN** every admitted component retains its metadata, schema, and port declarations
-- **AND** all five framework payload owners and existing product payload owners retain their registrations and wire round-trip decoding contracts
+- **AND** all five framework payload owners and existing product payload owners retain registered payload type identities, concrete types returned by their factories, registration metadata and wire round-trip decoding contracts
 
 #### Scenario: Boot vocabulary and logger preservation without unported helpers
 
@@ -43,3 +43,4 @@ error SHALL fail startup.
 - **WHEN** boot vocabulary registration (`internal/agentic/vocab.Register()` + `cmd/semteams/vocab.Register()`, `cmd/semteams/main.go:82-83`) and product-owned `setupLogger` run
 - **THEN** every predicate referenced by the shipped bootstrap-wired rules and projection contracts satisfies `vocabulary.RequireDeclaredPredicate` with preserved `PredicateMetadata` (`Description`, `DataType`) while `vocabulary/rulepacks`-only predicates remain unregistered
 - **AND** `setupLogger` preserves JSON/text stdout formatting, level filtering, `source > component > service > "system"` subject routing to `logs.<LEVEL>.<source>`, and `log-forwarder` `exclude_sources` prefix filtering, resolving `slog.LogValuer` attributes, keying `AddSource` on parsed debug level and bounding async NATS publish deadlines
+- **AND** NATS log entries preserve the keys `timestamp`, `level`, `source`, `message` and optional `fields`

@@ -11,8 +11,12 @@
   SemMem lesson transport stated as not promised (D5). Check: grep shows SemStreams only as history.
 - [ ] 2.3 `docs/product/vocabulary-map.md:9,22,76,237,262`, `configs/README.md:60-68`, `docs/README.md:3-8`,
   `docs/architecture.md:6-12,48`, `docs/getting-started.md:49-51`, `README.md:145`, `docs/ROADMAP.md:100-102`,
-  `docs/product/program-manager.md:192-200`: SemEngine substrate, SemTeams agent runtime, trajectory gateway; history
-  intact. Check: no current-state sentence attributes the agent loop or trajectories to SemStreams.
+  `docs/product/program-manager.md:192-200`, `README.md:190-191`, `docs/README.md:29-30,60`,
+  `docs/getting-started.md:5-7,365-366`, `docs/architecture.md:504-505`: SemEngine substrate, SemTeams agent runtime,
+  trajectory gateway; framework pointers go to SemEngine; history intact. `docs/getting-started.md:284-285`: replace
+  `/teams-loop/trajectories/<loop_id>` with `/trajectory-gateway/trajectories/<loop_id>` (`ui/src/lib/types/agent.ts:235-239`).
+  Check: across every file in 2.1-2.3, no current-state sentence or runnable example attributes the agent loop,
+  trajectories or framework docs to SemStreams.
 - [ ] 2.5 `cmd/semteams/tools/README.md:34-45`: "SemEngine supplies the substrate. SemTeams owns the agent runtime
   under `internal/agentic/`. Consult those sources first and use frozen SemStreams for provenance."
 - [ ] 2.4 `docs/demo-mvp-claims.md` and `docs/release.md`: add fix-forward rollback and `053e8361` fallback (ADR-065 §3)

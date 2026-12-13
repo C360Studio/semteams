@@ -45,6 +45,7 @@ the dev stack runs older NATS images than SemEngine's pin. ADR-065 leaves this s
 ## Impact
 
 - Every agent reads updated contract text next session; review lane is code/UI (instruction files, protocol § 4).
-- Local dev stacks pull a new NATS image and need `down -v`.
+- Both dev paths use the qualified image. Fresh storage is required at the SemStreams cutover only. Existing standalone
+  `semstreams-nats` users recreate that container once with the dev tasks after accounting for local data loss.
 
 Closes #410.
