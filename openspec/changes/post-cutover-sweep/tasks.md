@@ -41,7 +41,7 @@
   docs. Check: `docker inspect semstreams-nats --format '{{.Config.Image}}'` shows the digest after recreate.
 - [x] 4.3 One dated pointer line each in ADR-059, ADR-062 status and `docs/migrations/semstreams-8b99efe/README.md` (D4).
 - [x] 4.4 File the D2 rename issue and the D3 dashboard-audit issue; link both from the PR (no closing keyword).
-- [ ] 4.5 `task validate` passes on a clean tree at the review head.
+- [x] 4.5 `task validate` passes on a clean tree at the review head.
 
 ## 5. Archive
 
