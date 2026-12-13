@@ -5,9 +5,11 @@
 package agenticmodel_test
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"sync/atomic"
@@ -318,11 +320,23 @@ func TestChatCompletion_Timeout(t *testing.T) {
 
 // carried from SemStreams 8b99efe9 (inherited coverage)
 // spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+//
+// The server counts only requests that carry this run's nonce (#470). The
+// loopback port httptest binds is reachable by any process on the host, and
+// one on the development hosts sends HEAD / to newly opened loopback ports:
+// counted, such a request took a scripted 503 or the success, so the client's
+// own third request was seen as a fourth. A real extra retry from the client
+// carries the nonce and still fails the count.
 func TestChatCompletion_RetryBehavior(t *testing.T) {
-	attempts := 0
+	nonce := fmt.Sprintf("retry-%s-%d", t.Name(), time.Now().UnixNano())
+	var attempts atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		attempts++
-		if attempts < 3 {
+		body, _ := io.ReadAll(r.Body)
+		if !bytes.Contains(body, []byte(nonce)) {
+			w.WriteHeader(http.StatusNotFound) // not this client's request
+			return
+		}
+		if attempts.Add(1) < 3 {
 			// Fail first 2 attempts
 			w.WriteHeader(http.StatusServiceUnavailable)
 			return
@@ -370,7 +384,7 @@ func TestChatCompletion_RetryBehavior(t *testing.T) {
 	req := agentic.AgentRequest{
 		RequestID: "req-retry",
 		Messages: []agentic.ChatMessage{
-			{Role: "user", Content: "Test retry"},
+			{Role: "user", Content: "Test retry " + nonce},
 		},
 		Model: "gpt-4",
 	}
@@ -382,8 +396,11 @@ func TestChatCompletion_RetryBehavior(t *testing.T) {
 	}
 
 	// Verify retry happened
-	if attempts != 3 {
-		t.Errorf("Expected 3 attempts, got %d", attempts)
+	if got := attempts.Load(); got != 3 {
+		t.Errorf("Expected 3 attempts, got %d", got)
+	}
+	if resp.RetryCount != 2 {
+		t.Errorf("RetryCount = %d, want 2", resp.RetryCount)
 	}
 
 	// Verify eventual success
