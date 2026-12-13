@@ -1,7 +1,6 @@
 ## 1. Approval
 
 - [ ] 1.1 Owner (or hold-my-beer judge) approves `proposal.md` and `design.md` at the digest `task spec:queue` prints.
-  Hold: OPEN-Q proposal awaits owner approval
 
 ## 2. Current-state docs (design Context, "Stale as current state")
 

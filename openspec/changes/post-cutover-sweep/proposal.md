@@ -1,6 +1,7 @@
 # Post-cutover docs, instruction files, compose and OpenSpec sweep
 
 Approved-by:
+Judged-by: codex (gpt-6.3-astra, high) sha256:daa0e2760e66
 
 Track: design. The change touches three capabilities under `openspec/specs/` (`agentic-sdd`, `runtime-composition`,
 `research-containment`; MODIFIED Requirements corrected to shipped behaviour, none added) and agent instruction files (`AGENTS.md`, `.agents/rules-index.md`, `.agents/README.md`,
