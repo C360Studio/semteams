@@ -188,7 +188,7 @@ func TestPublishAgentHandlerMatchesFrozenExecutor(t *testing.T) {
 	ruleFamilyReadJSON(t, filepath.Join(publishAgentFidelityDir, "cases.json"), &in)
 	var expected map[string]fidelityOutput
 	ruleFamilyReadJSON(t, filepath.Join(publishAgentFidelityDir, "expected.json"), &expected)
-	require.Len(t, in.Cases, 18, "every live expression-rule publish_agent action")
+	require.Len(t, in.Cases, 21, "every live expression-rule publish_agent action")
 	require.Len(t, expected, len(in.Cases))
 	contractRuleHandlers(t, types.PlatformMeta{Org: in.Org, Platform: in.Platform}) // registers the vocabularies
 

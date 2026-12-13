@@ -100,6 +100,11 @@ var originReplySuffixes = []string{
 	"configs/rules/autoresearch/15-origin-approved-result-to-coordinator.json",
 	"configs/rules/autoresearch/17-origin-clarification-to-coordinator.json",
 	"configs/rules/autoresearch/19-origin-failed-to-coordinator.json",
+	// Linked-retry counterparts: run_scope=new asserts the self-rooted retry
+	// run R (same key, same origin loop(R)); openspec/changes/archive/2026-12-12-chainpause-retry-run.
+	"configs/rules/autoresearch/15b-retry-origin-approved-to-coordinator.json",
+	"configs/rules/autoresearch/17b-retry-origin-clarification-to-coordinator.json",
+	"configs/rules/autoresearch/19b-retry-origin-failed-to-coordinator.json",
 }
 
 // runScopeNoneSuffixes are the rules allowed to declare run_scope="none" — the

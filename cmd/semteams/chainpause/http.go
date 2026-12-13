@@ -75,12 +75,7 @@ func (h *HTTPHandler) handleDecide(w http.ResponseWriter, r *http.Request) {
 	actor := resolveActor(r, req.UserID)
 
 	if err := h.decisions.HandleDecision(r.Context(), req, actor); err != nil {
-		// Verb validation errors are 400; dispatch errors are 500.
-		// Decision handler returns structured errors for bad verbs.
-		status := http.StatusInternalServerError
-		if isVerbError(err) {
-			status = http.StatusBadRequest
-		}
+		status := decisionErrorStatus(err)
 		h.logger.ErrorContext(r.Context(), "chain-pause: decision failed",
 			slog.String("failed_loop_id", req.FailedLoopID),
 			slog.String("verb", req.Verb),
@@ -109,6 +104,20 @@ func (h *HTTPHandler) handleDecide(w http.ResponseWriter, r *http.Request) {
 // so the check is not brittle to error message rewording (R4 fix).
 func isVerbError(err error) bool {
 	return errors.Is(err, ErrInvalidVerb) || errors.Is(err, ErrReservedVerb)
+}
+
+// decisionErrorStatus maps a decision error to its HTTP status: bad verbs and
+// input that cannot be acted on are 400, a retry run that already started is
+// 409, and anything else (graph, mint, publish failures) is 500.
+func decisionErrorStatus(err error) int {
+	switch {
+	case isVerbError(err), errors.Is(err, ErrInvalidDecision):
+		return http.StatusBadRequest
+	case errors.Is(err, ErrRetryStarted):
+		return http.StatusConflict
+	default:
+		return http.StatusInternalServerError
+	}
 }
 
 // resolveActor reads the identity from the request context via

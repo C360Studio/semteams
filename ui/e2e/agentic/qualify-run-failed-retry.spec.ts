@@ -1,9 +1,11 @@
 import { test, expect } from "@playwright/test";
 import type { APIRequestContext } from "@playwright/test";
+import { expectRetryDelivered } from "./retry-probe";
 
 /**
- * Task 4.1 probe (semengine-workload-qualification, #408): a paused failed
- * run can be retried and the retried loop progresses.
+ * Planner retry probe (#465, openspec/changes/archive/2026-12-12-chainpause-retry-run task 4.1;
+ * first written for #408): a paused failed run can be retried, the retry runs
+ * in a new linked run that completes, and its answer is delivered.
  *
  * run-failed.spec.ts proves the pause: the wedged planner fails at its
  * iteration budget and research/08 stamps chain.paused.marker. The product's
@@ -48,8 +50,8 @@ async function listLoops(request: APIRequestContext): Promise<Loop[]> {
   return resp.ok() ? ((await resp.json()) as Loop[]) : [];
 }
 
-// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
-test("an operator retry of a paused failed planner spawns a planner that completes and hands off to gather", async ({
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Operator retry continues in a linked run
+test("an operator retry of a paused failed planner completes a linked run and delivers the answer", async ({
   request,
 }, testInfo) => {
   test.setTimeout(300_000);
@@ -170,4 +172,15 @@ test("an operator retry of a paused failed planner spawns a planner that complet
       },
     )
     .toBeGreaterThanOrEqual(1);
+
+  // Step 4 — the retried planner's loop id keys the retry run (design D1).
+  // That run completes, stays linked to the failed run, and the coordinator's
+  // answer reaches the original channel (#465).
+  await expectRetryDelivered(request, {
+    coordinatorId,
+    failedRunLoopId: coordinatorId,
+    failedLoopId: failedPlanner!.loop_id,
+    retryLoopId: retried.loop_id,
+    answerText: "For IoT edge deployments",
+  });
 });

@@ -802,6 +802,9 @@ var coordinatorSpawnDisposition = map[string]string{
 	"autoresearch_origin_approved_to_coordinator":                 dispOriginReply,
 	"autoresearch_origin_clarification_to_coordinator":            dispOriginReply,
 	"autoresearch_origin_failed_to_coordinator":                   dispOriginReply,
+	"autoresearch_retry_origin_approved_to_coordinator":           dispOriginReply,    // autoresearch/15b (linked retry)
+	"autoresearch_retry_origin_clarification_to_coordinator":      dispOriginReply,    // autoresearch/17b (linked retry)
+	"autoresearch_retry_origin_failed_to_coordinator":             dispOriginReply,    // autoresearch/19b (linked retry)
 	"research_reviewer_approved_to_coordinator":                   dispPostApproval,   // research/07
 	"dev_via_test_cbg_approved_to_coordinator":                    dispPostApproval,   // dev-via-test/07a
 	"dev_via_test_plan_approved_to_coordinator":                   dispAnchorThreaded, // dev-via-test/02b
@@ -852,7 +855,8 @@ func findCoordinatorSpawnRules(t *testing.T) map[string]coordSpawnInfo {
 			return nil // not a rule doc — skip
 		}
 		var info coordSpawnInfo
-		info.originReply = r.hasCondition("agent.loop.role", "eq", "coordinator") && r.hasCondition("coordinator.decision.next-action", "eq", "autoresearch")
+		info.originReply = (r.hasCondition("agent.loop.role", "eq", "coordinator") && r.hasCondition("coordinator.decision.next-action", "eq", "autoresearch")) ||
+			isRetryOriginBaseline(r)
 		var isCoordSpawn, firstCoord bool
 		firstCoord = true
 		for _, a := range r.OnEnter {
@@ -1005,6 +1009,76 @@ func coordSpawnContract(r ruleDoc) (allowlist, tools []string) {
 		}
 	}
 	return nil, nil
+}
+
+// isRetryOriginBaseline reports the linked-retry origin fence: the rule fires
+// only on a self-rooted autoresearch baseline, whose run is keyed by its own
+// loop (openspec/changes/archive/2026-12-12-chainpause-retry-run, design.md § Round-limit read).
+func isRetryOriginBaseline(r ruleDoc) bool {
+	return r.hasCondition("agent.loop.role", "eq", "autoresearch-baseline") &&
+		r.hasCondition("agent.loop.run", "eq", "$entity.instance") &&
+		r.hasCondition("agent.run.entity-id", "eq", "$entity.org.$entity.platform.chain.agent.execution.$entity.instance")
+}
+
+// TestRetryOriginRepliesMirrorOriginReplies pins that each linked-retry reply
+// rule publishes exactly the reply coordinator of its origin sibling and
+// differs from it only in the actor fence: the coordinator conditions are
+// replaced by the self-rooted baseline fence, and the reply-kind condition is
+// kept. A drift in either the action or the fence fails here.
+//
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Autoresearch returns use the run's authoritative origin
+func TestRetryOriginRepliesMirrorOriginReplies(t *testing.T) {
+	pairs := map[string]string{
+		"15-origin-approved-result-to-coordinator.json": "15b-retry-origin-approved-to-coordinator.json",
+		"17-origin-clarification-to-coordinator.json":   "17b-retry-origin-clarification-to-coordinator.json",
+		"19-origin-failed-to-coordinator.json":          "19b-retry-origin-failed-to-coordinator.json",
+	}
+	type raw struct {
+		Conditions []map[string]any `json:"conditions"`
+		OnEnter    json.RawMessage  `json:"on_enter"`
+		OnExit     json.RawMessage  `json:"on_exit"`
+	}
+	read := func(name string) raw {
+		data, err := os.ReadFile(filepath.Join("../../configs/rules/autoresearch", name)) //nolint:gosec // test-controlled config path
+		if err != nil {
+			t.Fatalf("read %s: %v", name, err)
+		}
+		var out raw
+		if err := json.Unmarshal(data, &out); err != nil {
+			t.Fatalf("decode %s: %v", name, err)
+		}
+		return out
+	}
+	canon := func(m json.RawMessage) string {
+		var v any
+		_ = json.Unmarshal(m, &v)
+		b, _ := json.Marshal(v)
+		return string(b)
+	}
+	for origin, retry := range pairs {
+		o, r := read(origin), read(retry)
+		if canon(o.OnEnter) != canon(r.OnEnter) || canon(o.OnExit) != canon(r.OnExit) {
+			t.Errorf("%s: actions differ from %s; the retry reply must publish the same coordinator", retry, origin)
+		}
+		if !isRetryOriginBaseline(loadRule(t, "../../configs/rules/autoresearch/"+retry)) {
+			t.Errorf("%s: missing the self-rooted baseline fence", retry)
+		}
+		kind := func(conds []map[string]any) string {
+			for _, c := range conds {
+				if f, _ := c["field"].(string); strings.HasPrefix(f, "autoresearch.reply.") {
+					b, _ := json.Marshal(c)
+					return string(b)
+				}
+			}
+			return ""
+		}
+		if k := kind(o.Conditions); k == "" || k != kind(r.Conditions) {
+			t.Errorf("%s: reply-kind condition %q differs from %s's %q", retry, kind(r.Conditions), origin, k)
+		}
+		if len(r.Conditions) != 4 {
+			t.Errorf("%s: has %d conditions, want the 3-condition fence plus the reply kind", retry, len(r.Conditions))
+		}
+	}
 }
 
 // TestAnchorSplitSiblingsKeepContractInSync pins that the first-pass/re-plan anchor
