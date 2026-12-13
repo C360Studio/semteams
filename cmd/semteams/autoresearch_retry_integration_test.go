@@ -36,6 +36,7 @@ var retryRigRules = []string{
 	"autoresearch/05-iteration-dispatch.json",
 	"autoresearch/08-reviewer-approved-to-coordinator.json",
 	"autoresearch/10b-descended-needs-clarification-replan.json",
+	"autoresearch/12-baseline-loop-failed-run-outcome.json",
 	"autoresearch/13-loop-failed-run-outcome.json",
 	"autoresearch/14-completed-result-to-origin.json",
 	"autoresearch/15-origin-approved-result-to-coordinator.json",
@@ -296,6 +297,35 @@ func TestAutoresearchRetryRunsOnTheRetryRun(t *testing.T) {
 		require.Equal(t, []string{synth}, rig.values(f.retryLoop, "autoresearch.reply.failed"))
 		settleOn(rig, "autoresearch_retry_origin_failed_to_coordinator", f.retryLoop)
 		requireRetryReply(t, rig, f, "failed", synth)
+	})
+
+	// The retry baseline itself fails (12 → agent-run/04 → 18 → 19b), and the
+	// operator retries that baseline: a new run links to R under C, and a
+	// repeat on the original failed loop is refused because R has left
+	// dispatched.
+	t.Run("failed retry baseline is retried", func(t *testing.T) {
+		f := newRetryFixture(rig, failures["failed propose (lineage only)"])
+		retryAndStartBaseline(t, rig, &f)
+		rig.settled("autoresearch_baseline_loop_failed_run_outcome", f.retryLoop, rig.set(f.retryLoop, "agent.loop.outcome", "failed"))
+		rig.settled("agent_run_executing_to_failed", f.retryRun, rig.read(f.retryRun).KVRevision)
+		settleOn(rig, "autoresearch_failed_result_to_origin", f.retryRun)
+		settleOn(rig, "autoresearch_retry_origin_failed_to_coordinator", f.retryLoop)
+		requireRetryReply(t, rig, f, "failed", f.retryLoop)
+
+		h := newRetryHandler(rig)
+		require.NoError(t, h.HandleDecision(rig.ctx, chainpause.DecisionRequest{FailedLoopID: f.retry, Verb: "retry"}, "op"))
+		tasks := rig.drainTasks()
+		require.Len(t, tasks, 1)
+		second := tasks[0]
+		require.Equal(t, "autoresearch-baseline", second.Role)
+		require.NotEqual(t, f.retry, second.RunID)
+		require.Equal(t, second.LoopID, second.RunID)
+		require.Equal(t, f.coord, second.ParentLoopID, "C stays the parent of the second retry")
+		require.Equal(t, []string{f.retryRun}, rig.values(rig.runID(second.RunID), "agent.run.parent-entity-id"))
+
+		err := h.HandleDecision(rig.ctx, chainpause.DecisionRequest{FailedLoopID: f.failedLoop, Verb: "retry"}, "op")
+		require.ErrorIs(t, err, chainpause.ErrRetryStarted)
+		require.Empty(t, rig.drainTasks())
 	})
 }
 

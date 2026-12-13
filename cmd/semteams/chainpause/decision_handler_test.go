@@ -420,6 +420,12 @@ func TestRetry_InvalidInputPublishesNothing(t *testing.T) {
 		"two anchors": func(hs *harness) {
 			hs.graph.entities[loopEnt(failedLoop)][agvocab.LoopRunEntityID] = []any{runEnt(coordLoop), runEnt(earlierLoop)}
 		},
+		"direct and lineage anchors disagree": func(hs *harness) {
+			hs.graph.entities[loopEnt(failedLoop)]["agent.lineage.run-loop-entity-id"] = []any{runEnt(earlierLoop)}
+		},
+		"empty anchor": func(hs *harness) {
+			hs.graph.entities[loopEnt(failedLoop)][agvocab.LoopRunEntityID] = []any{""}
+		},
 		"origin not a coordinator": func(hs *harness) {
 			hs.graph.entities[loopEnt(coordLoop)][agvocab.LoopRole] = []any{"reviewer-research"}
 		},
@@ -586,6 +592,127 @@ func TestDecision_InputErrors(t *testing.T) {
 				t.Fatalf("err = %v (status %d), want status %d", err, decisionErrorStatus(err), tc.status)
 			}
 			hs.assertNothingWritten(t)
+		})
+	}
+}
+
+// TestRetry_RestatedAnchorRetriesTheRetryRun covers a failed retry baseline:
+// agentic-loop anchors it to the retry run and a later run_scope "new" publish
+// states the same anchor again from another source. The repeated statement is
+// one run, so a second retry starts from it: a new run linked to the retry run,
+// under the root coordinator.
+//
+// spec: openspec/changes/chainpause-retry-run/specs/runtime-composition/spec.md#Requirement: Operator retry continues in a linked run
+func TestRetry_RestatedAnchorRetriesTheRetryRun(t *testing.T) {
+	hs := newHarness(t, "autoresearch-baseline", "autoresearch")
+	hs.graph.entities[runEnt(earlierLoop)] = map[string][]any{
+		agvocab.RunOriginEntityID:    {loopEnt(earlierLoop)},
+		"agent.run.parent-entity-id": {runEnt(coordLoop)},
+	}
+	hs.graph.entities[loopEnt(failedLoop)][agvocab.LoopRunEntityID] = []any{runEnt(earlierLoop), runEnt(earlierLoop)}
+	hs.graph.entities[loopEnt(failedLoop)]["agent.lineage.run-loop-entity-id"] = []any{runEnt(earlierLoop)}
+	if err := hs.retry(); err != nil {
+		t.Fatalf("retry: %v", err)
+	}
+	if len(hs.tasks.calls) != 1 || hs.tasks.calls[0].task.ParentLoopID != coordLoop {
+		t.Fatalf("want one task under the root coordinator, got %d", len(hs.tasks.calls))
+	}
+	if got := hs.triples.find(runEnt(expectedRetryLoop()), "agent.run.parent-entity-id"); len(got) != 1 || got[0] != runEnt(earlierLoop) {
+		t.Errorf("parent link = %v, want the retry run %q", got, runEnt(earlierLoop))
+	}
+}
+
+// editedRules serves the spawn rules with one extra publish_agent field, as
+// after an operator edits the stored rule; the retry cannot decode it.
+type editedRules struct{ t *testing.T }
+
+func (e editedRules) GetRule(ctx context.Context, id string) (*rulepkg.Definition, error) {
+	def, _ := fileRules(e).GetRule(ctx, id)
+	var body map[string]any
+	if err := json.Unmarshal(def.OnEnter[0].Body, &body); err != nil {
+		e.t.Fatal(err)
+	}
+	body["filesystem_policy"] = "read_only"
+	raw, err := json.Marshal(body)
+	if err != nil {
+		e.t.Fatal(err)
+	}
+	def.OnEnter[0].Body = raw
+	return def, nil
+}
+
+// TestRetry_RepeatedDecisionIgnoresTheCurrentRule covers repeats after the
+// spawn rule changed: a started retry run still answers 409 and a dispatched
+// one with its loop still gets only the handoff, because neither needs a task.
+// A first publish still fails closed on the field it cannot decode.
+//
+// spec: openspec/changes/chainpause-retry-run/specs/runtime-composition/spec.md#Requirement: Operator retry continues in a linked run
+func TestRetry_RepeatedDecisionIgnoresTheCurrentRule(t *testing.T) {
+	r := expectedRetryLoop()
+	setup := func(t *testing.T, phase string) *harness {
+		hs := newHarness(t, "researcher-research-plan", "research")
+		hs.h.rules = editedRules{t}
+		if phase != "" {
+			hs.runs.runs[runEnt(r)] = &agentrun.AgentRun{EntityIDField: runEnt(r), PhaseField: phase, OriginEntityID: loopEnt(r)}
+		}
+		return hs
+	}
+	t.Run("completed", func(t *testing.T) {
+		hs := setup(t, "completed")
+		if err := hs.retry(); !errors.Is(err, ErrRetryStarted) || decisionErrorStatus(err) != http.StatusConflict {
+			t.Fatalf("err = %v, want ErrRetryStarted / 409", err)
+		}
+	})
+	t.Run("dispatched with loop", func(t *testing.T) {
+		hs := setup(t, "dispatched")
+		hs.graph.entities[loopEnt(r)] = map[string][]any{agvocab.LoopRole: {"researcher-research-plan"}}
+		if err := hs.retry(); err != nil {
+			t.Fatalf("retry: %v", err)
+		}
+		if got := hs.triples.find(runEnt(r), "agent.run.handoff"); len(got) != 1 || len(hs.tasks.calls) != 0 {
+			t.Errorf("handoff = %v, publishes = %d; want one handoff and no publish", got, len(hs.tasks.calls))
+		}
+	})
+	t.Run("first publish", func(t *testing.T) {
+		hs := setup(t, "")
+		err := hs.retry()
+		if err == nil || !strings.Contains(err.Error(), "filesystem_policy") {
+			t.Fatalf("err = %v, want the undecodable field named", err)
+		}
+		if len(hs.tasks.calls) != 0 || len(hs.runs.minted) != 0 {
+			t.Fatalf("an undecodable first step published %d tasks and minted %d runs", len(hs.tasks.calls), len(hs.runs.minted))
+		}
+	})
+}
+
+// TestRetry_ParentWalkBound covers the 32-edge ancestry bound: a root 32
+// parent links up is reached, one more is refused.
+//
+// spec: openspec/changes/chainpause-retry-run/specs/runtime-composition/spec.md#Requirement: Operator retry continues in a linked run
+func TestRetry_ParentWalkBound(t *testing.T) {
+	for edges, ok := range map[int]bool{31: true, 32: true, 33: false} {
+		t.Run(fmt.Sprint(edges), func(t *testing.T) {
+			hs := newHarness(t, "researcher-research-plan", "research")
+			// runs[0] is the failed loop's run, runs[edges] the root keyed by C.
+			runs := make([]string, edges+1)
+			runs[edges] = coordLoop
+			for i := 0; i < edges; i++ {
+				runs[i] = uuid.NewSHA1(uuid.NameSpaceOID, []byte(fmt.Sprint(i))).String()
+			}
+			for i := 0; i < edges; i++ {
+				hs.graph.entities[runEnt(runs[i])] = map[string][]any{
+					agvocab.RunOriginEntityID:    {loopEnt(runs[i])},
+					"agent.run.parent-entity-id": {runEnt(runs[i+1])},
+				}
+			}
+			hs.graph.entities[loopEnt(failedLoop)][agvocab.LoopRunEntityID] = []any{runEnt(runs[0])}
+			err := hs.retry()
+			if ok && err != nil {
+				t.Fatalf("retry over %d parent links: %v", edges, err)
+			}
+			if !ok && (!errors.Is(err, ErrInvalidDecision) || len(hs.tasks.calls) != 0) {
+				t.Fatalf("err = %v, want ErrInvalidDecision and no publish", err)
+			}
 		})
 	}
 }

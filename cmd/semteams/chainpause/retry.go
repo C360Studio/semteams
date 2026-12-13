@@ -125,14 +125,25 @@ func singleString(triples map[string][]any, pred string) (string, bool) {
 	return s, ok && s != ""
 }
 
-// failedRunAnchor returns the run a failed loop belongs to: its single
-// agent.run.entity-id, or else its single agent.lineage.run-loop-entity-id
-// (autoresearch roles below the iteration driver carry only lineage).
+// failedRunAnchor returns the one run a failed loop belongs to, from its
+// agent.run.entity-id and agent.lineage.run-loop-entity-id statements together
+// (autoresearch roles below the iteration driver carry only lineage). The same
+// run may be stated more than once: a retry baseline is born anchored and a
+// later run_scope "new" publish restamps that anchor from another source,
+// and SemEngine keeps both statements. Absent, empty, non-string or
+// disagreeing values have no single anchor.
 func failedRunAnchor(triples map[string][]any) (string, bool) {
-	if len(triples[agvocab.LoopRunEntityID]) > 0 {
-		return singleString(triples, agvocab.LoopRunEntityID)
+	anchor := ""
+	for _, pred := range []string{agvocab.LoopRunEntityID, predicateLineageRunLoopEntity} {
+		for _, v := range triples[pred] {
+			s, ok := v.(string)
+			if !ok || s == "" || (anchor != "" && s != anchor) {
+				return "", false
+			}
+			anchor = s
+		}
 	}
-	return singleString(triples, predicateLineageRunLoopEntity)
+	return anchor, anchor != ""
 }
 
 func invalidf(format string, args ...any) error {
@@ -172,10 +183,7 @@ func (h *DecisionHandler) planRetry(ctx context.Context, failedLoopID, failedRun
 // coordinator loop that decided the pack's category.
 func (h *DecisionHandler) rootCoordinator(ctx context.Context, failedRunEntityID string, pack retryPack) (string, error) {
 	runID := failedRunEntityID
-	for hop := 0; ; hop++ {
-		if hop >= maxParentRunHops {
-			return "", invalidf("run %q has more than %d parent runs", failedRunEntityID, maxParentRunHops)
-		}
+	for edges := 0; ; edges++ {
 		run, err := h.entities.ReadEntityAll(ctx, runID)
 		if err != nil {
 			return "", fmt.Errorf("read run %q: %w", runID, err)
@@ -190,6 +198,9 @@ func (h *DecisionHandler) rootCoordinator(ctx context.Context, failedRunEntityID
 		parent, ok := singleString(run, predicateRunParentEntityID)
 		if !ok {
 			return "", invalidf("run %q has %d parent links, want one", runID, len(parents))
+		}
+		if edges == maxParentRunHops {
+			return "", invalidf("run %q has more than %d parent runs", failedRunEntityID, maxParentRunHops)
 		}
 		runID = parent
 	}
@@ -253,29 +264,34 @@ func substitute(template, instance string) (string, error) {
 	return out, nil
 }
 
-// buildEntryTask builds the pack's first step from the effective spawn rule:
-// its action fields as written, with C and R substituted as design D1 says.
-func (h *DecisionHandler) buildEntryTask(ctx context.Context, plan retryPlan, now time.Time) (string, *agentic.TaskMessage, error) {
-	def, err := h.rules.GetRule(ctx, plan.pack.spawnRuleID)
+// spawnActionFor decodes the effective spawn rule's publish_agent action,
+// refusing fields the retry does not understand.
+func (h *DecisionHandler) spawnActionFor(ctx context.Context, ruleID string) (*spawnAction, error) {
+	def, err := h.rules.GetRule(ctx, ruleID)
 	if err != nil {
-		return "", nil, fmt.Errorf("read spawn rule %q: %w", plan.pack.spawnRuleID, err)
+		return nil, fmt.Errorf("read spawn rule %q: %w", ruleID, err)
 	}
-	var action *spawnAction
 	for i := range def.OnEnter {
 		if def.OnEnter[i].Type != publishAgentActionType {
 			continue
 		}
-		decoded := &spawnAction{}
+		action := &spawnAction{}
 		dec := json.NewDecoder(bytes.NewReader(def.OnEnter[i].Body))
 		dec.DisallowUnknownFields()
-		if err := dec.Decode(decoded); err != nil {
-			return "", nil, fmt.Errorf("spawn rule %q: %w", plan.pack.spawnRuleID, err)
+		if err := dec.Decode(action); err != nil {
+			return nil, fmt.Errorf("spawn rule %q: %w", ruleID, err)
 		}
-		action = decoded
-		break
+		return action, nil
 	}
-	if action == nil {
-		return "", nil, fmt.Errorf("spawn rule %q has no %s action", plan.pack.spawnRuleID, publishAgentActionType)
+	return nil, fmt.Errorf("spawn rule %q has no %s action", ruleID, publishAgentActionType)
+}
+
+// buildEntryTask builds the pack's first step from the effective spawn rule:
+// its action fields as written, with C and R substituted as design D1 says.
+func (h *DecisionHandler) buildEntryTask(ctx context.Context, plan retryPlan, now time.Time) (string, *agentic.TaskMessage, error) {
+	action, err := h.spawnActionFor(ctx, plan.pack.spawnRuleID)
+	if err != nil {
+		return "", nil, err
 	}
 
 	c, r := plan.coordinatorLoopID, plan.retryLoopID
@@ -373,10 +389,6 @@ func (h *DecisionHandler) resolveTools(names []string) ([]agentic.ToolDefinition
 // publishes the pack's first step into it; the handoff is stamped only after
 // the publish succeeds (design D1, D3).
 func (h *DecisionHandler) retry(ctx context.Context, plan retryPlan, now time.Time) error {
-	subject, task, err := h.buildEntryTask(ctx, plan, now)
-	if err != nil {
-		return err
-	}
 	org, platform := h.platform.Org, h.platform.Platform
 	retryRunEntityID, err := agentic.TryChainExecutionEntityID(org, platform, plan.retryLoopID)
 	if err != nil {
@@ -385,6 +397,34 @@ func (h *DecisionHandler) retry(ctx context.Context, plan retryPlan, now time.Ti
 	retryLoopEntityID, err := agentic.TryLoopExecutionEntityID(org, platform, plan.retryLoopID)
 	if err != nil {
 		return fmt.Errorf("retry loop entity id: %w", err)
+	}
+
+	// A retry run that has left "dispatched" answers 409 whatever the spawn
+	// rule says now, so check it before building a task. A Get error (the
+	// run is not minted yet, or the read failed) is not a decision: Mint's
+	// phase guard below is the authority.
+	if p, err := h.runs.Get(ctx, agentrun.WorkflowName, retryRunEntityID); err == nil {
+		if run, ok := p.(*agentrun.AgentRun); ok && run.Phase() != retryRunPhaseBeforeHandoff {
+			return fmt.Errorf("%w: retry run %q for failed loop %q is %q", ErrRetryStarted, retryRunEntityID, plan.failedLoopID, run.Phase())
+		}
+	}
+
+	// A repeat in "dispatched" publishes only when the retry loop does not
+	// exist yet; otherwise an earlier decision already published and only
+	// the handoff stamp is missing, which needs no task.
+	existing, err := h.entities.ReadEntityAll(ctx, retryLoopEntityID)
+	if err != nil {
+		return fmt.Errorf("read retry loop %q: %w", retryLoopEntityID, err)
+	}
+	publish := len(existing) == 0
+	var (
+		subject string
+		task    *agentic.TaskMessage
+	)
+	if publish {
+		if subject, task, err = h.buildEntryTask(ctx, plan, now); err != nil {
+			return err
+		}
 	}
 
 	run, err := agentrun.Mint(ctx, h.runs, org, platform, plan.retryLoopID, retryLoopEntityID)
@@ -397,16 +437,7 @@ func (h *DecisionHandler) retry(ctx context.Context, plan retryPlan, now time.Ti
 	if err := h.publisher.Append(ctx, []message.Triple{h.auditTriple(retryRunEntityID, predicateRunParentEntityID, plan.failedRunEntityID, now)}); err != nil {
 		return fmt.Errorf("link retry run %q to failed run %q: %w", retryRunEntityID, plan.failedRunEntityID, err)
 	}
-
-	// A repeat in "dispatched" publishes only when the retry loop does not
-	// exist yet; otherwise an earlier decision already published and only
-	// the handoff stamp is missing.
-	existing, err := h.entities.ReadEntityAll(ctx, retryLoopEntityID)
-	if err != nil {
-		return fmt.Errorf("read retry loop %q: %w", retryLoopEntityID, err)
-	}
-	published := len(existing) == 0
-	if published {
+	if publish {
 		if err := h.tasks.PublishTask(ctx, subject, task); err != nil {
 			return fmt.Errorf("publish retry task: %w", err)
 		}
@@ -415,7 +446,7 @@ func (h *DecisionHandler) retry(ctx context.Context, plan retryPlan, now time.Ti
 	if err := h.publisher.Append(ctx, []message.Triple{h.auditTriple(retryRunEntityID, predicateRunHandoff, plan.coordinatorLoopID, now)}); err != nil {
 		return fmt.Errorf("retry task published but handoff on %q not recorded (repeat the decision to record it): %w", retryRunEntityID, err)
 	}
-	if !published {
+	if !publish {
 		return nil
 	}
 	return h.publisher.Append(ctx, []message.Triple{h.auditTriple(plan.failedRunEntityID, retryResumedTaskPredicate, task.TaskID, now)})
