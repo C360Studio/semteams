@@ -70,8 +70,9 @@ one waiting run, so a third tag pushed meanwhile cancels the waiting one, which 
 ## v0.4.0
 
 `v0.4.0` is the first release on SemEngine. It is gated on #411 in milestone `semengine-port 4: mainline cutover`.
-`Publish` creates the GitHub release with an image block and GitHub's generated notes; after it does, the owner puts
-the notes below between the image block and the generated list.
+`Publish` creates the GitHub release with an image block and GitHub's generated notes; after it does, whoever pushed
+the tag puts the notes below between the image block and the generated list. Their links point at the `v0.4.0` tag so
+they resolve from the release page.
 
 ### Release notes
 
@@ -80,17 +81,19 @@ the notes below between the image block and the generated list.
 #### SemEngine is the substrate; SemTeams owns the agent runtime
 
 SemTeams now runs on SemEngine `v0.1.0-alpha.16` (`fc5b464e`) and no longer imports SemStreams
-([ADR-065](adr/065-semengine-substrate-cutover.md)). SemEngine owns transport, graph, graph queries, mutation, rule
-evaluation, lifecycle and generic durability. SemTeams owns the agent runtime copied from frozen SemStreams `8b99efe9`:
-the loop, dispatch, model and tools components, `agentrun`, personas, the `publish_agent` rule action and the
-trajectory route (`trajectory-gateway`). Graph reads go to SemEngine's `graph-gateway` on `POST /graph-gateway/graphql`.
+([ADR-065](https://github.com/C360Studio/semteams/blob/v0.4.0/docs/adr/065-semengine-substrate-cutover.md)).
+SemEngine owns transport, graph, graph queries, mutation, rule evaluation, lifecycle and generic durability.
+SemTeams owns the agent runtime copied from frozen SemStreams `8b99efe9`: the loop, dispatch, model and tools
+components, `agentrun`, personas, the `publish_agent` rule action and the trajectory route (`trajectory-gateway`).
+Graph reads go to SemEngine's `graph-gateway` on `POST /graph-gateway/graphql`.
 The `research` pack with its `1..4` budget, `/pulse` and scheduled Pulse, `autoresearch`, the `ops` observer and
-`/work` behave as before; the qualification record is
-[`docs/migrations/semengine-qualification/README.md`](migrations/semengine-qualification/README.md).
+`/work` behave as before; see the
+[qualification record](https://github.com/C360Studio/semteams/blob/v0.4.0/docs/migrations/semengine-qualification/README.md).
 
 Changed behavior (ADR-065 §4): stored rules apply before any component starts and the rule manager stops first; the
-`rule-config` health service is gone; a failed `Start` releases what it acquired; a failed `publish_agent` is not
-retried (pending SemEngine #24); lost delivery ownership reports `degraded`.
+`rule-config` health service is gone; a failed `Start` attempts to release what it acquired, and keeps the handles it
+could not release for a later `Stop`; a failed `publish_agent` is not retried (pending SemEngine #24); lost delivery
+ownership reports `degraded`.
 
 #### Start on fresh storage
 
@@ -99,10 +102,17 @@ SemEngine cannot read state a SemStreams-backed deployment wrote, and this relea
 upgrade are lost. Rollback is fix-forward: the only way back is the pre-swap revision `053e8361` on fresh storage
 again.
 
-- Compose deployments: `docker compose down -v` before starting `v0.4.0`.
+- Compose deployments: run `down -v` with the same compose file, project name, profiles and environment you start
+  with, so it removes that project's NATS volume. `-v` also deletes every other volume the project manages. Check what
+  it will remove first with `docker compose -p <project> -f <file> config --volumes`. A bare `docker compose down -v`
+  at the repository root finds no compose file, and in `ui/` it selects `docker-compose.yml`, which leaves the
+  broker's data in place. For the agentic stack the repository ships the command as
+  `npm --prefix ui run test:e2e:cleanup` (project `semteams-agentic`, `ui/docker-compose.agentic-e2e.yml`); the
+  `task ui:test:e2e` journeys already start each run on a fresh stack.
 - The standalone dev broker that `task dev:research`, `task dev:start` and `task dev:nats:start` run is restarted
   unchanged if it exists, so a `semstreams-nats` container created before the cutover keeps its old NATS image.
-  Recreate it once, which discards its data ([getting-started](getting-started.md#fastest-live-path-chat-ui)):
+  Recreate it once, which discards its data
+  ([getting-started](https://github.com/C360Studio/semteams/blob/v0.4.0/docs/getting-started.md#fastest-live-path-chat-ui)):
 
   ```bash
   task dev:nats:clean && task dev:nats:start
