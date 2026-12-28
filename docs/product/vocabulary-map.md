@@ -234,7 +234,7 @@ The diagrams leave out failure handling and run lifecycle bookkeeping.
 ### Research (and Program Pulse)
 
 ```mermaid
-flowchart LR
+flowchart TB
     prompt(["/research or /pulse prompt"])
     cron(["Cron schedule<br/>shipped disabled"])
     subgraph route["Routing"]
@@ -282,7 +282,7 @@ MVP slice. See the
 ### Autoresearch
 
 ```mermaid
-flowchart LR
+flowchart TB
     prompt(["/optimize prompt"])
     subgraph route["Routing"]
         coord["Route<br/>coordinator"]
@@ -331,7 +331,7 @@ for the return to the Coordinator.
 ### Ops
 
 ```mermaid
-flowchart LR
+flowchart TB
     ended(["A run ends"])
     subgraph observe["Event-triggered single agent"]
         check{{"Completed, failed, or cancelled?"}}
