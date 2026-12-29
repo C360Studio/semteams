@@ -1,10 +1,9 @@
 # AGENTS.md
 
 Guidance for coding agents. Codex and Antigravity (Gemini) load this file; `CLAUDE.md` imports it, so there is one copy
-(under 24,000 bytes so 24 KB rule loaders never truncate it). Role contracts, model/effort routing, and shared skills
-live in [`.agents/README.md`](.agents/README.md); the full shared work protocol lives in
-[`.agents/protocol.md`](.agents/protocol.md); the enforcement audit matrix lives in
-[`.agents/rules-index.md`](.agents/rules-index.md).
+(under 24,000 bytes). Role contracts, model/effort routing, and shared skills live in
+[`.agents/README.md`](.agents/README.md), the full work protocol in [`.agents/protocol.md`](.agents/protocol.md), and
+the enforcement matrix in [`.agents/rules-index.md`](.agents/rules-index.md).
 
 ## What this is for
 
@@ -101,7 +100,6 @@ Gate selection per diff and evidence rules: [`.agents/skills/preflight/SKILL.md`
 
 ## Rules and what enforces them
 
-Domain-grouped working reference.
 Short names in "Where": `arch`, `go-dev`, `go-rev`, `svelte-dev`, `svelte-rev`, `writer` → `.agents/contracts/<role>.md`;
 `protocol` → `.agents/protocol.md`. In "Gate": `review` means review only; `verify` means enforced by `task validate`
 (`verify+review` when structural checks cover the core rule and edge cases remain review only).
@@ -166,7 +164,7 @@ Short names in "Where": `arch`, `go-dev`, `go-rev`, `svelte-dev`, `svelte-rev`, 
 | `review` | A finding needing an unchosen condition (library timing/ordering, OS state, mid-op fault, test-only call sequence) is `BLOCKING`/`HIGH` only with a named routine real-world trigger; else `MEDIUM` at most (#185) | `go-rev`, `svelte-rev`, `go-dev`, `svelte-dev`; `protocol` |
 | `verify+review` | A new repo-wide or agent-conduct rule names what enforces it and adds its row to both `AGENTS.md` and `.agents/rules-index.md` | `go-rev`, `svelte-rev`; `task ateam:doctor` |
 | `review` | Before claiming work, mutating state, or spawning role subagents on an underspecified prompt, check named issues/PRs/files first, then confirm Deliverable, Scope/non-goals, Definition of Done/verification, and Stop boundary | `protocol`; `.agents/README.md` |
-| `review` | Non-trivial work's OpenSpec `proposal.md` stays one page (≤ 60 lines; `spec:check` warns past it) with a `## Decisions you are making by approving` section (a recommended option per question) and `Approved-by:`, empty until the owner fills `<name> (<YYYY-MM-DD>)`; the change's first task holds `Hold: OPEN-Q proposal awaits owner approval` until the owner removes it in the same edit, and an agent whose Stop boundary is proposal approval stops there and hands off | `protocol` § Clarify |
+| `review` | Non-trivial work's OpenSpec `proposal.md` stays one page (≤ 60 lines; `spec:check` warns past it) with a `## Decisions you are making by approving` section (a recommended option per question) and `Approved-by:`, empty until the owner fills `<name> (<YYYY-MM-DD>)`; the change's first task holds `Hold: OPEN-Q proposal awaits owner approval` until the owner removes it in the same edit, and an agent whose Stop boundary is proposal approval stops there; its handoff and any judge wait until `spec:check` prints no warning naming the change | `protocol` § Clarify |
 | `review` | A non-trivial change declares the `quick` or `design` track at Clarify; `design` is required when it adds a spec Requirement, touches more than one capability under `openspec/specs/`, adds exported surface reachable from an adopting repository, or touches a boot path, durability/ack behavior, or a gate file, and then carries a `design.md` (≤ 120 lines) drafted by the read-only `design` skill and approved with the proposal under the one `OPEN-Q` hold | `protocol` § Clarify; `arch`; `design` skill |
 | `review` | Role-agent briefs carry the owner's intent and the artifact itself, not a paraphrase; resume for continuity, start fresh for mechanics; designs cap at 3 review rounds before escalating to the owner | `.agents/README.md`; `arch` |
 | `verify+review` | `architect`, `go-reviewer`, `svelte-reviewer` and the Claude and Gemini developers run on the frontier model tier (`opus` / `gpt-6.3-astra` / Gemini `inherit` or `pro`); Codex developers run `gpt-6.2-sol` (workhorse); `technical-writer` runs on `sonnet` / `gpt-6.2-sol` / Gemini `inherit` (or `flash` when requested); effort defaults match `.agents/README.md` | `.agents/README.md`; `.agents/review-policy.json`; `TestAgentSetupParity` |
@@ -175,12 +173,13 @@ Short names in "Where": `arch`, `go-dev`, `go-rev`, `svelte-dev`, `svelte-rev`, 
 | `review` | After the squash merge, the claiming agent removes its worktree and deletes the remote branch; never one it does not own, dirty, or unpushed | `protocol`; `ateam state pickup` (merged / `no PR` worktree labels) |
 | `review` | Evidence cited in a PR or task can be opened on another machine; git-ignored paths are named as local only, and task choices not in the design go in `openspec/changes/<id>/notes/<task>.md` | `handoff`, `preflight` skills; `protocol` |
 | `review` | Docs are written for a working developer: shipped vs. target behavior kept distinct (`docs/demo-mvp-claims.md`), coined terms defined at first use, no marketing register | `writer`, `go-rev`, `svelte-rev` |
-| `spec:check+review` | Under `hold_my_beer` a `frontier`/`high` judge of another agent, passing `ateam review compare`, may rule proposal approval (`Judged-by:`), design and developer questions, a third `REQUEST CHANGES`, milestone scope/order and clearable `status:` labels (Ponytail ladder: `ponytail` skill); gate-file proposals, `gate-change-approved`, `class:flake`, `CONFIRM-CLOSE`, tags and releases stay the owner's | `protocol` § 4; `judge`, `coordinator`; `task spec:check` |
+| `spec:check+review` | Under `hold_my_beer` a `frontier`/`high` judge of another agent, passing `ateam review compare`, may rule proposal approval (`Judged-by:`), design and developer questions, a third `REQUEST CHANGES`, milestone scope/order and clearable `status:` labels (Ponytail ladder: `ponytail` skill); gate-file proposals, `gate-change-approved`, `class:flake`, `CONFIRM-CLOSE`, tags and releases stay the owner's; `Yes, with these edits` approves only once that judge checks the applied diff | `protocol` § 4; `judge`, `coordinator`; `task spec:check` |
+| `review` | `/coordinate` holds a launch or review round whose usage limit is spent (`ateam usage --json`) and names it to the owner, who may start it anyway | `coordinate` skill |
 
 ## Shared work protocol (Claude, Codex, and Gemini)
 
 State that all agents must see lives in the repository's tools, never in private memory or a separate status file.
-The canonical protocol is [`.agents/protocol.md`](.agents/protocol.md). Four gates never become a pointer:
+Four gates never become a pointer to [`.agents/protocol.md`](.agents/protocol.md):
 
 - **Clarify:** before claiming work, mutating state, or spawning role subagents, read any named issue, PR, or file so
   you never ask what the repository already answers, then verify four boundaries are clear: **Deliverable** (answer,
@@ -211,7 +210,5 @@ Role agents are the default path for nontrivial work ([`.agents/contracts/`](.ag
 `svelte-reviewer` (read-only UI/accessibility/contract audit), and `technical-writer` (durable docs +
 conservative OpenSpec task truth). ATeam supplies the optional `coordinator` and `judge` contracts (no adapters).
 
-Related repos (read-only from here): [semstreams](https://github.com/c360studio/semstreams) (`8b99efe9`),
-[semengine](https://github.com/c360studio/semengine), [semdev](https://github.com/c360studio/semdev),
-[semmem](https://github.com/c360studio/semmem), [semsource](https://github.com/c360studio/semsource),
-[semdragons](https://github.com/c360studio/semdragons).
+Related repos (read-only from here, under `github.com/c360studio/`): semstreams (`8b99efe9`), semengine, semdev, semmem,
+semsource, semdragons.
