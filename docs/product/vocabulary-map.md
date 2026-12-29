@@ -201,13 +201,14 @@ pack only. They claim nothing about quality or cost.
 | --- | --- | --- | --- |
 | Routing | router, triage | The Coordinator's closed `decide()` choice: `research`, `autoresearch`, `respond_direct`, or `ask_user` | Direct. The Coordinator model routes; there is no separate classifier. |
 | Prompt chaining | sequential, pipeline | `research` and `autoresearch`: agent steps in a set order, joined by rules | Direct. `ops` is a single agent, so it has no chain. |
-| Orchestrator-workers | parallel or concurrent workers, fan-out, plan-and-execute | `research`: plan, then 1 to 4 gather agents in parallel, then synthesize | Approximate. The planner model chooses the split, but rules start the workers and wait for all of them; no orchestrator model supervises them. A separate synthesize agent combines the results. |
+| Parallelization | fan-out, parallel or concurrent workers | `research` gather: 1 to 4 gather agents in parallel, started and joined by rules | Direct for sectioning, where each agent takes a different subtopic. Not voting. |
+| Orchestrator-workers | plan-and-execute | `research`: plan, then 1 to 4 gather agents in parallel, then synthesize | Approximate. The planner model chooses the split, but rules start the workers and wait for all of them; no orchestrator model supervises them. A separate synthesize agent combines the results. |
 | Evaluator-optimizer | reviewer loop, reflection | `research`: a reviewer `insufficient` returns to plan. `autoresearch`: a reviewer `insufficient` re-runs synthesize; each iteration proposes, executes, then keeps or reverts | Direct for the reviewers. Approximate for the iteration loop, where Go code comparing numbers (`emit_autoresearch_measurement`) is the evaluator, not a model. |
-| Human-in-the-loop | approval, HITL | `ask_user` puts a question to the user; an in-flight run that asks is marked as waiting until the reply ([agent-run rules](../../configs/rules/agent-run/README.md)) | Direct, with limits. Autonomous mode bars `ask_user`. Tool approval gates exist, but the default flow config requires approval for no tool. |
+| Human-in-the-loop | approval, HITL | `ask_user` puts a question to the user; an in-flight run that asks is marked as waiting until the reply ([agent-run rules](../../configs/rules/agent-run/README.md)) | Direct, with limits. Autonomous mode bars `ask_user`, and a scheduled run has no user to ask. Tool approval gates exist, but the default flow config requires approval for no tool. |
 | Scheduled run with saved state | no settled common name | Program Pulse: a cron rule, shipped disabled, sends an `@pulse` task to the Coordinator, which routes it to the `research` pack; `github_read` keeps per-repository cursors so a repeat run can read only new activity | No common name. |
 | Event-triggered single agent | no settled common name | `ops`: one observer agent started when a run reaches completed, failed, or cancelled | No common name. |
 
-A cursor is a saved marker of what has already been read.
+A cursor is a saved marker of the activity earlier runs have already covered.
 
 Patterns the live packs do not run:
 
@@ -263,21 +264,27 @@ flowchart TB
     join -->|"yes"| synth
     synth -->|"emit"| reviewer
     reviewer -->|"approved"| reply
-    reply -->|"respond_direct"| user
-    gather -->|"github_read reads and advances"| cursors
+    reply -->|"respond_direct, chat runs only"| user
+    gather -->|"github_read reads, stages"| cursors
+    synth -->|"commits once published"| cursors
     reviewer -.->|"insufficient"| plan
     plan -.->|"needs_clarification, from any pack agent"| coord
-    coord -.->|"ask_user"| user
+    coord -.->|"ask_user, chat runs only"| user
 ```
 
-This is routing, then orchestrator-workers, then an evaluator-optimizer loop,
-with `ask_user` as the human-in-the-loop step. Program Pulse (`/pulse`) is an
-opt-in profile of this pack, not a second pack;
+This is routing, then orchestrator-workers (with a parallel gather step), then
+an evaluator-optimizer loop, with `ask_user` as the human-in-the-loop step.
+`github_read` only stages new cursor positions; `emit_research_artifact` commits
+them after it publishes the artifact. If the artifact is not published, the
+cursors stay where they were, so the next run treats the same activity as new. A
+scheduled run has no user channel: it produces the artifact but sends no chat
+reply or question.
+
+Program Pulse (`/pulse`) is an opt-in profile of this pack, not a second pack;
 [Demo MVP Claims](../demo-mvp-claims.md) does not yet count it as a delivered
-MVP slice. See the
-[research rules](../../configs/rules/research/README.md): `01` to `07`, and
-`10` for the schedule. The `ask_user` and `respond_direct` steps are in
-[`configs/rules/coordinator/`](../../configs/rules/coordinator/).
+MVP slice. See the [research rules](../../configs/rules/research/README.md):
+`01` to `07`, and `10` for the schedule. The `ask_user` and `respond_direct`
+steps are in [`configs/rules/coordinator/`](../../configs/rules/coordinator/).
 
 ### Autoresearch
 
