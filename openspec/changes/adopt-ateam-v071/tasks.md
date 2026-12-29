@@ -6,9 +6,9 @@
 
 ## 2. Pin, templates and policy
 
-- [ ] 2.1 Bump `v0.6.5` to `v0.7.1` in the eight files `design.md` lists. Acceptance: `task tools:ateam` installs `v0.7.1`; `git grep -n 'v0\.6\.5' -- ':!openspec/changes'` is empty.
-- [ ] 2.2 Copy the `v0.7.1` templates over `.agents/contracts/{coordinator,developer,judge}.md` and `.agents/skills/{coordinate,review-pr}/SKILL.md` from a scratch `ateam init`. Acceptance: `cmp` passes for all five.
-- [ ] 2.3 Add the D1 clause to `.agents/protocol.md` § 4 and the D2 edits to `.agents/review-policy.json`, `.agents/README.md` and `.agents/protocol.md`. Acceptance: `task ateam:doctor` passes with no missing-tier warning; `go test ./test/contract/...` passes.
+- [x] 2.1 Bump `v0.6.5` to `v0.7.1` in the eight files `design.md` lists. Acceptance: `task tools:ateam` installs `v0.7.1`; `git grep -n 'v0\.6\.5' -- ':!openspec/changes'` is empty.
+- [x] 2.2 Copy the `v0.7.1` templates over `.agents/contracts/{coordinator,developer,judge}.md` and `.agents/skills/{coordinate,review-pr}/SKILL.md` from a scratch `ateam init`. Acceptance: `cmp` passes for all five.
+- [x] 2.3 Add the D1 clause to `.agents/protocol.md` § 4 and the D2 edits to `.agents/review-policy.json`, `.agents/README.md` and `.agents/protocol.md`. Acceptance: `task ateam:doctor` passes with no missing-tier warning; `go test ./test/contract/...` passes.
 
 ## 3. Gates and archive
 
