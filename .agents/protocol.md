@@ -192,10 +192,12 @@ change's spec moves to `openspec/specs/` in the archive commit (owner ruling on 
   - The implementer then starts the reviewer: `.agents/review-policy.json` sets `review_launch: agent` (owner ruling,
     2026-11-08). `scripts/ateam review request <n>` prints the reviewer runs the merge gate accepts, the prompt
     `/review-pr <n>`, and the head SHA. Pass `--return-to <conversation-id>` in Enjoy, which puts no conversation ID in
-    the environment; `.agents/hosts/enjoy.toml` tells the host how to start the reviewer (`start_conversation`), and on a
-    host with no manifest the command prints the runs for manual launch. The reviewer finishes with
-    `scripts/ateam review notify`, which notifies the implementer that the record landed without carrying its text; the
-    implementer runs `scripts/ateam state sync`, then `scripts/ateam state pickup`, and reads the record on the PR.
+    the environment; `.agents/hosts/enjoy.toml` tells the host how to start the reviewer (`start_conversation`),
+    `.agents/hosts/claude-desktop.toml` does so in the Claude desktop app (`codex exec` in a background shell, codex
+    reviewers only), and on a host with no manifest the command prints the runs for manual launch. The reviewer finishes
+    with `scripts/ateam review notify`, which notifies the implementer that the record landed without carrying its text;
+    in the desktop app the reviewer sends no notify, because its command's exit wakes the implementer. The implementer
+    runs `scripts/ateam state sync`, then `scripts/ateam state pickup`, and reads the record on the PR.
   - The reviewing session posts one PR comment in ATeam's commit-bound review record contract
     ([`contracts/reviewer.md`](contracts/reviewer.md) § Record; [review-pr](skills/review-pr/SKILL.md)):
     ```text
