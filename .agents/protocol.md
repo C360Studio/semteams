@@ -139,7 +139,7 @@ rewired parked pack, or an unproved composition-root invariant.
      [review-pr](skills/review-pr/SKILL.md) § 5 says (never update the branch). That red is expected, not a flake, and it
      never turns `Required` red. A correction after archive re-enters reconciliation and final review. State
      `implemented-by: <agent> (<model>, <effort>)` in the PR body naming the implementing model family (`claude`, `codex`,
-     or `gemini`), resolved model, and reasoning effort (`implemented-by: gemini (gemini-4-argon, high)`), and
+     or `gemini`), resolved model, and reasoning effort (`implemented-by: gemini (gemini-4-carbon, high)`), and
      `reviewed-by: <agent> (<model>, <effort>)` once the reviewing agent's newest record approves. Never write unresolved
      `inherit` in `implemented-by:` or `reviewed-by:`.
      Once the squash merge has landed, the agent that claimed the branch removes its worktree (`git worktree remove
@@ -241,7 +241,7 @@ change's spec moves to `openspec/specs/` in the archive commit (owner ruling on 
 
   | Gate | Under `hold_my_beer` |
   | --- | --- |
-  | Proposal + design approval (`Hold: OPEN-Q`, empty `Approved-by:`) | judge writes `Judged-by: <agent> (<model>, <effort>) sha256:<12 hex>` below `Approved-by:` and removes the hold, uncommitted; the developer commits both |
+  | Proposal + design approval (`Hold: OPEN-Q`, empty `Approved-by:`) | judge writes `Judged-by: <agent> (<model>, <effort>) sha256:<12 hex>` below `Approved-by:` and removes the hold, uncommitted; the developer commits both. When only wording is left, the judge may answer `Ruling: Yes, with these edits`: the developer applies the quoted pairs and the same judge checks them before it writes that line (ateam#799) |
   | Design question marked for the owner; a developer's question | judge rules; after a design question, a fresh judge approves the proposal |
   | Third `Verdict: REQUEST CHANGES` | judge reads the rejecting records as one trajectory, rules the cut of any argued mechanism no binding rule requires, rules each finding blocking or not and ends with `review-rounds-continue: <n>` (an outside-read ruling carries `review-rounds-continue: 3`); never a record or an approval |
   | Milestone scope or order, an unplaced issue | judge edits `Order:` or the issue's milestone; `After:` only where evidence settles it |
