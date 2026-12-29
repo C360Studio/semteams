@@ -14,4 +14,4 @@
 
 - [x] 3.1 Run the gates on a clean tree. Acceptance: `task ateam:doctor`, `task spec:check`, `task test:spec` and `task validate` pass; `scripts/ateam state next` names the issue it named before the bump; output is quoted in a PR comment.
 - [x] 3.1a Review round 1 (`943fa842`): add the usage hold, the warning-free proposal handoff and the wording-edit check to `AGENTS.md` § 5 and `.agents/rules-index.md`, shortening prose in `AGENTS.md` to stay under the cap. Acceptance: `task ateam:doctor` passes; `wc -c < AGENTS.md` under 24,000; `task validate` passes.
-- [ ] 3.2 After the approving review record, archive this change in one documents-only commit that ticks every task. Acceptance: `task spec:check` passes with `archived tasks: ok`.
+- [x] 3.2 After the approving review record, archive this change in one documents-only commit that ticks every task. Acceptance: `task spec:check` passes with `archived tasks: ok`.
