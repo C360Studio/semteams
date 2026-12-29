@@ -39,6 +39,12 @@ This map is informed by:
   <https://docs.crewai.com/en/concepts/flows>
 - Microsoft Agent Framework:
   <https://learn.microsoft.com/en-us/agent-framework/overview/>
+- Anthropic, "Building effective agents":
+  <https://www.anthropic.com/engineering/building-effective-agents>
+- Google Cloud, "Choose a design pattern for your agentic AI system":
+  <https://docs.cloud.google.com/architecture/choose-design-pattern-agentic-ai-system>
+- Microsoft Azure Architecture Center, "AI agent design patterns":
+  <https://learn.microsoft.com/azure/architecture/ai-ml/guide/ai-agent-design-patterns>
 
 These systems do not agree on every term, but there is a stable center of
 gravity: agent, workflow or flow, task, handoff, guardrail or gate, memory,
@@ -180,6 +186,175 @@ if the human approves.
 A portable artifact generated from SemTeams state. The OpenSpec renderer and
 spec-export surface remain on disk with the parked spec/dev packs and are not a
 live beta.160 front-door capability. MCP export remains future work.
+
+## Pattern Names
+
+There is no standard for naming agent patterns. Usage centers on the workflow
+names in Anthropic's guide, plus handoff, guardrail, human-in-the-loop, and
+plan-and-execute; Google Cloud and Microsoft describe the same shapes as
+sequential and parallel or concurrent. Use these names in docs and sponsor
+diagrams, not in the default run UI, whose nouns are set by
+[UI Labeling Guidance](#ui-labeling-guidance). The names describe the shape of a
+pack only. They claim nothing about quality or cost.
+
+| Pattern | Also called | Where the live packs run it | Fit |
+| --- | --- | --- | --- |
+| Routing | router, triage | The Coordinator's closed `decide()` choice: `research`, `autoresearch`, `respond_direct`, or `ask_user` | Direct. The Coordinator model routes; there is no separate classifier. |
+| Prompt chaining | sequential, pipeline | `research` and `autoresearch`: agent steps in a set order, joined by rules | Direct. `ops` is a single agent, so it has no chain. |
+| Parallelization | fan-out, parallel or concurrent workers | `research` gather: 1 to 4 gather agents in parallel, started and joined by rules | Direct for sectioning, where each agent takes a different subtopic. Not voting. |
+| Orchestrator-workers | plan-and-execute | `research`: plan, then 1 to 4 gather agents in parallel, then synthesize | Approximate. The planner model chooses the split, but rules start the workers and wait for all of them; no orchestrator model supervises them. A separate synthesize agent combines the results. |
+| Evaluator-optimizer | reviewer loop, reflection | `research`: a reviewer `insufficient` returns to plan. `autoresearch`: a reviewer `insufficient` re-runs synthesize; each iteration proposes, executes, then keeps or reverts | Direct for the reviewers. Approximate for the iteration loop, where Go code comparing numbers (`emit_autoresearch_measurement`) is the evaluator, not a model. |
+| Human-in-the-loop | approval, HITL | `ask_user` puts a question to the user; an in-flight run that asks is marked as waiting until the reply ([agent-run rules](../../configs/rules/agent-run/README.md)) | Direct, with limits. Autonomous mode bars `ask_user`, and a scheduled run has no user to ask. Tool approval gates exist, but the default flow config requires approval for no tool. |
+| Scheduled run with saved state | no settled common name | Program Pulse: a cron rule, shipped disabled, sends an `@pulse` task to the Coordinator, which routes it to the `research` pack; `github_read` keeps per-repository cursors so a repeat run can read only new activity | No common name. |
+| Event-triggered single agent | no settled common name | `ops`: one observer agent started when a run reaches completed, failed, or cancelled | No common name. |
+
+A cursor is a saved marker of the activity earlier runs have already covered.
+
+Patterns the live packs do not run:
+
+- A voting or judge panel, where several models answer the same question.
+- Group chat, where agents take turns in one shared conversation.
+- Model-chosen handoff between peer agents. A [handoff](#handoff) here is a
+  rule-spawned loop.
+
+### How to read the diagrams
+
+| Shape | Meaning |
+| --- | --- |
+| Stadium (rounded ends) | Trigger: what starts the run |
+| Rectangle | Agent: one model loop, with its role name on the second line |
+| Hexagon | Code check: a rule or Go tool decides, with no model |
+| Cylinder | Saved state |
+| Circle | A human |
+| Solid arrow | The `decide` action or event that moves work forward |
+| Dotted arrow | A retry, a return to an earlier step, or a request for help |
+| Box around shapes | The pattern those steps form |
+
+The diagrams leave out failure handling and run lifecycle bookkeeping.
+
+### Research (and Program Pulse)
+
+```mermaid
+flowchart TB
+    prompt(["/research or /pulse prompt"])
+    cron(["Cron schedule<br/>shipped disabled"])
+    subgraph route["Routing"]
+        coord["Route<br/>coordinator"]
+    end
+    subgraph work["Orchestrator-workers"]
+        plan["Plan<br/>researcher-research-plan"]
+        split{{"1 to 4 subtopics?"}}
+        gather["Gather x1..4, in parallel<br/>researcher-research-gather"]
+        join{{"All gathers complete?"}}
+        synth["Synthesize<br/>researcher-research-synthesize"]
+    end
+    subgraph review["Evaluator-optimizer"]
+        reviewer["Review<br/>reviewer-research"]
+    end
+    cursors[("github_read cursors")]
+    reply["Reply<br/>coordinator"]
+    user(("User"))
+
+    prompt -->|"user message"| coord
+    cron -->|"@pulse task"| coord
+    coord -->|"research"| plan
+    plan -->|"gather"| split
+    split -->|"one per subtopic"| gather
+    gather -->|"synthesize"| join
+    join -->|"yes"| synth
+    synth -->|"emit"| reviewer
+    reviewer -->|"approved"| reply
+    reply -->|"respond_direct, chat runs only"| user
+    gather -->|"github_read reads, stages"| cursors
+    synth -->|"commits once published"| cursors
+    reviewer -.->|"insufficient"| plan
+    plan -.->|"needs_clarification, from any pack agent"| coord
+    coord -.->|"ask_user, chat runs only"| user
+```
+
+This is routing, then orchestrator-workers (with a parallel gather step), then
+an evaluator-optimizer loop, with `ask_user` as the human-in-the-loop step.
+`github_read` only stages new cursor positions; `emit_research_artifact` commits
+them after it publishes the artifact. If the artifact is not published, the
+cursors stay where they were, so the next run treats the same activity as new. A
+scheduled run has no user channel: it produces the artifact but sends no chat
+reply or question.
+
+Program Pulse (`/pulse`) is an opt-in profile of this pack, not a second pack;
+[Demo MVP Claims](../demo-mvp-claims.md) does not yet count it as a delivered
+MVP slice. See the [research rules](../../configs/rules/research/README.md):
+`01` to `07`, and `10` for the schedule. The `ask_user` and `respond_direct`
+steps are in [`configs/rules/coordinator/`](../../configs/rules/coordinator/).
+
+### Autoresearch
+
+```mermaid
+flowchart TB
+    prompt(["/optimize prompt"])
+    subgraph route["Routing"]
+        coord["Route<br/>coordinator"]
+    end
+    baseline["Measure baseline, set cap<br/>autoresearch-baseline"]
+    subgraph iterate["Evaluator-optimizer, scored by code"]
+        cap{{"Iterations left under the cap?"}}
+        propose["Propose<br/>autoresearch-propose"]
+        execute["Execute<br/>autoresearch-execute"]
+        compare{{"Compare: kept, reverted, or crashed"}}
+        saved[("Run: best value, journal")]
+    end
+    subgraph review["Evaluator-optimizer, scored by a reviewer"]
+        synth["Synthesize<br/>autoresearch-synthesize"]
+        reviewer["Review<br/>reviewer-autoresearch"]
+    end
+    reply["Reply<br/>coordinator"]
+    user(("User"))
+
+    prompt -->|"user message"| coord
+    coord -->|"autoresearch"| baseline
+    baseline -->|"baseline recorded"| cap
+    cap -->|"yes"| propose
+    propose -->|"measure"| execute
+    execute -->|"emit_autoresearch_measurement"| compare
+    compare -->|"result recorded"| saved
+    saved -.->|"next iteration"| cap
+    cap -->|"no"| synth
+    synth -->|"emit"| reviewer
+    reviewer -->|"approved"| reply
+    reply -->|"respond_direct"| user
+    reviewer -.->|"insufficient"| synth
+    baseline -.->|"needs_clarification, from any pack agent"| coord
+    coord -.->|"ask_user"| user
+```
+
+This is routing, then two evaluator-optimizer loops: one scored by code on each
+iteration and one scored by a reviewer on the final write-up. Before it sends
+`autoresearch`, the Coordinator's instructions have it request a sandbox (an
+isolated workspace for the measured command). The pack is a retained
+demonstration, not an MVP product claim. See the
+[autoresearch rules](../../configs/rules/autoresearch/README.md): `01` to `05`,
+`07` to `09`, `10`, `10b`, `16`, and `17` for clarification, and `14` and `15`
+for the return to the Coordinator.
+
+### Ops
+
+```mermaid
+flowchart TB
+    ended(["A run ends"])
+    subgraph observe["Event-triggered single agent"]
+        check{{"Completed, failed, or cancelled?"}}
+        observer["Observe the run<br/>ops-chain-observer"]
+    end
+    finding[("Diagnosis findings in the graph")]
+
+    ended -->|"run phase change"| check
+    check -->|"yes"| observer
+    observer -->|"emit_diagnosis, once per finding"| finding
+```
+
+This is one event-triggered agent, with no pattern name in common use. It may
+record no finding at all, and it finishes with `decide(action="observed")`. No
+live rule acts on a finding. See the
+[ops rule](../../configs/rules/ops/01-run-terminal-observe.json).
 
 ## Parked Spec/Dev Term Map
 
