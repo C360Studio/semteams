@@ -1,6 +1,6 @@
 # Adopt ATeam v0.7.1
 
-Approved-by:
+Approved-by: Coby Leuschke (2026-12-29) sha256:3d3df86d6c53
 
 Track: design. This change edits gate files (`.github/workflows/ci.yml`, `.github/workflows/merge-check.yml`,
 `.agents/review-policy.json`) and agent instruction files (contracts, skills, `.agents/protocol.md`,

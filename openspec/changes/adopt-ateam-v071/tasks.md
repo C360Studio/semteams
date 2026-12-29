@@ -2,7 +2,7 @@
 
 ## 1. Approval
 
-- [ ] 1.1 Owner approves `proposal.md` and `design.md` (D1, D2) by filling `Approved-by: <name> (<YYYY-MM-DD>) sha256:<12 hex>` with the digest `task spec:queue` prints, removing this hold in the same edit. The owner approves, not a judge: this change edits gate files (`.github/workflows/ci.yml`, `.github/workflows/merge-check.yml`, `.agents/review-policy.json`). Hold: OPEN-Q proposal awaits owner approval
+- [x] 1.1 Owner approves `proposal.md` and `design.md` (D1, D2) by filling `Approved-by: <name> (<YYYY-MM-DD>) sha256:<12 hex>` with the digest `task spec:queue` prints, removing this hold in the same edit. The owner approves, not a judge: this change edits gate files (`.github/workflows/ci.yml`, `.github/workflows/merge-check.yml`, `.agents/review-policy.json`).
 
 ## 2. Pin, templates and policy
 
