@@ -1,6 +1,7 @@
 # Read the review overlay's `Verdict:` label as the merge gate does
 
 Approved-by:
+Judged-by: codex (gpt-6.3-astra, high) sha256:566d7eb38a8d
 
 Track: quick. It edits one parser, `ui/src/lib/server/work/githubSource.ts`, its Vitest file, and the text of one
 existing Requirement in one capability (`observable-work`): no new Requirement, no gate file (protocol § 2 *Gate
