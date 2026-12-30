@@ -1,6 +1,7 @@
 # Smoke evidence capture reads trajectories from the trajectory gateway
 
 Approved-by:
+Judged-by: codex (gpt-6.3-astra, high) sha256:ef2e5b750df9
 
 Track: quick. It edits the smoke evidence helper in `ui/Taskfile.yml`, moves its trajectory steps into one script under
 `ui/scripts/` and adds one contract test: no gate file (protocol § 2 *Gate files*), no Requirement
