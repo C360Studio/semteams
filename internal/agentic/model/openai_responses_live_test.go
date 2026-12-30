@@ -22,17 +22,18 @@ import (
 
 // ADR-051 live_llm parity test against OpenAI's /v1/responses
 // endpoint. Doubles as the fixture-capture mechanism for the
-// model/wire/responses/testdata/ golden round-trip tests.
+// internal/agentic/modelwire/responses/testdata/ golden round-trip tests.
 //
 // Requires:
 //   - OPENAI_API_KEY environment variable
 //   - Model defaults to "gpt-5.5"; override with OPENAI_RESPONSES_MODEL
 //
 // Run: go test -tags live_llm -run TestOpenAIResponses \
-//              ./processor/agentic-model/...
+//              ./internal/agentic/model/...
 //
 // Set CAPTURE_FIXTURES=1 to write request/response bodies to
-// model/wire/responses/testdata/ (overwrites existing fixtures).
+// internal/agentic/modelwire/responses/testdata/. Existing fixtures stop
+// the capture unless CAPTURE_OVERWRITE=1 is also set.
 
 const openAIResponsesDefaultModel = "gpt-5.5"
 
@@ -471,9 +472,10 @@ func TestOpenAIResponses_Streaming(t *testing.T) {
 }
 
 // TestOpenAIResponses_CaptureFixtures harvests live request/response
-// bodies into model/wire/responses/testdata/ for the unit-level
-// round-trip parity tests in model/wire/responses/. Skips by default;
-// enable with CAPTURE_FIXTURES=1.
+// bodies into internal/agentic/modelwire/responses/testdata/ for the
+// unit-level round-trip parity tests in that package. Skips by default;
+// enable with CAPTURE_FIXTURES=1. Fails before any provider call when
+// fixtures already exist, unless CAPTURE_OVERWRITE=1 is set.
 //
 // Captured pairs (filenames stable so
 // TestResponses_GoldenFixture_Parity can iterate them):
@@ -491,14 +493,11 @@ func TestOpenAIResponses_CaptureFixtures(t *testing.T) {
 	if os.Getenv("CAPTURE_FIXTURES") != "1" {
 		t.Skip("CAPTURE_FIXTURES != 1; skipping fixture capture")
 	}
+	testdataDir := responsesFixtureDir
+	if err := checkResponsesCapture(testdataDir, os.Getenv("CAPTURE_OVERWRITE") == "1"); err != nil {
+		t.Fatalf("fixture capture refused: %v", err)
+	}
 	apiKey := requireOpenAIAPIKey(t)
-	testdataDir, err := filepath.Abs(filepath.Join("..", "..", "model", "wire", "responses", "testdata"))
-	if err != nil {
-		t.Fatalf("resolve testdata dir: %v", err)
-	}
-	if _, err := os.Stat(testdataDir); err != nil {
-		t.Fatalf("testdata dir not found: %v", err)
-	}
 
 	wireClient, err := buildLiveResponsesClient(apiKey)
 	if err != nil {
@@ -615,7 +614,7 @@ func buildLiveResponsesClient(apiKey string) (*responses.Client, error) {
 }
 
 // writeFixture marshals v as compact JSON and writes to testdataDir/name.
-// Overwrites unconditionally; caller decides when to re-capture.
+// Overwrites unconditionally; the caller must pass checkResponsesCapture first.
 // Compact (not indented) so RawMessage fields (Parameters, Annotations)
 // round-trip byte-for-byte through TestResponses_GoldenFixture_Parity
 // — the wire representation is compact anyway. Use `jq .` for review.
