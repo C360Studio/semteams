@@ -11,5 +11,5 @@
 
 ## 3. Gates, review and archive
 
-- [ ] 3.1 Run `task validate` on a clean tree. Acceptance: result quoted in the PR's `Review request`; request a cross-agent `svelte-reviewer` review.
-- [ ] 3.2 After the approving review record, archive this change (`openspec archive verdict-label-case`) in one documents-only commit that ticks every task above. Acceptance: `task spec:check` passes with `archived tasks: ok`.
+- [x] 3.1 Run `task validate` on a clean tree. Acceptance: result quoted in the PR's `Review request`; request a cross-agent `svelte-reviewer` review.
+- [x] 3.2 After the approving review record, archive this change (`openspec archive verdict-label-case`) in one documents-only commit that ticks every task above. Acceptance: `task spec:check` passes with `archived tasks: ok`.
