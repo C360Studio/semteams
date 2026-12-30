@@ -12,5 +12,5 @@
 
 ## 3. Gates and archive
 
-- [ ] 3.1 Run the gates on a clean tree. Acceptance: `task ateam:doctor`, `task spec:check` and `task validate` pass, with the output quoted in a PR comment.
-- [ ] 3.2 After the approving review record, archive this change in one documents-only commit that ticks every task. Acceptance: `task spec:check` passes.
+- [x] 3.1 Run the gates on a clean tree. Acceptance: `task ateam:doctor`, `task spec:check` and `task validate` pass, with the output quoted in a PR comment.
+- [x] 3.2 After the approving review record, archive this change in one documents-only commit that ticks every task. Acceptance: `task spec:check` passes.
