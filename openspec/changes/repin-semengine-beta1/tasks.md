@@ -2,7 +2,7 @@
 
 ## 1. Approval
 
-- [ ] 1.1 Owner approves `proposal.md`, `design.md` (D1-D5; D3 withdrawn) and the `framework-adoption` delta at the digest `task spec:queue` prints. Hold: OPEN-Q proposal awaits owner approval
+- [ ] 1.1 Owner approves `proposal.md`, `design.md` (D1-D5; D3 withdrawn) and the `framework-adoption` delta at the digest `task spec:queue` prints.
 
 ## 2. Pin and code
 

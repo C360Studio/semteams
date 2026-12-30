@@ -1,6 +1,7 @@
 # Re-pin SemEngine from v0.1.0-alpha.16 to v0.1.0-beta.1
 
 Approved-by:
+Judged-by: codex (gpt-6.3-astra, high) sha256:99f0bc28feef
 
 Track: design. The change touches the boot path (the rule manager, a new service that starts with the program) and a
 delivery-acknowledgement check, and it edits agent instruction files. It modifies one Requirement in
