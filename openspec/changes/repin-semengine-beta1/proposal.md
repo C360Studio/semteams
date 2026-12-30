@@ -6,8 +6,9 @@ Track: design. The change touches the boot path (the rule manager, a new service
 delivery-acknowledgement check, and it edits agent instruction files. It modifies one Requirement in
 `framework-adoption` and adds none. Its tasks change no file on the protocol's gate-file list
 (`.agents/review-policy.json`, `.agents/hosts/`, `scripts/merge-check.sh`, `.github/workflows/`): the workflows read
-the Go version from `go.mod`. #493 calls `AGENTS.md` a gate file and the protocol's list does not; `design.md`
-§ Open Questions asks which holds.
+the Go version from `go.mod`. #493 calls `AGENTS.md` a gate file; a
+[judge ruled](https://github.com/C360Studio/semteams/pull/510#issuecomment-8227054139) that its pin edit
+needs no gate approval, only the cross-agent code review.
 
 ## Decisions you are making by approving
 

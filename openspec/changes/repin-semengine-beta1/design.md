@@ -101,6 +101,8 @@ One pull request. Fresh deployments need nothing. For v0.4.0: stop, move stored 
 
 ## Open Questions
 
-- **Owner ruling: does the `AGENTS.md` pin edit need `gate-change-approved`?** #493 says yes. Protocol § 2 *Gate files*
-  lists four paths and not `AGENTS.md`, and says that list governs. Recommended: follow the protocol, so no gate
-  approval; `AGENTS.md` still gets the cross-agent code review that agent instruction files need.
+None open. Ruled:
+
+- **Does the `AGENTS.md` pin edit need `gate-change-approved`? No** ([judge ruling, 2026-12-30](https://github.com/C360Studio/semteams/pull/510#issuecomment-8227054139)).
+  Protocol § 2 *Gate files* does not list `AGENTS.md`, and #493 cannot extend that list. The edit keeps the cross-agent
+  code review (task 5.2). If a later task touches a listed path, only the owner can approve that at the live head.
