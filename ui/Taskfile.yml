@@ -1291,18 +1291,9 @@ tasks:
           ls -la "${OUT_DIR}/" 2>/dev/null
           exit 0
         fi
-        # Per-loop trajectories via the GraphQL trajectory field (beta.160:
-        # the /teams-loop/trajectories HTTP endpoints are deleted; graph-gateway
-        # serves the sole public trajectory API). Best-effort: a single failure
-        # doesn't abort the others. Single page (limit 500) — evidence capture,
-        # not pagination-complete replay.
-        jq -r '.[].loop_id' "${OUT_DIR}/loops.json" 2>/dev/null | while read -r LOOP_ID; do
-          [ -n "$LOOP_ID" ] || continue
-          jq -n --arg id "$LOOP_ID" '{query:"query($id:String!){trajectory(loopId:$id,limit:500){schema_version loop_id coverage terminal_observed observed_totals{facts tokens_in tokens_out} facts{kind causal_iteration causal_phase status tokens_in tokens_out model_preview tool_preview error_category observed_at} next_cursor}}",variables:{id:$id}}' \
-            | curl -sf -X POST -H 'Content-Type: application/json' -d @- "http://localhost:${PORT}/graphql" \
-            > "${OUT_DIR}/trajectory-${LOOP_ID}.json" \
-            || echo "warn: trajectory fetch failed for ${LOOP_ID}" >&2
-        done
+        # Per-loop trajectories from SemTeams' trajectory-gateway, every page.
+        # Best-effort: a single failure doesn't abort the others.
+        bash scripts/smoke-trajectories.sh capture "http://localhost:${PORT}" "${OUT_DIR}"
         # Message-logger entries (subjects + payloads) — input for "what fired" forensics.
         curl -sf "http://localhost:${PORT}/message-logger/entries?limit=10000" \
           > "${OUT_DIR}/messages.json" \
@@ -1392,16 +1383,7 @@ tasks:
             echo ""
             jq -r '.[] | "\(.loop_id)\t\(.role // "(dispatch)")\t\(.state)"' "${OUT_DIR}/loops.json" | while IFS=$'\t' read -r LOOP_ID ROLE STATE; do
               TRAJ="${OUT_DIR}/trajectory-${LOOP_ID}.json"
-              if [ ! -f "$TRAJ" ]; then
-                printf "%s\trole=%s\tstate=%s\tterminal=(no trajectory)\n" "${LOOP_ID:0:12}" "$ROLE" "$STATE"
-                continue
-              fi
-              TERMINAL=$(jq -r '
-                [.steps[] | select(.step_type=="tool_call")][-1] as $last
-                | if $last == null then "(no tool calls)"
-                  elif ($last.tool_arguments.action // null) != null then
-                    "\($last.tool_name)(action=\($last.tool_arguments.action))"
-                  else $last.tool_name end' "$TRAJ" 2>/dev/null)
+              TERMINAL=$(bash scripts/smoke-trajectories.sh terminal "$TRAJ")
               printf "%s\trole=%s\tstate=%s\tterminal=%s\n" "${LOOP_ID:0:12}" "$ROLE" "$STATE" "$TERMINAL"
             done | column -t -s $'\t'
             echo ""
