@@ -33,8 +33,8 @@ What the probe found, against the issue's list:
   `rule_restart_integration_test.go:104` writes the old key; left alone it would pass on the old-key refusal.
 - **UI:** `ui/src/lib/services/graphApi.ts` sends strings for `String` variables and reads fields by name.
 
-Overlap: PR #508 (#505) also edits `AGENTS.md`, `README.md` and `.agents/contracts/go-developer.md`; PR #509 (#506) edits dispatch tests. Both merge first; `origin/main` is
-merged in here before `ready`.
+- **CI (found at the first ready head, `de728b4a`):** the `Go` and `Governance` jobs fail installing Task 3.51.1
+  ([run](https://github.com/C360Studio/semteams/actions/runs/52832480635)): its `grpc` does not compile on Go 1.27.5.
 
 ## Goals / Non-Goals
 
@@ -85,6 +85,24 @@ through it; SemEngine's page says such code must refuse the values itself. Dispa
   test. No shipped config sets the field.
 - **B. Leave it.** A configured `all` or `none` can drop an approval or cancel signal with no error.
 
+### D6. Task version (upgrade ruled by the owner; the version is open)
+
+The owner chose [upgrading Task](https://github.com/C360Studio/semteams/pull/510#issuecomment-8233669155) over building
+3.51.1 with an older Go. 3.52.0, 3.53.1, 3.54.0 and 3.55.0 all build on Go 1.27.5.
+
+- **A. 3.54.0 (recommended).** The first release its authors test on Go 1.27
+  ([notes](https://github.com/go-task/task/releases/tag/v3.54.0)).
+- **B. 3.55.0.** What `brew upgrade go-task` installs today. It also replaces the core utilities and the watcher.
+
+The behavior changes in the 3.52.0 to 3.54.0 notes (checksum variables, `for: matrix`, remote Taskfiles, completion,
+the exit code of a cancelled run) touch nothing our Taskfiles or scripts use. Probe: both versions print the same
+`--dry` commands for all 217 tasks. `task lint`, `spec:check` and `test:spec` pass under 3.54.0 with the pin at 3.51.1.
+
+The pin lives in `ci.yml:38,132`, `.task-version` (read by `scripts/doctor.sh:25`, which needs an exact match),
+`.devcontainer/{go-backend,full-stack-e2e}/devcontainer.json`, `README.md:83` and `repository-governance` (delta). No
+test names it. Archived evidence and `docs/migrations/` keep 3.51.1. Seam: Homebrew's `go-task` follows the newest
+release, so a later `brew upgrade` fails `task doctor`; the versioned cask `go-task/tap/go-task@3.54` does not move on.
+
 ## Risks / Trade-offs
 
 - `golang.org/x/*`, `nkeys`, `moby` and `gqlparser` move with the pin. No direct dependency is added.
@@ -98,8 +116,5 @@ One pull request. Start on a fresh NATS.
 
 ## Open Questions
 
-None open. Ruled:
-
-- **Does the `AGENTS.md` pin edit need `gate-change-approved`? No** ([judge ruling, 2026-12-30](https://github.com/C360Studio/semteams/pull/510#issuecomment-8227054139)).
-  Protocol § 2 *Gate files* does not list `AGENTS.md`, and #493 cannot extend that list. The edit keeps the cross-agent
-  code review (task 5.2). If a later task touches a listed path, only the owner can approve that at the live head.
+D6's version is decided by approving. Ruled: the `AGENTS.md` pin edit needs no `gate-change-approved` ([judge](https://github.com/C360Studio/semteams/pull/510#issuecomment-8227054139)).
+The `ci.yml` edit does: the owner gives it at the live head, after review.

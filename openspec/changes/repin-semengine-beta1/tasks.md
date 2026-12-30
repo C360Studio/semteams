@@ -2,7 +2,7 @@
 
 ## 1. Approval
 
-- [x] 1.1 (approved by the judge, `Judged-by:` in `proposal.md`) Owner approves `proposal.md`, `design.md` (D1-D5; D3 withdrawn) and the `framework-adoption` delta at the digest `task spec:queue` prints.
+- [ ] 1.1 Hold: OPEN-Q proposal awaits owner approval. Owner approves `proposal.md`, `design.md` (D1-D6; D3 withdrawn) and the two spec deltas at the digest `task spec:queue` prints. (A judge approved an earlier text at `sha256:99f0bc28feef`; tasks 2.1-4.3 were done under it. That text did not cover the gate file.)
 
 ## 2. Pin and code
 
@@ -10,6 +10,8 @@
 - [x] 2.2 Pass the pack ID constant at `cmd/semteams/main.go:218` and `platform_identity_integration_test.go:34`. Correct the stored key at `rule_restart_integration_test.go:104`, and make that test require the refusal to name the undeclared predicate. Acceptance: the boot integration tests pass on the constant (D1); the restart test fails when the old key is put back.
 - [x] 2.3 Replace `CreateEntity` in the three integration tests (`design.md` § Context) with `internal/agentic/graphmutation.Client.Create`. Acceptance: `go vet -tags=integration ./...` is clean and the three tests pass.
 - [x] 2.4 Refuse `all` and `none` in `agenticLoopConsumerPolicy` (`internal/agentic/loop/component.go:1294`, D5). Acceptance: a table test over the loop's inputs; `task mutate:check` without the condition reports `detection`.
+
+- [ ] 2.5 Task 3.54.0 (D6): `.github/workflows/ci.yml:38,132` (**gate file**), `.task-version`, `.devcontainer/{go-backend,full-stack-e2e}/devcontainer.json`, `README.md:83`. Not before 1.1. Acceptance: `git grep -F 3.51.1` leaves only archives, `docs/migrations/`, `docs/sponsor-packages/`, this change and the `repository-governance` spec line its delta replaces; `task doctor` passes the Task line under 3.54.0; the CI jobs `Go` and `Governance` install it and pass.
 
 ## 3. Configuration and schemas
 
@@ -24,6 +26,6 @@
 
 ## 5. Verify, review, archive
 
-- [ ] 5.1 Merge `origin/main` after PRs #508 and #509. `task validate` and `task test:integration` pass on a clean tree. Anything found and not fixed goes through the protocol's *File* rule.
+- [ ] 5.1 Merge `origin/main` after PRs #508 and #509. `task validate` and `task test:integration` pass on a clean tree, under Task 3.54.0, and `Required` is green at the head. Anything found and not fixed goes through the protocol's *File* rule.
 - [ ] 5.2 `go-reviewer` lane cross-agent review records `Verdict: APPROVE`.
-- [ ] 5.3 `openspec archive repin-semengine-beta1` in one documents-only commit.
+- [ ] 5.3 In one documents-only commit: `openspec archive repin-semengine-beta1`. The owner's `gate-change-approved` for `ci.yml` follows at the live head.
