@@ -172,6 +172,8 @@ paths:
                                 type: object
                 "400":
                     description: Invalid bucket name
+                "403":
+                    description: The bucket is a configuration bucket, which is not served
                 "404":
                     description: Bucket not found
                 "500":
@@ -199,6 +201,8 @@ paths:
                     description: 'SSE stream of KV changes. Events: ''connected'' (initial), ''kv_change'' (values and updates), ''error'' (failures)'
                 "400":
                     description: Invalid bucket name or pattern
+                "403":
+                    description: The bucket is a configuration bucket, which is not served
                 "404":
                     description: Bucket not found
                 "500":

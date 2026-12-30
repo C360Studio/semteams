@@ -7,7 +7,6 @@
     "region": "local",
     "environment": "development"
   },
-  "tier": "agentic",
   "nats": {
     "urls": [
       "nats://localhost:4222"
@@ -41,10 +40,20 @@
       "discard": "old"
     }
   },
+  "product": {
+    "model_registry_notes": {
+      "endpoints": {
+        "claude-haiku": "Anthropic Claude Haiku 4.5 pricing verified 2026-08-19 (#248): $1.00 / 1M input tokens, $5.00 / 1M output tokens (flat list price; cache read/write rates are tracked in #301 Slice 2).",
+        "claude-sonnet": "Anthropic Claude Sonnet 4.6 pricing verified 2026-08-19 (#248): $3.00 / 1M input tokens, $15.00 / 1M output tokens (flat list price; cache read/write rates are tracked in #301 Slice 2).",
+        "gemini-flash": "Gemini 3 Flash Preview via the framework-owned wire client (provider=gemini + wire_backend=wire engages GeminiAdapter for thought_signature capture). Aligned with semstreams' canonical gemini-example.json + PR #196's hardened live test shape: stream=false (we have no UI consuming SSE chunks; the coordinator reads the full completion before deciding, and streaming may drop tool_call extra_content on chunk boundaries — the smoke-#13 #194 zero-sigs anomaly reproduced 2026-06-02 with stream=true and the framework's capture path stored 0 ReasoningRecords). reasoning_effort omitted to take the framework default; max_tokens at the model max. Pricing verified 2026-08-19 (#248): $0.50 / 1M input tokens, $3.00 / 1M output tokens.",
+        "gemini-pro": "Gemini 3.1 Pro Preview — provider=gemini + wire_backend=wire engages GeminiAdapter for thought_signature capture. Aligned with semstreams' canonical gemini-example.json + PR #196's hardened live test (stream=false). The 2026-06-01 flip to stream=true (citing 'semspec working config') was reverted 2026-06-02 after smoke-#13 #194 zero-sigs reproduced under stream=true and upstream's PR #196 live test demonstrated the contract works with stream=false. We get no value from streaming in our use case (no UI consuming SSE chunks; the coordinator reads the full completion before deciding) and streaming may drop tool_call extra_content on chunk boundaries. Pricing verified 2026-08-19 (#248): $2.00 / 1M input tokens, $12.00 / 1M output tokens (≤200K prompt tier; Google prices prompts >200K at $4.00 / $18.00, while computeCost applies a single flat rate per endpoint)."
+      },
+      "defaults": "Endpoint name (validator enforced). agentic-model's resolveEndpoint walks GetFallbackChain(req.Model) first, but req.Model is set by agentic-dispatch.resolveModel() which returns GetDefault() verbatim — and defaults.model MUST be an endpoint per the registry validator (model/registry.go:396). Capability-chain semantics for HTTP-dispatched coordinator are unreachable upstream-as-shipped (smoke #13 run-2 finding 2026-06-02): rule-pack publish_agent actions are the only way capabilities fire. gemini-flash chosen here over gemini-pro for cost; the 51→5 tool fix (beta.92) + wire-layer alignment (provider=gemini + wire_backend=wire + 3-flash-preview) above should let the smaller model handle the coordinator persona."
+    }
+  },
   "model_registry": {
     "endpoints": {
       "claude-haiku": {
-        "_comment": "Anthropic Claude Haiku 4.5 pricing verified 2026-08-19 (#248): $1.00 / 1M input tokens, $5.00 / 1M output tokens (flat list price; cache read/write rates are tracked in #301 Slice 2).",
         "provider": "anthropic",
         "url": "https://api.anthropic.com/v1",
         "model": "claude-haiku-4-5-20251001",
@@ -58,7 +67,6 @@
         "requests_per_minute": 200
       },
       "claude-sonnet": {
-        "_comment": "Anthropic Claude Sonnet 4.6 pricing verified 2026-08-19 (#248): $3.00 / 1M input tokens, $15.00 / 1M output tokens (flat list price; cache read/write rates are tracked in #301 Slice 2).",
         "provider": "anthropic",
         "url": "https://api.anthropic.com/v1",
         "model": "claude-sonnet-4-6",
@@ -73,7 +81,6 @@
         "requests_per_minute": 100
       },
       "gemini-flash": {
-        "_comment": "Gemini 3 Flash Preview via the framework-owned wire client (provider=gemini + wire_backend=wire engages GeminiAdapter for thought_signature capture). Aligned with semstreams' canonical gemini-example.json + PR #196's hardened live test shape: stream=false (we have no UI consuming SSE chunks; the coordinator reads the full completion before deciding, and streaming may drop tool_call extra_content on chunk boundaries — the smoke-#13 #194 zero-sigs anomaly reproduced 2026-06-02 with stream=true and the framework's capture path stored 0 ReasoningRecords). reasoning_effort omitted to take the framework default; max_tokens at the model max. Pricing verified 2026-08-19 (#248): $0.50 / 1M input tokens, $3.00 / 1M output tokens.",
         "provider": "gemini",
         "url": "https://generativelanguage.googleapis.com/v1beta/openai",
         "model": "gemini-3-flash-preview",
@@ -90,7 +97,6 @@
         "requests_per_minute": 100
       },
       "gemini-pro": {
-        "_comment": "Gemini 3.1 Pro Preview — provider=gemini + wire_backend=wire engages GeminiAdapter for thought_signature capture. Aligned with semstreams' canonical gemini-example.json + PR #196's hardened live test (stream=false). The 2026-06-01 flip to stream=true (citing 'semspec working config') was reverted 2026-06-02 after smoke-#13 #194 zero-sigs reproduced under stream=true and upstream's PR #196 live test demonstrated the contract works with stream=false. We get no value from streaming in our use case (no UI consuming SSE chunks; the coordinator reads the full completion before deciding) and streaming may drop tool_call extra_content on chunk boundaries. Pricing verified 2026-08-19 (#248): $2.00 / 1M input tokens, $12.00 / 1M output tokens (≤200K prompt tier; Google prices prompts >200K at $4.00 / $18.00, while computeCost applies a single flat rate per endpoint).",
         "provider": "gemini",
         "url": "https://generativelanguage.googleapis.com/v1beta/openai",
         "model": "gemini-3.1-pro-preview",
@@ -108,7 +114,6 @@
       }
     },
     "defaults": {
-      "_comment": "Endpoint name (validator enforced). agentic-model's resolveEndpoint walks GetFallbackChain(req.Model) first, but req.Model is set by agentic-dispatch.resolveModel() which returns GetDefault() verbatim — and defaults.model MUST be an endpoint per the registry validator (model/registry.go:396). Capability-chain semantics for HTTP-dispatched coordinator are unreachable upstream-as-shipped (smoke #13 run-2 finding 2026-06-02): rule-pack publish_agent actions are the only way capabilities fire. gemini-flash chosen here over gemini-pro for cost; the 51→5 tool fix (beta.92) + wire-layer alignment (provider=gemini + wire_backend=wire + 3-flash-preview) above should let the smaller model handle the coordinator persona.",
       "model": "gemini-flash"
     },
     "capabilities": {

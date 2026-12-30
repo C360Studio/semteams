@@ -7,7 +7,6 @@
     "region": "local",
     "environment": "test"
   },
-  "tier": "agentic",
   "nats": {
     "urls": [
       "nats://localhost:4222"
@@ -41,10 +40,17 @@
       "discard": "old"
     }
   },
+  "product": {
+    "model_registry_notes": {
+      "endpoints": {
+        "general": "Synthetic mock-LLM test pricing (#248 / #301 Slice 1, dated 2026-10-18): mirrors gemini-flash ($0.50 / 1M input tokens, $3.00 / 1M output tokens) so mock-LLM loops and E2E journeys exercise agent.loop.cost-usd stamping.",
+        "fast": "Synthetic mock-LLM test pricing (#248 / #301 Slice 1, dated 2026-10-18): mirrors gemini-flash ($0.50 / 1M input tokens, $3.00 / 1M output tokens) so mock-LLM fallback loops exercise agent.loop.cost-usd stamping."
+      }
+    }
+  },
   "model_registry": {
     "endpoints": {
       "general": {
-        "_comment": "Synthetic mock-LLM test pricing (#248 / #301 Slice 1, dated 2026-10-18): mirrors gemini-flash ($0.50 / 1M input tokens, $3.00 / 1M output tokens) so mock-LLM loops and E2E journeys exercise agent.loop.cost-usd stamping.",
         "provider": "openai",
         "url": "http://mock-llm:8080/v1",
         "model": "mock-model",
@@ -56,7 +62,6 @@
         "output_price_per_1m_tokens": 3.0
       },
       "fast": {
-        "_comment": "Synthetic mock-LLM test pricing (#248 / #301 Slice 1, dated 2026-10-18): mirrors gemini-flash ($0.50 / 1M input tokens, $3.00 / 1M output tokens) so mock-LLM fallback loops exercise agent.loop.cost-usd stamping.",
         "provider": "openai",
         "url": "http://mock-llm:8080/v1",
         "model": "mock-model",

@@ -53,6 +53,11 @@ var (
 
 const appName = "semteams"
 
+// rulePackID names the rule pack whose stored rules the rule manager applies.
+// It equals the rule component's pack_id in configs/*-bootstrap.json; the rule
+// manager's Start refuses a mismatch, naming both packs.
+const rulePackID = "semteams"
+
 func main() {
 	// Add panic recovery
 	defer func() {
@@ -215,7 +220,7 @@ func composeRuntime(
 ) (_ *composedRuntime, err error) {
 	// 6. Rule manager; its key family registers before the configuration
 	// manager starts (ADR-029).
-	ruleManager, err := rulepkg.NewConfigManager(logger)
+	ruleManager, err := rulepkg.NewConfigManager(rulePackID, logger)
 	if err != nil {
 		return nil, fmt.Errorf("create rule manager: %w", err)
 	}
