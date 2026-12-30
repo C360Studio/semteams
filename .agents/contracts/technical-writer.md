@@ -55,5 +55,5 @@ does not decide, implement, or approve.
 ## Handoff
 
 Return the files changed, the verification commands run (`task openspec:validate`, `task ateam:doctor`,
-`go test ./test/contract/... -run TestAgentSetupParity -v`) and their results, and every claim in the docs you could not
-verify against code.
+`go test ./test/contract/... -run TestAgentSetupParity -v`) and their results, unfixed defects found in repo code, each
+marked as passing the protocol's *File* filter or not, and every claim in the docs you could not verify against code.

@@ -53,6 +53,9 @@ On a code/UI pull request (any changed file that is not Markdown or under `opens
   compliance.
 - **Wire contract & test fidelity:** TypeScript types match `specs/openapi.v3.yaml` and backend wire formats; tests use
   an independent oracle and are shown able to fail.
+- **The filter on issues (protocol § 2 *File*):** the author files the `Non-blocking:` findings that pass; your record
+  keeps the rest, one line each. A defect that passes and was not filed is a finding, and so is an issue the change
+  filed that does not pass. A fix that the pull request's own claim needs is made there, not filed.
 - **A new rule names what enforces it:** any change that adds or edits a repository-wide rule or agent-conduct rule
   states what enforces it and updates both `AGENTS.md` and `.agents/rules-index.md` in the same change.
 

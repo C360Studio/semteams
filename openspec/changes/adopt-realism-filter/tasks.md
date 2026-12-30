@@ -6,9 +6,9 @@
 
 ## 2. Change
 
-- [ ] 2.1 Write the filter into `.agents/protocol.md` § 2 step 3 (`:105-117`) and the `later` sentence into § 1 (`:27`), as `design.md` § Text gives them. Acceptance: `git grep -n 'always filed' -- .agents AGENTS.md` is empty.
-- [ ] 2.2 Add the audit bullet to `.agents/contracts/go-reviewer.md` and `svelte-reviewer.md`, and the handoff clause to `go-developer.md` (`:88`), `svelte-developer.md` (`:84`) and `technical-writer.md`. Acceptance: `go test ./test/contract/... -run TestAgentSetup` passes; `.agents/contracts/reviewer.md` is unchanged.
-- [ ] 2.3 Replace the defect row in `AGENTS.md` (`:163`) and `.agents/rules-index.md` (`:66`), and shorten the Clarify row in `AGENTS.md`. Acceptance: `task ateam:doctor` passes; `wc -c < AGENTS.md` is under 24,000.
+- [x] 2.1 Write the filter into `.agents/protocol.md` § 2 step 3 (`:105-117`) and the `later` sentence into § 1 (`:27`), as `design.md` § Text gives them. Acceptance: `git grep -n 'always filed' -- .agents AGENTS.md` is empty.
+- [x] 2.2 Add the audit bullet to `.agents/contracts/go-reviewer.md` and `svelte-reviewer.md`, and the handoff clause to `go-developer.md` (`:88`), `svelte-developer.md` (`:84`) and `technical-writer.md`. Acceptance: `go test ./test/contract/... -run TestAgentSetup` passes; `.agents/contracts/reviewer.md` is unchanged.
+- [x] 2.3 Replace the defect row in `AGENTS.md` (`:163`) and `.agents/rules-index.md` (`:66`), and shorten the Clarify row in `AGENTS.md`. Acceptance: `task ateam:doctor` passes; `wc -c < AGENTS.md` is under 24,000.
 
 ## 3. Gates and archive
 

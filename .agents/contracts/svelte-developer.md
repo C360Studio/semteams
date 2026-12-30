@@ -81,5 +81,5 @@ four questions with evidence and include them in your handoff:
 
 Report to the orchestrator: the commit SHA, the local verification commands and results (`task validate` on a clean
 tree), the per-ruling conformance table (when applicable), tasks ready for ticking and their evidence, notes files
-written, unfixed defects found in repo code (for filing as GitHub issues), and anything the design did not cover. Do
-not post a cross-agent `Review request` comment yourself unless the orchestrator asks.
+written, unfixed defects found in repo code, each marked as passing the protocol's *File* filter or not, and anything
+the design did not cover. Do not post a cross-agent `Review request` comment yourself unless the orchestrator asks.

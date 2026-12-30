@@ -24,7 +24,7 @@ conservative OpenSpec task truth. Role contracts, `.agents/review-policy.json`, 
 | Question | Home | Rule |
 |---|---|---|
 | What is wanted, what kind, is it decided | GitHub issue + labels (`type:` / `area:` / `class:` / `status:` / `horizon:`) | `status:needs-decision` is the owner's docket; a ruling is posted as an issue comment and the label removed. `status:blocked` names its blocker in a comment. |
-| What gates the next tag | GitHub milestone named for the intended version | Membership is the gate: in or out; an unruled item is out. `horizon:pre-v1` means before v1.0.0, not before the next tag. |
+| What gates the next tag | GitHub milestone named for the intended version | Membership is the gate: in or out; an unruled item is out. `horizon:pre-v1` means before v1.0.0, not before the next tag. `later` gates nothing (§ 2 *File*). |
 | An epic | A tracking issue labeled `type:epic` whose body carries a task list of `#n` children | GitHub renders the progress; there is no separate epic document. |
 | Who has claimed what | A **draft PR** opened at the start of the work, with `Closes #n` (or `Addresses #n` for an epic) in its body; the branch prefix names the agent (`claude/...`, `codex/...`, `gemini/...`) | No draft PR, no claim; the one PR-less worktree is a coordinator's own, which claims nothing (§ 2 step 2). Design work claims the same way: its OpenSpec proposal is the first content commit. Put the current stop-point in the PR description. |
 | Session checkpoint and handoff | PR/issue comment + `.ateam/state.json` via `ateam state handoff` (`ateam_state` MCP `handoff`) and `ateam state pickup` | Checkpoints emit the canonical 5-field pickup prompt (`Goal`, `Addresses`, `Constraints`, `Done when`, `Checks to run`) and clear the writer lease without creating tracked prose baton files. |
@@ -102,19 +102,35 @@ rewired parked pack, or an unproved composition-root invariant.
      inside the path `move_to_worktree` returns. Pushed claim branches update by merging `origin/main`, never by rebase
      or force-push: a review record names the commit SHA it read. Heavy local gates (`task test:integration`,
      `task ui:test:e2e`, `task validate`) run one agent at a time on a shared host.
-3. **File:** a defect in code in this repository that the active change does not fix is always filed as a GitHub issue,
-   whether the code was carried, extracted, or written here. Check for an existing issue first (`gh issue list --search`).
-   When the defect's code exists only on a pull request's branch, the issue is labelled `status:blocked` with that pull
-   request named as its blocker, and the pull request body links it without a closing keyword
+3. **File:** an issue is filed, and stays open, only when it answers three questions (the realism filter, #501):
+   1. **Who hits it.** A named user doing something routine: an operator of the first deployment (#492), or a sister
+      repository's agent.
+   2. **What it costs them.** A wrong answer, lost work, a hang, money spent unseen, or something the replacement bar in
+      #492 says they must be able to do and cannot.
+   3. **Why now.** It is on the path of an open milestone, or a named event will make it needed.
+
+   A study ("evaluate X") passes only when someone is waiting for its answer. A fault in a test, CI or tooling passes
+   when it has failed a run or blocks a merge. An exposed secret, or access or an action without the required approval,
+   passes without a routine user. What does not pass gets one line where it was found (the review record or the pull
+   request) and no issue. This wins wherever a contract or skill says to file a finding or follow-up.
+
+   An open issue sits in a work milestone, or in `later` with a comment naming the event it waits for. One that fits
+   neither waits for the owner to place or close it. An epic needs no milestone; its children carry one. The filter
+   closes nothing: step 5 *Close* still applies.
+
+   A defect in code in this repository that passes and that the active change does not fix is filed, whether the code
+   was carried, extracted, or written here. Check for an existing issue first (`gh issue list --search`). When the
+   defect's code exists only on a pull request's branch, the issue is labelled `status:blocked` with that pull request
+   named as its blocker, and the pull request body links it without a closing keyword
    (`Follow-up after this pull request merges: #n`). A defect in a sister repository is reported to its owner, not fixed
    here.
 
    Route every other finding before opening an issue. A residual (a cost of a decision this change made deliberately)
    belongs in a doc comment at the line or in the change's `design.md`. An unmeasured cost becomes a *Declared cost*
    section in the design. Only an architectural finding (it crosses files, would need its evidence re-collected, or
-   changes what someone should not do next) becomes an issue. Developer notes on choices a task made that its design does
-   not spell out go in `openspec/changes/<id>/notes/<task>.md`, linked from a one-line PR comment; they archive with the
-   change.
+   changes what someone should not do next) becomes an issue, when it passes the filter. Developer notes on choices a
+   task made that its design does not spell out go in `openspec/changes/<id>/notes/<task>.md`, linked from a one-line PR
+   comment; they archive with the change.
 4. **Verify (Prove tests can fail):** state the correct behavior and one plausible wrong behavior, and compute expected
    outcomes from an independent oracle, never by repeating production logic. Show non-trivial logic able to fail without
    a git command that discards state: `task mutate:check -- -pkg <pkg> -test <Test> -file <file.go> -mutant <copy>
