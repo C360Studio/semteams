@@ -33,6 +33,8 @@ state left by SemStreams deployments, or which contracts changed.
 
 SemTeams's substrate is SemEngine `v0.1.0-alpha.16`, commit `fc5b464e9a921702b0ab50a9589830023b2132f5`, the commit
 Milestone 3 qualified.
+(Re-pinned to `v0.1.0-beta.1`, commit `ff6fcb44041d69a8eab8e61c7a14fe397949b987`, by #493 on 2026-12-30, on fresh storage again;
+#494 qualifies the workload on it. The rest of this record describes the cutover as it was at alpha.16.)
 `github.com/c360studio/semstreams` is retired: no dual import, no compatibility shim, no adapter that reads SemStreams
 types. `TestNoSemStreamsImports` fails on any Go import of the module or a `go.mod` directive that brings it back
 ([semstreams_guard_test.go:141](../../test/contract/semstreams_guard_test.go)). The frozen pin remains the recorded

@@ -24,7 +24,7 @@ current runnable truth remains the shipped configs, journeys, and
 - **Governed repository workflow** — issues, OpenSpec changes where behavior
   changes, draft PR claims, explicit closure authority, and a readable
   Repository CI baseline.
-- **SemEngine-backed runtime baseline** — SemEngine `v0.1.0-alpha.16` as the
+- **SemEngine-backed runtime baseline** — SemEngine `v0.1.0-beta.1` as the
   only substrate and the SemTeams-owned agent runtime under `internal/agentic/`,
   with bounded category packs, as [ADR-061](adr/061-agent-runtime-ownership-and-observable-work.md)
   assigned and [ADR-065](adr/065-semengine-substrate-cutover.md) records.
@@ -110,7 +110,7 @@ This stage is read-only. It does not file issues or review pull requests.
 
 ## Release alignment
 
-The current compatibility baseline is SemEngine `v0.1.0-alpha.16` (#404);
+The current compatibility baseline is SemEngine `v0.1.0-beta.1` (#493);
 frozen SemStreams `8b99efe9c66a4faa4fa509f9f62cc6bad8392128` is the prior
 baseline and the source of the absorbed agent runtime. Development-pack
 activation is an independently qualified change. Dependency dates or a rolling-beta target do not override
