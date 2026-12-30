@@ -38,7 +38,6 @@ type ciStepMapping struct {
 func expectedCIStepMappings() []ciStepMapping {
 	return []ciStepMapping{
 		{job: "go", ciRun: "task lint", validateFragment: "task lint"},
-		{job: "go", ciRun: "task test:race", validateFragment: "task test:race"},
 		{job: "go", ciRun: "task test:browser-runner", validateFragment: "task test:browser-runner"},
 		{job: "go", ciRun: "task test:integration", validateFragment: "task test:integration"},
 		{job: "go", ciRun: "go build ./...", validateFragment: `go build -o "$TMP_DIR/bin/" ./...`},
@@ -180,7 +179,7 @@ func TestValidateTaskMirrorsRepositoryCI(t *testing.T) {
 	})
 
 	t.Run("detects_out_of_order_validate_step_drift", func(t *testing.T) {
-		driftedScript := strings.Replace(scriptText, "task lint\ntask test:race", "task test:race\ntask lint", 1)
+		driftedScript := strings.Replace(scriptText, "task lint\ntask test:browser-runner", "task test:browser-runner\ntask lint", 1)
 		if err := verifyCIWorkflowParity(ciBytes, driftedScript); err == nil {
 			t.Fatal("expected parity check to fail when scripts/validate.sh reorders CI steps, but it passed")
 		}
@@ -439,7 +438,6 @@ func TestValidateScriptCommandCompositionAndWorktreePreservation(t *testing.T) {
 		wantPrefixes := []string{
 			"docker info",
 			"task lint",
-			"task test:race",
 			"task test:browser-runner",
 			"task test:integration",
 			"go build -o ",

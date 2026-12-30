@@ -17,9 +17,9 @@ Work in the claim's dedicated worktree (`../semteams-wt/<branch>` for CLI sessio
 | --- | --- |
 | `task ateam:doctor` | Runs `ateam doctor --check` (with session env vars scrubbed) to verify multi-agent setup, hooks, MCP config, skills, and review-policy parity |
 | `task lint` | Runs `gofmt -l`, `go mod tidy -diff`, `go vet`, pinned `revive` (`revive.toml`), `cleanup-roots:check`, and `lint-test-ports` |
-| `task test:race` | Runs Go unit and contract tests under `-race -count=1` |
+| `task test:race` | Runs Go unit and contract tests under `-race -count=1`, without Docker. For quick checks; not part of `task validate` |
 | `task test:browser-runner` | Runs Python unit tests for `scripts/qualify-migration-browser.py` |
-| `task test:integration` | Runs `-tags=integration` Go tests sequentially (`-p 1`) via testcontainers |
+| `task test:integration` | Runs every Go test once with `-race -tags=integration`, unit and contract tests included, using testcontainers: one package at a time on macOS (`-p 1`), two on Linux. The only Go test run in `task validate` and CI |
 | `task schema:generate` / `task schema:check-changes` | Regenerates `schemas/` and `specs/openapi.v3.yaml` and checks for git drift |
 | `task ui:lint` | Runs ESLint + Prettier checks in `ui/` |
 | `task ui:check` | Runs `svelte-check` (TypeScript + Svelte 5 diagnostics) in `ui/` |

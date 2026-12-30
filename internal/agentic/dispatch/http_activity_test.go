@@ -44,11 +44,23 @@ func (e fakeActivityEntry) Delta() uint64                   { return 0 }
 func (e fakeActivityEntry) Operation() jetstream.KeyValueOp { return e.op }
 
 type fakeActivityWatcher struct {
-	updates chan jetstream.KeyValueEntry
+	updates   chan jetstream.KeyValueEntry
+	closeOnce sync.Once
 }
 
 func (w *fakeActivityWatcher) Updates() <-chan jetstream.KeyValueEntry { return w.updates }
-func (w *fakeActivityWatcher) Stop() error                             { return nil }
+
+// Stop closes the update channel, as nats.go does once a watch is unsubscribed
+// (jetstream/kv.go:1365-1369 at v1.56.0). SemEngine joins a stopped watch on that
+// close, so a fake that leaves the channel open costs every view stop the whole
+// 5s drain budget (internal/kvwatch/kvwatch.go:18 at v0.1.0-alpha.16).
+func (w *fakeActivityWatcher) Stop() error {
+	w.lose()
+	return nil
+}
+
+// lose ends delivery once, whether the test loses the watch or the view stops it.
+func (w *fakeActivityWatcher) lose() { w.closeOnce.Do(func() { close(w.updates) }) }
 
 // fakeActivitySource counts WatchAll calls — the one-watcher-for-N-clients
 // proof reads s.calls().
@@ -645,7 +657,7 @@ func TestActivityStream_WatcherLossFailsClosedThenRestartsOnAttach(t *testing.T)
 	c1.rec.waitFor(t, "sync_complete")
 
 	// Watcher dies.
-	close(w.updates)
+	w.lose()
 	hooks.waitLost(t)
 	c1.rec.waitFor(t, "Watcher closed unexpectedly")
 	c1.waitDone(t)
@@ -824,7 +836,7 @@ func TestActivityStream_TimestampIsKVWriteTime(t *testing.T) {
 
 	// Watcher loss + restart-on-attach: the re-bootstrapped snapshot still
 	// serves the ORIGINAL write time, never the (much later) bootstrap time.
-	close(w.updates)
+	w.lose()
 	hooks.waitLost(t)
 	c1.rec.waitFor(t, "Watcher closed unexpectedly")
 	c1.waitDone(t)
@@ -876,7 +888,7 @@ func TestActivityViewMetrics(t *testing.T) {
 	hooks.waitSubscriberCount(t, 0)
 	assert.Equal(t, float64(0), getGaugeValue(t, m.activityViewSubscribers))
 
-	close(w.updates)
+	w.lose()
 	hooks.waitLost(t)
 	assert.Equal(t, float64(0), getGaugeValue(t, m.activityViewCaughtUp), "watcher loss drops the staleness gauge to 0")
 	assert.Equal(t, float64(1), getSimpleCounterValue(t, m.activityViewWatcherLostTotal))

@@ -72,7 +72,7 @@ task test                 # Go tests (fast)
 task test:unit            # Go unit/contract tests with -race at -cpu 1
 task test:race            # Go unit/contract tests with -race
 task test:repeat          # Unit tests 5x shuffled at -cpu 1, no -race
-task test:integration     # Integration tests (testcontainers; -p 1 on macOS)
+task test:integration     # All Go tests (testcontainers; -p 1 on macOS)
 task schema:generate      # Regenerate schemas/ + specs/openapi.v3.yaml
 task spec:check           # openspec validate --strict + ateam spec-check (alias: openspec:validate)
 task spec:queue           # In-flight changes and Hold: lines (alias: openspec:queue)
@@ -145,7 +145,7 @@ Short names in "Where": `arch`, `go-dev`, `go-rev`, `svelte-dev`, `svelte-rev`, 
 | `verify+review` | Non-trivial logic ships with a test using an independent oracle, proven able to fail via non-destructive mutation check (`task mutate:check` for Go; `cp` + SHA-256 for Vitest and anything `-overlay` cannot reach), reporting `detection`, `survivor`, `invalid`, or `inconclusive`; structural guards carry paired sensitivity tests | `protocol`; `preflight` skill; `TestAgentSetupParitySensitivity` |
 | `verify+review` | New or changed tests cite a spec Requirement (`// spec: openspec/specs/<cap>/spec.md#Requirement: <name>`); untouched tests are exempt | `protocol`; `task test:spec` |
 | `verify` | Tests bind ephemeral TCP ports (`net.Listen("tcp", "127.0.0.1:0")`) and bound `.Stop`/`.Close`/`.Terminate` cleanup with `context.WithTimeout`, never `context.Background()`/`context.TODO()` | `task lint`; `scripts/lint-test-ports.sh`, `scripts/cleanup-roots-check.sh`; `TestCleanupRootsCheckSensitivity` |
-| `review` | Integration tests run sequentially (`-p 1`) under `task test:integration`; serialize heavy Docker/testcontainers runs across concurrent sessions on a shared host | `go-dev`, `go-rev`; `preflight` skill |
+| `review` | `task test:integration` runs one package at a time on macOS (`-p 1`); serialize heavy Docker/testcontainers runs across concurrent sessions on a shared host | `go-dev`, `go-rev`; `preflight` skill |
 | `review` | Playwright E2E journeys (`task ui:test:e2e`) run in background and are monitored every 20–30s via test output, backend Docker logs, and `/message-logger/entries`, aborting early on loops with quoted log evidence | `svelte-dev`, `svelte-rev` |
 | `review` | Never run a git command that can discard working-tree state (`checkout --`, `restore`, `stash`, `clean`, `reset --hard`); temporary in-tree fault checks use `cp` backup + verified `shasum -a 256` restore | `go-dev`, `svelte-dev`, `go-rev`, `svelte-rev`, `writer` |
 | `review` | Added or edited statements on how frozen SemStreams, SemEngine, NATS, or SvelteKit behaves cite `file:line` at the pinned commit or a named test/probe, or state it is not promised | `arch`, `go-dev`, `svelte-dev`, `go-rev`, `svelte-rev`, `writer` |

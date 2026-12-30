@@ -86,7 +86,6 @@ SECONDS=0
 echo "=== [1/3] Go lane ==="
 go_start=$SECONDS
 task lint
-task test:race
 task test:browser-runner
 task test:integration
 
