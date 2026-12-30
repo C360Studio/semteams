@@ -16,7 +16,7 @@
     },
     "containerEnv": {
         "GOTOOLCHAIN": "local",
-        "TASK_VERSION": "v3.51.1",
+        "TASK_VERSION": "v3.55.0",
         "PLAYWRIGHT_VERSION": "1.60.0",
         "PLAYWRIGHT_BROWSERS_PATH": "/home/vscode/.cache/ms-playwright"
     },

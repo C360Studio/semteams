@@ -80,7 +80,7 @@ rollback is fix-forward; the only full fallback is the pre-swap revision
 go version          # 1.27.5
 docker info         # daemon running
 node --version      # 22.20.0 for UI / Playwright journeys
-task --version      # go install github.com/go-task/task/v3/cmd/task@v3.51.1
+task --version      # go install github.com/go-task/task/v3/cmd/task@v3.55.0
 caddy version       # required only for the live local UI path: task dev:research
 ```
 

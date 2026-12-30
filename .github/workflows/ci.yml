@@ -35,7 +35,7 @@ jobs:
 
       - name: Install pinned Go tools
         run: |
-          go install github.com/go-task/task/v3/cmd/task@v3.51.1
+          go install github.com/go-task/task/v3/cmd/task@v3.55.0
           go install github.com/mgechev/revive@v1.15.0
           GOTOOLCHAIN=auto go install github.com/c360studio/ateam/cmd/ateam@v0.7.2
 
@@ -129,7 +129,7 @@ jobs:
         env:
           GOTOOLCHAIN: auto
         run: |
-          go install github.com/go-task/task/v3/cmd/task@v3.51.1
+          go install github.com/go-task/task/v3/cmd/task@v3.55.0
           go install github.com/c360studio/ateam/cmd/ateam@v0.7.2
           npm install --global @fission-ai/openspec@1.7.0
 

@@ -8,7 +8,7 @@
     },
     "containerEnv": {
         "GOTOOLCHAIN": "local",
-        "TASK_VERSION": "v3.51.1"
+        "TASK_VERSION": "v3.55.0"
     },
     "remoteUser": "vscode",
     "shutdownAction": "stopContainer",
