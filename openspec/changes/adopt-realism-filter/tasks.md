@@ -2,7 +2,7 @@
 
 ## 1. Approval
 
-- [ ] 1.1 The owner approves `proposal.md` and `design.md` (D1 to D6) by filling `Approved-by: <name> (<YYYY-MM-DD>) sha256:<12 hex>` with the digest `task spec:queue` prints, removing this hold in the same edit. The owner approves, not a judge (#501, Track). Hold: OPEN-Q proposal awaits owner approval
+- [x] 1.1 The owner approves `proposal.md` and `design.md` (D1 to D6) by filling `Approved-by: <name> (<YYYY-MM-DD>) sha256:<12 hex>` with the digest `task spec:queue` prints, removing this hold in the same edit. The owner approves, not a judge (#501, Track).
 
 ## 2. Change
 

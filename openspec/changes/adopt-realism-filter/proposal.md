@@ -1,6 +1,6 @@
 # Adopt the realism filter
 
-Approved-by:
+Approved-by: Coby Leuschke (2026-12-30) sha256:506f3ced60ad
 
 Track: `design`, as #501 sets it. The change edits `AGENTS.md`, `.agents/protocol.md`, `.agents/rules-index.md` and five
 files under `.agents/contracts/`. It changes no spec Requirement (`skip_specs: true`). Closes #501 (PR #504).
