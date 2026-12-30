@@ -6,8 +6,8 @@
 
 ## 2. Pin and code
 
-- [ ] 2.1 `go.mod`/`go.sum`: `semengine v0.1.0-beta.1`, `go 1.27.5`, tidy. `GO_VERSION` in `docker/Dockerfile:18`, `docker/sandbox.Dockerfile:7-8` and `test/e2e/mock/Dockerfile:9`. Acceptance: `task tidy:check`; the three images build.
-- [ ] 2.2 Pass the pack ID constant at `cmd/semteams/main.go:218` and `platform_identity_integration_test.go:34`. Correct the stored key at `rule_restart_integration_test.go:104`, and make that test require the refusal to name the undeclared predicate. Acceptance: the boot integration tests pass on the constant (D1); the restart test fails when the old key is put back.
+- [x] 2.1 `go.mod`/`go.sum`: `semengine v0.1.0-beta.1`, `go 1.27.5`, tidy. `GO_VERSION` in `docker/Dockerfile:18`, `docker/sandbox.Dockerfile:7-8` and `test/e2e/mock/Dockerfile:9`. Acceptance: `task tidy:check`; the three images build.
+- [x] 2.2 Pass the pack ID constant at `cmd/semteams/main.go:218` and `platform_identity_integration_test.go:34`. Correct the stored key at `rule_restart_integration_test.go:104`, and make that test require the refusal to name the undeclared predicate. Acceptance: the boot integration tests pass on the constant (D1); the restart test fails when the old key is put back.
 - [x] 2.3 Replace `CreateEntity` in the three integration tests (`design.md` § Context) with `internal/agentic/graphmutation.Client.Create`. Acceptance: `go vet -tags=integration ./...` is clean and the three tests pass.
 - [x] 2.4 Refuse `all` and `none` in `agenticLoopConsumerPolicy` (`internal/agentic/loop/component.go:1294`, D5). Acceptance: a table test over the loop's inputs; `task mutate:check` without the condition reports `detection`.
 
