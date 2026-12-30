@@ -126,6 +126,63 @@ func TestSmokeTrajectoryEvidence(t *testing.T) {
 			}
 		})
 	}
+
+	// Files saved by earlier captures; wedge-report can be rerun over them.
+	for name, saved := range map[string]struct{ content, terminal string }{
+		"steps with action": {
+			`{"loop_id":"a","steps":[{"step_type":"tool_call","tool_name":"bash"},` +
+				`{"step_type":"tool_call","tool_name":"decide","tool_arguments":{"action":"ask_user"}},{"step_type":"model_call"}]}`,
+			"decide(action=ask_user)",
+		},
+		"steps without action": {
+			`{"steps":[{"step_type":"tool_call","tool_name":"bash","tool_arguments":{"command":"ls"}}]}`, "bash",
+		},
+		"steps without tool call": {`{"steps":[{"step_type":"model_call"}]}`, "(no tool calls)"},
+		"null steps":              {`{"steps":null}`, "(no tool calls)"},
+		"graphql page": {
+			`{"data":{"trajectory":{"facts":[{"kind":"tool.completed","tool_preview":"decide","status":"completed"}],"next_cursor":"more"}}}`,
+			"decide(status=completed, args unavailable) [partial trajectory]",
+		},
+		"graphql refusal": {`{"errors":[{"message":"unknown field"}]}`, "(no trajectory)"},
+		"empty":           {"", "(no trajectory)"},
+	} {
+		t.Run("saved "+name, func(t *testing.T) {
+			file := filepath.Join(t.TempDir(), "trajectory.json")
+			if err := os.WriteFile(file, []byte(saved.content), 0o600); err != nil {
+				t.Fatalf("write saved trajectory: %v", err)
+			}
+			if terminal, _ := runSmokeScript(t, repoRoot, "terminal", file); terminal != saved.terminal {
+				t.Errorf("terminal = %q, want %q", terminal, saved.terminal)
+			}
+		})
+	}
+
+	// A real saved run: its checked-in report was written by the old filter.
+	t.Run("saved run replay", func(t *testing.T) {
+		evidence := filepath.Join(repoRoot, "docs", "sponsor-packages", "dev-via-test-mavlink-decode-2026-06-04", "evidence")
+		report, err := os.ReadFile(filepath.Join(evidence, "wedge-report.txt"))
+		if err != nil {
+			t.Fatalf("read saved report: %v", err)
+		}
+		replayed := 0
+		for line := range strings.Lines(string(report)) {
+			row, want, found := strings.Cut(strings.TrimSpace(line), "terminal=")
+			if !found {
+				continue
+			}
+			files, err := filepath.Glob(filepath.Join(evidence, "trajectory-"+strings.Fields(row)[0]+"*.json"))
+			if err != nil || len(files) != 1 {
+				t.Fatalf("files for %q = %v, %v, want one", row, files, err)
+			}
+			if terminal, _ := runSmokeScript(t, repoRoot, "terminal", files[0]); terminal != want {
+				t.Errorf("%s: terminal = %q, want %q", filepath.Base(files[0]), terminal, want)
+			}
+			replayed++
+		}
+		if replayed != 9 {
+			t.Errorf("replayed %d loops, want 9", replayed)
+		}
+	})
 }
 
 func smokeTaskfileUsesScript(taskfile string) bool {

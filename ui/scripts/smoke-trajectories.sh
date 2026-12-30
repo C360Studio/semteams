@@ -8,7 +8,8 @@
 #     Fetch every loop in <out-dir>/loops.json into trajectory-<loop_id>.json.
 #     Best-effort: a failed loop warns on stderr and never fails the command.
 #   smoke-trajectories.sh terminal <trajectory-file>
-#     Print one loop's last tool call. Facts carry no tool arguments.
+#     Print one loop's last tool call. Gateway facts carry no tool arguments;
+#     files saved before the gateway existed are still read (see terminal).
 set -uo pipefail
 
 # The responder refuses a larger limit (maxTrajectoryQueryLimit,
@@ -40,13 +41,24 @@ capture() {
   return 0
 }
 
+# terminal also reads the two formats earlier captures left on disk, so a report
+# can be rerun over them: one object with .steps[], whose tool calls do carry
+# arguments, and one GraphQL answer wrapping a page in .data.trajectory.
 terminal() {
   jq -rs '
-    if length == 0 then error("no pages") else . end
-    | ([.[].facts[] | select(.kind == "tool.requested" or .kind == "tool.completed")] | last) as $last
-    | (if $last == null then "(no tool calls)"
-       else "\($last.tool_preview // "unknown")(status=\($last.status // "unknown"), args unavailable)" end)
-      + (if (last.next_cursor // "") != "" then " [partial trajectory]" else "" end)
+    if length == 0 then error("no pages")
+    elif length == 1 and (.[0] | has("steps")) then
+      ([(.[0].steps // [])[] | select(.step_type == "tool_call")] | last) as $last
+      | if $last == null then "(no tool calls)"
+        elif $last.tool_arguments.action != null then "\($last.tool_name)(action=\($last.tool_arguments.action))"
+        else $last.tool_name end
+    else
+      map(.data.trajectory // .)
+      | ([.[].facts[] | select(.kind == "tool.requested" or .kind == "tool.completed")] | last) as $last
+      | (if $last == null then "(no tool calls)"
+         else "\($last.tool_preview // "unknown")(status=\($last.status // "unknown"), args unavailable)" end)
+        + (if (last.next_cursor // "") != "" then " [partial trajectory]" else "" end)
+    end
   ' "$1" 2>/dev/null || echo "(no trajectory)"
 }
 

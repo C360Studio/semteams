@@ -1397,8 +1397,8 @@ tasks:
             else
               echo "WEDGE — final terminal role is '${LAST_ROLE}', expected '${EXPECTED}'."
               echo "       The chain stopped before reaching the expected end role."
-              echo "       Inspect the last loop's trajectory + triples for the"
-              echo "       coordinator.next_action that no rule matched."
+              echo "       Inspect the last loop's trajectory, and triples.json for the"
+              echo "       coordinator.decision.next-action that no rule matched."
             fi
           fi
           echo ""
@@ -1541,10 +1541,11 @@ tasks:
       this smoke proves the BEHAVIORAL skip on a real LLM.
 
       Tiny spend: a single front-door coordinator loop (~1-2 model calls), no
-      category dispatch, no sandbox. Captures the coordinator trajectory to
-      /tmp/<RUN_ID>/. SKIP CHECK after the run: the coordinator trajectory should
-      contain ONE decide(respond_direct) and NO decide(ask_user) tool call (a
-      rejected ask_user would appear as a decide call returning a tool error).
+      category dispatch, no sandbox. Captures the coordinator trajectory and
+      triples to /tmp/<RUN_ID>/. SKIP CHECK after the run: triples.json should
+      hold coordinator.decision.next-action = respond_direct for the loop, and
+      its trajectory should hold ONE decide call, completed (a rejected ask_user
+      writes no triple; it would appear as an extra decide fact, failed).
 
       Usage (from project root so .env auto-loads ANTHROPIC/GEMINI keys):
         task ui:test:e2e:agentic:smoke:autonomous:run
