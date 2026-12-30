@@ -45,11 +45,12 @@ func (p *portThief) ports(t *testing.T) (int, int) {
 // retry used its fresh ports and not the pair the first attempt stored.
 func (p *portThief) requireServing(t *testing.T) {
 	t.Helper()
+	client := &http.Client{Timeout: 5 * time.Second}
 	for _, url := range []string{
 		fmt.Sprintf("http://127.0.0.1:%d/healthz", p.http),
 		fmt.Sprintf("http://127.0.0.1:%d/metrics", p.metrics),
 	} {
-		response, err := http.Get(url) //nolint:noctx // bounded by the test's own timeout
+		response, err := client.Get(url)
 		require.NoError(t, err)
 		require.NoError(t, response.Body.Close())
 		require.Equal(t, http.StatusOK, response.StatusCode, url)
@@ -78,13 +79,27 @@ func TestRuleRigBootsAgainAfterLosingAPort(t *testing.T) {
 	for _, tc := range []struct {
 		name         string
 		stealMetrics bool
-	}{{"http", false}, {"metrics", true}} {
+		steals       int
+	}{
+		{"http once", false, 1}, {"http twice", false, 2},
+		{"metrics once", true, 1}, {"metrics twice", true, 2},
+	} {
 		t.Run(tc.name, func(t *testing.T) {
 			rig.stop()
-			thief := &portThief{stealMetrics: tc.stealMetrics, steals: 1}
-			rig.ports = thief.ports
-			require.NoError(t, rig.tryBoot())
-			require.Equal(t, 2, thief.calls, "the second attempt chooses fresh ports")
+			// The attempts after the forced losses run the real race, so a case
+			// that runs out of attempts on a taken port is tried again.
+			var thief *portThief
+			var err error
+			for try := 0; try < 3; try++ {
+				thief = &portThief{stealMetrics: tc.stealMetrics, steals: tc.steals}
+				rig.ports = thief.ports
+				if err = rig.tryBoot(); !lostPort(err) {
+					break
+				}
+			}
+			require.NoError(t, err)
+			require.Greater(t, thief.calls, tc.steals, "each attempt chooses fresh ports")
+			require.LessOrEqual(t, thief.calls, 3)
 			thief.requireServing(t)
 		})
 	}
@@ -92,11 +107,11 @@ func TestRuleRigBootsAgainAfterLosingAPort(t *testing.T) {
 	t.Run("bounded", func(t *testing.T) {
 		rig.stop()
 		subscriptions := rig.settledSubscriptions()
-		thief := &portThief{steals: maxBootAttempts + 1}
+		thief := &portThief{steals: 10}
 		rig.ports = thief.ports
 		err := rig.tryBoot()
 		require.ErrorIs(t, err, syscall.EADDRINUSE)
-		require.Equal(t, maxBootAttempts, thief.calls)
+		require.Equal(t, 3, thief.calls)
 		require.Nil(t, rig.rt, "a failed boot leaves no runtime")
 		require.LessOrEqual(t, rig.settledSubscriptions(), subscriptions, "failed boots leave no subscriber behind")
 	})
@@ -111,5 +126,8 @@ func TestRuleRigLostPort(t *testing.T) {
 	require.False(t, lostPort(errors.New("start services: refused")))
 	require.False(t, lostPort(&net.OpError{Op: "listen", Err: syscall.EACCES}))
 	require.False(t, lostPort(fmt.Errorf("boot: %w", errors.Join(bind, errors.New("stop services: timeout")))),
-		"a boot whose cleanup failed is not retried")
+		"a boot whose shutdown failed is not retried")
+	rollback := fmt.Errorf("start services: %w", errors.Join(bind, errors.New("rollback: timeout")))
+	require.False(t, lostPort(errors.Join(rollback, nil)), "a boot whose rollback failed is not retried")
+	require.False(t, lostPort(&net.OpError{Op: "dial", Err: syscall.EADDRINUSE}), "a dial is not a lost port")
 }

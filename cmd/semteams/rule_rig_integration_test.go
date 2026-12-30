@@ -157,18 +157,29 @@ func (r *ruleRig) tryBoot() error {
 	}
 }
 
-// lostPort reports whether err is only a bind on a taken port: an error joined
-// with a failed cleanup is not, because that boot may still hold something.
+// lostPort reports whether err is only a listen on a taken port. An error
+// joined with another at any depth is not: StartAll joins a failed rollback and
+// runUntilShutdown a failed shutdown, and such a boot may still hold something.
 func lostPort(err error) bool {
-	var joined interface{ Unwrap() []error }
-	if errors.As(err, &joined) && len(joined.Unwrap()) > 1 {
-		return false
+	for err != nil {
+		if joined, ok := err.(interface{ Unwrap() []error }); ok {
+			if len(joined.Unwrap()) != 1 {
+				return false
+			}
+			err = joined.Unwrap()[0]
+			continue
+		}
+		if op, ok := err.(*net.OpError); ok {
+			return op.Op == "listen" && errors.Is(op.Err, syscall.EADDRINUSE)
+		}
+		err = errors.Unwrap(err)
 	}
-	return errors.Is(err, syscall.EADDRINUSE)
+	return false
 }
 
-// bootOnce is one boot on fresh ports. When it returns an error the boot is
-// fully stopped and r.rt is nil.
+// bootOnce is one boot on fresh ports. When it returns an error, r.rt is nil,
+// every service is stopped and the boot's context has ended, on which its pause
+// subscribers unsubscribe.
 func (r *ruleRig) bootOnce() error {
 	r.t.Helper()
 	before := r.statusRevision()
@@ -184,16 +195,17 @@ func (r *ruleRig) bootOnce() error {
 		cancel()
 		return err
 	}
+	// Looked up before the launch: a failed StartAll clears the service map.
+	svc, ok := rt.manager.GetService("component-manager")
+	require.True(r.t, ok)
+	components, ok := svc.(*service.ComponentManager)
+	require.True(r.t, ok, "component-manager is %T", svc)
 	r.rt, r.cancel = rt, cancel
 	r.stopped, r.done = make(chan struct{}), make(chan error, 1)
 	go func(stopped <-chan struct{}, done chan<- error) {
 		done <- runUntilShutdown(ctx, rt.manager, rt.rules, stopped, 10*time.Second)
 	}(r.stopped, r.done)
 
-	svc, ok := rt.manager.GetService("component-manager")
-	require.True(r.t, ok)
-	components, ok := svc.(*service.ComponentManager)
-	require.True(r.t, ok, "component-manager is %T", svc)
 	returned, bootErr := false, error(nil)
 	require.Eventually(r.t, func() bool {
 		select {
