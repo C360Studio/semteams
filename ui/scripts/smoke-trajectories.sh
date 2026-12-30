@@ -41,9 +41,8 @@ capture() {
   return 0
 }
 
-# terminal also reads the two formats earlier captures left on disk, so a report
-# can be rerun over them: one object with .steps[], whose tool calls do carry
-# arguments, and one GraphQL answer wrapping a page in .data.trajectory.
+# terminal also reads the .steps[] object earlier captures left on disk, whose
+# tool calls do carry arguments, so a report can be rerun over it.
 terminal() {
   jq -rs '
     if length == 0 then error("no pages")
@@ -53,8 +52,7 @@ terminal() {
         elif $last.tool_arguments.action != null then "\($last.tool_name)(action=\($last.tool_arguments.action))"
         else $last.tool_name end
     else
-      map(.data.trajectory // .)
-      | ([.[].facts[] | select(.kind == "tool.requested" or .kind == "tool.completed")] | last) as $last
+      ([.[].facts[] | select(.kind == "tool.requested" or .kind == "tool.completed")] | last) as $last
       | (if $last == null then "(no tool calls)"
          else "\($last.tool_preview // "unknown")(status=\($last.status // "unknown"), args unavailable)" end)
         + (if (last.next_cursor // "") != "" then " [partial trajectory]" else "" end)

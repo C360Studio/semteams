@@ -139,12 +139,7 @@ func TestSmokeTrajectoryEvidence(t *testing.T) {
 		},
 		"steps without tool call": {`{"steps":[{"step_type":"model_call"}]}`, "(no tool calls)"},
 		"null steps":              {`{"steps":null}`, "(no tool calls)"},
-		"graphql page": {
-			`{"data":{"trajectory":{"facts":[{"kind":"tool.completed","tool_preview":"decide","status":"completed"}],"next_cursor":"more"}}}`,
-			"decide(status=completed, args unavailable) [partial trajectory]",
-		},
-		"graphql refusal": {`{"errors":[{"message":"unknown field"}]}`, "(no trajectory)"},
-		"empty":           {"", "(no trajectory)"},
+		"empty":                   {"", "(no trajectory)"},
 	} {
 		t.Run("saved "+name, func(t *testing.T) {
 			file := filepath.Join(t.TempDir(), "trajectory.json")
