@@ -29,7 +29,7 @@ tasks:
       - python3 -m unittest discover -s scripts -p test_qualify_migration_browser.py
 
   integration:
-    desc: Run integration tests (uses testcontainers for Docker infra)
+    desc: Run every Go test, integration tests included (uses testcontainers for Docker infra)
     env:
       # Disable Ryuk (testcontainers resource reaper) to avoid known bugs:
       # - Race condition with session IDs (#2445)
@@ -38,12 +38,11 @@ tasks:
       TESTCONTAINERS_RYUK_DISABLED: "true"
     cmds:
       - echo "[INTEGRATION] Running integration tests with real NATS (via testcontainers)..."
-      # -p 1 forces sequential package execution so multiple testcontainers
-      # don't compete for Docker Desktop resources. macOS Docker is 2-5x
-      # slower than native Linux Docker on CI runners; running packages in
-      # parallel can saturate Docker Desktop and cause timeout-sensitive
-      # tests (CAS retries, service lifecycle stress) to fail under load.
-      - go test -race -count=1 -tags=integration -p 1 ./...
+      # The gate's only Go test run (#505): the tag adds files and excludes none
+      # (TestIntegrationTagExcludesNoGoFile).
+      # -p 1 off Linux: parallel packages can saturate Docker Desktop and fail
+      # tests with deadlines. Linux runs Docker natively and takes two.
+      - 'go test -race -count=1 -tags=integration -p {{if eq OS "linux"}}2{{else}}1{{end}} ./...'
       - echo "[OK] Integration tests complete"
 
   integration:iot:
