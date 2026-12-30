@@ -27,6 +27,8 @@ type expectedPrice struct {
 // beside the endpoint). Every capability in model_registry.capabilities must
 // resolve via model.ResolveEndpointName to a priced endpoint so processor/agentic-loop stamps agent.loop.cost-usd
 // on both direct-endpoint and capability-spawned loops.
+//
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBootstrapEndpointsDeclarePricing(t *testing.T) {
 	cases := []struct {
 		path   string
@@ -66,6 +68,8 @@ func TestBootstrapEndpointsDeclarePricing(t *testing.T) {
 // TestBootstrapEndpointsDeclarePricingSensitivity is the paired sensitivity
 // test proving validateBootstrapEndpointPricing fails when an endpoint omits
 // input/output pricing, omits a dated note, or drifts from expected rates.
+//
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBootstrapEndpointsDeclarePricingSensitivity(t *testing.T) {
 	baseData, err := os.ReadFile("../../configs/flow-bootstrap.json")
 	if err != nil {
