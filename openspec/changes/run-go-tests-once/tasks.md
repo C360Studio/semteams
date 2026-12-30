@@ -10,7 +10,7 @@ Gate file this change edits (`.agents/protocol.md` § 2 *Gate files*): `.github/
 ## 2. Change
 
 - [x] 2.1 Remove the `task test:race` step from `.github/workflows/ci.yml` (`:45-46`) and the line from `scripts/validate.sh` (`:89`), and update the expectations in `test/contract/validate_task_contract_test.go` (`:41`, `:183`, `:442`). Acceptance: `TestValidateTaskMirrorsRepositoryCI`, `TestValidateTaskAndDocsContract` and `TestValidateScriptCommandCompositionAndWorktreePreservation` pass, and putting the step back in either file fails one of them.
-- [ ] 2.2 Set the package parallelism by operating system in `taskfiles/test.yml` (`:42-47`) and rewrite its comment. Acceptance: `task --dry test:integration` prints `-p 1` on macOS and the CI log prints `-p 2`.
+- [x] 2.2 Set the package parallelism by operating system in `taskfiles/test.yml` (`:42-47`) and rewrite its comment. Acceptance: `task --dry test:integration` prints `-p 1` on macOS and the CI log prints `-p 2`.
 - [x] 2.3 Add the build-constraint check (D3) to `test/contract/` with a sensitivity case, citing the Requirement. Acceptance: it passes on the tree, and `task mutate:check` reports `detection`.
 - [x] 2.4 Update the lines that describe these steps: `AGENTS.md` (`:75`, `:148`), `.agents/rules-index.md` (`:51`), `.agents/contracts/go-developer.md` (`:80`), `.agents/skills/preflight/SKILL.md` (`:22`), `README.md` (`:226-227`). Acceptance: `task ateam:doctor` passes; `wc -c < AGENTS.md` is under 24,000.
 
