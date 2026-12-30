@@ -1,6 +1,6 @@
 # Run each Go test once per gate run
 
-Approved-by:
+Approved-by: Coby Leuschke (2026-12-30) sha256:33b40ba9e6f7
 
 Track: `design`, as #505 sets it: the change edits `.github/workflows/ci.yml`, a gate file, so the owner approves it, not
 a judge. It modifies one Requirement in `repository-governance` and adds none. Closes #505 (PR #508).
