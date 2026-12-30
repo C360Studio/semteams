@@ -37,15 +37,24 @@ head carries no check-run named `Required`.
 ### Requirement: Repository CI runs the obvious repository checks
 
 The repository SHALL run separate Go, UI, and governance jobs using repository commands and exact semantic tool pins.
+The Go job SHALL run each Go test once, and SHALL fail when a Go file is built only while the `integration` tag is off.
 
 #### Scenario: Go checks cover lint, test, build, and generated drift
 
 - GIVEN the Go job runs
 - WHEN it evaluates a pull request head
-- THEN `task lint` runs Go fmt, vet, and revive, and unit tests run with `-race -count=1`
-- AND `task test:integration` owns `-tags=integration -race -count=1 -p 1`
+- THEN `task lint` runs Go fmt, vet, and revive
+- AND `task test:integration` runs every unit, contract and integration test in one `-tags=integration -race -count=1`
+  pass, one package at a time on macOS and at the package parallelism `taskfiles/test.yml` sets on Linux
+- AND no other Go step runs the test suite
 - AND `go build ./...` runs
 - AND `task schema:generate` regenerates schema/OpenAPI artifacts and the job fails on drift
+
+#### Scenario: A Go file the single pass cannot see fails
+
+- GIVEN a Go file whose build constraint holds without the `integration` tag and not with it
+- WHEN the contract tests run
+- THEN they fail and name the file
 
 #### Scenario: UI checks cover the maintained package contract
 

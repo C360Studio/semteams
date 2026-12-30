@@ -18,5 +18,5 @@ Gate file this change edits (`.agents/protocol.md` § 2 *Gate files*): `.github/
 
 - [x] 3.1 Compare the tests that ran: the package/test names from the old two passes against the new single pass, by `go test -list`. Acceptance: none is missing, with the counts in the pull request.
 - [x] 3.2 Run `task validate` on a clean tree. Acceptance: it passes, with its lane timings in the pull request.
-- [ ] 3.3 Record the Go job's times before and after, over five consecutive green runs at the head sent to review (D2). Acceptance: the pull request lists the run ids and step times; if packages running together caused a failure, Linux is back at `-p 1` and the log is quoted.
-- [ ] 3.4 After the approving review record, archive this change in one documents-only commit that ticks every task. Acceptance: `task spec:check` passes.
+- [x] 3.3 Record the Go job's times before and after, over five consecutive green runs at the head sent to review (D2). Acceptance: the pull request lists the run ids and step times; if packages running together caused a failure, Linux is back at `-p 1` and the log is quoted.
+- [x] 3.4 After the approving review record, archive this change in one documents-only commit that ticks every task. Acceptance: `task spec:check` passes.
