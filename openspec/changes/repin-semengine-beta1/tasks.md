@@ -2,7 +2,7 @@
 
 ## 1. Approval
 
-- [ ] 1.1 Owner approves `proposal.md`, `design.md` (D1-D5) and the `framework-adoption` delta at the digest `task spec:queue` prints. Hold: OPEN-Q proposal awaits owner approval
+- [ ] 1.1 Owner approves `proposal.md`, `design.md` (D1-D5; D3 withdrawn) and the `framework-adoption` delta at the digest `task spec:queue` prints. Hold: OPEN-Q proposal awaits owner approval
 
 ## 2. Pin and code
 
@@ -13,14 +13,14 @@
 
 ## 3. Configuration and schemas
 
-- [ ] 3.1 Both bootstrap configs: drop `tier`, move the `model_registry` notes under `product`, version 2.1.0 (D2, D3). Point `test/contract/endpoint_pricing_test.go` at the new place. Acceptance: contract tests pass; an endpoint without a dated note fails, by name.
+- [ ] 3.1 Both bootstrap configs: drop `tier`, move the `model_registry` notes under `product` (D2). Point `test/contract/endpoint_pricing_test.go` at the new place. Acceptance: contract tests pass; an endpoint without a dated note fails, by name.
 - [ ] 3.2 `task schema:generate`. Acceptance: only the two `graph-gateway` keys change; a second run changes nothing.
 
 ## 4. Documents
 
 - [ ] 4.1 Name beta.1 and its commit in `AGENTS.md:12` (under 24,000 bytes), `.agents/contracts/{architect.md:38,go-developer.md:50}`, `openspec/{config.yaml,project.md}`, `README.md`, `docs/ROADMAP.md`, `docs/product/program-manager.md` § Release posture, and a dated re-pin note in `docs/migrations/semengine-port-ledger.md` and ADR-065 § 1. Records of alpha.16 evidence (`docs/migrations/semengine-qualification/`, the v0.4.0 release notes, code comments citing a line at alpha.16) stay as they are. Acceptance: `git grep alpha.16` leaves only such records.
-- [ ] 4.2 `docs/release.md`: an upgrade section from v0.4.0 (stop, move stored rules, copy wanted settings, start; how to go back). Acceptance: the move commands are run once against a scratch NATS holding a rule under the old key, and the boot then accepts it.
-- [ ] 4.3 `notes/upgrade-walk.md`: every row of `docs/upgrade-to-beta.1.md`, marked "applies" with the change or "does not apply" with the reason; linked from the pull request body. Acceptance: its row count per tag equals the page's.
+- [ ] 4.2 `docs/release.md`: one line saying a build on SemEngine beta.1 needs a fresh NATS, and that upgrading v0.4.0 in place is not supported (D1). Acceptance: the line is there; no move commands.
+- [ ] 4.3 `notes/upgrade-walk.md`: every row of `docs/upgrade-to-beta.1.md`, marked "applies" with the change or "does not apply" with the reason ("fresh NATS (owner ruling)" for rows about stored state); linked from the pull request body. Acceptance: its row count per tag equals the page's.
 
 ## 5. Verify, review, archive
 

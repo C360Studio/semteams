@@ -38,18 +38,17 @@ merged in here before `ready`.
 
 ## Goals / Non-Goals
 
-Goals: `main` builds, boots and passes its gates on beta.1, and an operator of v0.4.0 can read what to do.
+Goals: `main` builds, boots and passes its gates on beta.1, started on a fresh NATS.
 Non-goals: as in `proposal.md`.
 
 ## Decisions
 
-### D1. Rules stored by an earlier version
+### D1. State left by an earlier version (ruled)
 
-- **A. Refuse and document (recommended).** The engine already refuses to start and lists the old keys. `docs/release.md`
-  gains an upgrade section with SemEngine's move commands for pack `semteams`. Cost: a manual step per stored rule.
-  Forecloses nothing.
-- **B. Move them at boot.** About 60 lines on the boot path plus tests, for one release step. A crash between copy and
-  delete, or an old process still running, needs handling that the manual steps avoid by stopping everything first.
+The owner ruled: "we are greenfield so assume fresh nats" ([2026-12-30](https://github.com/C360Studio/semteams/pull/510#issuecomment-8227224512)). There is
+no migration, at boot or as documented commands; `docs/release.md` gets one line saying beta.1 needs a fresh NATS.
+Declined: documented move commands, and moving the rules at boot. If someone starts beta.1 on an old store that holds
+rules under the old keys, the engine still refuses to start and names them.
 
 The pack ID is the constant `semteams`, equal to `pack_id` in both configs. Adopter seam: whoever renames `pack_id` must
 rename the constant too; a mismatch fails the start and names both packs (`E@b1 processor/rule/config_manager.go:157-180`), and
@@ -65,12 +64,10 @@ every boot integration test would fail on it.
 Adopter seam: a new endpoint needs a dated note under `product`; without one the contract test names the endpoint. A
 note put back beside the endpoint stops the program at load, and the error names the key.
 
-### D3. The configuration version
+### D3. The configuration version (withdrawn)
 
-- **A. Raise it from 2.0.0 to 2.1.0 in both files (recommended).** At an equal version the stored copy wins
-  (`E@b1 config/doc.go`, "Which copy wins at Start"), so an upgraded deployment would keep its old settings. The file
-  then replaces stored settings but not `rules.*`. Cost: settings changed in the bucket are lost unless copied first.
-- **B. Leave it.** Nothing is overwritten, but the shipped file has no effect on an existing deployment.
+Both files stay at 2.0.0. Raising it only made a new file win over a stored copy (`E@b1 config/doc.go:114`), and a fresh
+NATS holds none.
 
 ### D4. The max-delivery observer
 
@@ -92,12 +89,12 @@ through it; SemEngine's page says such code must refuse the values itself. Dispa
 
 - `golang.org/x/*`, `nkeys`, `moby` and `gqlparser` move with the pin. No direct dependency is added.
 - Graph-ingest retries a failed input after 5 s, then 30 s, and is not ready meanwhile; no SemTeams code reads that readiness.
-- Playwright journeys and an in-place upgrade are not proved here; #494 does that before the milestone closes.
-- Rollback: revert the squash commit. Rules moved to new keys must be moved back (same document).
+- Playwright journeys are not proved here; #494 does that before the milestone closes.
+- Rollback: revert the squash commit and start on a fresh NATS again.
 
 ## Migration Plan
 
-One pull request. Fresh deployments need nothing. For v0.4.0: stop, move stored rules, copy wanted settings, start.
+One pull request. Start on a fresh NATS.
 
 ## Open Questions
 
