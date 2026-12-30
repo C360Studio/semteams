@@ -11,7 +11,7 @@
 - [x] 2.3 Replace `CreateEntity` in the three integration tests (`design.md` § Context) with `internal/agentic/graphmutation.Client.Create`. Acceptance: `go vet -tags=integration ./...` is clean and the three tests pass.
 - [x] 2.4 Refuse `all` and `none` in `agenticLoopConsumerPolicy` (`internal/agentic/loop/component.go:1294`, D5). Acceptance: a table test over the loop's inputs; `task mutate:check` without the condition reports `detection`.
 
-- [ ] 2.5 Task 3.55.0 (D6): `.github/workflows/ci.yml:38,132` (**gate file**), `.task-version`, `.devcontainer/{go-backend,full-stack-e2e}/devcontainer.json`, `README.md:83`. Not before 1.1. Acceptance: `git grep -F 3.51.1` leaves only archives, `docs/migrations/`, `docs/sponsor-packages/`, this change and the `repository-governance` spec line its delta replaces; `task doctor` passes the Task line under 3.55.0; the CI jobs `Go` and `Governance` install it and pass.
+- [x] 2.5 Task 3.55.0 (D6): `.github/workflows/ci.yml:38,132` (**gate file**), `.task-version`, `.devcontainer/{go-backend,full-stack-e2e}/devcontainer.json`, `README.md:83`. Not before 1.1. Acceptance: `git grep -F 3.51.1` leaves only archives, `docs/migrations/`, `docs/sponsor-packages/`, this change and the `repository-governance` spec line its delta replaces; `task doctor` passes the Task line under 3.55.0; the CI jobs `Go` and `Governance` install it and pass.
 
 ## 3. Configuration and schemas
 
@@ -26,6 +26,6 @@
 
 ## 5. Verify, review, archive
 
-- [ ] 5.1 Merge `origin/main` after PRs #508 and #509. `task validate` and `task test:integration` pass on a clean tree, under Task 3.55.0, and `Required` is green at the head. Anything found and not fixed goes through the protocol's *File* rule.
-- [ ] 5.2 `go-reviewer` lane cross-agent review records `Verdict: APPROVE`.
-- [ ] 5.3 In one documents-only commit: `openspec archive repin-semengine-beta1`. The owner's `gate-change-approved` for `ci.yml` follows at the live head.
+- [x] 5.1 Merge `origin/main` after PRs #508 and #509. `task validate` and `task test:integration` pass on a clean tree, under Task 3.55.0, and `Required` is green at the head. Anything found and not fixed goes through the protocol's *File* rule.
+- [x] 5.2 `go-reviewer` lane cross-agent review records `Verdict: APPROVE`.
+- [x] 5.3 In one documents-only commit: `openspec archive repin-semengine-beta1`. The owner's `gate-change-approved` for `ci.yml` follows at the live head.
