@@ -1,6 +1,6 @@
 # Re-pin SemEngine from v0.1.0-alpha.16 to v0.1.0-beta.1
 
-Approved-by:
+Approved-by: Coby Leuschke (2026-12-30) sha256:cbfa624731b8
 Judged-by:
 
 Track: design. The change touches the boot path (the rule manager, a new service that starts with the program) and a

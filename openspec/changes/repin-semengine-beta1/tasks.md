@@ -2,7 +2,7 @@
 
 ## 1. Approval
 
-- [ ] 1.1 Hold: OPEN-Q proposal awaits owner approval. Owner approves `proposal.md`, `design.md` (D1-D6; D3 withdrawn) and the two spec deltas at the digest `task spec:queue` prints. (A judge approved an earlier text at `sha256:99f0bc28feef`; tasks 2.1-4.3 were done under it. That text did not cover the gate file.)
+- [x] 1.1 Owner approves `proposal.md`, `design.md` (D1-D6; D3 withdrawn) and the two spec deltas at the digest `task spec:queue` prints. (A judge approved an earlier text at `sha256:99f0bc28feef`; tasks 2.1-4.3 were done under it. That text did not cover the gate file.)
 
 ## 2. Pin and code
 
