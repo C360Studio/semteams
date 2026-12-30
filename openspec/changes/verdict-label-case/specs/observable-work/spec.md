@@ -176,8 +176,8 @@ record's `Verdict:` label as ATeam's merge gate does: the label is case-sensitiv
   most `MAX_PR_COMMENT_PAGES` x `READ_TIMEOUT_MS`
 - **AND** because page-number pagination is not snapshot-consistent, a comment deleted between page reads MAY cause one
   comment to be skipped, while comments added between reads land on later pages and are still read
-- **AND** when the last page read is full it SHALL mark `review_inspected: false` (`lookup: "partial"`) and render the
-  `review` overlay as `unknown`
+- **AND** when the last page read is full or `review_unparsed` is set, the source SHALL mark `review_inspected: false`
+  (`lookup: "partial"`) and render the `review` overlay as `unknown`
 
 #### Scenario: Review comments span more than one page
 
