@@ -77,8 +77,8 @@ answer four questions with evidence and include them in your handoff:
 ## Test and operational fidelity
 
 - Each test uses an independent oracle and is shown able to fail; structural guards carry paired sensitivity tests.
-- Integration tests run sequentially (`-p 1`) under `task test:integration`; serialize heavy Docker/testcontainers runs
-  on a shared host.
+- `task test:integration` runs every Go test, one package at a time on macOS (`-p 1`); serialize heavy
+  Docker/testcontainers runs on a shared host.
 - Cite `file:line` at the pinned commit or a named test/probe for any claim about SemEngine, frozen SemStreams or NATS behavior.
 
 ## Handoff

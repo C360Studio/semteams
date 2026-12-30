@@ -42,13 +42,11 @@ jobs:
       - name: Lint
         run: task lint
 
-      - name: Unit tests
-        run: task test:race
-
       - name: Browser qualification runner checks
         run: task test:browser-runner
 
-      - name: Integration tests
+      # Every Go test, unit and contract included: the integration tag only adds files (#505).
+      - name: Unit, contract and integration tests
         run: task test:integration
 
       - name: Build

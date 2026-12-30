@@ -223,8 +223,7 @@ Before pushing:
 
 ```bash
 task lint
-task test:race
-task test:integration
+task test:integration   # every Go test, unit tests included
 go build ./...
 task schema:generate && task schema:check-changes
 task openspec:validate
