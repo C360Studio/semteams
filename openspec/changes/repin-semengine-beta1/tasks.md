@@ -18,7 +18,7 @@
 
 ## 4. Documents
 
-- [ ] 4.1 Name beta.1 and its commit in `AGENTS.md:12` (under 24,000 bytes), `.agents/contracts/{architect.md:38,go-developer.md:50}`, `openspec/{config.yaml,project.md}`, `README.md`, `docs/ROADMAP.md`, `docs/product/program-manager.md` § Release posture, and a dated re-pin note in `docs/migrations/semengine-port-ledger.md` and ADR-065 § 1. Records of alpha.16 evidence (`docs/migrations/semengine-qualification/`, the v0.4.0 release notes, code comments citing a line at alpha.16) stay as they are. Acceptance: `git grep alpha.16` leaves only such records.
+- [x] 4.1 Name beta.1 and its commit in `AGENTS.md:12` (under 24,000 bytes), `.agents/contracts/{architect.md:38,go-developer.md:50}`, `openspec/{config.yaml,project.md}`, `README.md`, `docs/ROADMAP.md`, `docs/product/program-manager.md` § Release posture, and a dated re-pin note in `docs/migrations/semengine-port-ledger.md` and ADR-065 § 1. Records of alpha.16 evidence (`docs/migrations/semengine-qualification/`, the v0.4.0 release notes, code comments citing a line at alpha.16) stay as they are. Acceptance: `git grep alpha.16` leaves only such records.
 - [x] 4.2 `docs/release.md`: one line saying a build on SemEngine beta.1 needs a fresh NATS, and that upgrading v0.4.0 in place is not supported (D1). Acceptance: the line is there; no move commands.
 - [x] 4.3 `notes/upgrade-walk.md`: every row of `docs/upgrade-to-beta.1.md`, marked "applies" with the change or "does not apply" with the reason ("fresh NATS (owner ruling)" for rows about stored state); linked from the pull request body. Acceptance: its row count per tag equals the page's.
 
