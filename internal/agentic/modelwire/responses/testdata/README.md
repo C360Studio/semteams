@@ -7,13 +7,9 @@ caught at unit-test speed without paying for an API call each run.
 
 ## Fixture inventory (target)
 
-The Phase 1 doc-derived round-trip tests cover the request/response
-shapes from public OpenAI documentation. The live fixtures land
-during the Phase 4 PR cycle once
-`openai_responses_live_test.go` is wired (the same test that hits
-the live endpoint also harvests fixtures here on the first
-run). Until then, the parity test for live shapes is stubbed and
-skipped — see `types_test.go::TestResponses_GoldenFixture_Parity`.
+`types_test.go::TestResponses_GoldenFixture_Parity` round-trips every
+`.json` file here. `TestOpenAIResponses_CaptureFixtures` in
+`internal/agentic/model/openai_responses_live_test.go` records them.
 
 Target fixtures (filenames stable):
 
@@ -30,22 +26,25 @@ Target fixtures (filenames stable):
 
 ## Capture protocol
 
-When PR 4 lands, run:
+Capture is opt-in and makes paid API calls. With `OPENAI_API_KEY` set, run:
 
 ```
-go test -tags live_llm -run TestOpenAIResponses_CaptureFixtures \
+CAPTURE_FIXTURES=1 CAPTURE_OVERWRITE=1 \
+    go test -tags live_llm -run TestOpenAIResponses_CaptureFixtures \
     ./internal/agentic/model/...
 ```
 
-with `OPENAI_API_KEY` set. The test issues a small set of canned
-calls against both a Codex-class model and a GPT-5.5/o-series model,
-serializes the wire request and response bodies, and writes them to
-this directory. Re-run is idempotent — existing files are not
-overwritten unless `CAPTURE_OVERWRITE=1` is set.
+- Without `CAPTURE_FIXTURES=1` the test is skipped.
+- Without `CAPTURE_OVERWRITE=1` the test fails before any API call if this
+  directory already holds a `.json` file, and changes nothing. The fixtures
+  are captured as one set, so there is no way to fill in only a missing file.
+
+The test calls one model: `gpt-5.5`, or the one named in
+`OPENAI_RESPONSES_REASONING_MODEL`. It writes the four fixtures committed
+here; `response_completed_text.json` is not captured yet.
 
 ## Provenance
 
-Fixtures are committed verbatim from live endpoints. Capture commit
-SHA is recorded alongside each file in a sibling `.meta` file
-(written by the capture test) for traceability when OpenAI evolves
-the wire shape.
+The recorder writes the typed `responses.Request` and `responses.Response`
+values as compact JSON, not the raw HTTP bodies. It records no capture
+metadata; use `git log` on a fixture to find when it was captured.
