@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"syscall"
 	"testing"
 	"time"
 
@@ -61,6 +62,8 @@ type ruleRig struct {
 	edit      func(map[string]any)
 	modelURL  string
 	status    jetstream.KeyValue
+	ports     func(*testing.T) (int, int) // freePorts, unless a test forces a taken port
+	cancel    context.CancelFunc          // ends the current boot's context
 	stopped   chan struct{}
 	done      chan error
 	org       string
@@ -89,7 +92,7 @@ func startRig(t *testing.T, rules []string, edit func(map[string]any), modelURL 
 	broker := natstest.New(t)
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(t.Context()), 2*time.Minute)
 	t.Cleanup(cancel)
-	r := &ruleRig{t: t, ctx: ctx, broker: broker, rules: rules, edit: edit, modelURL: modelURL}
+	r := &ruleRig{t: t, ctx: ctx, broker: broker, rules: rules, edit: edit, modelURL: modelURL, ports: freePorts}
 	r.boot()
 	t.Cleanup(func() {
 		if r.rt != nil {
@@ -134,38 +137,94 @@ func (r *ruleRig) boot() {
 	require.NoError(r.t, r.tryBoot())
 }
 
-// tryBoot is boot that returns composeRuntime's error instead of failing.
+// maxBootAttempts bounds tryBoot's retries after a lost port.
+const maxBootAttempts = 3
+
+// tryBoot is boot that returns the boot's error instead of failing. Another
+// process can take a port between freePorts closing its probe and the runtime
+// binding it (#463), so a boot that lost a port is tried again on fresh ones.
+// StartAll binds both ports before it starts any service
+// (semengine@v0.1.0-alpha.16 service/service_manager.go:359-364), so such a
+// boot started no component. Every other error is returned at once.
 func (r *ruleRig) tryBoot() error {
+	r.t.Helper()
+	for attempt := 1; ; attempt++ {
+		err := r.bootOnce()
+		if attempt == maxBootAttempts || !lostPort(err) {
+			return err
+		}
+		r.t.Logf("boot attempt %d of %d lost a port, trying fresh ones: %v", attempt, maxBootAttempts, err)
+	}
+}
+
+// lostPort reports whether err is only a listen on a taken port. An error
+// joined with another at any depth is not: StartAll joins a failed rollback and
+// runUntilShutdown a failed shutdown, and such a boot may still hold something.
+func lostPort(err error) bool {
+	for err != nil {
+		if joined, ok := err.(interface{ Unwrap() []error }); ok {
+			if len(joined.Unwrap()) != 1 {
+				return false
+			}
+			err = joined.Unwrap()[0]
+			continue
+		}
+		if op, ok := err.(*net.OpError); ok {
+			return op.Op == "listen" && errors.Is(op.Err, syscall.EADDRINUSE)
+		}
+		err = errors.Unwrap(err)
+	}
+	return false
+}
+
+// bootOnce is one boot on fresh ports. When it returns an error, r.rt is nil,
+// every service is stopped and the boot's context has ended, on which its pause
+// subscribers unsubscribe.
+func (r *ruleRig) bootOnce() error {
 	r.t.Helper()
 	before := r.statusRevision()
 	// A restart is a new process: the process-global command registry starts
 	// empty, as composeRuntime's registerProductCommands expects.
 	agenticdispatch.ClearGlobalCommands()
 	cfg := ruleRigConfig(r.t, r.broker.URL, r.modelURL, r.rules, r.edit)
-	rt, err := composeRuntime(r.ctx, cfg, r.broker.Client, quietLogger(), "", "")
+	r.setPorts(cfg)
+	// The pause subscribers composeRuntime starts live until its context ends.
+	ctx, cancel := context.WithCancel(r.ctx)
+	rt, err := composeRuntime(ctx, cfg, r.broker.Client, quietLogger(), "", "")
 	if err != nil {
+		cancel()
 		return err
 	}
-	r.rt = rt
-	r.stopped, r.done = make(chan struct{}), make(chan error, 1)
-	go func(stopped <-chan struct{}, done chan<- error) {
-		done <- runUntilShutdown(r.ctx, rt.manager, rt.rules, stopped, 10*time.Second)
-	}(r.stopped, r.done)
-
+	// Looked up before the launch: a failed StartAll clears the service map.
 	svc, ok := rt.manager.GetService("component-manager")
 	require.True(r.t, ok)
 	components, ok := svc.(*service.ComponentManager)
 	require.True(r.t, ok, "component-manager is %T", svc)
+	r.rt, r.cancel = rt, cancel
+	r.stopped, r.done = make(chan struct{}), make(chan error, 1)
+	go func(stopped <-chan struct{}, done chan<- error) {
+		done <- runUntilShutdown(ctx, rt.manager, rt.rules, stopped, 10*time.Second)
+	}(r.stopped, r.done)
+
+	returned, bootErr := false, error(nil)
 	require.Eventually(r.t, func() bool {
 		select {
-		case err := <-r.done:
-			require.NoError(r.t, err, "runUntilShutdown returned during boot")
-			require.Fail(r.t, "runUntilShutdown returned during boot")
+		case bootErr = <-r.done:
+			returned = true
+			return true
 		default:
 		}
 		status, ok := components.GetComponentStatus()["rule"]
 		return ok && status.State == component.StateStarted
 	}, 20*time.Second, 20*time.Millisecond, "the rule processor never started")
+	if returned {
+		// runUntilShutdown already stopped the rules and every service.
+		cancel()
+		r.rt = nil
+		require.NoError(r.t, configStop(rt.configManager), "after a failed boot: %v", bootErr)
+		require.Error(r.t, bootErr, "runUntilShutdown returned during boot without a shutdown signal")
+		return fmt.Errorf("runUntilShutdown returned during boot: %w", bootErr)
+	}
 	if r.entityPack() {
 		require.Eventually(r.t, func() bool {
 			if r.statusRevision() <= before {
@@ -235,6 +294,7 @@ func (r *ruleRig) stop() {
 	case <-time.After(30 * time.Second):
 		require.Fail(r.t, "runUntilShutdown did not return after the shutdown signal")
 	}
+	r.cancel()
 	require.NoError(r.t, configStop(r.rt.configManager))
 	r.rt = nil
 }
@@ -291,25 +351,52 @@ func ruleRigConfig(t *testing.T, natsURL, modelURL string, rules []string, edit 
 		}
 	}
 	cfg.Components = kept
-	httpPort, metricsPort := freePorts(t)
-	cfg.Services = types.ServiceConfigs{
-		"component-manager": {Enabled: true, Config: json.RawMessage(`{}`)},
-		// Set here so ensureServiceManagerConfig and ensureMetricsConfig keep
-		// them instead of adding the fixed :8080 and :9090 defaults (#463).
+	cfg.Services = types.ServiceConfigs{"component-manager": {Enabled: true, Config: json.RawMessage(`{}`)}}
+	cfg.NATS.URLs = []string{natsURL}
+	return cfg
+}
+
+// setPorts gives cfg fresh HTTP and metrics ports. Setting them here also keeps
+// ensureServiceManagerConfig and ensureMetricsConfig from adding the fixed
+// :8080 and :9090 defaults (#463). After a first boot, even a failed one, the
+// configuration bucket holds that boot's ports and wins over a file of the same
+// version (semengine@v0.1.0-alpha.16 config/doc.go:102-107), so the stored
+// entries are replaced too.
+func (r *ruleRig) setPorts(cfg *config.Config) {
+	r.t.Helper()
+	httpPort, metricsPort := r.ports(r.t)
+	ports := types.ServiceConfigs{
 		"service-manager": {Enabled: true, Config: json.RawMessage(fmt.Sprintf(`{"http_port":%d}`, httpPort))},
 		"metrics":         {Enabled: true, Config: json.RawMessage(fmt.Sprintf(`{"port":%d,"path":"/metrics"}`, metricsPort))},
 	}
-	cfg.NATS.URLs = []string{natsURL}
-	return cfg
+	bucket, err := config.BucketName(cfg.Platform.Org, cfg.Platform.ID)
+	require.NoError(r.t, err)
+	js, err := r.broker.Client.JetStream()
+	require.NoError(r.t, err)
+	stored, err := js.KeyValue(r.ctx, bucket)
+	firstBoot := errors.Is(err, jetstream.ErrBucketNotFound)
+	if !firstBoot {
+		require.NoError(r.t, err)
+	}
+	for name, service := range ports {
+		cfg.Services[name] = service
+		if firstBoot {
+			continue
+		}
+		raw, err := json.Marshal(service)
+		require.NoError(r.t, err)
+		_, err = stored.Put(r.ctx, "services."+name, raw)
+		require.NoError(r.t, err)
+	}
 }
 
 // freePorts returns two distinct loopback ports the kernel reported free. Both
 // probes stay open until both ports are chosen, so the two cannot match.
 // shortcut: another process can take a port between the probe's close and the
-// runtime's bind; upgrade to a native ephemeral bind once SemEngine offers one
-// (http_port 0 and metrics port 0 map to 8080 and 9090 at
-// semengine@v0.1.0-alpha.16 service/service_manager.go:165-166 and
-// service/metrics.go:77-78), when a run records that race.
+// runtime's bind, which tryBoot answers by booting again; upgrade to a native
+// ephemeral bind once SemEngine offers one (http_port 0 and metrics port 0 map
+// to 8080 and 9090 at semengine@v0.1.0-alpha.16
+// service/service_manager.go:165-166 and service/metrics.go:77-78).
 func freePorts(t *testing.T) (int, int) {
 	t.Helper()
 	first, err := net.Listen("tcp", "127.0.0.1:0")
