@@ -1266,6 +1266,35 @@ func simpleAgentRequest(id string) agentic.AgentRequest {
 	}
 }
 
+// requestNonce returns a string unique to this run of the calling test.
+func requestNonce(t *testing.T) string {
+	t.Helper()
+	return fmt.Sprintf("%s-%d", t.Name(), time.Now().UnixNano())
+}
+
+// nonceAgentRequest is simpleAgentRequest with nonce in the prompt, so that
+// every attempt the client makes passes onlyWithNonce.
+func nonceAgentRequest(id, nonce string) agentic.AgentRequest {
+	req := simpleAgentRequest(id)
+	req.Messages[0].Content += " " + nonce
+	return req
+}
+
+// onlyWithNonce passes next only the requests whose body carries nonce and
+// answers the rest 404. A handler that counts or scripts its responses needs it
+// because any process on the host can reach the loopback port (#470, #472); see
+// TestChatCompletion_RetryBehavior. It consumes the body.
+func onlyWithNonce(nonce string, next http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		body, _ := io.ReadAll(r.Body)
+		if !bytes.Contains(body, []byte(nonce)) {
+			w.WriteHeader(http.StatusNotFound)
+			return
+		}
+		next(w, r)
+	}
+}
+
 // newTestClient creates a Client pointed at serverURL with the given RetryConfig.
 func newTestClient(t *testing.T, serverURL string, cfg agenticmodel.RetryConfig) *agenticmodel.Client {
 	t.Helper()
@@ -1288,8 +1317,9 @@ func newTestClient(t *testing.T, serverURL string, cfg agenticmodel.RetryConfig)
 // carried from SemStreams 8b99efe9 (inherited coverage)
 // spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestChatCompletion_RateLimitRetry(t *testing.T) {
+	nonce := requestNonce(t)
 	var requestCount int32
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := httptest.NewServer(onlyWithNonce(nonce, func(w http.ResponseWriter, r *http.Request) {
 		n := atomic.AddInt32(&requestCount, 1)
 		if n == 1 {
 			w.Header().Set("Content-Type", "application/json")
@@ -1304,7 +1334,7 @@ func TestChatCompletion_RateLimitRetry(t *testing.T) {
 
 	client := newTestClient(t, server.URL, fastRetryConfig(3))
 	ctx := context.Background()
-	resp, err := client.ChatCompletion(ctx, simpleAgentRequest("req-rl-retry"))
+	resp, err := client.ChatCompletion(ctx, nonceAgentRequest("req-rl-retry", nonce))
 	if err != nil {
 		t.Fatalf("ChatCompletion() returned unexpected Go error: %v", err)
 	}
@@ -1323,8 +1353,9 @@ func TestChatCompletion_RateLimitRetry(t *testing.T) {
 // spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestChatCompletion_RateLimitExhaustsRetries(t *testing.T) {
 	const maxAttempts = 3
+	nonce := requestNonce(t)
 	var requestCount int32
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := httptest.NewServer(onlyWithNonce(nonce, func(w http.ResponseWriter, r *http.Request) {
 		atomic.AddInt32(&requestCount, 1)
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusTooManyRequests)
@@ -1334,7 +1365,7 @@ func TestChatCompletion_RateLimitExhaustsRetries(t *testing.T) {
 
 	client := newTestClient(t, server.URL, fastRetryConfig(maxAttempts))
 	ctx := context.Background()
-	resp, err := client.ChatCompletion(ctx, simpleAgentRequest("req-rl-exhaust"))
+	resp, err := client.ChatCompletion(ctx, nonceAgentRequest("req-rl-exhaust", nonce))
 	if err != nil {
 		t.Fatalf("ChatCompletion() returned unexpected Go error: %v", err)
 	}
@@ -1355,8 +1386,9 @@ func TestChatCompletion_RateLimitExhaustsRetries(t *testing.T) {
 // carried from SemStreams 8b99efe9 (inherited coverage)
 // spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestChatCompletion_NonRetryable401(t *testing.T) {
+	nonce := requestNonce(t)
 	var requestCount int32
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := httptest.NewServer(onlyWithNonce(nonce, func(w http.ResponseWriter, r *http.Request) {
 		atomic.AddInt32(&requestCount, 1)
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusUnauthorized)
@@ -1366,7 +1398,7 @@ func TestChatCompletion_NonRetryable401(t *testing.T) {
 
 	client := newTestClient(t, server.URL, fastRetryConfig(3))
 	ctx := context.Background()
-	resp, err := client.ChatCompletion(ctx, simpleAgentRequest("req-401"))
+	resp, err := client.ChatCompletion(ctx, nonceAgentRequest("req-401", nonce))
 	if err != nil {
 		t.Fatalf("ChatCompletion() returned unexpected Go error: %v", err)
 	}
@@ -1384,8 +1416,9 @@ func TestChatCompletion_NonRetryable401(t *testing.T) {
 // carried from SemStreams 8b99efe9 (inherited coverage)
 // spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestChatCompletion_NonRetryable400(t *testing.T) {
+	nonce := requestNonce(t)
 	var requestCount int32
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := httptest.NewServer(onlyWithNonce(nonce, func(w http.ResponseWriter, r *http.Request) {
 		atomic.AddInt32(&requestCount, 1)
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusBadRequest)
@@ -1395,7 +1428,7 @@ func TestChatCompletion_NonRetryable400(t *testing.T) {
 
 	client := newTestClient(t, server.URL, fastRetryConfig(3))
 	ctx := context.Background()
-	resp, err := client.ChatCompletion(ctx, simpleAgentRequest("req-400"))
+	resp, err := client.ChatCompletion(ctx, nonceAgentRequest("req-400", nonce))
 	if err != nil {
 		t.Fatalf("ChatCompletion() returned unexpected Go error: %v", err)
 	}
@@ -1414,8 +1447,9 @@ func TestChatCompletion_NonRetryable400(t *testing.T) {
 // spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestChatCompletion_ServerError503Retries(t *testing.T) {
 	const maxAttempts = 3
+	nonce := requestNonce(t)
 	var requestCount int32
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := httptest.NewServer(onlyWithNonce(nonce, func(w http.ResponseWriter, r *http.Request) {
 		n := atomic.AddInt32(&requestCount, 1)
 		if n < maxAttempts {
 			w.Header().Set("Content-Type", "application/json")
@@ -1430,7 +1464,7 @@ func TestChatCompletion_ServerError503Retries(t *testing.T) {
 
 	client := newTestClient(t, server.URL, fastRetryConfig(maxAttempts))
 	ctx := context.Background()
-	resp, err := client.ChatCompletion(ctx, simpleAgentRequest("req-503"))
+	resp, err := client.ChatCompletion(ctx, nonceAgentRequest("req-503", nonce))
 	if err != nil {
 		t.Fatalf("ChatCompletion() returned unexpected Go error: %v", err)
 	}
@@ -1551,8 +1585,9 @@ func TestChatCompletion_ThrottleContextCancellation(t *testing.T) {
 // carried from SemStreams 8b99efe9 (inherited coverage)
 // spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestChatCompletion_RateLimitDelay(t *testing.T) {
+	nonce := requestNonce(t)
 	var requestCount int32
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := httptest.NewServer(onlyWithNonce(nonce, func(w http.ResponseWriter, r *http.Request) {
 		n := atomic.AddInt32(&requestCount, 1)
 		if n == 1 {
 			w.Header().Set("Content-Type", "application/json")
@@ -1578,7 +1613,7 @@ func TestChatCompletion_RateLimitDelay(t *testing.T) {
 	ctx := context.Background()
 
 	start := time.Now()
-	resp, err := client.ChatCompletion(ctx, simpleAgentRequest("req-rl-delay"))
+	resp, err := client.ChatCompletion(ctx, nonceAgentRequest("req-rl-delay", nonce))
 	elapsed := time.Since(start)
 
 	if err != nil {
@@ -1601,8 +1636,9 @@ func TestChatCompletion_RateLimitDelay(t *testing.T) {
 // spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestChatCompletion_SetRetryConfig(t *testing.T) {
 	const failCount = 4
+	nonce := requestNonce(t)
 	var requestCount int32
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := httptest.NewServer(onlyWithNonce(nonce, func(w http.ResponseWriter, r *http.Request) {
 		n := atomic.AddInt32(&requestCount, 1)
 		if n <= failCount {
 			w.Header().Set("Content-Type", "application/json")
@@ -1624,7 +1660,7 @@ func TestChatCompletion_SetRetryConfig(t *testing.T) {
 	})
 
 	ctx := context.Background()
-	resp, err := client.ChatCompletion(ctx, simpleAgentRequest("req-set-retry"))
+	resp, err := client.ChatCompletion(ctx, nonceAgentRequest("req-set-retry", nonce))
 	if err != nil {
 		t.Fatalf("ChatCompletion() returned unexpected Go error: %v", err)
 	}
@@ -1644,8 +1680,9 @@ func TestChatCompletion_SetRetryConfig(t *testing.T) {
 // carried from SemStreams 8b99efe9 (inherited coverage)
 // spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestRateLimitDelayDuration(t *testing.T) {
+	nonce := requestNonce(t)
 	var requestCount int32
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := httptest.NewServer(onlyWithNonce(nonce, func(w http.ResponseWriter, r *http.Request) {
 		n := atomic.AddInt32(&requestCount, 1)
 		if n == 1 {
 			w.Header().Set("Content-Type", "application/json")
@@ -1671,7 +1708,7 @@ func TestRateLimitDelayDuration(t *testing.T) {
 	ctx := context.Background()
 
 	start := time.Now()
-	resp, err := client.ChatCompletion(ctx, simpleAgentRequest("req-rl-dur"))
+	resp, err := client.ChatCompletion(ctx, nonceAgentRequest("req-rl-dur", nonce))
 	elapsed := time.Since(start)
 
 	if err != nil {
