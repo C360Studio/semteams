@@ -90,18 +90,18 @@ through it; SemEngine's page says such code must refuse the values itself. Dispa
 The owner chose [upgrading Task](https://github.com/C360Studio/semteams/pull/510#issuecomment-8233669155) over building
 3.51.1 with an older Go. 3.52.0, 3.53.1, 3.54.0 and 3.55.0 all build on Go 1.27.5.
 
-- **A. 3.54.0 (recommended).** The first release its authors test on Go 1.27
-  ([notes](https://github.com/go-task/task/releases/tag/v3.54.0)).
-- **B. 3.55.0.** What `brew upgrade go-task` installs today. It also replaces the core utilities and the watcher.
+- **A. 3.55.0 (recommended).** Homebrew's current stable, so `brew upgrade go-task` gives exactly the version
+  `task doctor` requires. Its new core utilities and watcher do not reach us: macOS and Linux keep the system utilities
+  by default (Task v3.55.0 `internal/execext/coreutils.go:21-23`), and no task of ours watches.
+- **B. 3.54.0.** Fewer changes, but Homebrew users must swap the formula for a versioned cask.
 
-The behavior changes in the 3.52.0 to 3.54.0 notes (checksum variables, `for: matrix`, remote Taskfiles, completion,
-the exit code of a cancelled run) touch nothing our Taskfiles or scripts use. Probe: both versions print the same
-`--dry` commands for all 217 tasks. `task lint`, `spec:check` and `test:spec` pass under 3.54.0 with the pin at 3.51.1.
+The other behavior changes since 3.51.1 (checksum variables, `for: matrix`, remote Taskfiles, completion, the exit code
+of a cancelled run) touch nothing we use. Probe: both versions print the same `--dry` commands for all 217 tasks. Under
+3.55.0 `task lint`, `spec:check`, `test:spec`, `ateam:doctor` and `publish:verify-test` pass with the pin at 3.51.1.
 
 The pin lives in `ci.yml:38,132`, `.task-version` (read by `scripts/doctor.sh:25`, which needs an exact match),
-`.devcontainer/{go-backend,full-stack-e2e}/devcontainer.json`, `README.md:83` and `repository-governance` (delta). No
-test names it. Archived evidence and `docs/migrations/` keep 3.51.1. Seam: Homebrew's `go-task` follows the newest
-release, so a later `brew upgrade` fails `task doctor`; the versioned cask `go-task/tap/go-task@3.54` does not move on.
+`.devcontainer/{go-backend,full-stack-e2e}/devcontainer.json`, `README.md:83` and `repository-governance` (delta); no
+test names it. Records keep 3.51.1. Seam: once Homebrew moves to 3.56, `brew upgrade` overshoots the pin.
 
 ## Risks / Trade-offs
 

@@ -20,9 +20,9 @@ Approving accepts the recommended option of each decision unless you name anothe
   the same.
 - When NATS gives up on a message after its last retry, the program now logs an error and counts it. Today nothing
   says so. We keep this on.
-- Everyone who works on this repository upgrades Task, the command runner, from 3.51.1 to 3.54.0
+- Everyone who works on this repository upgrades Task, the command runner, from 3.51.1 to 3.55.0
   ([owner ruling](https://github.com/C360Studio/semteams/pull/510#issuecomment-8233669155): upgrade it). Until they do,
-  `task doctor` reports the mismatch. The other choice is 3.55.0, the newest, which also rewrites parts we do not need.
+  `task doctor` reports the mismatch. With Homebrew it is one command today, `brew upgrade go-task`.
 - If someone configures an agent input to acknowledge messages in a way that can lose unfinished work, the program
   refuses to start, on every agent input. The engine checks most inputs; we add the check to the ones it does not see.
 
@@ -35,7 +35,7 @@ needs Go 1.27.5, and CI builds Task with that Go: Task 3.51.1 does not compile o
 ## What changes
 
 - `go.mod`: SemEngine `v0.1.0-beta.1` and Go 1.27.5; the three Dockerfiles' Go version follows.
-- Task 3.54.0 in `ci.yml`, `.task-version`, two devcontainers, `README.md` and the `repository-governance` spec.
+- Task 3.55.0 in `ci.yml`, `.task-version`, two devcontainers, `README.md` and the `repository-governance` spec.
 - The rule manager names its rule pack; both bootstrap configs lose their undeclared keys.
 - Tests that used a removed engine method, and one that would keep passing for the wrong reason, are corrected.
 - The generated `graph-gateway` schema and OpenAPI file gain two optional size limits.
