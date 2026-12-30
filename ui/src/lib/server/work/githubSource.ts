@@ -645,9 +645,11 @@ const REVIEWED_BY_LINE_RE =
 const CROSS_AGENT_HEADING_RE =
   /^[ \t]*#{1,6}[ \t]+independent[ \t]+cross-agent[ \t]+review\b([^\r\n]*)$/gim;
 // Leading indent accepts the same Unicode spaces Go's strings.TrimSpace strips (see
-// goTrimSpace), so a `\u00a0Verdict:` line counts here exactly as it does in ATeam's gate.
+// goTrimSpace), so a `\u00a0Verdict:` line counts here exactly as it does in ATeam's gate. The
+// label is case-sensitive, also as in the gate: `ateam mutate` prints a lowercase `verdict:`
+// line, which is neither a verdict nor a sign that a comment is a review record.
 const VERDICT_LINE_RE =
-  /^[\t\v\f \u0085\u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]*(?:(?:#{1,6}|[-*])[ \t]+)?(?:\*{1,2}verdict\*{0,2}|verdict)[ \t]*:(?:\*{1,2})?[ \t]*([^\r\n]*)$/gim;
+  /^[\t\v\f \u0085\u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]*(?:(?:#{1,6}|[-*])[ \t]+)?(?:\*{1,2}Verdict\*{0,2}|Verdict)[ \t]*:(?:\*{1,2})?[ \t]*([^\r\n]*)$/gm;
 const VERDICT_CLAUSE_SPLIT_RE =
   /[ \t]*(?:\(|—|–|,|:|\.|!|[ \t]-[ \t]|[ \t]+(?:with|see|on|at|citing|for|pending|after|until|once|because)\b)/i;
 const REVIEWER_LANE_LINE_RE =
@@ -806,7 +808,8 @@ function ateamUnfencedLines(text: string): string[] {
 }
 
 // ATeam's merge gate approves only on exactly one unfenced `Verdict:` line whose whole
-// trimmed value is `APPROVE` (ateam internal/review/gate.go gateVerdict, 36b999b:823-840).
+// trimmed value is `APPROVE`; the label is case-sensitive and the value is not (ateam v0.7.2
+// internal/review/gate.go:1212-1236, gateVerdict and recordVerdicts).
 // It reads the original comment body, so inline code (`` `pending verdict tests` ``),
 // emphasis, and Unicode-space indents count exactly as ATeam sees them; this check must
 // never run on text with inline code removed.
@@ -814,8 +817,8 @@ function ateamGateApproves(body: string): boolean {
   const verdicts: string[] = [];
   for (const line of ateamUnfencedLines(body)) {
     const trimmed = goTrimSpace(line);
-    if (trimmed.length >= "Verdict:".length && trimmed.slice(0, 8).toLowerCase() === "verdict:") {
-      verdicts.push(goTrimSpace(trimmed.slice(8)));
+    if (trimmed.startsWith("Verdict:")) {
+      verdicts.push(goTrimSpace(trimmed.slice("Verdict:".length)));
     }
   }
   return verdicts.length === 1 && verdicts[0].toLowerCase() === "approve";

@@ -622,6 +622,7 @@ describe("githubSource parsing helpers", () => {
     }
   });
 
+  // spec: openspec/specs/observable-work/spec.md#Requirement: Structured builder claim, review parity, and decision/hold gate overlays
   it("matches ATeam gateVerdict: only an exact `Verdict: APPROVE` line passes; conditional or decorated APPROVE fails closed", () => {
     const record = (verdictLines: string[]) => ({
       body: ["reviewed-by: codex (gpt-6-astra, high)", "Reviewed at a1b2c3d4", ...verdictLines].join("\n"),
@@ -630,9 +631,9 @@ describe("githubSource parsing helpers", () => {
       review_record: { sha: "a1b2c3d4", verdict: "pass", reviewed_by: "codex (gpt-6-astra, high)" },
     };
 
-    // Oracle: ateam internal/review/gate.go gateVerdict (36b999b:823-840) trims the line, requires a `Verdict:`
-    // prefix (case-insensitive), and approves only when the whole remaining value equals APPROVE.
-    for (const line of ["Verdict: APPROVE", "verdict: approve", "  Verdict:   Approve  "]) {
+    // Oracle: ateam v0.7.2 internal/review/gate.go:1212-1236 (gateVerdict, recordVerdicts) trims the line, requires a
+    // case-sensitive `Verdict:` prefix, and approves only when the whole remaining value equals APPROVE in any case.
+    for (const line of ["Verdict: APPROVE", "Verdict: approve", "  Verdict:   Approve  "]) {
       expect(parseReviewComments([record([line])])).toEqual(pass);
     }
 
@@ -699,6 +700,49 @@ describe("githubSource parsing helpers", () => {
         record(["```text", "Verdict: APPROVE", "```", "Verdict: APPROVE pending H1"]),
       ]),
     ).toEqual({ review_unparsed: true });
+  });
+
+  // spec: openspec/specs/observable-work/spec.md#Requirement: Structured builder claim, review parity, and decision/hold gate overlays
+  it("ignores a verdict label that is not spelled `Verdict:`, as ATeam's gate does", () => {
+    // Expected values: ateam v0.7.2 internal/review/gate_test.go:930-947 and :1058-1060 (ateam#677).
+    const record = (...lines: string[]) => ({
+      body: ["reviewed-by: codex (gpt-6-astra, high)", "Reviewed at a1b2c3d4", ...lines].join("\n"),
+    });
+    const parsed = (verdict: "pass" | "blocking") => ({
+      review_record: { sha: "a1b2c3d4", verdict, reviewed_by: "codex (gpt-6-astra, high)" },
+    });
+    const mutateOutput = "verdict: detection (each of the 1 mutant run(s) failed TestX)";
+
+    for (const line of [
+      "verdict: approve",
+      "  verdict:   APPROVE  ",
+      "VERDICT: APPROVE",
+      "verdict: REQUEST CHANGES",
+      "**verdict:** REQUEST CHANGES",
+    ]) {
+      expect(parseReviewComments([record(line)]), line).toEqual({ review_unparsed: true });
+    }
+
+    // Unfenced tool output beside the reviewer's own verdict changes neither an approval nor a rejection.
+    expect(parseReviewComments([record("Verdict: APPROVE", mutateOutput)])).toEqual(parsed("pass"));
+    expect(parseReviewComments([record("Verdict: REQUEST CHANGES", mutateOutput)])).toEqual(
+      parsed("blocking"),
+    );
+
+    // Nor is it a review-record signal in a comment that is not a record.
+    expect(parseReviewComments([record("Verdict: APPROVE"), { body: mutateOutput }])).toEqual(
+      parsed("pass"),
+    );
+    expect(
+      parseReviewComments([{ body: `## Review request\nCommit: a1b2c3d4\n${mutateOutput}` }]),
+    ).toEqual({ review_request: { sha: "a1b2c3d4" } });
+
+    // Historical marker records keep their own lowercase `verdict:` field.
+    expect(
+      parseReviewComments([
+        { body: "<!-- semteams-review-record -->\ncommit: a1b2c3d4\nverdict: pass" },
+      ]),
+    ).toEqual({ review_record: { sha: "a1b2c3d4", verdict: "pass" } });
   });
 
   it("lets a later valid review record clear an earlier unparseable comment, but not one posted after it", () => {
@@ -1863,6 +1907,21 @@ describe("createGithubSource", () => {
       expect(await statusOf([withVerdict("Verdict: APPROVE pending verdict tests")])).toBe("unknown");
       // Positive control.
       expect(await statusOf([withVerdict("Verdict: APPROVE")])).toBe("current");
+    });
+
+    // spec: openspec/specs/observable-work/spec.md#Requirement: Structured builder claim, review parity, and decision/hold gate overlays
+    it("shows a review as current only for a capitalised `Verdict:` label on the live path", async () => {
+      const withVerdict = (...lines: string[]) => ({
+        body: ["reviewed-by: codex (gpt-6-astra, high)", "Reviewed at a1b2c3d4", ...lines].join("\n"),
+      });
+      const mutateOutput = "verdict: detection (the mutant failed)";
+      const approval = withVerdict("Verdict: APPROVE");
+
+      expect(await statusOf([withVerdict("verdict: approve")])).toBe("unknown");
+      expect(await statusOf([withVerdict("Verdict: APPROVE", mutateOutput)])).toBe("current");
+      expect(await statusOf([approval, { body: mutateOutput }])).toBe("current");
+      // A later comment that names a reviewer but has no `Verdict:` line still fails closed.
+      expect(await statusOf([approval, withVerdict(mutateOutput)])).toBe("unknown");
     });
 
     it("treats an unreadable record carrying a reviewer identity but no lane as all-lanes (case D)", async () => {
