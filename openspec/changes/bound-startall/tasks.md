@@ -1,0 +1,28 @@
+# Tasks: bound StartAll with the stop signal (#467)
+
+No task touches a gate file. Tests follow the host rule: integration runs only once the coordinator says the host is free.
+
+## 1. Approval
+
+- [ ] 1.1 Owner approves `proposal.md`, `design.md` (D1-D3) and the spec delta at the digest `task spec:queue` prints. Hold: OPEN-Q proposal awaits owner approval
+
+## 2. Continuing work outlives the start context (D1)
+
+- [ ] 2.1 Failing tests first, one pair per owner, using the existing consume seams (`loop/component.go:138`, `dispatch/component.go:161`, `model/component.go:68`, `tools/component.go:90`, `agentrun/agentrun.go:547-551`). (a) End the start context after `Start` returned: the captured handler context is live, and ends in `Stop`. (b) End it inside the last acquisition, which succeeds: `Start` returns `context.Canceled` and every handle is drained. Acceptance: each (a) fails on today's code.
+- [ ] 2.2 Apply D1 at `loop/component.go:602`, `dispatch/component.go:391`, `model/component.go:263`, `tools/component.go:226` and `agentrun/agentrun.go:981`. In `agentrun`, the failed commit uses the rollback its second lane already uses (`:1086-1092`). Correct the comments that say the start context controls callbacks (`agentrun.go:939-941`, `milestone_service.go:42-47`). Acceptance: 2.1 and the packages' existing unit tests pass; `task mutate:check` with `WithoutCancel` removed reports `detection` in each package.
+
+## 3. The signal reaches StartAll (D2, D3)
+
+- [ ] 3.1 Failing test first in `cmd/semteams/shutdown_test.go`: a manager whose `StartAll` announces it has started and then waits for its context. End the signal context: `runUntilShutdown` returns the start error, and the rules, then the services, are stopped on live contexts with deadlines. No sleeps. Acceptance: it fails on today's code.
+- [ ] 3.2 `cmd/semteams/main.go:1055-1105`: `runUntilShutdown` takes the signal context in place of `ctx` and `stopped`; rewrite the `:1079-1080` comment to SemEngine's contract. Update its callers (`identity_test.go:138`, `shutdown_test.go`, `rule_rig_integration_test.go:206`) and `lifecycleProbe.StopAll`, whose live-start-context check (`shutdown_test.go:29-31`) states the frozen contract. Acceptance: 3.1 passes; `go vet -tags=integration ./cmd/semteams/` is clean.
+- [ ] 3.3 Integration test on the real composition (`rule_rig_integration_test.go`): a registered service whose `Start` waits for its context; end the signal context; boot returns the error and every started service is stopped. Acceptance: it passes once the host is free.
+
+## 4. Documents
+
+- [ ] 4.1 Say what is true now where "boot is not yet bounded (#467)" stands: `docs/architecture.md:508-509`, `docs/release.md:55-56`, `docs/ROADMAP.md:31`, `docs/demo-mvp-claims.md:19-20,70`, `openspec/project.md:56`, `openspec/config.yaml:24-25`, and a dated note in ADR-065 (§4 and Consequences). Each says a stop signal ends a boot and that there is no time limit. Acceptance: `git grep '#467'` outside archives and `docs/migrations/` leaves only the ADR's record.
+
+## 5. Verify, review, archive
+
+- [ ] 5.1 Merge `origin/main` after PR #511. Once the host is free, `task validate` passes on a clean tree.
+- [ ] 5.2 `go-reviewer` lane cross-agent review records `Verdict: APPROVE`.
+- [ ] 5.3 In one documents-only commit: `openspec archive bound-startall`, moving test citations to the living spec.
