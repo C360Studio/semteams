@@ -20,7 +20,7 @@ No task touches a gate file. Tests follow the host rule: integration runs only o
 
 ## 4. Documents
 
-- [x] 4.1 Say what is true now where "boot is not yet bounded (#467)" stands: `docs/architecture.md:508-509`, `docs/release.md:55-56`, `docs/ROADMAP.md:31`, `docs/demo-mvp-claims.md:19-20,70`, `openspec/project.md:56`, `openspec/config.yaml:24-25`, and a dated note in ADR-065 (§4 and Consequences). Each says a stop signal ends a boot and that there is no time limit. Acceptance: `git grep -n '#467' -- ':!openspec/changes' ':!docs/migrations'`, which leaves out this change and the archives, lists only the ADR's record.
+- [x] 4.1 Say what is true now where "boot is not yet bounded (#467)" stands: `docs/architecture.md:508-509`, `docs/release.md:55-56`, `docs/ROADMAP.md:31`, `docs/demo-mvp-claims.md:19-20,70`, `openspec/project.md:56`, `openspec/config.yaml:24-25`, and a dated note in ADR-065 (§4 and Consequences). Each says a stop signal ends a boot and that there is no time limit. Acceptance: `git grep -n '#467' -- docs openspec ':!openspec/changes' ':!docs/migrations'`, which leaves out this change and the archives, lists only the ADR's record. Code comments may still name the issue.
 
 ## 5. Verify, review, archive
 
