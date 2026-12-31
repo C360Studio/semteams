@@ -7,16 +7,16 @@ qualification and SemSource readiness independent; the SemEngine cutover itself 
 ## Requirements
 ### Requirement: Frozen framework adoption preserves qualified product behavior
 
-SemTeams SHALL pin the owner-selected SemEngine module (`v0.1.0-alpha.16`, `fc5b464e9a921702b0ab50a9589830023b2132f5`)
+SemTeams SHALL pin the owner-selected SemEngine module (`v0.1.0-beta.1`, `ff6fcb44041d69a8eab8e61c7a14fe397949b987`)
 and qualify its live product composition using recorded baseline evidence and isolated infrastructure before asserting
 compatibility. The frozen SemStreams pin (`8b99efe9c66a4faa4fa509f9f62cc6bad8392128`) SHALL remain the historical
 baseline and the provenance of the absorbed agent runtime.
 
 #### Scenario: Exact engine dependency
 
-- **GIVEN** the owner-selected SemEngine tag `v0.1.0-alpha.16`
+- **GIVEN** the owner-selected SemEngine tag `v0.1.0-beta.1`
 - **WHEN** the product dependency is resolved
-- **THEN** it resolves to `github.com/c360studio/semengine v0.1.0-alpha.16` without a local replacement
+- **THEN** it resolves to `github.com/c360studio/semengine v0.1.0-beta.1` without a local replacement
 - **AND** the frozen SemStreams module `v1.0.0-beta.162.0.20260930150212-8b99efe9c66a` is not a dependency and is named only as baseline and donor provenance
 
 #### Scenario: Honest qualification and approval boundaries

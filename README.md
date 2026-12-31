@@ -55,9 +55,9 @@ generators; it does not activate extra components or packs.
 
 ## Frozen framework migration
 
-SemTeams pins SemEngine `v0.1.0-alpha.16` since the swap in #404. Before it, SemTeams pinned SemStreams
-`v1.0.0-beta.162.0.20260930150212-8b99efe9c66a` (SHA `8b99efe9c66a4faa4fa509f9f62cc6bad8392128`), recorded below; the
-upgrade from beta.160 landed in
+SemTeams pins SemEngine `v0.1.0-beta.1` (#493) and has run on SemEngine since the swap in #404. Before it, SemTeams
+pinned SemStreams `v1.0.0-beta.162.0.20260930150212-8b99efe9c66a` (SHA
+`8b99efe9c66a4faa4fa509f9f62cc6bad8392128`), recorded below; the upgrade from beta.160 landed in
 [PR #281](https://github.com/C360Studio/semteams/pull/281). Its
 [migration evidence](docs/migrations/semstreams-8b99efe/README.md) records the compatibility changes, independent
 reviews and final mock browser matrix: 24 active passes and five explicit skips. The autoresearch terminal-delivery
@@ -77,10 +77,10 @@ rollback is fix-forward; the only full fallback is the pre-swap revision
 ### Prereqs
 
 ```bash
-go version          # 1.26.4
+go version          # 1.27.5
 docker info         # daemon running
 node --version      # 22.20.0 for UI / Playwright journeys
-task --version      # go install github.com/go-task/task/v3/cmd/task@v3.51.1
+task --version      # go install github.com/go-task/task/v3/cmd/task@v3.55.0
 caddy version       # required only for the live local UI path: task dev:research
 ```
 

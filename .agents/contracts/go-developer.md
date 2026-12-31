@@ -47,7 +47,7 @@ Before adding any symbol, tool (`cmd/semteams/tools/`), rule action, payload typ
 answer four questions with evidence and include them in your handoff:
 
 1. **Who owns this responsibility today?** Search this repository (including the agent runtime under
-   `internal/agentic/`), SemEngine `v0.1.0-alpha.16` (`fc5b464e`) and its admitted contracts, and the frozen SemStreams
+   `internal/agentic/`), SemEngine `v0.1.0-beta.1` (`ff6fcb44`) and its admitted contracts, and the frozen SemStreams
    pin (`8b99efe9c66a`) for provenance ([ADR-061](../../docs/adr/061-agent-runtime-ownership-and-observable-work.md)). If an
    owner exists, extend or reuse it; never add a competing execution journal, effect ledger, or workflow engine.
 2. **Is the premise true?** Verify any "X is missing" claim against the tree before writing code.

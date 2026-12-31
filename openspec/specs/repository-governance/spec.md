@@ -70,7 +70,7 @@ The Go job SHALL run each Go test once, and SHALL fail when a Go file is built o
 - AND it runs `task openspec:validate`, which runs `openspec validate --all --strict` and then `ateam state spec-check`, so a missing `openspec` fails rather than skips
 - AND it runs `task test:spec` against the pull request base, or the previous `main` commit on a push (`ateam test-spec --base`)
 - AND it runs `task publish:verify-test`, which proves the publication evidence gate fails closed
-- AND ATeam is the version `.agents/ateam.json` pins (`ateam_version`), OpenSpec is 1.7.0, Task is 3.51.1, revive is 1.15.0, and Node is 22.20.0
+- AND ATeam is the version `.agents/ateam.json` pins (`ateam_version`), OpenSpec is 1.7.0, Task is 3.55.0, revive is 1.15.0, and Node is 22.20.0
 - AND setup-go reads the Go version from `go.mod`
 - AND official GitHub Actions use reviewed major-version tags rather than floating `latest` or a repository SHA policy
 

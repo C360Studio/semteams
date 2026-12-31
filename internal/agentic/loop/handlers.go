@@ -1413,14 +1413,15 @@ func (h *MessageHandler) HandleModelResponse(ctx context.Context, loopID string,
 		// not superseded and must not be dropped: the delivery is retried
 		// until the record catches up, which is the only reading under which
 		// the record stays the authority (#1330, design § 5.2).
+		notYet := fmt.Errorf("%w: loop %s response names request %q, its record names %q",
+			errRequestNotYetObservable, loopID, response.RequestID, entity.PublishedRequestID)
 		return HandlerResult{
-				LoopID:            loopID,
-				State:             entity.State,
-				PublishedMessages: []PublishedMessage{},
-				TrajectorySteps:   []agentic.TrajectoryStep{},
-				ContextEvents:     []agentic.ContextEvent{},
-			}, fmt.Errorf("%w: loop %s response names request %q, its record names %q",
-				errRequestNotYetObservable, loopID, response.RequestID, entity.PublishedRequestID)
+			LoopID:            loopID,
+			State:             entity.State,
+			PublishedMessages: []PublishedMessage{},
+			TrajectorySteps:   []agentic.TrajectoryStep{},
+			ContextEvents:     []agentic.ContextEvent{},
+		}, notYet
 	}
 	// The fourth case, which ORDERING cannot reach: a second delivery of the
 	// answer this loop is currently on. Both deliveries name the request the

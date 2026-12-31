@@ -24,27 +24,25 @@ import (
 func TestIntegration_WriteTodosExecutorReconcilesCompleteGroup(t *testing.T) {
 	ctx := context.Background()
 	client := graphMutationTestClient(t)
-	ingest := startGraphIngestForMutationTest(t, client)
+	startGraphIngestForMutationTest(t, client)
 	mutations := newTestMutationClient(t, client)
 
 	const loopID = "loop-todo-integration"
 	entityID := agentic.LoopExecutionEntityID("acme", "ops", loopID)
 	now := time.Now()
-	require.NoError(t, ingest.CreateEntity(ctx, &graph.EntityState{
+	createEntityForMutationTest(t, client, &graph.EntityState{
 		ID:          entityID,
 		MessageType: agentic.LoopExecutionMessageType(),
-		Triples: []message.Triple{
-			{
-				Subject: entityID, Predicate: agvocab.LoopRole,
-				Object: "worker", Source: "birth", Timestamp: now, Confidence: 1,
-			},
-			{
-				Subject: entityID, Predicate: agvocab.LoopOutcome,
-				Object: "running", Source: "unrelated", Timestamp: now, Confidence: 1,
-			},
+	}, []message.Triple{
+		{
+			Subject: entityID, Predicate: agvocab.LoopRole,
+			Object: "worker", Source: "birth", Timestamp: now, Confidence: 1,
 		},
-		UpdatedAt: now,
-	}))
+		{
+			Subject: entityID, Predicate: agvocab.LoopOutcome,
+			Object: "running", Source: "unrelated", Timestamp: now, Confidence: 1,
+		},
+	})
 
 	executor := agentictools.NewWriteTodosExecutor(
 		mutations,

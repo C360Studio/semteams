@@ -15,7 +15,7 @@
 # the tag.
 
 # Build arguments
-ARG GO_VERSION=1.26
+ARG GO_VERSION=1.27
 ARG VERSION=dev
 ARG COMMIT_SHA=unknown
 ARG BUILD_DATE=unknown

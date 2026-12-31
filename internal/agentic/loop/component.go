@@ -1305,6 +1305,14 @@ func agenticLoopConsumerPolicy(port component.Port) (component.ConsumerConfig, i
 			fmt.Errorf("port %q max_ack_pending is component-owned at %d", port.Name, fixed),
 			"agentic-loop", "consumerPolicy", "component-owned consumer policy")
 	}
+	// Every lane settles each message on its own. Under "all" or "none" the
+	// server can stop owing a message whose work has not finished. SemEngine
+	// refuses both only for heartbeat lanes, so the settle-only lanes need this.
+	if consumerConfig.AckPolicy != "explicit" {
+		return component.ConsumerConfig{}, fixed, errs.WrapInvalid(
+			fmt.Errorf("port %q ack_policy is %q; only explicit is supported", port.Name, consumerConfig.AckPolicy),
+			"agentic-loop", "consumerPolicy", "component-owned consumer policy")
+	}
 	return consumerConfig, fixed, nil
 }
 

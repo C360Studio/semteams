@@ -50,20 +50,18 @@ type lessonCurationRig struct {
 func newLessonCurationRig(t *testing.T, ctx context.Context) lessonCurationRig {
 	t.Helper()
 	client := graphMutationTestClient(t)
-	ingest := startGraphIngestForMutationTest(t, client)
+	startGraphIngestForMutationTest(t, client)
 	builtins.Register()
 
 	const evidenceID = "acme.ops.agentic-loop.agent.execution.loop-abc"
 	now := time.Now().UTC()
-	require.NoError(t, ingest.CreateEntity(ctx, &graph.EntityState{
+	createEntityForMutationTest(t, client, &graph.EntityState{
 		ID:          evidenceID,
 		MessageType: agentic.LoopExecutionMessageType(),
-		Triples: []message.Triple{{
-			Subject: evidenceID, Predicate: agvocab.LoopRole, Object: "ops",
-			Source: "lesson-curator-integration", Timestamp: now, Confidence: 1,
-		}},
-		UpdatedAt: now,
-	}))
+	}, []message.Triple{{
+		Subject: evidenceID, Predicate: agvocab.LoopRole, Object: "ops",
+		Source: "lesson-curator-integration", Timestamp: now, Confidence: 1,
+	}})
 
 	lessonContract := agentictools.LessonProjectionContract()
 	require.Len(t, lessonContract.Groups, 1)

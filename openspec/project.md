@@ -31,8 +31,8 @@ controls. This direction does not claim that pack activation or the future UI is
 
 ## Current Product State
 
-- The Go module is pinned to SemEngine `v0.1.0-alpha.16` at SHA `fc5b464e9a921702b0ab50a9589830023b2132f5` (#404,
-  PR #454); SemStreams is no longer a dependency, and `TestNoSemStreamsImports` fails on any reintroduced import.
+- The Go module is pinned to SemEngine `v0.1.0-beta.1` at SHA `ff6fcb44041d69a8eab8e61c7a14fe397949b987` (#493;
+  the swap itself was #404, PR #454); SemStreams is no longer a dependency, and `TestNoSemStreamsImports` fails on any reintroduced import.
   Fresh storage is required (`docker compose down -v`); retained-state conversion is not implemented. The frozen
   SemStreams `8b99efe9` pin and its evidence stay as records in `docs/migrations/semstreams-8b99efe/` and
   `docs/migrations/semengine-port-manifest/`.
@@ -83,7 +83,7 @@ controls. This direction does not claim that pack activation or the future UI is
 
 ## Standing Conventions
 
-- Go 1.26.3; Svelte 5, SvelteKit 2, and strict TypeScript; NATS JetStream KV/ObjectStore; Prometheus and `slog`; Task as
+- Go 1.27.5; Svelte 5, SvelteKit 2, and strict TypeScript; NATS JetStream KV/ObjectStore; Prometheus and `slog`; Task as
   the task runner.
 - SemTeams-local persisted predicates follow the canonical three-segment lower-kebab grammar. Parked legacy dialect is
   not precedent.

@@ -3,8 +3,8 @@ schema: spec-driven
 # Concise context shown during artifact creation. The human-readable source is
 # openspec/project.md; CLAUDE.md and AGENTS.md own the shared work rituals.
 context: |
-  SemTeams is an always-on program manager on SemEngine v0.1.0-alpha.16
-  (fc5b464e9a921702b0ab50a9589830023b2132f5; Go 1.26.11; Svelte 5/SvelteKit 2/TypeScript; NATS
+  SemTeams is an always-on program manager on SemEngine v0.1.0-beta.1
+  (ff6fcb44041d69a8eab8e61c7a14fe397949b987; Go 1.27.5; Svelte 5/SvelteKit 2/TypeScript; NATS
   JetStream; Task runner), with the agent runtime absorbed into internal/agentic from frozen
   SemStreams 8b99efe9 (MIT). ADR-061 assigns agent-runtime ownership to SemTeams and shared
   substrate/generic durability to SemEngine. SemDev pack activation is not shipped. Read

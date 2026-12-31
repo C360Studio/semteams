@@ -17,6 +17,7 @@ import (
 	graphingest "github.com/c360studio/semengine/processor/graph-ingest"
 	"github.com/c360studio/semengine/types"
 	"github.com/c360studio/semteams/internal/agentic"
+	"github.com/c360studio/semteams/internal/agentic/graphmutation"
 	agenticloop "github.com/c360studio/semteams/internal/agentic/loop"
 	agvocab "github.com/c360studio/semteams/internal/agentic/vocab"
 	builtins "github.com/c360studio/semteams/internal/agentic/vocab"
@@ -125,11 +126,13 @@ func TestIntegration_TodoWriteReadRoundTrip(t *testing.T) {
 	// The triples are planted in the same birth so the reader observes the exact
 	// persisted representation. Records share status/timestamps without relying
 	// on duplicate triple occurrence or storage order.
-	require.NoError(t, c.CreateEntity(ctx, &graph.EntityState{
-		ID:          loopEntityID,
-		MessageType: agentic.LoopExecutionMessageType(),
-		Triples:     triples,
-	}))
+	mutations, err := graphmutation.NewClient(natsClient, 5*time.Second)
+	require.NoError(t, err)
+	_, err = mutations.Create(ctx, graph.CreateEntityRequest{
+		Entity:  &graph.EntityState{ID: loopEntityID, MessageType: agentic.LoopExecutionMessageType()},
+		Triples: triples,
+	})
+	require.NoError(t, err)
 
 	// The reader consumes STORED state, so assert on stored state — read back
 	// over the same graph.ingest.query.entity surface the reader itself uses.

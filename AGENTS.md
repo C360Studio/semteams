@@ -9,7 +9,7 @@ the enforcement matrix in [`.agents/rules-index.md`](.agents/rules-index.md).
 
 SemTeams is an **always-on program manager for a configurable portfolio** ([`docs/product/program-manager.md`](docs/product/program-manager.md)).
 The runtime composes graph, rule and I/O components from [SemEngine](https://github.com/c360studio/semengine)
-`v0.1.0-alpha.16` (`fc5b464e9a921702b0ab50a9589830023b2132f5`) and its agent runtime absorbed from frozen SemStreams
+`v0.1.0-beta.1` (`ff6fcb44041d69a8eab8e61c7a14fe397949b987`) and its agent runtime absorbed from frozen SemStreams
 `8b99efe9` (MIT, `internal/agentic/`). SemTeams owns product wiring (`cmd/semteams/`), category packs
 (`configs/`), shared personas, product tools, Svelte 5 / SvelteKit 2 UI (`ui/`), and documentation.
 

@@ -31,7 +31,7 @@ func TestInfrastructureUsesMintedPlatformForRunAndLoopIDs(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
 	defer cancel()
 	cfg := migrationIntegrationConfig(tc.URL)
-	rules, err := rulepkg.NewConfigManager(quietLogger())
+	rules, err := rulepkg.NewConfigManager(rulePackID, quietLogger())
 	require.NoError(t, err)
 	_, effective, manager, err := setupRemainingInfrastructure(ctx, cfg, tc.Client, quietLogger(), rules)
 	require.NoError(t, err)

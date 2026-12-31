@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"testing"
+	"time"
 
 	"github.com/c360studio/semteams/internal/natstest"
 
@@ -13,10 +14,12 @@ import (
 
 	"github.com/c360studio/semengine/component"
 	"github.com/c360studio/semengine/graph"
+	"github.com/c360studio/semengine/message"
 	"github.com/c360studio/semengine/natsclient"
 	"github.com/c360studio/semengine/pkg/projection"
 	graphingest "github.com/c360studio/semengine/processor/graph-ingest"
 	"github.com/c360studio/semengine/types"
+	"github.com/c360studio/semteams/internal/agentic/graphmutation"
 	builtins "github.com/c360studio/semteams/internal/agentic/vocab"
 	payloadbuiltins "github.com/c360studio/semteams/internal/payloadset/payloadsettest"
 )
@@ -40,6 +43,18 @@ func startGraphIngestForMutationTest(t *testing.T, client *natsclient.Client) *g
 	require.NoError(t, ingest.Start(context.Background()))
 	t.Cleanup(func() { require.NoError(t, boundedStop(ingest.Stop)) })
 	return ingest
+}
+
+// createEntityForMutationTest births an entity over the graph.mutation port, the
+// path production writers use.
+func createEntityForMutationTest(
+	t *testing.T, client *natsclient.Client, entity *graph.EntityState, triples []message.Triple,
+) {
+	t.Helper()
+	mutations, err := graphmutation.NewClient(client, 5*time.Second)
+	require.NoError(t, err)
+	_, err = mutations.Create(t.Context(), graph.CreateEntityRequest{Entity: entity, Triples: triples})
+	require.NoError(t, err)
 }
 
 func readEntityKV(t *testing.T, client *natsclient.Client, entityID string) *graph.EntityState {

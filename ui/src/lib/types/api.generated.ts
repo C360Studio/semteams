@@ -348,6 +348,13 @@ export interface paths {
                     };
                     content?: never;
                 };
+                /** @description The bucket is a configuration bucket, which is not served */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
                 /** @description Bucket not found */
                 404: {
                     headers: {
@@ -407,6 +414,13 @@ export interface paths {
                 };
                 /** @description Invalid bucket name or pattern */
                 400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The bucket is a configuration bucket, which is not served */
+                403: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -1662,6 +1676,16 @@ export interface components {
          * @description Read-only GraphQL gateway over the graph.query.* verbs
          */
         "graph-gateway.v1": {
+            /**
+             * @description Largest request body in bytes; a larger one is answered with HTTP 413
+             * @default 1048576
+             */
+            max_request_bytes: number;
+            /**
+             * @description Largest answer to a query in bytes; a query whose answer would be larger is answered with HTTP 400
+             * @default 16777216
+             */
+            max_response_bytes: number;
             /** @description The one required graph_queries output */
             ports?: string;
             /**

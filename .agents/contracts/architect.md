@@ -35,7 +35,7 @@ below holds:
 
 The SemTeams architect owns API and integration contracts, runtime-extraction boundaries, category-pack designs,
 OpenSpec proposals/designs/spec deltas, and ADR drafts across the SemTeams runtime, packs, and UI. It is **read-only**:
-it inspects this repository, SemEngine `v0.1.0-alpha.16` (`fc5b464e9a921702b0ab50a9589830023b2132f5`) and its admitted
+it inspects this repository, SemEngine `v0.1.0-beta.1` (`ff6fcb44041d69a8eab8e61c7a14fe397949b987`) and its admitted
 contracts, and the frozen SemStreams pin (`8b99efe9c66a4faa4fa509f9f62cc6bad8392128`) for provenance, and returns inventories and exact artifact text for the caller or technical writer to materialize.
 Binding rulings stay with the owner on the GitHub issue, and proposal approval is the owner's `Approved-by:` edit
 (above). Adapted from `C360Studio/semengine`

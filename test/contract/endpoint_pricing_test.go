@@ -22,10 +22,13 @@ type expectedPrice struct {
 // TestBootstrapEndpointsDeclarePricing locks in #248 / #301 Slice 1:
 // every model_registry endpoint in configs/flow-bootstrap.json and
 // configs/e2e-flow-bootstrap.json must declare positive input and output
-// prices per 1M tokens with a dated _comment, and every capability in
-// model_registry.capabilities must resolve via model.ResolveEndpointName
-// to a priced endpoint so processor/agentic-loop stamps agent.loop.cost-usd
+// prices per 1M tokens, and a dated note under
+// product.model_registry_notes.endpoints (SemEngine refuses undeclared keys
+// beside the endpoint). Every capability in model_registry.capabilities must
+// resolve via model.ResolveEndpointName to a priced endpoint so processor/agentic-loop stamps agent.loop.cost-usd
 // on both direct-endpoint and capability-spawned loops.
+//
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBootstrapEndpointsDeclarePricing(t *testing.T) {
 	cases := []struct {
 		path   string
@@ -64,7 +67,9 @@ func TestBootstrapEndpointsDeclarePricing(t *testing.T) {
 
 // TestBootstrapEndpointsDeclarePricingSensitivity is the paired sensitivity
 // test proving validateBootstrapEndpointPricing fails when an endpoint omits
-// input/output pricing, omits a dated _comment, or drifts from expected rates.
+// input/output pricing, omits a dated note, or drifts from expected rates.
+//
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestBootstrapEndpointsDeclarePricingSensitivity(t *testing.T) {
 	baseData, err := os.ReadFile("../../configs/flow-bootstrap.json")
 	if err != nil {
@@ -114,13 +119,35 @@ func TestBootstrapEndpointsDeclarePricingSensitivity(t *testing.T) {
 		}
 	})
 
-	t.Run("undated _comment fails", func(t *testing.T) {
-		mutated := mutateEndpoint(t, "claude-sonnet", func(ep map[string]any) {
-			ep["_comment"] = "Anthropic Claude Sonnet pricing without a date stamp."
+	mutateNotes := func(t *testing.T, fn func(notes map[string]any)) []byte {
+		t.Helper()
+		var root map[string]any
+		if err := json.Unmarshal(baseData, &root); err != nil {
+			t.Fatalf("unmarshal base config: %v", err)
+		}
+		fn(root["product"].(map[string]any)["model_registry_notes"].(map[string]any)["endpoints"].(map[string]any))
+		out, err := json.Marshal(root)
+		if err != nil {
+			t.Fatalf("marshal mutated config: %v", err)
+		}
+		return out
+	}
+
+	t.Run("missing note fails", func(t *testing.T) {
+		mutated := mutateNotes(t, func(notes map[string]any) { delete(notes, "gemini-pro") })
+		errs := validateBootstrapEndpointPricing(mutated, wantPrices)
+		if !containsSubstring(errs, `endpoint "gemini-pro": product.model_registry_notes must include a YYYY-MM-DD verification date`) {
+			t.Fatalf("expected missing note error, got: %v", errs)
+		}
+	})
+
+	t.Run("undated note fails", func(t *testing.T) {
+		mutated := mutateNotes(t, func(notes map[string]any) {
+			notes["claude-sonnet"] = "Anthropic Claude Sonnet pricing without a date stamp."
 		})
 		errs := validateBootstrapEndpointPricing(mutated, wantPrices)
-		if !containsSubstring(errs, `endpoint "claude-sonnet": _comment must include a YYYY-MM-DD verification date`) {
-			t.Fatalf("expected undated _comment error, got: %v", errs)
+		if !containsSubstring(errs, `endpoint "claude-sonnet": product.model_registry_notes must include a YYYY-MM-DD verification date`) {
+			t.Fatalf("expected undated note error, got: %v", errs)
 		}
 	})
 
@@ -149,15 +176,13 @@ func validateBootstrapEndpointPricing(data []byte, wantPrices map[string]expecte
 		errs = append(errs, fmt.Sprintf("model_registry.Validate: %v", err))
 	}
 
-	var raw struct {
-		ModelRegistry struct {
-			Endpoints map[string]struct {
-				Comment string `json:"_comment"`
-			} `json:"endpoints"`
-		} `json:"model_registry"`
+	var product struct {
+		Notes struct {
+			Endpoints map[string]string `json:"endpoints"`
+		} `json:"model_registry_notes"`
 	}
-	if err := json.Unmarshal(data, &raw); err != nil {
-		return []string{fmt.Sprintf("unmarshal raw model_registry: %v", err)}
+	if err := json.Unmarshal(cfg.Product, &product); err != nil {
+		return append(errs, fmt.Sprintf("unmarshal product: %v", err))
 	}
 
 	if len(cfg.ModelRegistry.Endpoints) != len(wantPrices) {
@@ -175,9 +200,8 @@ func validateBootstrapEndpointPricing(data []byte, wantPrices map[string]expecte
 		if ep.OutputPricePer1MTokens <= 0 {
 			errs = append(errs, fmt.Sprintf("endpoint %q: output_price_per_1m_tokens must be > 0 (got %v)", name, ep.OutputPricePer1MTokens))
 		}
-		rawEp, ok := raw.ModelRegistry.Endpoints[name]
-		if !ok || strings.TrimSpace(rawEp.Comment) == "" || !pricingDateRe.MatchString(rawEp.Comment) {
-			errs = append(errs, fmt.Sprintf("endpoint %q: _comment must include a YYYY-MM-DD verification date", name))
+		if !pricingDateRe.MatchString(product.Notes.Endpoints[name]) {
+			errs = append(errs, fmt.Sprintf("endpoint %q: product.model_registry_notes must include a YYYY-MM-DD verification date", name))
 		}
 		if want, exists := wantPrices[name]; exists {
 			if ep.InputPricePer1MTokens != want.in {

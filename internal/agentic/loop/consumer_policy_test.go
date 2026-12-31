@@ -84,6 +84,39 @@ func TestAgenticLoopConsumerPolicyOwnsMaxAckPending(t *testing.T) {
 	}
 }
 
+// Each lane settles one message at a time, so a port that asks for "all" or
+// "none" is refused on every input, the settle-only ones included.
+//
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+func TestAgenticLoopConsumerPolicyRefusesUnsafeAckPolicy(t *testing.T) {
+	for _, portName := range []string{
+		"agent.task", "agent.response", "tool.result",
+		"agent.signal", "agent.approval_response", "agent.toolcall.approved", "agent.toolcall.rejected",
+	} {
+		for ackPolicy, refused := range map[string]bool{"": false, "explicit": false, "all": true, "none": true} {
+			t.Run(fmt.Sprintf("%s_ack_%q", portName, ackPolicy), func(t *testing.T) {
+				port, err := (component.PortDefinition{
+					Name: portName,
+					Config: component.JetStreamPort{
+						StreamName: "AGENT", Subjects: []string{portName + ".*"}, AckPolicy: ackPolicy,
+					},
+				}).Resolve(component.DirectionInput)
+				require.NoError(t, err)
+
+				cfg, _, err := agenticLoopConsumerPolicy(port)
+				if !refused {
+					require.NoError(t, err)
+					require.Equal(t, "explicit", cfg.AckPolicy)
+					return
+				}
+				require.True(t, errs.IsInvalid(err), "error = %v, want invalid", err)
+				require.ErrorContains(t, err, portName)
+				require.ErrorContains(t, err, "ack_policy")
+			})
+		}
+	}
+}
+
 // upstream spec: semstreams agentic-loop / Long-running loop heartbeat policy is valid before acquisition (8b99efe9)
 // spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
 func TestLongRunningLoopHeartbeatPolicyValidatedBeforeConsumerAcquisition(t *testing.T) {

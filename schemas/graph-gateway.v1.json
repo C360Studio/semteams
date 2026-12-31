@@ -5,6 +5,18 @@
   "title": "graph-gateway Configuration",
   "description": "Read-only GraphQL gateway over the graph.query.* verbs",
   "properties": {
+    "max_request_bytes": {
+      "type": "number",
+      "description": "Largest request body in bytes; a larger one is answered with HTTP 413",
+      "default": 1048576,
+      "category": "basic"
+    },
+    "max_response_bytes": {
+      "type": "number",
+      "description": "Largest answer to a query in bytes; a query whose answer would be larger is answered with HTTP 400",
+      "default": 16777216,
+      "category": "basic"
+    },
     "ports": {
       "type": "string",
       "description": "The one required graph_queries output",
