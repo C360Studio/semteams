@@ -25,9 +25,11 @@ export ANTHROPIC_API_KEY=  # no Claude fallback: every paid model call passes th
 export DEBUG=1             # keep the stack up so the artifact can be copied
 
 # The shipped config, with both Gemini endpoints pointed at the guard and output,
-# thinking included, capped at half of Google's default 65,536 tokens.
+# thinking included, capped below Google's default 65,536 tokens. The cap makes a
+# call's highest cost small enough to hold against the limit.
 jq --arg url "http://host.docker.internal:$PORT" '
-  (.model_registry.endpoints | .["gemini-flash"], .["gemini-pro"]) |= (.url = $url | .max_output_tokens = 32768)
+  .model_registry.endpoints["gemini-flash"] += {url: $url, max_output_tokens: 32768}
+  | .model_registry.endpoints["gemini-pro"] += {url: $url, max_output_tokens: 16384}
 ' configs/flow-bootstrap.json > "configs/$CONFIG"
 
 python3 "$HERE/spend-guard.py" "${GUARD[@]}" & GUARD_PID=$!
