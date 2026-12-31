@@ -582,7 +582,7 @@ func loadPersonaFragments(ctx context.Context, natsClient *natsclient.Client, ro
 		slog.Debug("persona fragments path empty, skipping load")
 		return nil
 	}
-	mgr, err := persona.NewManager(natsClient)
+	mgr, err := persona.NewManager(ctx, natsClient)
 	if err != nil {
 		slog.Warn("persona manager init failed; persona CRUD tools and fragment loading disabled",
 			"error", err)

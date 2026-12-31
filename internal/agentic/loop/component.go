@@ -640,7 +640,21 @@ func (c *Component) Start(ctx context.Context) (startErr error) {
 		if err := initialize(ctx); err != nil {
 			return errs.Wrap(err, "agentic-loop", "Start", "initialize KV buckets")
 		}
+	}
 
+	// Build the prompt-assembly registry: framework-universal + role
+	// defaults from prompt.DefaultFragments, overridden by any product-
+	// supplied personas in the PERSONAS KV bucket. See ADR-029 step 3b.
+	// Best-effort — failure to open the bucket logs and proceeds with
+	// defaults only. Nil NATSClient paths (pure unit tests) skip persona
+	// loading silently.
+	//
+	// It precedes the subscriptions: a task queued while the process was down is
+	// delivered as soon as its consumer exists, and its handler reads both the
+	// registry and the persona source.
+	c.initPromptRegistry(ctx)
+
+	if c.natsClient != nil {
 		// Set up NATS subscriptions for input ports.
 		if err := c.setupSubscriptions(ctx, runCtx); err != nil {
 			return errs.Wrap(err, "agentic-loop", "Start", "setup subscriptions")
@@ -697,14 +711,6 @@ func (c *Component) Start(ctx context.Context) (startErr error) {
 		c.runApprovalTimeoutSweeper(sweepCtx)
 	}()
 
-	// Build the prompt-assembly registry: framework-universal + role
-	// defaults from prompt.DefaultFragments, overridden by any product-
-	// supplied personas in the PERSONAS KV bucket. See ADR-029 step 3b.
-	// Best-effort — failure to open the bucket logs and proceeds with
-	// defaults only. Nil NATSClient paths (pure unit tests) skip persona
-	// loading silently.
-	c.initPromptRegistry(ctx)
-
 	// Emit model endpoint entities to graph (non-fatal)
 	if c.graphWriter != nil {
 		c.graphWriter.WriteModelEndpoints(ctx)
@@ -738,7 +744,7 @@ func (c *Component) initPromptRegistry(ctx context.Context) {
 	if c.natsClient == nil {
 		return
 	}
-	mgr, err := persona.NewManager(c.natsClient)
+	mgr, err := persona.NewManager(ctx, c.natsClient)
 	if err != nil {
 		c.logger.Debug("persona overrides disabled; using DefaultFragments only",
 			slog.Any("error", err))
