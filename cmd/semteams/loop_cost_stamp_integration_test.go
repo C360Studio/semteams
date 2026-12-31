@@ -57,7 +57,7 @@ func TestLoopCostStampingAcrossBootstraps(t *testing.T) {
 					wantEndpoint: "gemini-flash",
 					tokensIn:     200_000,
 					tokensOut:    100_000,
-					wantCostUSD:  0.40, // (200k * 0.50 + 100k * 3.00) / 1M
+					wantCostUSD:  1.05, // (200k * 1.50 + 100k * 7.50) / 1M
 				},
 				{
 					name:         "capability-coordinator-gemini-pro",
@@ -66,7 +66,7 @@ func TestLoopCostStampingAcrossBootstraps(t *testing.T) {
 					wantEndpoint: "gemini-pro",
 					tokensIn:     200_000,
 					tokensOut:    100_000,
-					wantCostUSD:  1.60, // (200k * 2.00 + 100k * 12.00) / 1M
+					wantCostUSD:  2.10, // (200k * 3.00 + 100k * 15.00) / 1M
 				},
 				{
 					name:         "capability-research-gemini-flash",
@@ -75,7 +75,7 @@ func TestLoopCostStampingAcrossBootstraps(t *testing.T) {
 					wantEndpoint: "gemini-flash",
 					tokensIn:     100_000,
 					tokensOut:    50_000,
-					wantCostUSD:  0.20, // (100k * 0.50 + 50k * 3.00) / 1M
+					wantCostUSD:  0.525, // (100k * 1.50 + 50k * 7.50) / 1M
 				},
 				{
 					name:         "capability-reviewing-gemini-flash",
@@ -84,7 +84,7 @@ func TestLoopCostStampingAcrossBootstraps(t *testing.T) {
 					wantEndpoint: "gemini-flash",
 					tokensIn:     100_000,
 					tokensOut:    50_000,
-					wantCostUSD:  0.20, // (100k * 0.50 + 50k * 3.00) / 1M
+					wantCostUSD:  0.525, // (100k * 1.50 + 50k * 7.50) / 1M
 				},
 			},
 		},
@@ -98,7 +98,7 @@ func TestLoopCostStampingAcrossBootstraps(t *testing.T) {
 					wantEndpoint: "general",
 					tokensIn:     200_000,
 					tokensOut:    100_000,
-					wantCostUSD:  0.40, // (200k * 0.50 + 100k * 3.00) / 1M
+					wantCostUSD:  1.05, // (200k * 1.50 + 100k * 7.50) / 1M
 				},
 				{
 					name:         "capability-research-general",
@@ -107,7 +107,7 @@ func TestLoopCostStampingAcrossBootstraps(t *testing.T) {
 					wantEndpoint: "general",
 					tokensIn:     100_000,
 					tokensOut:    50_000,
-					wantCostUSD:  0.20, // (100k * 0.50 + 50k * 3.00) / 1M
+					wantCostUSD:  0.525, // (100k * 1.50 + 50k * 7.50) / 1M
 				},
 				{
 					name:         "capability-reviewing-general",
@@ -116,7 +116,7 @@ func TestLoopCostStampingAcrossBootstraps(t *testing.T) {
 					wantEndpoint: "general",
 					tokensIn:     100_000,
 					tokensOut:    50_000,
-					wantCostUSD:  0.20, // (100k * 0.50 + 50k * 3.00) / 1M
+					wantCostUSD:  0.525, // (100k * 1.50 + 50k * 7.50) / 1M
 				},
 			},
 		},

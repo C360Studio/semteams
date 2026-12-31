@@ -9,7 +9,7 @@ persona bundles, not as new flow configs.
 
 | Config | Purpose | Model |
 |---|---|---|
-| [`flow-bootstrap.json`](flow-bootstrap.json) | Production substrate (ADR-042 MVP). Wires the singleton agentic stack (graph-ingest, graph-query, rule-processor, agentic-loop, agentic-dispatch, agentic-tools, agentic-model) + the live product-facing rule packs (research, autoresearch) + support packs (coordinator, agent-run, ops); the dev-side packs are parked on disk per ADR-058 + the persona corpus that drives them. | gemini-flash (default); coordinator capability prefers gemini-pro with gemini-flash / claude-haiku fallback |
+| [`flow-bootstrap.json`](flow-bootstrap.json) | Production substrate (ADR-042 MVP). Wires the singleton agentic stack (graph-ingest, graph-query, rule-processor, agentic-loop, agentic-dispatch, agentic-tools, agentic-model) + the live product-facing rule packs (research, autoresearch) + support packs (coordinator, agent-run, ops); the dev-side packs are parked on disk per ADR-058 + the persona corpus that drives them. | gemini-flash (default, model `gemini-helium`); coordinator capability prefers gemini-pro (model `gemini-4-neon`) with gemini-flash / claude-haiku fallback |
 | [`e2e-flow-bootstrap.json`](e2e-flow-bootstrap.json) | Mock-LLM clone of flow-bootstrap. Same packs + personas; model registry points at the in-process mock LLM. Used by every Playwright journey under `ui/e2e/agentic/`. | mock-llm |
 
 `task ui:test:e2e:agentic:demo-mvp` runs the black-box demo

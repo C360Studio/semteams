@@ -45,10 +45,10 @@
       "endpoints": {
         "claude-haiku": "Anthropic Claude Haiku 4.5 pricing verified 2026-08-19 (#248): $1.00 / 1M input tokens, $5.00 / 1M output tokens (flat list price; cache read/write rates are tracked in #301 Slice 2).",
         "claude-sonnet": "Anthropic Claude Sonnet 4.6 pricing verified 2026-08-19 (#248): $3.00 / 1M input tokens, $15.00 / 1M output tokens (flat list price; cache read/write rates are tracked in #301 Slice 2).",
-        "gemini-flash": "Gemini 3 Flash Preview via the framework-owned wire client (provider=gemini + wire_backend=wire engages GeminiAdapter for thought_signature capture). Aligned with semstreams' canonical gemini-example.json + PR #196's hardened live test shape: stream=false (we have no UI consuming SSE chunks; the coordinator reads the full completion before deciding, and streaming may drop tool_call extra_content on chunk boundaries — the smoke-#13 #194 zero-sigs anomaly reproduced 2026-06-02 with stream=true and the framework's capture path stored 0 ReasoningRecords). reasoning_effort omitted to take the framework default; max_tokens at the model max. Pricing verified 2026-08-19 (#248): $0.50 / 1M input tokens, $3.00 / 1M output tokens.",
-        "gemini-pro": "Gemini 3.1 Pro Preview — provider=gemini + wire_backend=wire engages GeminiAdapter for thought_signature capture. Aligned with semstreams' canonical gemini-example.json + PR #196's hardened live test (stream=false). The 2026-06-01 flip to stream=true (citing 'semspec working config') was reverted 2026-06-02 after smoke-#13 #194 zero-sigs reproduced under stream=true and upstream's PR #196 live test demonstrated the contract works with stream=false. We get no value from streaming in our use case (no UI consuming SSE chunks; the coordinator reads the full completion before deciding) and streaming may drop tool_call extra_content on chunk boundaries. Pricing verified 2026-08-19 (#248): $2.00 / 1M input tokens, $12.00 / 1M output tokens (≤200K prompt tier; Google prices prompts >200K at $4.00 / $18.00, while computeCost applies a single flat rate per endpoint)."
+        "gemini-flash": "Gemini Helium (gemini-helium, stable) since #512; the endpoint keeps its older name because specs, rules and stored cost facts refer to it. provider=gemini + wire_backend=wire engages GeminiAdapter for thought_signature capture. stream=false: no UI consumes SSE chunks, and streaming dropped the signatures on gemini-3-flash-preview (smoke #13, 2026-06-02). reasoning_effort is omitted, so Google's default applies (high). max_tokens is the context window. Pricing verified 2026-12-31 (#512): $1.50 / 1M input tokens, $7.50 / 1M output tokens including thinking, no prompt-length tier. Cached input is billed at $0.075 / 1M, which computeCost does not model (#301).",
+        "gemini-pro": "Gemini 4 Neon (gemini-4-neon, stable, paid tier only) since #512; the endpoint keeps its older name, as gemini-flash does. provider=gemini + wire_backend=wire engages GeminiAdapter for thought_signature capture; stream=false for the reason given under gemini-flash. reasoning_effort is omitted, so Google's default applies (high); this model rejects minimal with HTTP 400. Pricing verified 2026-12-31 (#512): $3.00 / 1M input tokens, $15.00 / 1M output tokens including thinking, no prompt-length tier. Cached input is billed at $0.15 / 1M, which computeCost does not model (#301)."
       },
-      "defaults": "Endpoint name (validator enforced). agentic-model's resolveEndpoint walks GetFallbackChain(req.Model) first, but req.Model is set by agentic-dispatch.resolveModel() which returns GetDefault() verbatim — and defaults.model MUST be an endpoint per the registry validator (model/registry.go:396). Capability-chain semantics for HTTP-dispatched coordinator are unreachable upstream-as-shipped (smoke #13 run-2 finding 2026-06-02): rule-pack publish_agent actions are the only way capabilities fire. gemini-flash chosen here over gemini-pro for cost; the 51→5 tool fix (beta.92) + wire-layer alignment (provider=gemini + wire_backend=wire + 3-flash-preview) above should let the smaller model handle the coordinator persona."
+      "defaults": "Endpoint name (validator enforced). agentic-model's resolveEndpoint walks GetFallbackChain(req.Model) first, but req.Model is set by agentic-dispatch.resolveModel() which returns GetDefault() verbatim — and defaults.model MUST be an endpoint per the registry validator (model/registry.go:396). Capability-chain semantics for HTTP-dispatched coordinator are unreachable upstream-as-shipped (smoke #13 run-2 finding 2026-06-02): rule-pack publish_agent actions are the only way capabilities fire. So the first coordinator loop of an HTTP-dispatched request runs on gemini-flash, and coordinator loops started by a rule run on gemini-pro. gemini-flash is the default for cost."
     }
   },
   "model_registry": {
@@ -83,15 +83,15 @@
       "gemini-flash": {
         "provider": "gemini",
         "url": "https://generativelanguage.googleapis.com/v1beta/openai",
-        "model": "gemini-3-flash-preview",
+        "model": "gemini-helium",
         "api_key_env": "GEMINI_API_KEY",
         "wire_backend": "wire",
         "max_tokens": 1048576,
         "supports_tools": true,
         "tool_format": "openai",
         "stream": false,
-        "input_price_per_1m_tokens": 0.5,
-        "output_price_per_1m_tokens": 3.0,
+        "input_price_per_1m_tokens": 1.5,
+        "output_price_per_1m_tokens": 7.5,
         "request_timeout": "180s",
         "max_concurrent": 5,
         "requests_per_minute": 100
@@ -99,7 +99,7 @@
       "gemini-pro": {
         "provider": "gemini",
         "url": "https://generativelanguage.googleapis.com/v1beta/openai",
-        "model": "gemini-3.1-pro-preview",
+        "model": "gemini-4-neon",
         "api_key_env": "GEMINI_API_KEY",
         "wire_backend": "wire",
         "tool_format": "openai",
@@ -107,8 +107,8 @@
         "max_tokens": 1048576,
         "supports_tools": true,
         "stream": false,
-        "input_price_per_1m_tokens": 2.0,
-        "output_price_per_1m_tokens": 12.0,
+        "input_price_per_1m_tokens": 3.0,
+        "output_price_per_1m_tokens": 15.0,
         "max_concurrent": 5,
         "requests_per_minute": 100
       }
