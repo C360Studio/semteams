@@ -16,8 +16,8 @@ The beta.160 baseline and frozen target are compared in the
 SemEngine `v0.1.0-alpha.16` swap (#404), whose browser re-qualification is its task 6.1. The SemEngine-backed runtime
 is qualified in the [qualification record](migrations/semengine-qualification/README.md) and recorded by
 [ADR-065](adr/065-semengine-substrate-cutover.md): restart on SemEngine-written storage is qualified, SemStreams-era
-state is not read, rollback is fix-forward (the only full fallback is pre-swap `053e8361` on fresh storage), and boot
-is not yet bounded (#467). None of these is a demo claim.
+state is not read, rollback is fix-forward (the only full fallback is pre-swap `053e8361` on fresh storage), and a
+stop signal ends a boot in progress, with no time limit on starting. None of these is a demo claim.
 A loop count, terminal graph phase, or logger completion is insufficient evidence of user delivery; terminal delivery
 through the origin coordinator and raw-evidence inspection are asserted directly in the active browser journeys.
 
@@ -67,7 +67,7 @@ and freshly reconciled change required to dereference each fact's `StorageRefere
 ## Non-Claims
 
 Program Pulse is the approved target MVP, not a delivered slice. SemSource-backed dogfooding is held until SemSource
-is ready. The SemEngine cutover (ADR-065) adds no demo claim: boot is not yet bounded (#467) and SemEngine #24's
+is ready. The SemEngine cutover (ADR-065) adds no demo claim: starting has no time limit and SemEngine #24's
 durability contracts are not shipped.
 
 Runtime saved-flow authoring/deployment is retired. `/admin/flows` displays admitted composition, not current liveness.

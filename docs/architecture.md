@@ -505,8 +505,9 @@ loops' output), and their own loop terminal. Nothing else.
   contract, iteration rules per role. Read like job descriptions.
 - **Product shell wiring:**
   `cmd/semteams/main.go` — how the binary boots SemEngine substrate
-  primitives and the SemTeams agent runtime. `StartAll` does not yet
-  bound boot (#467; [ADR-065](adr/065-semengine-substrate-cutover.md) §4).
+  primitives and the SemTeams agent runtime. A stop
+  signal ends a boot in progress; there is no time limit on starting
+  ([ADR-065](adr/065-semengine-substrate-cutover.md) §4).
 - **Ops agent:** `configs/rules/ops/` + the `ops-chain-observer`
   persona dir.
 - **Sponsor packs:** `sponsor-packages/` — annotated trajectory

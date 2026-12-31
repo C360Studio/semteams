@@ -28,7 +28,8 @@ current runnable truth remains the shipped configs, journeys, and
   only substrate and the SemTeams-owned agent runtime under `internal/agentic/`,
   with bounded category packs, as [ADR-061](adr/061-agent-runtime-ownership-and-observable-work.md)
   assigned and [ADR-065](adr/065-semengine-substrate-cutover.md) records.
-  Bounded boot (#467) and SemEngine #24's durability contracts remain open.
+  A stop signal ends a boot in progress; SemEngine #24's durability contracts
+  remain open.
 
 ## Parked beta.160 regression (ADR-059)
 
