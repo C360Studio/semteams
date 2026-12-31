@@ -15,7 +15,7 @@ var errProbe = errors.New("stream not found")
 // The bubble's clock makes the back-off instant and exact. The expected total is
 // worked out by hand: 0.1+0.2+0.4+0.8+1.6 seconds, then 24 waits of 2 seconds.
 //
-// spec: openspec/changes/bound-startall/specs/runtime-composition/spec.md#Requirement: A stop signal bounds startup only
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: A stop signal bounds startup only
 func TestAwaitStreamSpendsItsAttempts(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		probes, begin := 0, time.Now()
@@ -27,7 +27,7 @@ func TestAwaitStreamSpendsItsAttempts(t *testing.T) {
 	})
 }
 
-// spec: openspec/changes/bound-startall/specs/runtime-composition/spec.md#Requirement: A stop signal bounds startup only
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: A stop signal bounds startup only
 func TestAwaitStreamFindsALateStream(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		probes := 0
@@ -46,7 +46,7 @@ func TestAwaitStreamFindsALateStream(t *testing.T) {
 // A caller that ends its wait gets its own error, never "not found": between two
 // probes, and during the last one, after which there is no wait left to notice it.
 //
-// spec: openspec/changes/bound-startall/specs/runtime-composition/spec.md#Requirement: A stop signal bounds startup only
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: A stop signal bounds startup only
 func TestAwaitStreamReportsTheCallersError(t *testing.T) {
 	t.Run("deadline between probes", func(t *testing.T) {
 		synctest.Test(t, func(t *testing.T) {

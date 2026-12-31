@@ -31,7 +31,7 @@ func (p *lifecycleProbe) StopAll(ctx context.Context) error {
 	return p.stopError
 }
 
-// spec: openspec/changes/bound-startall/specs/runtime-composition/spec.md#Requirement: A stop signal bounds startup only
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: A stop signal bounds startup only
 func TestShutdownStopsOnAFreshBoundedContext(t *testing.T) {
 	ctx, signal := context.WithCancel(t.Context())
 	defer signal()
@@ -147,7 +147,7 @@ func (b *blockedStart) StartAll(ctx context.Context) error {
 // rules and then the services on separate live contexts, and is reported as an
 // error, so the process does not exit with success.
 //
-// spec: openspec/changes/bound-startall/specs/runtime-composition/spec.md#Requirement: A stop signal bounds startup only
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: A stop signal bounds startup only
 func TestStopSignalEndsABootInProgress(t *testing.T) {
 	ctx, signal := context.WithCancel(t.Context())
 	defer signal()

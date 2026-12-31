@@ -14,7 +14,7 @@ import (
 
 // Every request Start makes to the broker runs under the start context.
 //
-// spec: openspec/changes/bound-startall/specs/runtime-composition/spec.md#Requirement: A stop signal bounds startup only
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: A stop signal bounds startup only
 func TestIntegrationStartContextEndsEverySetupRequest(t *testing.T) {
 	b := natstest.New(t)
 	_, err := b.CreateStream(t.Context(), "AGENT", "agent.>", "tool.>")

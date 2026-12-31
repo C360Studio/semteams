@@ -2,7 +2,7 @@ package natstest
 
 import "testing"
 
-// spec: openspec/changes/bound-startall/specs/runtime-composition/spec.md#Requirement: A stop signal bounds startup only
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: A stop signal bounds startup only
 func TestParsePublish(t *testing.T) {
 	for _, tc := range []struct {
 		line, subject string

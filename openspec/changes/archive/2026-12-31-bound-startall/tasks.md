@@ -22,8 +22,15 @@ No task touches a gate file. Tests follow the host rule: integration runs only o
 
 - [x] 4.1 Say what is true now where "boot is not yet bounded (#467)" stands: `docs/architecture.md:508-509`, `docs/release.md:55-56`, `docs/ROADMAP.md:31`, `docs/demo-mvp-claims.md:19-20,70`, `openspec/project.md:56`, `openspec/config.yaml:24-25`, and a dated note in ADR-065 (§4 and Consequences). Each says a stop signal ends a boot and that there is no time limit. Acceptance: `git grep -n '#467' -- docs openspec ':!openspec/changes' ':!docs/migrations'`, which leaves out this change and the archives, lists only the ADR's record. Code comments may still name the issue.
 
-## 5. Verify, review, archive
+## 5. Review round 1
 
-- [ ] 5.1 Merge `origin/main` after PR #511. Once the host is free, `task validate` passes on a clean tree.
-- [ ] 5.2 `go-reviewer` lane cross-agent review records `Verdict: APPROVE`.
-- [ ] 5.3 In one documents-only commit: `openspec archive bound-startall`, moving test citations to the living spec.
+- [x] 5.1 `persona.NewManager` takes the caller's context; the loop and the shell pass theirs. Acceptance: `TestIntegrationInterruptedStartCreatesNoPersonaBucket` fails when the bucket is opened under a detached context.
+- [x] 5.2 A sweep loses each broker request of the five owners' `Start` in turn (`internal/natstest/lost_reply.go`; its reach is in the notes). Acceptance: it fails on `c9b97408` in the loop and passes in all five packages.
+- [x] 5.3 The loop loads personas before it subscribes. Acceptance: `TestIntegrationQueuedTaskRunsWithStoredPersonas` fails with the old order.
+- [x] 5.4 Correct task 4.1's search and the no-time-limit wording in `docs/ROADMAP.md`.
+
+## 6. Verify, review, archive
+
+- [x] 6.1 `task validate` passes on a clean tree at `98d41282`. Merging `main` after PR #511, and validating that head, come after this archive and are recorded on PR #515.
+- [x] 6.2 `go-reviewer` lane cross-agent review records `Verdict: APPROVE` ([round 2](https://github.com/C360Studio/semteams/pull/515#issuecomment-8263921194), at `98d41282`).
+- [x] 6.3 In one commit: `openspec archive bound-startall`, the spec sync, and the test citations moved to the living spec. The citations are comment lines in 15 test files, so this commit needs a review record of its own.

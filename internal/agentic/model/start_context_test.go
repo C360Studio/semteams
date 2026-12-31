@@ -61,7 +61,7 @@ func newStartFixture(t *testing.T) *startFixture {
 // Continuing work runs under the component's own context: ending Start's context
 // after Start returned stops nothing, and Stop ends the work after the drain.
 //
-// spec: openspec/changes/bound-startall/specs/runtime-composition/spec.md#Requirement: A stop signal bounds startup only
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: A stop signal bounds startup only
 func TestContinuingWorkOutlivesTheStartContext(t *testing.T) {
 	f := newStartFixture(t)
 	ctx, cancel := context.WithCancel(t.Context())
@@ -120,7 +120,7 @@ func TestContinuingWorkOutlivesTheStartContext(t *testing.T) {
 // Start fails with that context's error, handlers already running stay live
 // until the rollback drains them, and nothing reports running.
 //
-// spec: openspec/changes/bound-startall/specs/runtime-composition/spec.md#Requirement: A stop signal bounds startup only
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: A stop signal bounds startup only
 func TestStartContextEndingInTheLastAcquisitionFailsTheStart(t *testing.T) {
 	f := newStartFixture(t)
 	ctx, cancel := context.WithCancel(t.Context())
@@ -152,7 +152,7 @@ func TestStartContextEndingInTheLastAcquisitionFailsTheStart(t *testing.T) {
 
 // A deadline that passes during setup is reported as a deadline.
 //
-// spec: openspec/changes/bound-startall/specs/runtime-composition/spec.md#Requirement: A stop signal bounds startup only
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: A stop signal bounds startup only
 func TestStartDeadlineDuringSetupIsReported(t *testing.T) {
 	f := newStartFixture(t)
 	f.c.waitForStreamInput = func(ctx context.Context, _ string) error {

@@ -23,7 +23,7 @@ import (
 // A start whose context has ended creates no persona bucket. The rest of the
 // loop's setup is controlled, so the bucket is the only thing Start could create.
 //
-// spec: openspec/changes/bound-startall/specs/runtime-composition/spec.md#Requirement: A stop signal bounds startup only
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: A stop signal bounds startup only
 func TestIntegrationInterruptedStartCreatesNoPersonaBucket(t *testing.T) {
 	b := natstest.New(t)
 	js, err := b.Client.JetStream()

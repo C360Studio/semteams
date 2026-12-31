@@ -29,7 +29,7 @@ func (w *waitingService) Start(ctx context.Context) error {
 // composition while its last service is still starting. By then the component
 // manager has started every component, so the boot must stop them all.
 //
-// spec: openspec/changes/bound-startall/specs/runtime-composition/spec.md#Requirement: A stop signal bounds startup only
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: A stop signal bounds startup only
 func TestStopSignalEndsABootOnTheRealComposition(t *testing.T) {
 	rig := startRuleRig(t, []string{"research/09-loop-failed-run-outcome.json"}, nil)
 	rig.stop()

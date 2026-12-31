@@ -84,7 +84,7 @@ func (m *startedMilestone) requireEnded(t *testing.T) {
 	}
 }
 
-// spec: openspec/changes/bound-startall/specs/runtime-composition/spec.md#Requirement: A stop signal bounds startup only
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: A stop signal bounds startup only
 func TestMilestoneWorkOutlivesTheStartContext(t *testing.T) {
 	m := newStartedMilestone(t, nil)
 	ctx, cancel := context.WithCancel(t.Context())
@@ -101,7 +101,7 @@ func TestMilestoneWorkOutlivesTheStartContext(t *testing.T) {
 // The start context ends inside the second acquisition, which still succeeds,
 // while a milestone from the first lane is being handled.
 //
-// spec: openspec/changes/bound-startall/specs/runtime-composition/spec.md#Requirement: A stop signal bounds startup only
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: A stop signal bounds startup only
 func TestMilestoneStartContextEndingInTheLastAcquisitionFailsTheStart(t *testing.T) {
 	ctx, cancel := context.WithCancel(t.Context())
 	defer cancel()
@@ -123,7 +123,7 @@ func TestMilestoneStartContextEndingInTheLastAcquisitionFailsTheStart(t *testing
 // A rollback that cannot close a lane keeps the stop, as every failed start does.
 // The bubble's clock makes its five-second budget instant.
 //
-// spec: openspec/changes/bound-startall/specs/runtime-composition/spec.md#Requirement: A stop signal bounds startup only
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: A stop signal bounds startup only
 func TestMilestoneStartContextEndingRetainsAnUnreleasedLane(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		s := quietSubscriber(&stubRunReader{}, stubTripleReader{}, "acme")
@@ -148,7 +148,7 @@ func TestMilestoneStartContextEndingRetainsAnUnreleasedLane(t *testing.T) {
 	})
 }
 
-// spec: openspec/changes/bound-startall/specs/runtime-composition/spec.md#Requirement: A stop signal bounds startup only
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: A stop signal bounds startup only
 func TestMilestoneStartDeadlineDuringSetupIsReported(t *testing.T) {
 	s := quietSubscriber(&stubRunReader{}, stubTripleReader{}, "acme")
 	s.consumeInternal = func(ctx context.Context, _ natsclient.StreamConsumerConfig, _ func(context.Context, jetstream.Msg)) (jetstream.ConsumeContext, error) {
