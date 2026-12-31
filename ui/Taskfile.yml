@@ -1437,8 +1437,8 @@ tasks:
     summary: |
       Real-LLM smoke for ADR-042 MVP-6. Boots the bootstrap config
       (configs/flow-bootstrap.json — real GEMINI for every capability:
-      coordinator → gemini-3.1-pro-preview, research/reviewing/general
-      → gemini-3-flash-preview), sends the canonical MVP-5 research
+      coordinator → gemini-4-neon, research/reviewing/general
+      → gemini-helium), sends the canonical MVP-5 research
       prompt, runs the auto-approve watcher (no gates expected in the
       research category — watcher just polls until all loops
       terminate), captures trajectories + message log to
@@ -1483,7 +1483,7 @@ tasks:
         sh: printf '%s' "${BRAVE_SEARCH_API_KEY:-}"
     preconditions:
       - sh: '[ -n "$GEMINI_API_KEY" ]'
-        msg: "GEMINI_API_KEY is unset. Add it to the project-root .env (auto-loaded when invoking from project root) or export it in your shell. flow-bootstrap.json routes EVERY capability to Gemini (coordinator → gemini-3.1-pro-preview, research/reviewing/general → gemini-3-flash-preview); an ANTHROPIC_API_KEY does not help. This precondition previously checked ANTHROPIC_API_KEY, which passed on hosts that had one and then failed at the first model call."
+        msg: "GEMINI_API_KEY is unset. Add it to the project-root .env (auto-loaded when invoking from project root) or export it in your shell. flow-bootstrap.json routes EVERY capability to Gemini (coordinator → gemini-4-neon, research/reviewing/general → gemini-helium); an ANTHROPIC_API_KEY does not help. This precondition previously checked ANTHROPIC_API_KEY, which passed on hosts that had one and then failed at the first model call."
       - sh: '[ -n "$BRAVE_SEARCH_API_KEY" ]'
         msg: "BRAVE_SEARCH_API_KEY is unset. Add it to the project-root .env. Without it the framework registers the web_search stub, gather can't ground claims, and the chain wedges in needs_clarification recovery (smoke #6 Finding 1)."
     cmds:

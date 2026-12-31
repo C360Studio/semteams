@@ -29,11 +29,10 @@ import (
 //
 // Requires:
 //   - GEMINI_API_KEY environment variable (sourced from secrets manager).
-//   - Model defaults to "gemini-3.0-pro-preview" but can be overridden
-//     with GEMINI_TEST_MODEL.
+//   - Model defaults to "gemini-4-neon"; GEMINI_TEST_MODEL overrides it.
+//     configs/flow-bootstrap.json also ships "gemini-helium".
 //
-// Run: go test -tags live_llm -run TestGemini3x_ThoughtSignature_RoundTrip \
-//              ./processor/agentic-model/...
+// Run: go test -tags live_llm -run TestGemini -count=1 -v ./internal/agentic/model/
 
 func requireGeminiAPIKey(t *testing.T) string {
 	t.Helper()
@@ -48,11 +47,12 @@ func geminiTestModel() string {
 	if m := os.Getenv("GEMINI_TEST_MODEL"); m != "" {
 		return m
 	}
-	// Matches the `gemini-3-pro-preview` endpoint in configs/gemini-example.json.
-	// Update both this default and the example config when Google publishes
-	// the stable release slug (the preview identifier rotates).
-	return "gemini-3.1-pro-preview"
+	// The gemini-pro endpoint's model in configs/flow-bootstrap.json.
+	return "gemini-4-neon"
 }
+
+// geminiLiveMaxTokens bounds what one live call can bill, thinking included.
+const geminiLiveMaxTokens = 8192
 
 func newGeminiLiveClient(t *testing.T) *agenticmodel.Client {
 	t.Helper()
@@ -89,6 +89,7 @@ func TestGemini3x_ThoughtSignature_RoundTrip(t *testing.T) {
 
 	// Turn 1: ask the model to use a tool.
 	turn1 := agentic.AgentRequest{
+		MaxTokens: geminiLiveMaxTokens,
 		RequestID: "req-gemini-rt-1",
 		Messages: []agentic.ChatMessage{
 			{Role: "user", Content: "What is 17 * 23? Use the multiply tool."},
@@ -115,8 +116,8 @@ func TestGemini3x_ThoughtSignature_RoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatalf("turn 1 failed: %v", err)
 	}
-	t.Logf("turn 1 response: status=%q finish_reason=%q content=%q toolcalls=%d",
-		resp1.Status, resp1.FinishReason, resp1.Message.Content, len(resp1.Message.ToolCalls))
+	t.Logf("turn 1 response: status=%q finish_reason=%q content=%q toolcalls=%d usage=%+v",
+		resp1.Status, resp1.FinishReason, resp1.Message.Content, len(resp1.Message.ToolCalls), resp1.TokenUsage)
 	if resp1.Status == "error" {
 		t.Fatalf("turn 1 returned error response: %s", resp1.Error)
 	}
@@ -150,6 +151,7 @@ func TestGemini3x_ThoughtSignature_RoundTrip(t *testing.T) {
 	// ReasoningRecords ride alongside the ToolCalls on the assistant
 	// message; attachReasoningRecordsToWire rebinds them by ToolCallID.
 	turn2 := agentic.AgentRequest{
+		MaxTokens: geminiLiveMaxTokens,
 		RequestID: "req-gemini-rt-2",
 		Messages: []agentic.ChatMessage{
 			{Role: "user", Content: "What is 17 * 23? Use the multiply tool."},
@@ -244,6 +246,7 @@ func TestGemini3x_ThoughtSignature_ParallelToolCalls_RoundTrip(t *testing.T) {
 	}
 
 	turn1 := agentic.AgentRequest{
+		MaxTokens: geminiLiveMaxTokens,
 		RequestID: "req-gemini-parallel-1",
 		Messages: []agentic.ChatMessage{
 			// Prompt explicitly forces parallel emission. The two
@@ -261,6 +264,8 @@ func TestGemini3x_ThoughtSignature_ParallelToolCalls_RoundTrip(t *testing.T) {
 			},
 		},
 		Tools: tools,
+		// The research, reviewing and gather rules spawn with this mode.
+		ToolChoice: &agentic.ToolChoice{Mode: "required"},
 	}
 
 	ctx1, cancel1 := context.WithTimeout(ctx, 90*time.Second)
@@ -279,7 +284,7 @@ func TestGemini3x_ThoughtSignature_ParallelToolCalls_RoundTrip(t *testing.T) {
 	// specifically on the multi-tool path, not pass by accident
 	// on a single-tool response.
 	if len(resp1.Message.ToolCalls) < 2 {
-		t.Skipf("model emitted %d tool_calls; need 2+ to exercise the #194 multi-tool capture contract — try GEMINI_TEST_MODEL=gemini-3-pro-preview or re-run", len(resp1.Message.ToolCalls))
+		t.Skipf("model emitted %d tool_calls; need 2+ to exercise the #194 multi-tool capture contract — re-run", len(resp1.Message.ToolCalls))
 	}
 
 	// Capture contract per Google's docs (verified empirically
@@ -335,6 +340,7 @@ func TestGemini3x_ThoughtSignature_ParallelToolCalls_RoundTrip(t *testing.T) {
 	}
 	msgs = append(msgs, toolResults...)
 	turn2 := agentic.AgentRequest{
+		MaxTokens: geminiLiveMaxTokens,
 		RequestID: "req-gemini-parallel-2",
 		Messages:  msgs,
 		Tools:     tools,
@@ -350,6 +356,37 @@ func TestGemini3x_ThoughtSignature_ParallelToolCalls_RoundTrip(t *testing.T) {
 		t.Fatalf("turn 2 returned error: %s — likely a thought_signature echo regression. gh#194 + gh#188", resp2.Error)
 	}
 	t.Logf("turn 2: status=%q finish_reason=%q — multi-tool round-trip OK", resp2.Status, resp2.FinishReason)
+}
+
+// TestGemini_SummaryRequest sends the request shape of the loop's context
+// summarizer (internal/agentic/loop/summarizer.go: temperature 0.3, at most
+// 2048 output tokens). It fails if the model rejects the temperature, or if
+// thinking uses up the output budget and leaves the summary empty or cut off.
+//
+// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
+func TestGemini_SummaryRequest(t *testing.T) {
+	client := newGeminiLiveClient(t)
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+	defer cancel()
+	response, err := client.ChatCompletion(ctx, agentic.AgentRequest{
+		RequestID: "req-gemini-summary",
+		Messages: []agentic.ChatMessage{
+			{Role: "system", Content: "Summarize the key decisions, findings, tool results, and current state from this conversation."},
+			{Role: "user", Content: "Conversation to summarize:\n\n[user]: Which warehouse holds WIDGET-42?\n" +
+				"[assistant]:   -> tool_call: lookup(map[sku:WIDGET-42])\n[tool]: WH-EAST-1 holds 118 units; WH-WEST-2 holds none.\n" +
+				"[assistant]: WH-EAST-1, 118 units. Reorder is due below 100.\n"},
+		},
+		MaxTokens:   2048,
+		Temperature: 0.3,
+	})
+	if err != nil {
+		t.Fatalf("summary request failed: %v", err)
+	}
+	t.Logf("model=%q status=%q finish_reason=%q usage=%+v content=%q",
+		geminiTestModel(), response.Status, response.FinishReason, response.TokenUsage, response.Message.Content)
+	if response.Status != agentic.StatusComplete || response.Message.Content == "" {
+		t.Fatalf("no complete summary: status=%q error=%q", response.Status, response.Error)
+	}
 }
 
 // previewSig returns the first 16 chars of a signature for logging — full

@@ -43,8 +43,8 @@
   "product": {
     "model_registry_notes": {
       "endpoints": {
-        "general": "Synthetic mock-LLM test pricing (#248 / #301 Slice 1, dated 2026-10-18): mirrors gemini-flash ($0.50 / 1M input tokens, $3.00 / 1M output tokens) so mock-LLM loops and E2E journeys exercise agent.loop.cost-usd stamping.",
-        "fast": "Synthetic mock-LLM test pricing (#248 / #301 Slice 1, dated 2026-10-18): mirrors gemini-flash ($0.50 / 1M input tokens, $3.00 / 1M output tokens) so mock-LLM fallback loops exercise agent.loop.cost-usd stamping."
+        "general": "Synthetic mock-LLM test pricing (#248 / #301 Slice 1, updated 2026-12-31 by #512): mirrors gemini-flash ($1.50 / 1M input tokens, $7.50 / 1M output tokens) so mock-LLM loops and E2E journeys exercise agent.loop.cost-usd stamping.",
+        "fast": "Synthetic mock-LLM test pricing (#248 / #301 Slice 1, updated 2026-12-31 by #512): mirrors gemini-flash ($1.50 / 1M input tokens, $7.50 / 1M output tokens) so mock-LLM fallback loops exercise agent.loop.cost-usd stamping."
       }
     }
   },
@@ -58,8 +58,8 @@
         "supports_tools": true,
         "tool_format": "openai",
         "stream": true,
-        "input_price_per_1m_tokens": 0.5,
-        "output_price_per_1m_tokens": 3.0
+        "input_price_per_1m_tokens": 1.5,
+        "output_price_per_1m_tokens": 7.5
       },
       "fast": {
         "provider": "openai",
@@ -69,8 +69,8 @@
         "supports_tools": true,
         "tool_format": "openai",
         "stream": false,
-        "input_price_per_1m_tokens": 0.5,
-        "output_price_per_1m_tokens": 3.0
+        "input_price_per_1m_tokens": 1.5,
+        "output_price_per_1m_tokens": 7.5
       }
     },
     "defaults": {

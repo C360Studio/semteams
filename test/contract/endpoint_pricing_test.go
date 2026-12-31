@@ -15,14 +15,15 @@ import (
 var pricingDateRe = regexp.MustCompile(`\b20\d{2}-\d{2}-\d{2}\b`)
 
 type expectedPrice struct {
-	in  float64
-	out float64
+	model string
+	in    float64
+	out   float64
 }
 
 // TestBootstrapEndpointsDeclarePricing locks in #248 / #301 Slice 1:
 // every model_registry endpoint in configs/flow-bootstrap.json and
 // configs/e2e-flow-bootstrap.json must declare positive input and output
-// prices per 1M tokens, and a dated note under
+// prices per 1M tokens for the expected model, and a dated note under
 // product.model_registry_notes.endpoints (SemEngine refuses undeclared keys
 // beside the endpoint). Every capability in model_registry.capabilities must
 // resolve via model.ResolveEndpointName to a priced endpoint so processor/agentic-loop stamps agent.loop.cost-usd
@@ -37,17 +38,17 @@ func TestBootstrapEndpointsDeclarePricing(t *testing.T) {
 		{
 			path: "../../configs/flow-bootstrap.json",
 			prices: map[string]expectedPrice{
-				"claude-haiku":  {in: 1.0, out: 5.0},
-				"claude-sonnet": {in: 3.0, out: 15.0},
-				"gemini-flash":  {in: 0.5, out: 3.0},
-				"gemini-pro":    {in: 2.0, out: 12.0},
+				"claude-haiku":  {model: "claude-haiku-4-5-20251001", in: 1.0, out: 5.0},
+				"claude-sonnet": {model: "claude-sonnet-4-6", in: 3.0, out: 15.0},
+				"gemini-flash":  {model: "gemini-helium", in: 1.5, out: 7.5},
+				"gemini-pro":    {model: "gemini-4-neon", in: 3.0, out: 15.0},
 			},
 		},
 		{
 			path: "../../configs/e2e-flow-bootstrap.json",
 			prices: map[string]expectedPrice{
-				"general": {in: 0.5, out: 3.0},
-				"fast":    {in: 0.5, out: 3.0},
+				"general": {model: "mock-model", in: 1.5, out: 7.5},
+				"fast":    {model: "mock-model", in: 1.5, out: 7.5},
 			},
 		},
 	}
@@ -76,10 +77,10 @@ func TestBootstrapEndpointsDeclarePricingSensitivity(t *testing.T) {
 		t.Fatalf("read flow-bootstrap.json: %v", err)
 	}
 	wantPrices := map[string]expectedPrice{
-		"claude-haiku":  {in: 1.0, out: 5.0},
-		"claude-sonnet": {in: 3.0, out: 15.0},
-		"gemini-flash":  {in: 0.5, out: 3.0},
-		"gemini-pro":    {in: 2.0, out: 12.0},
+		"claude-haiku":  {model: "claude-haiku-4-5-20251001", in: 1.0, out: 5.0},
+		"claude-sonnet": {model: "claude-sonnet-4-6", in: 3.0, out: 15.0},
+		"gemini-flash":  {model: "gemini-helium", in: 1.5, out: 7.5},
+		"gemini-pro":    {model: "gemini-4-neon", in: 3.0, out: 15.0},
 	}
 
 	mutateEndpoint := func(t *testing.T, endpoint string, fn func(ep map[string]any)) []byte {
@@ -151,12 +152,22 @@ func TestBootstrapEndpointsDeclarePricingSensitivity(t *testing.T) {
 		}
 	})
 
+	t.Run("model drift from expected table fails", func(t *testing.T) {
+		mutated := mutateEndpoint(t, "gemini-flash", func(ep map[string]any) {
+			ep["model"] = "gemini-3-flash-preview"
+		})
+		errs := validateBootstrapEndpointPricing(mutated, wantPrices)
+		if !containsSubstring(errs, `endpoint "gemini-flash": model = "gemini-3-flash-preview", want "gemini-helium"`) {
+			t.Fatalf("expected model drift error, got: %v", errs)
+		}
+	})
+
 	t.Run("price drift from expected table fails", func(t *testing.T) {
 		mutated := mutateEndpoint(t, "gemini-pro", func(ep map[string]any) {
 			ep["input_price_per_1m_tokens"] = 99.0
 		})
 		errs := validateBootstrapEndpointPricing(mutated, wantPrices)
-		if !containsSubstring(errs, `endpoint "gemini-pro": input_price_per_1m_tokens = 99.00, want 2.00`) {
+		if !containsSubstring(errs, `endpoint "gemini-pro": input_price_per_1m_tokens = 99.00, want 3.00`) {
 			t.Fatalf("expected price drift error, got: %v", errs)
 		}
 	})
@@ -204,6 +215,9 @@ func validateBootstrapEndpointPricing(data []byte, wantPrices map[string]expecte
 			errs = append(errs, fmt.Sprintf("endpoint %q: product.model_registry_notes must include a YYYY-MM-DD verification date", name))
 		}
 		if want, exists := wantPrices[name]; exists {
+			if ep.Model != want.model {
+				errs = append(errs, fmt.Sprintf("endpoint %q: model = %q, want %q", name, ep.Model, want.model))
+			}
 			if ep.InputPricePer1MTokens != want.in {
 				errs = append(errs, fmt.Sprintf("endpoint %q: input_price_per_1m_tokens = %.2f, want %.2f", name, ep.InputPricePer1MTokens, want.in))
 			}
