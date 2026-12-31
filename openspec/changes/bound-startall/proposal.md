@@ -1,7 +1,7 @@
 # Let a stop signal end a boot that is still starting
 
 Approved-by:
-Judged-by:
+Judged-by: codex (gpt-6.3-astra, high) sha256:e746be204345
 
 Track: design. The change touches the boot path and adds one Requirement to `runtime-composition`. It touches no gate
 file (protocol § 2 *Gate files*: `.agents/review-policy.json`, `.agents/hosts/`, `scripts/merge-check.sh`,
