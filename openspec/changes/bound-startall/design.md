@@ -1,7 +1,8 @@
 # Design: bound StartAll with the stop signal (#467)
 
 `E@b1` is SemEngine at `v0.1.0-beta.1` (`ff6fcb44041d69a8eab8e61c7a14fe397949b987`), the version in `go.mod`. Local
-lines are at `4d0abf22`. "Probe" is a throwaway clone of that commit with D1 applied, run on 2026-12-31; not committed.
+lines are at `4d0abf22`. "Probe" is a throwaway clone of that commit with D1-B applied, run on 2026-12-31; not committed.
+"Ruling 1" is the [judge's No](https://github.com/C360Studio/semteams/pull/515#issuecomment-8262219463) on an earlier D1.
 
 ## Context
 
@@ -14,7 +15,8 @@ lines are at `4d0abf22`. "Probe" is a throwaway clone of that commit with D1 app
 | The component manager hands it to each component's `Start` and never ends it | `service/component_manager_lifecycle.go:22-23,113` |
 | A `Start` that returns nil after the context ended counts as failed | `service/component_manager_lifecycle.go:119-121` |
 | A component runs its continuing work under its own context, which `Stop` ends | `component/lifecycle.go:47-53`; ADR-113 |
-| A failed `Start` rolls back on a fresh five-second context | `pkg/lifecyclecleanup/lifecyclecleanup.go:52` |
+| Each failed `Start` rolls back on one fresh five-second context, shared by its steps | `pkg/lifecyclecleanup/lifecyclecleanup.go:29-55`; `internal/lifecycleguard/guard.go:70-89` |
+| A consumer takes separate setup and handler contexts; a request subscription uses its context for setup only | `natsclient/stream.go:720-744`; `natsclient/request.go:226-236` |
 | After a failed `StartAll`, call `StopAll`: it reruns a failed rollback | `docs/boot.md:268-271` |
 
 SemEngine's own components comply: each builds its run context from `context.WithoutCancel(ctx)` (for example
@@ -38,8 +40,12 @@ SemEngine's own components comply: each builds its run context from `context.Wit
   (`model/component.go:825`), then acknowledges the request, so it is not tried again.
 - `trajectory-gateway` starts no work. The chain-pause and approval-pause subscribers use `run()`'s context, not
   `StartAll`'s, and are unaffected.
+- The loop already takes a setup and a handler context (`loop/component.go:989,1254-1258`) and passes the same one twice
+  (`:643`). It sets `started` (`:678-681`) before its last setup steps (`:709-715`), and rollback does not clear it.
+  Nothing after `:681` can fail today; D1's final check can.
 
-**Probe:** with D1 in the five owners, `go vet` and the existing unit tests of all six packages pass.
+**Probe:** `go vet` passes with and without `-tags=integration`; the unit tests of all six packages pass once four
+assertions change (task 2.3). Five shipped files change (+67/-47), and 17 test files.
 
 ## Goals / Non-Goals
 
@@ -50,17 +56,23 @@ context. Non-goals: as in `proposal.md`.
 
 ### D1. Where continuing work gets its context
 
-- **A (recommended): each of the five owners detaches when its start commits.** The run context is
-  `WithCancel(WithoutCancel(ctx))`; `stopBounding := context.AfterFunc(ctx, cancel)` ends it if `ctx` ends during
-  `Start`; just before committing, `if !stopBounding()` fails the start with `ctx.Err()` and the existing rollback
-  runs. SemEngine's configuration manager does exactly this (`E@b1 config/manager.go:421-441`). About five lines each,
-  no signature changes, and every startup call stays bounded because it already uses the run context.
-- **B: split each `Start` into calls under `ctx` and calls under a detached run context.** The same result, but it
-  changes the consumer setup signatures and test seams in three components. More to review for no extra behaviour.
+- **A: one run context, linked to `ctx` by `context.AfterFunc` until the start commits.** About five lines per owner and
+  no signature changes. Rejected by ruling 1, and rechecked: the link cancels without the caller's cause, so a start
+  that hits its deadline reports `context.Canceled`. The probe shows it, and
+  `agentrun/agentrun_integration_test.go:298-319` requires `DeadlineExceeded`. It also cancels a delivery already being
+  handled while a later acquisition is still waiting, before rollback drains it.
+- **B (recommended; ruling 1): setup under `ctx`, continuing work under the owner's own context.**
+  - `runCtx` is `WithCancel(WithoutCancel(ctx))`. Handlers, lane observers, the loop's sweeper and dispatch's activity
+    view get `runCtx`. Bucket, stream, subscription, persona and model-endpoint setup gets `ctx`.
+  - The model, tools and dispatch consumer setup takes both contexts, as the loop's does. The milestone's two
+    acquisitions take `ctx`; `consumeLane` and its observers take `runCtx`. The `AfterFunc` in
+    `agentrun/milestone_settlement.go:275` stays: it ties a callback to `runCtx` (#457).
+  - After the last setup step and before publishing `started` or `running`, `ctx.Err()` fails the start. The existing
+    rollback runs, and keeps any handle it could not release. The loop's `started` moves down to that point.
+  - Only rollback or `Stop` ends `runCtx`, after asking the consumers to drain. Cost: the wider diff above.
 - **C: change `main.go` only.** Link the signal to `StartAll`'s context and unlink it when `StartAll` returns. The
-  smallest diff, and it holds after a completed start. But a signal mid-boot cancels work in components already
-  started with no time to finish (the cost above; A gives five seconds), and the five owners keep breaking ADR-113, so
-  the next caller who bounds `Start` silently kills the runtime. It also does not do what the issue's comment asks.
+  smallest diff, and it holds after a completed start. But a signal mid-boot cancels work in components already started
+  before any drain, the five owners keep breaking ADR-113, and it misses what the issue's comment asks.
 
 Adopter seam: someone adding a component to `internal/agentic/` must not derive continuing work from `Start`'s context.
 If they do, it dies at the stop signal, before `Stop` drains it. The new Requirement says so; no check enforces it.
@@ -87,8 +99,11 @@ Adopter seam: an operator who does nothing gets today's boot, plus a stop that w
 
 ## Risks / Trade-offs
 
-- **Shorter grace mid-boot:** rollback gives in-flight work five seconds, SemEngine's fixed budget, not
-  `--shutdown-timeout`. Any failed `StartAll` does this today. It applies only to a signal during boot.
+- **Shorter grace mid-boot.** Each failed-start rollback has a fresh five-second budget shared by its cleanup steps, not
+  `--shutdown-timeout`. Individual deliveries have no guaranteed five-second grace. Any failed `StartAll` does this today.
+- **Two stops after an interrupted boot.** SemEngine can stop services during rollback, before `StartAll` returns
+  (`E@b1 service/service_manager.go:357-389,706-728`, `service/component_manager_lifecycle.go:155-192`). The shell then
+  calls `rules.Stop` followed by `StopAll`, on separate fresh bounded contexts, as for any failed `StartAll` today.
 - **A start that ignores its context still holds the boot.** One known case: a write the NATS server is not reading
   lasts until nats.go's write timeout, one minute by default (`E@b1 natsclient/stream.go:434-436`,
   measured there on nats.go v1.55.0).
@@ -101,4 +116,4 @@ changes one file under `docs/migrations/`; no file overlaps.
 
 ## Open Questions
 
-None beyond D1-D3; each needs the owner's ruling, and approval accepts option A of each.
+None beyond D1-D3. Approval accepts D1-B, D2-A and D3-A.

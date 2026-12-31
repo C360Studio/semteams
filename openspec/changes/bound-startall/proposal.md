@@ -12,12 +12,13 @@ file (protocol § 2 *Gate files*: `.agents/review-policy.json`, `.agents/hosts/`
 Approving accepts the recommended option of each decision unless you name another.
 
 - Pressing Ctrl-C, or stopping the container, while the program is still starting now ends the start and shuts down
-  what had started. Today the request waits until everything has started, however long that takes. If the program had
-  already picked up work in those first seconds, that work gets five seconds to finish and is then cut off; today it
-  gets the full shutdown time (30 seconds unless you change it).
-- An ordinary shutdown still lets our agent parts finish what they are doing. That needs a few lines in each of five
-  parts, so their work no longer depends on the start being allowed to continue. A shorter change in one place exists;
-  it gives work no time at all when a start is interrupted, and leaves a trap for whoever changes startup next.
+  what had started. Today the request waits until everything has started, however long that takes. Each clean-up after
+  a failed start has five seconds in total, shared by everything it has to stop. A piece of work the program had
+  already picked up is not promised those five seconds, and may be cut off. Today it gets the full shutdown time
+  (30 seconds unless you change it).
+- An ordinary shutdown still lets our agent parts finish what they are doing, within the shutdown time. For that, each
+  of five parts separates "getting ready", which the stop request can end, from "doing its work", which only shutdown
+  ends. A shorter change in one place exists; it leaves a trap for whoever changes startup next.
 - There is no time limit on starting. A start that hangs with nobody watching stays hung, reporting "not ready",
   until someone or something stops it. We add a limit only when a deployment needs one.
 - A start that was interrupted ends with an error status, not success, because the program never ran. Today the same
@@ -33,9 +34,9 @@ so using it today would cut them off on every ordinary shutdown before they fini
 ## What changes
 
 - `cmd/semteams/main.go`: the services start under the stop signal; shutdown keeps its own fresh time limits.
-- `agentic-loop`, `agentic-dispatch`, `agentic-model`, `agentic-tools` and the agent-run milestone subscriber: ongoing
-  work runs until `Stop`, no longer until the start context ends. The issue named the first four; the fifth has the
-  same fault.
+- `agentic-loop`, `agentic-dispatch`, `agentic-model`, `agentic-tools` and the agent-run milestone subscriber: setup
+  uses the start context, and ongoing work uses one of their own that only clean-up ends. The issue named the first
+  four; the fifth has the same fault. `agentic-loop` also stops reporting "running" before its start has succeeded.
 - Tests for each of the five, for the interrupted boot, and for the interrupted boot on the real composition.
 - Documents that say boot is not bounded (#467) say what is true now.
 
