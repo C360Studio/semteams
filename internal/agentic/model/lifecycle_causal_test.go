@@ -78,7 +78,7 @@ func TestLifecycleCausalStartStopRollbackRetention(t *testing.T) {
 	var calls, waits atomic.Int32
 	var canceledBeforeClosedWait atomic.Bool
 	var callbackCtx context.Context
-	c.consumeStream = func(ctx context.Context, _ natsclient.PortConsumerContext, _ natsclient.StreamConsumerConfig, _ func(context.Context, jetstream.Msg)) (jetstream.ConsumeContext, error) {
+	c.consumeStream = func(_, ctx context.Context, _ natsclient.PortConsumerContext, _ natsclient.StreamConsumerConfig, _ func(context.Context, jetstream.Msg)) (jetstream.ConsumeContext, error) {
 		if calls.Add(1) == 1 {
 			callbackCtx = ctx
 			return h, nil

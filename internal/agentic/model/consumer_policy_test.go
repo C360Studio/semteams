@@ -97,14 +97,14 @@ func TestModelHeartbeatPolicyValidatedBeforeConsumerAcquisition(t *testing.T) {
 				name: "agentic-model", config: DefaultConfig(),
 				logger:             slog.New(slog.NewTextHandler(io.Discard, nil)),
 				waitForStreamInput: func(context.Context, string) error { return nil },
-				consumeStream: func(_ context.Context, _ natsclient.PortConsumerContext, cfg natsclient.StreamConsumerConfig, _ func(context.Context, jetstream.Msg)) (jetstream.ConsumeContext, error) {
+				consumeStream: func(_, _ context.Context, _ natsclient.PortConsumerContext, cfg natsclient.StreamConsumerConfig, _ func(context.Context, jetstream.Msg)) (jetstream.ConsumeContext, error) {
 					acquired.Add(1)
 					acquiredConfig = cfg
 					return &modelPolicyHandle{closed: make(chan struct{})}, nil
 				},
 			}
 
-			err = c.setupConsumer(t.Context(), port)
+			err = c.setupConsumer(t.Context(), t.Context(), port)
 			if test.wantErr {
 				require.Error(t, err)
 				require.True(t, errs.IsInvalid(err))

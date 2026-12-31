@@ -259,8 +259,8 @@ func (s *MilestoneSubscriber) observeDecision(lane string, decided milestoneDeci
 // Each delivery runs on a context that ends when either msgCtx or runCtx does.
 // SemEngine parents msgCtx on a client-owned root, not on the setup ctx
 // (semengine natsclient/stream.go:563 at v0.1.0-alpha.16), so without runCtx
-// neither Start's ctx nor the owner's cancel would reach an in-flight callback
-// as it did on frozen SemStreams (natsclient/stream.go:525 at 8b99efe9) (#457).
+// the owner's cancel, in Stop or a failed Start's rollback, would not reach an
+// in-flight callback (#457). Start's ctx deliberately does not reach one (#467).
 // msgCtx still contributes its trace values, its per-message timeout and the
 // client's Close.
 func (s *MilestoneSubscriber) consumeLane(

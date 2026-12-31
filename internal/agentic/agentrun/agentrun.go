@@ -936,9 +936,10 @@ func waitMilestoneLane(ctx context.Context, signal <-chan struct{}, what string)
 // subscriber restarts and resume from the last-acked message.
 //
 // cfg.StreamName must be non-empty (use AgentStreamName as the default).
-// The ctx controls callback authority: a milestone callback's context ends when
-// ctx ends, when Stop cancels it, or at SemEngine's per-message timeout,
-// whichever comes first. Stop Drains both bindings, awaits both exact Closed
+// The ctx bounds Start only (SemEngine ADR-113): ending it after Start returned
+// stops nothing. A milestone callback's context ends when Stop or a failed
+// Start's rollback cancels it, or at SemEngine's per-message timeout, whichever
+// comes first. Stop Drains both bindings, awaits both exact Closed
 // signals while that authority remains live, cancels it, and then joins both
 // lane observers. Durable consumer offsets remain in NATS for
 // restart recovery.
@@ -978,7 +979,7 @@ func (s *MilestoneSubscriber) Start(
 	}
 	completeConsumer := makeDurable("complete")
 	failedConsumer := makeDurable("failed")
-	runCtx, cancel := context.WithCancel(ctx)
+	runCtx, cancel := context.WithCancel(context.WithoutCancel(ctx))
 	owner := &milestoneConsumerOwner{cancel: cancel}
 	stop = owner.stop
 
@@ -1012,7 +1013,7 @@ func (s *MilestoneSubscriber) Start(
 	}
 	completeAdmission := s.newLaneAdmission(milestoneLaneComplete)
 	completeHandle, err := consume(
-		runCtx, completeCfg, s.consumeLane(runCtx, milestoneLaneComplete, completePolicy, completeAdmission),
+		ctx, completeCfg, s.consumeLane(runCtx, milestoneLaneComplete, completePolicy, completeAdmission),
 	)
 	if err != nil {
 		cancel()
@@ -1076,7 +1077,7 @@ func (s *MilestoneSubscriber) Start(
 	}
 	failedAdmission := s.newLaneAdmission(milestoneLaneFailed)
 	failedHandle, err := consume(
-		runCtx, failedCfg, s.consumeLane(runCtx, milestoneLaneFailed, failedPolicy, failedAdmission),
+		ctx, failedCfg, s.consumeLane(runCtx, milestoneLaneFailed, failedPolicy, failedAdmission),
 	)
 	if err != nil {
 		// Deliberately NOT graceful, including for a not-found: the complete
@@ -1092,6 +1093,16 @@ func (s *MilestoneSubscriber) Start(
 	}
 	owner.mu.Lock()
 	owner.failed = s.observeLane(runCtx, milestoneLaneFailed, failedHandle, failedAdmission)
+	owner.mu.Unlock()
+	if err := ctx.Err(); err != nil {
+		rollbackErr := lifecyclecleanup.RollbackFailedStart(ctx, stop)
+		startErr := fmt.Errorf("agentrun: MilestoneSubscriber: start context ended during setup: %w", err)
+		if rollbackErr == nil {
+			return nil, startErr
+		}
+		return stop, errors.Join(startErr, rollbackErr)
+	}
+	owner.mu.Lock()
 	owner.running = true
 	owner.mu.Unlock()
 

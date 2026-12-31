@@ -599,7 +599,9 @@ func (c *Component) Start(ctx context.Context) (startErr error) {
 		return errs.ErrAlreadyStarted
 	}
 	parent := ctx
-	runCtx, cancel := context.WithCancel(ctx)
+	// ctx bounds setup only. Continuing work runs under runCtx, which only
+	// rollback or Stop ends (SemEngine ADR-113).
+	runCtx, cancel := context.WithCancel(context.WithoutCancel(ctx))
 	startDone := make(chan struct{})
 	c.lifecycleUsed = true
 	c.cleanupPending = true
@@ -635,12 +637,12 @@ func (c *Component) Start(ctx context.Context) (startErr error) {
 		if c.initializeKVBucketsInput != nil {
 			initialize = c.initializeKVBucketsInput
 		}
-		if err := initialize(runCtx); err != nil {
+		if err := initialize(ctx); err != nil {
 			return errs.Wrap(err, "agentic-loop", "Start", "initialize KV buckets")
 		}
 
 		// Set up NATS subscriptions for input ports.
-		if err := c.setupSubscriptions(runCtx, runCtx); err != nil {
+		if err := c.setupSubscriptions(ctx, runCtx); err != nil {
 			return errs.Wrap(err, "agentic-loop", "Start", "setup subscriptions")
 		}
 
@@ -655,7 +657,7 @@ func (c *Component) Start(ctx context.Context) (startErr error) {
 		if c.subscribeRequests != nil {
 			subscribe = c.subscribeRequests
 		}
-		sub, err := subscribe(runCtx, querySubject, c.handleTrajectoryQuery)
+		sub, err := subscribe(ctx, querySubject, c.handleTrajectoryQuery)
 		if err != nil {
 			return errs.Wrap(err, "agentic-loop", "Start", "subscribe to trajectory query")
 		}
@@ -665,7 +667,7 @@ func (c *Component) Start(ctx context.Context) (startErr error) {
 
 		// Set up in-flight query handler (gh#733). Same wire as the trajectory
 		// query: the answer is served, never the consumer name it is derived from.
-		inflightSub, err := subscribe(runCtx,
+		inflightSub, err := subscribe(ctx,
 			InFlightQuerySubjectFor(c.config.ConsumerNameSuffix), c.handleInFlightQuery)
 		if err != nil {
 			return errs.Wrap(err, "agentic-loop", "Start", "subscribe to in-flight query")
@@ -674,11 +676,6 @@ func (c *Component) Start(ctx context.Context) (startErr error) {
 		c.inflightSub = inflightSub
 		c.lifecycleMu.Unlock()
 	}
-
-	c.mu.Lock()
-	c.started = true
-	c.startTime = time.Now()
-	c.mu.Unlock()
 
 	// Start the approval-timeout sweeper. Derives a sub-context so
 	// Stop can terminate the sweeper independently of whatever
@@ -706,12 +703,20 @@ func (c *Component) Start(ctx context.Context) (startErr error) {
 	// Best-effort — failure to open the bucket logs and proceeds with
 	// defaults only. Nil NATSClient paths (pure unit tests) skip persona
 	// loading silently.
-	c.initPromptRegistry(runCtx)
+	c.initPromptRegistry(ctx)
 
 	// Emit model endpoint entities to graph (non-fatal)
 	if c.graphWriter != nil {
-		c.graphWriter.WriteModelEndpoints(runCtx)
+		c.graphWriter.WriteModelEndpoints(ctx)
 	}
+	if err := ctx.Err(); err != nil {
+		return errs.Wrap(err, "agentic-loop", "Start", "start context ended during setup")
+	}
+
+	c.mu.Lock()
+	c.started = true
+	c.startTime = time.Now()
+	c.mu.Unlock()
 	committed = true
 
 	return nil
@@ -1387,27 +1392,16 @@ func (c *Component) waitForStream(ctx context.Context, streamName string) error 
 		return errs.WrapTransient(err, "agentic-loop", "waitForStream", "get JetStream context")
 	}
 
-	maxRetries := 30
-	retryInterval := 100 * time.Millisecond
-	maxInterval := 2 * time.Second
-
-	for i := 0; i < maxRetries; i++ {
+	found, err := deliverylane.AwaitStream(ctx, func(ctx context.Context) error {
 		_, err := js.Stream(ctx, streamName)
-		if err == nil {
-			return nil
-		}
-		if i < maxRetries-1 {
-			select {
-			case <-ctx.Done():
-				return ctx.Err()
-			case <-time.After(retryInterval):
-				retryInterval = min(retryInterval*2, maxInterval)
-			}
-		}
+		return err
+	})
+	if found || err != nil {
+		return err
 	}
 
 	return errs.WrapTransient(
-		fmt.Errorf("stream %s not found after %d retries", streamName, maxRetries),
+		fmt.Errorf("stream %s not found after %d retries", streamName, deliverylane.StreamProbes),
 		"agentic-loop",
 		"waitForStream",
 		"find stream",

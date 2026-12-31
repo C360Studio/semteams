@@ -11,6 +11,9 @@
 // consumer is a lane inside this module: the five agentic components today, and
 // agentic/agentrun once #1249 adopts it; exporting it is a Tier 1 widening gated
 // on a measured adopter outside this module (design § 3, option C).
+//
+// AwaitStream, the wait for a lane's backing stream before acquisition, is here
+// because every component that owns a lane needs the same one.
 package deliverylane
 
 import (

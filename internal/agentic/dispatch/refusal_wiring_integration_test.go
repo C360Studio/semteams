@@ -85,7 +85,7 @@ func TestIntegrationEveryLaneDeclaresBufferedRefusal(t *testing.T) {
 						panic("injected: user response unavailable")
 					}
 					c.consumeStream = func(
-						consumeCtx context.Context,
+						consumeCtx, _ context.Context,
 						owner natsclient.PortConsumerContext,
 						cfg natsclient.StreamConsumerConfig,
 						callback func(context.Context, jetstream.Msg),
