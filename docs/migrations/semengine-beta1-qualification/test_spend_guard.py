@@ -81,6 +81,7 @@ class GuardTest(unittest.TestCase):
         return r.status, r.read().decode()
 
     def rows(self):
+        time.sleep(0.3)  # the guard writes its line just after it answers
         with open(self.log) as f:
             text = f.read()
         self.assertNotIn("sekret", text)
@@ -94,6 +95,13 @@ class GuardTest(unittest.TestCase):
         self.assertAlmostEqual(rows[1]["spent"], 0.018, places=4)
         self.assertEqual(rows[0]["thinking"], 900)
         self.assertEqual(rows[2]["refused"], "spending limit")
+
+    def test_cached_input_is_charged_at_its_own_price(self):
+        Upstream.usage = {"prompt_tokens": 100000, "completion_tokens": 100, "total_tokens": 100200,
+                          "prompt_tokens_details": {"cached_tokens": 80000}}
+        self.guard(1)
+        self.call()  # 20,000 x 1.5e-6 + 80,000 x 0.075e-6 + 200 x 7.5e-6 = 0.03 + 0.006 + 0.0015
+        self.assertAlmostEqual(self.rows()[0]["cost"], 0.0375, places=5)
 
     def test_no_max_tokens_is_held_at_googles_default(self):
         self.guard(0.49)  # 65,536 x 7.5e-6 = 0.4915

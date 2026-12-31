@@ -10,8 +10,9 @@ not retry, and every later call is refused too.
 Cost comes from the usage in each response. Output is total_tokens minus
 prompt_tokens, because completion_tokens seems to leave out billed thinking. If
 the first calls show no thinking at all, the count cannot be trusted and the
-guard stops the run. Cached input is charged at the full price, so the guard
-counts high there. Bodies and keys are never logged.
+guard stops the run. Input that a response reports as cached is charged at the
+cached price; before a call, all its input is held at the full price. Bodies and
+keys are never logged.
 """
 import argparse
 import json
@@ -21,8 +22,8 @@ import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-# USD per token, input and output: configs/flow-bootstrap.json, 2026-12-31.
-PRICES = {"gemini-helium": (1.5e-6, 7.5e-6), "gemini-4-neon": (3e-6, 15e-6)}
+# USD per token: input, output, cached input. configs/flow-bootstrap.json, 2026-12-31.
+PRICES = {"gemini-helium": (1.5e-6, 7.5e-6, 0.075e-6), "gemini-4-neon": (3e-6, 15e-6, 0.15e-6)}
 DEFAULT_MAX_OUTPUT = 65536  # Google's default when a request sets no max_tokens
 THINKING_CHECK_CALLS = 3
 
@@ -89,7 +90,7 @@ class Handler(BaseHTTPRequestHandler):
         body = self.rfile.read(int(self.headers.get("Content-Length", 0)))
         try:
             req = json.loads(body)
-            price_in, price_out = PRICES[req["model"]]
+            price_in, price_out, price_cached = PRICES[req["model"]]
         except (ValueError, KeyError, TypeError):
             log(refused="unreadable request or unpriced model")
             self.reply(402, b'{"error":{"message":"spend guard: unreadable request or unpriced model"}}')
@@ -115,7 +116,9 @@ class Handler(BaseHTTPRequestHandler):
             u = parsed["usage"]
             out = max(u["total_tokens"] - u["prompt_tokens"], u["completion_tokens"])
             thinking = out - u["completion_tokens"]
-            cost, ok = u["prompt_tokens"] * price_in + out * price_out, True
+            cached = (u.get("prompt_tokens_details") or {}).get("cached_tokens", 0)
+            cost = (u["prompt_tokens"] - cached) * price_in + cached * price_cached + out * price_out
+            ok = True
             row.update(usage=u, finish=[c.get("finish_reason") for c in parsed.get("choices", [])])
         except urllib.error.HTTPError as e:
             status, data, cost = e.code, e.read(), 0.0  # Google does not bill 4xx and 5xx

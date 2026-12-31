@@ -1,5 +1,5 @@
 #!/bin/bash
-# The one real-LLM /pulse run of #494, behind spend-guard.py. IT COSTS MONEY.
+# A real-LLM /pulse run for #494, behind spend-guard.py. IT COSTS MONEY.
 #   run-pulse.sh <run-id>        from the repository root; evidence in /tmp/<run-id>/
 # Rehearse for free by setting UPSTREAM to a local mock LLM; that sets fake keys
 # and leaves github_read on the mock server.
@@ -46,4 +46,4 @@ trap finish EXIT
 sleep 1; kill -0 "$GUARD_PID"
 
 task ui:test:e2e:agentic:smoke6:run RUN_ID="$RUN_ID" AGENTIC_CONFIG="$CONFIG" \
-  PROMPT='/pulse Summarize what changed across semteams and semengine in the last 7 days.'
+  PROMPT="${PROMPT:-/pulse Summarize what changed across semteams and semengine in the last 7 days.}"
