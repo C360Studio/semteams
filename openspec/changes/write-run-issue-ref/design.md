@@ -29,15 +29,9 @@ Read at `b0e3e44d`, which includes #522 (PR #527), with SemEngine at the pin `v0
   `lifecycle` registration with "not declared" in packages that do not load `cmd/semteams/vocab`. With the name added to
   the list `agentrun` declares in `init()` (`agentrun.go:95-107`), the `agentrun`, `chainpause`, `vocab` and
   `publish_agent` contract tests pass.
-- **Parser probe:** a Go expression without lookahead gives the same answer as the reader's JavaScript one
-  (`overlays.ts:312-320`) on 11 headers: the variants in `overlays.test.ts:506-526`, and malformed or misplaced ones.
+- **Parser probe:** a Go expression without lookahead agrees with the reader's (`overlays.ts:312-320`) on 11 headers.
 
-**Framework alignment** (`cmd/semteams/tools/README.md`): no new tool, rule action, payload type, payload field, bucket or
-stream. Loops and runs are the agent runtime, which SemTeams owns (ADR-061).
-
-## Goals / Non-Goals
-
-Goal: every run started for a work item names that item, from the moment the run exists. Non-goals are in the proposal.
+**Framework alignment:** no new tool, rule action, payload, bucket or stream. SemTeams owns loops and runs (ADR-061).
 
 ## Decisions
 
@@ -49,8 +43,12 @@ Goal: every run started for a work item names that item, from the moment the run
   interface, so the Go parser and `formatWorkScopeHeader` share test cases.
 - **B: a separate `issue_ref` field** on the request, the user message and the task. Checked by type, but requests with only
   the line lose their link, and the field and the line could name different items. The judge refused it on 2027-01-01.
+- **A message to a loop that is still working adds nothing.** With `reply_to`, or with auto-continue on the same channel, it
+  joins that loop (`dispatch/http.go:386-409`; `loop/handlers.go:935-945`). Facts are written once, when the loop is
+  created (`graph_writer.go:132-141`), so the loop keeps the item it had, or none. `main` does the same. The chat bar and
+  the answer form never continue a loop: neither sends `reply_to` or a channel (`agentApi.ts:224-235`).
 - **Adopter seam:** another client that starts work for an issue puts the line first. Do nothing and its run is unlinked.
-  The line is the sender's claim; nothing checks that the issue exists.
+  The line is the sender's claim; nothing checks that the issue exists, and no permission depends on it.
 
 ### D2. Where it is stored
 
@@ -60,14 +58,11 @@ Goal: every run started for a work item names that item, from the moment the run
   changes for its 2 callers and its tests.
 - **B: on the coordinator's loop only.** About half the code, and `/work` already follows a loop to its run. Retried and
   replanned runs stay missing, and every later reader of a run's item needs a second read.
-- **C: a rule copies it from loop to run.** Configuration only, but the run exists for a moment without it, and retry and
-  replanning each need a rule of their own.
-- **Several runs now share one coordinator.** A retry's handoff names the first run's coordinator (`retry.go:446`), so `/work`
-  lists both with one coordinator ID. D4 says how the page tells them apart.
+- **C: a rule copies it from loop to run.** The run exists for a moment without it, and each restart needs its own rule.
+- **A run and its retries share one coordinator,** named by the retry's handoff (`retry.go:446`). D4 tells them apart.
 - **If that run cannot be read,** the new run starts without a reference and an error is logged, as `Mint`'s own failure is
   handled today (`publish_agent.go:301-307`): losing the link is better than losing the work.
-- **Adopter seam:** anything new that mints a run must pass the reference; the parameter makes the compiler ask. The name
-  is declared in `agentrun`'s `init()` with the other run predicates, next to its entry in the vocabulary table.
+- **Adopter seam:** anything new that mints a run must pass the reference; the parameter makes the compiler ask.
 
 ### D3. How the text is spelled
 
@@ -85,30 +80,35 @@ which counts only matching facts toward the limit (`:231-250`).
 ### D4. What `/work` says about the runs it finds
 
 The owner decided on 2027-01-01: "yes, drop links for older runs we are greenfield" ([record](https://github.com/C360Studio/semteams/pull/529#issuecomment-8289698293)).
-So the lookup reads `run.issue.ref` only, and the unfiltered listing of `agent.loop.description` goes. Call A a run stored
-before this change, known only by its line, and B a new one on the same item: B is listed and A is not.
+So the lookup reads `run.issue.ref` only, and the listing of `agent.loop.description` goes. An older run is not listed.
 
-`WorkItemOverview.svelte` has two faults this brings out. It says "1 linked run read." for any row (`:380-383`). It also keys,
-presses and finds the run options by coordinator ID (`:97-104`, `:456-464`), so a run and its retry stop the page with
-Svelte's `each_key_duplicate` error in a component test, and only the first could be chosen.
+Rulings 2 and 3 found faults in how the page pairs runs with coordinators. The outside read the owner asked for
+(`notes/round-limit-read.md`) concludes that once a run stores its own reference, pairing through a loop's run anchors is
+not needed: an anchor says which run a loop is in, not which run it started.
 
-- **A (recommended): say what was read, and tell runs apart by their own ID.**
-  - "1 run recorded for this item." appears only on a `complete` lookup. `complete` means every recorded run was read. An
-    incomplete one keeps its rows and reason, with no total. No match stays unknown: "No matching run reference was found."
-  - An option's key, selection and pressed state use the run entity ID, or the coordinator ID for a row with no run. If a
-    chosen row gains its run on a reload, it stays chosen. Links to the loop keep the coordinator ID.
-  - The health and waiting panels come from the coordinator's card, which follows its own run. They show only when that is
-    the chosen run: with the retry chosen, they would describe the failed one. Activity and trajectory are the
-    coordinator's, and stay the same for both.
-  - Rows with no run name their coordinator, and the board's "at least N runs" stops counting them (`workView.ts:114-118`).
-- **B: keep the page as it is.** It fails on the first retry and counts answers as runs.
+- **A (recommended by the read): rows by identity.** One filtered read, as in D3; no anchor and no loop facts are read.
+  - A listed run is a run row. A listed loop is a row with no run, unless a listed run has the same instance (the last
+    segment of its entity ID): then it is that run's coordinator and makes no row.
+  - A run's coordinator is the listed loop with its instance, else its handoff, else unknown. The read had the handoff
+    first, but when a reply's own run cannot be created, rule `agent-run/01` names the reply in the answered run's handoff.
+  - A row has one ID, its instance, or its coordinator's ID when it has no run. The option's key, selection and pressed
+    state use it, so a row stays chosen when its run appears. Links to the loop keep the coordinator ID, and the health and
+    waiting panels show when the two are equal (`taskStore.svelte.ts:86-96`).
+  - "1 run recorded for this item." shows only on a `complete` lookup. Counts take runs only, also the board's "at least N
+    runs". Otherwise the rows and the reason stay. No match is unknown: "No matching run reference was found."
+  - On a listing cut short, a row with no run says that none was read, not that none was started.
+- **B: today's pairing, corrected.** Keep the read of each loop's facts, and accept an anchor only if it has the loop's own
+  ID. It needs a two-part key and a rule for when that read fails. It shows the same as A, with two exceptions: a
+  coordinator whose facts cannot be read shows twice, and on a listing cut short it still shows the run of each listed loop.
 
-`notes/3.1.md` lists every state the rows can take, checked with a probe, and what the page shows in each.
+**Tried in a throwaway copy** against `main` (`notes/3.1.md`). A fixes the cases of rulings 2 and 3. It is worse than `main`
+in one state: with 50 or more coordinators on one item, the 50 facts read are all loops, which sort before runs, so no run
+shows. `main` found 5 of 60 there. At 25 and 30 runs, A showed more than `main`.
 
 ## Risks / Trade-offs
 
 - A question the coordinator answers itself starts no run. Its row keeps the lookup partial, so that item shows no total.
-- The line is not verified, as today. `/work` shows a link from it, and no permission depends on it.
+- The limit of 50 stays as D3 has it. Asking for 200 would move the state above to about 200 messages on one item.
 
 ## Migration Plan
 
@@ -117,19 +117,3 @@ None: stored loops and runs are not converted, by the owner's decision in D4. Ro
 ## Open Questions
 
 None.
-
-## Round-limit read
-
-- **Who read what.** An outside design read after three judge rulings of No, by `claude` (`claude-fable-5-2`, `high`). Implementer: `claude` (`opus`, `medium`). Judge: `codex` (`gpt-6.3-astra`, `high`). Read at `d733ee58` (base `b0e3e44d`; the diff is this change's seven files and no code): rulings [1](https://github.com/C360Studio/semteams/pull/529#issuecomment-8283778919), [2](https://github.com/C360Studio/semteams/pull/529#issuecomment-8289779930) and [3](https://github.com/C360Studio/semteams/pull/529#issuecomment-8289919597), the [owner's answer](https://github.com/C360Studio/semteams/pull/529#issuecomment-8289698293), and the files cited below. Lines 1 to 119 are untouched, so this file is past the 120-line limit and `task spec:check` warns until D4 is rewritten from this read. This section gives no verdict and decides nothing.
-- **1. Do the open findings share a mechanism? Rulings 2 and 3 do.** A row on `/work` is a pair, a run ID and a coordinator ID, and either half may be missing (`ui/src/lib/types/work.ts:198-202`). The reader builds pairs from both ends: from a loop that carries the reference to "its" run through the loop's run anchors, the facts `agent.loop.run` and `agent.run.entity-id` (`overlays.ts:351-357`), and from a run to its coordinator through the run's handoff (`:252-259`). It merges them by run ID, and the first pair wins (`:495-498`, `:539-551`). The page then keys, names and counts rows by one half or the other (`WorkItemOverview.svelte:97-104`, `:380-383`, `:456-464`; `workView.ts:106`, `:114-118`). Each finding is a state where the halves are not one to one: two runs with one coordinator (ruling 2, first finding; `chainpause/retry.go:446`), a coordinator with no run counted as a run (ruling 2, second finding), and a coordinator inside a run it did not start (ruling 3: a reply's `run_id` becomes the new loop's anchor, `dispatch/component.go:1063`, `loop_execution_entity.go:136-141`). The four states the developer added to D4 in `d733ee58` are of the same kind. Ruling 1 was about something else, a second source for the item and an unproven empty store; D1-A and the owner's answer closed it.
-- **Probe.** Node 22 importing today's `overlays.ts`, with `fetch` answered from an in-memory list of facts; local only, nothing committed. With prompt headers only, as on `main`: a reply that opens with the Work item line inside another run is returned as that run with the reply as its coordinator, `complete`, also when the run's own coordinator carries the line and is listed after it; a coordinator that answered directly is one `partial` row with no run; a retry is not listed. So ruling 3's fault is already on `main`, and the retry case is new with D2. With stored references: a run is returned with its coordinator, read from its own handoff, when no loop is listed at all.
-- **2. Is the mechanism needed? Two kinds of row are. The pairing by anchor and the naming by coordinator are not.** A coordinator with no run is real content: `main` lists it and opens its activity (`WorkItemOverview.svelte:89-95`, `:443-448`), and its reference is how the item reaches `Mint` (D2; `publish_agent.go:299-301`). The loop-to-run pairing was needed on `main`, where the item was written only in a prompt (`overlays.ts:427-430`, `:482-488`), so a run could be reached only through a coordinator. Once D2 stores the reference on the run, the run is found by its own fact (`:461-467` already sorts subjects into runs and loops) and names its coordinator itself (`agent.run.handoff`: `configs/rules/agent-run/01-handoff-marker.json:41-43`, `01b-handoff-marker-redispatch.json:35-37`, `chainpause/retry.go:446`). Before the handoff is written, identity is enough: a run minted by a rule has the minting loop's ID as its instance, the last segment of its entity ID (`publish_agent.go:354-369`, `:301`; `agentrun.go:313`), and rule 01b already relies on that. An anchor says which run a loop is in (`loop_execution_entity.go:133-141`), never which run it started.
-- **3. The simplest design that is never worse than `main`.** D1, D2, D3, the owner's decision on older runs, and D4's rule that a total shows only on a `complete` lookup all stand; the rulings accepted them. What changes is how D4 makes rows. Three options:
-  - **A (this read recommends): rows by identity.** One filtered read, as in D3. A subject that is a run is a run row. A subject that is a loop is a row for a coordinator with no run, unless a listed run has the same instance: then it is that run's coordinator and makes no row of its own. No anchor is read, and the read of each loop's facts (`overlays.ts:327`) goes for this lookup. A run's coordinator is its handoff, or else the listed loop with its instance, or else unknown as today. Every row has one ID, its instance, which is never missing and stays the same when a coordinator gains its run: the option key, selection and pressed state use it, and loop links keep the coordinator ID. The health and waiting panels show when the row's ID equals its coordinator's ID, because a coordinator's card follows the run with its own ID (`taskStore.svelte.ts:86-96`). Counts take run rows only. On a listing cut short, a coordinator's row can say only that no run was read. Cost: D4, two scenarios and tasks 3.1 and 3.2 are rewritten, and the reader loses code. Blast radius: the files D4 already names. Forecloses: showing a run on an item only because a loop inside that run named the item.
-  - **B: D4-A as written, plus ruling 3's replacement wording.** It reaches the same pairing rule as A. It keeps the two-part key with its fallback, the rule that a chosen row stays chosen across a reload, the read of each loop's facts, and the rows for when that read fails (`notes/3.1.md`, "Coordinator's facts unreadable"). Cost: the smallest edit to text that three rulings have read. Risk: the state table is still derived from the reader, and each round so far found a state it lacked.
-  - **C: list runs only.** The least code, but worse than `main`: a direct answer, or a question asked before any run, disappears from its item.
-- **A against `main`, state by state.** A coordinator with no run: the same `partial` row. A run whose handoff is not yet written: its coordinator is still known, now by ID. A reply that names an item: listed as a coordinator with no run, or as its own run if it starts one, and the run it answered appears only on the item that run recorded, with its own coordinator (better than `main`). A retry: its own row (new with D2). A loop whose facts cannot be read: no longer a state, because that read is gone. No state found is worse.
-- **Adopter seam and ownership.** The `/api/work/items/.../runs` response keeps its shape, and a row with no run ID now always means a coordinator with no run. Whoever writes `run.issue.ref` on a loop declares a coordinator that a work-scoped message started, as the `work-vocabulary` delta says; under A nothing reads the loop's role to check, as `overlays.ts:349` does today. Fixture bindings by prompt (`fixtureSource.ts:201-202`) keep today's path. There is no new tool, rule action, payload, bucket, stream or name: the reader is product code in `ui/`, and the writers stay as D1 and D2 describe. Open pull requests #530 and #351 touch none of these files.
-- **What the developer changes for A.** D4 and the proposal's D4 bullet. The scenarios of "Linked runs are the runs recorded for the item" gain ruling 3's two cases: a reply that names an item inside a run recorded for no item, and inside a run recorded for the same item with the reply listed first. The scenario "Live work item run linkage" says which entity makes which row. `notes/3.1.md` is rebuilt from the writers of the reference: a message with the line, with or without `run_id`; a run minted for a new, replying or replanning coordinator; and a retry. Tasks 3.1 and 3.2 follow. The hold on task 1.1 stays, and the new digest needs a fresh approval.
-- **For the owner.** Choosing A or B is part of approving D4 at the new digest. As far as this read can tell, they show the operator the same thing in every state listed today, except that B can still show one coordinator twice when its facts cannot be read.
-- **Not checked.** No browser, component test or Go test was run, and A is not prototyped: its states come from reading the writers. A continued loop (`reply_to`, `dispatch/component.go:1132-1133`) was not traced; if a header on a continuation can add a reference to an existing loop, task 2.2 should say what happens.

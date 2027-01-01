@@ -9,16 +9,18 @@ Closes #464 (PR #529), part of #492. It changes no gate file (protocol § 2 *Gat
 
 Approving accepts the recommended option of each decision unless you name another.
 
-- When a message that opens with the Work item line starts an agent, the system stores that item on the agent's record.
-  The chat bar already sends the line, and a line you type yourself counts too. Nothing changes in how you send a
-  message (D1).
-- The item is also stored on the run as the run is created. A run that restarts the work, because you retried a failed one
-  or because the agent planned again after a question, carries the same item. Today those runs are missing from the
-  item (D2).
-- The stored reference is in lower case, so a line typed with other capitals still finds its item. This replaces the
-  spelling rule that came with #490 (D3).
-- The Work page says how many runs are **recorded for this item**, and only when it could read all of them. It does not
-  claim to show every run ever started. A failed run and its retry can each be opened (D4).
+- **Your work item is remembered with the run.** When you start work from an item, the chat already puts a line naming the
+  item at the top of your message. The system will store that item with the agent that reads the message and with the run
+  it starts. A line you type yourself counts. A message added to an agent that is still working does not change its item
+  (D1).
+- **Restarted work stays on the item.** If you retry a failed run, or the agent plans again after a question, the new run
+  is stored with the same item. Today those runs are missing from it (D2).
+- **Capitals do not matter.** The item is stored in lower case, which replaces the spelling rule from #490 (D3).
+- **Each run is its own row on the Work page, and you can open each one whose agent is known (D4).** An answer that names an
+  item no longer takes over the run it answered. A message that started no run keeps a row but is not counted as one.
+  "2 runs recorded for this item." appears only when all of them could be read.
+- **One limit to know about:** from 25 runs on one item, the page says its list is cut short. At 50 or more it can show
+  only messages and no runs, where today it would still show a few (D4).
 
 **Already decided by the owner, 2027-01-01:** "yes, drop links for older runs we are greenfield"
 ([record](https://github.com/C360Studio/semteams/pull/529#issuecomment-8289698293)). Runs started before this
@@ -38,8 +40,8 @@ report on a goal need to know which item a run belongs to.
 - `internal/agentic/`: one parser for the Work item line, used when a coordinator's loop is created; the reference stored on
   that loop and on the run it starts, and carried to runs that restart the work.
 - `cmd/semteams/chainpause/`: a retry run takes the reference of the run that failed.
-- `ui/`: the run lookup asks only for the stored reference. The read of past messages and the unused "no writer is wired"
-  text go. The run count, and choosing between a run and its retries, follow D4.
+- `ui/`: the run lookup asks only for the stored reference, and makes one row per run or message. The read of past messages
+  and the unused "no writer is wired" text go.
 - The name's description, and two documents that say nothing writes it.
 - Review: a cross-agent review covering both the `go-reviewer` and `svelte-reviewer` lanes.
 
@@ -54,5 +56,4 @@ report on a goal need to know which item a run belongs to.
 
 ## Order
 
-Nothing is waited for but approval. PR #527 (#522) merged as `b0e3e44d`. It keeps the Work item line on `/status`,
-`/research` and `/optimize`, and off `/loop`, `/loops` and `/help`, which start no agent.
+Nothing is waited for but approval. PR #527 (#522) has merged as `b0e3e44d`.

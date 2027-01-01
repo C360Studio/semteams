@@ -22,6 +22,12 @@ SHALL record none.
 - **THEN** its reference SHALL be recorded
 - **AND** a header that is malformed, or that follows other text, SHALL record nothing
 
+#### Scenario: A message continues a loop that is still working
+
+- **GIVEN** a coordinator loop that is still working, with a reference or with none
+- **WHEN** a message that opens with another item's header is sent to it with `reply_to`
+- **THEN** the loop's `run.issue.ref` SHALL stay as it was
+
 #### Scenario: The work starts again in another run
 
 - **GIVEN** a run that carries `run.issue.ref`
@@ -36,9 +42,10 @@ SHALL record none.
 
 ### Requirement: Linked runs are the runs recorded for the item
 
-`/work` SHALL resolve a live item's linked runs through `run.issue.ref` facts only, in lower case. A `complete` lookup
-means that every run recorded for the item was read. Only then SHALL the page state a count, worded as runs recorded for
-the item. Any other lookup SHALL keep the rows it read and its reason, and SHALL state neither a total nor an absence.
+`/work` SHALL resolve a live item's linked runs through `run.issue.ref` facts only, in lower case. A coordinator SHALL be
+paired with the run that has its own loop ID, never with a run it only belongs to. A `complete` lookup means that every
+recorded run was read. Only then SHALL the page state a count, of runs recorded for the item. Any other lookup SHALL keep
+its rows and reason, and state neither a total nor an absence.
 
 #### Scenario: One run is recorded and an older one is not
 
@@ -54,11 +61,26 @@ the item. Any other lookup SHALL keep the rows it read and its reason, and SHALL
 - **THEN** its row SHALL be listed with its reason, and the lookup SHALL be `partial`
 - **AND** neither the page nor the board SHALL count it as a run
 
+#### Scenario: A reply names the item inside a run recorded for no item
+
+- **GIVEN** a run with no reference, and a clarification reply to it that opens with the item's header and is answered directly
+- **WHEN** the operator loads the item's linked runs
+- **THEN** the reply's coordinator SHALL be listed with no run and not counted, and the lookup SHALL be `partial`
+- **AND** the run it answered SHALL NOT be listed
+
+#### Scenario: A reply names the item inside a run of the same item
+
+- **GIVEN** a run recorded for the item, and such a reply to it that the listing returns first
+- **WHEN** the operator loads the item's linked runs
+- **THEN** the run SHALL keep its own coordinator, evidence and link
+- **AND** the reply's coordinator SHALL be a second row with no run
+
 #### Scenario: The listing is cut short or matches nothing
 
 - **GIVEN** a reference listing that reaches its limit, or that returns no match
 - **WHEN** the operator loads the item's linked runs
-- **THEN** a listing cut short SHALL keep its rows and say that it was truncated, with no total
+- **THEN** a listing cut short SHALL keep its rows and say that it was truncated, with no total,
+  and a row with no run SHALL say that none was read
 - **AND** one with no match SHALL stay unknown and say "No matching run reference was found."
 
 ## MODIFIED Requirements
@@ -95,8 +117,10 @@ render `unknown` with its reason. Attention and at-risk findings SHALL be absent
 
 - **GIVEN** a work item `owner/repo#number` whose run bindings declare `{ by: "work_item_ref", ref: "owner/repo#number" }`
 - **WHEN** `/api/work/items/owner/repo/number/runs` resolves against `/graph/triples`
-- **THEN** any run or coordinator entity carrying that reference in `run.issue.ref`, as a work-scoped prompt records it,
-  SHALL resolve to a `LinkedRun` with its execution stage and needs-you state
+- **THEN** each run entity carrying that reference in `run.issue.ref` SHALL resolve to a `LinkedRun` with its execution stage
+  and needs-you state
+- **AND** each coordinator loop carrying it, as a work-scoped prompt records it, SHALL resolve to a `LinkedRun` with no run
+  entity, unless a listed run has the same instance: then it SHALL be that run's coordinator
 - **AND** when none matches, the lookup SHALL report `partial` with its reason rather than fabricating "no linked run"
 
 ### Requirement: Inline agentic run workbench in the work item drawer
