@@ -1302,9 +1302,10 @@ tasks:
       # Owner-only (#523): the evidence holds full logs and message payloads.
       # chmod also covers a folder left by an earlier run; the defer covers
       # the watcher logs moved in below, which were created under the caller's
-      # umask.
-      - mkdir -p {{.OUT_DIR}} && chmod 700 {{.OUT_DIR}}
-      - defer: chmod -R go-rwx {{.OUT_DIR}}
+      # umask. Old inspect snapshots go first, because a run that finds no
+      # container writes none, and captures before #523 saved the API keys.
+      - mkdir -p "{{.OUT_DIR}}" && chmod 700 "{{.OUT_DIR}}" && rm -f "{{.OUT_DIR}}"/*.inspect.json
+      - defer: chmod -R go-rwx "{{.OUT_DIR}}"
       - |
         PORT="{{.PORT}}"
         OUT_DIR="{{.OUT_DIR}}"
