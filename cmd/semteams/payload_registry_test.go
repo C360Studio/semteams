@@ -45,6 +45,7 @@ func TestSetupRegistriesAndManagerRegistersProductCatalog(t *testing.T) {
 
 }
 
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Product-owned registration boundary
 func TestProductionPayloadRegistryDecodesTypedUserResponse(t *testing.T) {
 	reg, err := buildPayloadRegistry()
 	if err != nil {
@@ -56,7 +57,7 @@ func TestProductionPayloadRegistryDecodesTypedUserResponse(t *testing.T) {
 		ChannelType: "web",
 		ChannelID:   "channel-1",
 		Type:        agentic.ResponseTypeText,
-		Content:     "program pulse ready",
+		Content:     "status report ready",
 		Timestamp:   time.Now().UTC(),
 	}
 	encoded, err := json.Marshal(message.NewBaseMessage(response.Schema(), response, "contract-test"))

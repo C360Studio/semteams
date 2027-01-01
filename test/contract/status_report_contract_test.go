@@ -25,9 +25,9 @@ import (
 	"github.com/c360studio/semteams/test/e2e/mock"
 )
 
-// TestProgramPulseJourney_Contract verifies the end-to-end Program Pulse
-// (/pulse) contract over the existing research pack (#267):
-//  1. test/fixtures/journeys/program-pulse.yaml is a valid role-keyed mock
+// TestStatusReportJourney_Contract verifies the end-to-end status report
+// (/status) contract over the existing research pack (#267):
+//  1. test/fixtures/journeys/status-report.yaml is a valid role-keyed mock
 //     fixture that routes through coordinator -> researcher-research-plan
 //     (2-project fan-out) -> researcher-research-gather (github_read) ->
 //     researcher-research-synthesize (emit_research_artifact) ->
@@ -37,16 +37,18 @@ import (
 //     multiple configured C360 projects (semteams + semengine) while failing
 //     closed on unconfigured repositories.
 //  3. emitartifact.VerifyDerivation mechanically verifies every citation in
-//     the Program Pulse artifact against the github_read tool result and
+//     the status report artifact against the github_read tool result and
 //     preserves the separation of observed facts (actors/integration_points),
 //     labeled recommendations (tasks), and explicit missing-evidence
 //     disclosures (open_gaps).
-func TestProgramPulseJourney_Contract(t *testing.T) {
+//
+// spec: openspec/specs/status-report-github-read/spec.md#Requirement: Multi-project status report decomposition and evidence-backed synthesis
+func TestStatusReportJourney_Contract(t *testing.T) {
 	t.Parallel()
 
-	fx, err := mock.LoadFixture("../fixtures/journeys/program-pulse.yaml")
+	fx, err := mock.LoadFixture("../fixtures/journeys/status-report.yaml")
 	if err != nil {
-		t.Fatalf("LoadFixture(program-pulse.yaml): %v", err)
+		t.Fatalf("LoadFixture(status-report.yaml): %v", err)
 	}
 
 	pf, err := portfolio.LoadFile("../../configs/portfolio-c360.json")
@@ -103,10 +105,10 @@ func TestProgramPulseJourney_Contract(t *testing.T) {
 		}
 	}
 	if ghCallID == "" {
-		t.Fatal("program-pulse.yaml missing github_read tool_call with deterministic id")
+		t.Fatal("status-report.yaml missing github_read tool_call with deterministic id")
 	}
 	if emitRawJSON == "" {
-		t.Fatal("program-pulse.yaml missing emit_research_artifact tool_call")
+		t.Fatal("status-report.yaml missing emit_research_artifact tool_call")
 	}
 
 	ghRes, err := ghExec.Execute(context.Background(), agentic.ToolCall{
@@ -154,7 +156,7 @@ func TestProgramPulseJourney_Contract(t *testing.T) {
 		},
 	}
 	if err := emitartifact.VerifyDerivation(context.Background(), resolver, agentic.ToolCall{
-		ID:     "call_emit_pulse",
+		ID:     "call_emit_status_report",
 		Name:   emitartifact.ToolName,
 		LoopID: "synthesize-loop-1",
 	}, &artifact); err != nil {
@@ -162,7 +164,7 @@ func TestProgramPulseJourney_Contract(t *testing.T) {
 	}
 
 	if len(artifact.Actors) < 2 {
-		t.Fatalf("Program Pulse artifact actors = %d, want >= 2 configured projects", len(artifact.Actors))
+		t.Fatalf("Status report artifact actors = %d, want >= 2 configured projects", len(artifact.Actors))
 	}
 	for _, actor := range artifact.Actors {
 		for _, ev := range actor.Evidence {
@@ -179,7 +181,7 @@ func TestProgramPulseJourney_Contract(t *testing.T) {
 	}
 
 	if len(artifact.Tasks) == 0 || !strings.HasPrefix(artifact.Tasks[0], "Recommendation:") {
-		t.Errorf("Program Pulse artifact tasks = %v, want labeled Recommendation entries", artifact.Tasks)
+		t.Errorf("Status report artifact tasks = %v, want labeled Recommendation entries", artifact.Tasks)
 	}
 
 	var sawReleaseGap bool
@@ -190,13 +192,13 @@ func TestProgramPulseJourney_Contract(t *testing.T) {
 		}
 	}
 	if !sawReleaseGap {
-		t.Errorf("Program Pulse open_gaps = %v, want explicit disclosure of missing C360Studio/semengine releases", artifact.OpenGaps)
+		t.Errorf("Status report open_gaps = %v, want explicit disclosure of missing C360Studio/semengine releases", artifact.OpenGaps)
 	}
 }
 
-func validateScheduledProgramPulseDefinition(def rule.Definition) error {
-	if def.ID != "scheduled_program_pulse" {
-		return fmt.Errorf("id = %q, want scheduled_program_pulse", def.ID)
+func validateScheduledStatusReportDefinition(def rule.Definition) error {
+	if def.ID != "scheduled_status_report" {
+		return fmt.Errorf("id = %q, want scheduled_status_report", def.ID)
 	}
 	if def.Type != "cron" {
 		return fmt.Errorf("type = %q, want cron", def.Type)
@@ -214,7 +216,7 @@ func validateScheduledProgramPulseDefinition(def rule.Definition) error {
 	if err != nil {
 		return err
 	}
-	if _, err := rule.Load(def, "10-scheduled-program-pulse.json", handlers); err != nil {
+	if _, err := rule.Load(def, "10-scheduled-status-report.json", handlers); err != nil {
 		return fmt.Errorf("rule.Load validation failed: %w", err)
 	}
 	cooldown, err := time.ParseDuration(strings.TrimSpace(def.Cooldown))
@@ -243,33 +245,33 @@ func validateScheduledProgramPulseDefinition(def rule.Definition) error {
 	if err != nil || n != 8 {
 		return fmt.Errorf("action.loop_max_iterations = %q, want 8", act.LoopMaxIterations)
 	}
-	if !strings.HasPrefix(strings.TrimSpace(act.Prompt), "@pulse") {
-		return fmt.Errorf("action.prompt = %q, must start with @pulse", act.Prompt)
+	if !strings.HasPrefix(strings.TrimSpace(act.Prompt), "@status") {
+		return fmt.Errorf("action.prompt = %q, must start with @status", act.Prompt)
 	}
 	return nil
 }
 
-// TestScheduledProgramPulseRuleContract verifies that
-// configs/rules/research/10-scheduled-program-pulse.json satisfies #268 and
+// TestScheduledStatusReportRuleContract verifies that
+// configs/rules/research/10-scheduled-status-report.json satisfies #268 and
 // ADR-060 §7 containment invariants and is wired into both bootstrap configs.
 //
-// spec: openspec/specs/program-pulse-github-read/spec.md#Requirement: Program Pulse execution via the research pack and `/pulse` operator command
-func TestScheduledProgramPulseRuleContract(t *testing.T) {
+// spec: openspec/specs/status-report-github-read/spec.md#Requirement: Status report execution via the research pack and `/status` operator command
+func TestScheduledStatusReportRuleContract(t *testing.T) {
 	t.Parallel()
 
-	raw, err := os.ReadFile("../../configs/rules/research/10-scheduled-program-pulse.json")
+	raw, err := os.ReadFile("../../configs/rules/research/10-scheduled-status-report.json")
 	if err != nil {
-		t.Fatalf("read 10-scheduled-program-pulse.json: %v", err)
+		t.Fatalf("read 10-scheduled-status-report.json: %v", err)
 	}
-	def, err := rule.DecodeDefinition(raw, "10-scheduled-program-pulse.json")
+	def, err := rule.DecodeDefinition(raw, "10-scheduled-status-report.json")
 	if err != nil {
-		t.Fatalf("decode 10-scheduled-program-pulse.json: %v", err)
+		t.Fatalf("decode 10-scheduled-status-report.json: %v", err)
 	}
-	if err := validateScheduledProgramPulseDefinition(def); err != nil {
-		t.Fatalf("10-scheduled-program-pulse.json contract violation: %v", err)
+	if err := validateScheduledStatusReportDefinition(def); err != nil {
+		t.Fatalf("10-scheduled-status-report.json contract violation: %v", err)
 	}
 
-	const expectedPath = "/app/configs/rules/research/10-scheduled-program-pulse.json"
+	const expectedPath = "/app/configs/rules/research/10-scheduled-status-report.json"
 	for _, cfgPath := range []string{"../../configs/flow-bootstrap.json", "../../configs/e2e-flow-bootstrap.json"} {
 		files := rulesFilesFromBootstrap(t, cfgPath)
 		var found bool
@@ -285,13 +287,13 @@ func TestScheduledProgramPulseRuleContract(t *testing.T) {
 	}
 }
 
-// spec: openspec/specs/program-pulse-github-read/spec.md#Requirement: Program Pulse execution via the research pack and `/pulse` operator command
-func TestScheduledProgramPulseRuleContractSensitivity(t *testing.T) {
+// spec: openspec/specs/status-report-github-read/spec.md#Requirement: Status report execution via the research pack and `/status` operator command
+func TestScheduledStatusReportRuleContractSensitivity(t *testing.T) {
 	t.Parallel()
 
-	raw, err := os.ReadFile("../../configs/rules/research/10-scheduled-program-pulse.json")
+	raw, err := os.ReadFile("../../configs/rules/research/10-scheduled-status-report.json")
 	if err != nil {
-		t.Fatalf("read 10-scheduled-program-pulse.json: %v", err)
+		t.Fatalf("read 10-scheduled-status-report.json: %v", err)
 	}
 	// base decodes the rule file after mutate edits its raw JSON: action
 	// fields live in the action body (rule.Action.Body), not in Go fields.
@@ -314,37 +316,39 @@ func TestScheduledProgramPulseRuleContractSensitivity(t *testing.T) {
 
 	t.Run("rejects_enabled_true_by_default", func(t *testing.T) {
 		d := base(func(r, _ map[string]any) { r["enabled"] = true })
-		if err := validateScheduledProgramPulseDefinition(d); err == nil {
-			t.Fatal("expected error when scheduled_program_pulse is enabled by default")
+		if err := validateScheduledStatusReportDefinition(d); err == nil {
+			t.Fatal("expected error when scheduled_status_report is enabled by default")
 		}
 	})
 	t.Run("rejects_missing_cooldown", func(t *testing.T) {
 		d := base(func(r, _ map[string]any) { delete(r, "cooldown") })
-		if err := validateScheduledProgramPulseDefinition(d); err == nil {
+		if err := validateScheduledStatusReportDefinition(d); err == nil {
 			t.Fatal("expected error when cooldown is missing")
 		}
 	})
 	t.Run("rejects_missing_loop_max_iterations", func(t *testing.T) {
 		d := base(func(_, a map[string]any) { delete(a, "loop_max_iterations") })
-		if err := validateScheduledProgramPulseDefinition(d); err == nil {
+		if err := validateScheduledStatusReportDefinition(d); err == nil {
 			t.Fatal("expected error when loop_max_iterations is missing")
 		}
 	})
-	t.Run("rejects_non_pulse_prompt", func(t *testing.T) {
-		d := base(func(_, a map[string]any) { a["prompt"] = "Summarize the portfolio without the pulse prefix." })
-		if err := validateScheduledProgramPulseDefinition(d); err == nil {
-			t.Fatal("expected error when prompt does not start with @pulse")
+	t.Run("rejects_non_status_prompt", func(t *testing.T) {
+		d := base(func(_, a map[string]any) { a["prompt"] = "Summarize the portfolio without the status prefix." })
+		if err := validateScheduledStatusReportDefinition(d); err == nil {
+			t.Fatal("expected error when prompt does not start with @status")
 		}
 	})
 }
 
-// TestProgramPulsePartialRepoFailureOpenGapsContract verifies that when a cited
+// TestStatusReportPartialRepoFailureOpenGapsContract verifies that when a cited
 // github_read tool result includes partial repository Failures, VerifyDerivation
 // rejects the research artifact unless open_gaps names the failed repository.
-func TestProgramPulsePartialRepoFailureOpenGapsContract(t *testing.T) {
+//
+// spec: openspec/specs/status-report-github-read/spec.md#Requirement: Product-local read-only GitHub evidence adapter
+func TestStatusReportPartialRepoFailureOpenGapsContract(t *testing.T) {
 	t.Parallel()
 
-	quote := "Issue #268 [open]: program-report: make Program Pulse scheduled, incremental, and replay-safe"
+	quote := "Issue #268 [open]: program-report: make status report scheduled, incremental, and replay-safe"
 	ghResult := githubread.Result{
 		NewCount: 1,
 		Baseline: true,
@@ -419,10 +423,11 @@ func TestProgramPulsePartialRepoFailureOpenGapsContract(t *testing.T) {
 	}
 }
 
-func TestProgramPulsePartialRepoFailureOpenGapsContractSensitivity(t *testing.T) {
+// spec: openspec/specs/status-report-github-read/spec.md#Requirement: Product-local read-only GitHub evidence adapter
+func TestStatusReportPartialRepoFailureOpenGapsContractSensitivity(t *testing.T) {
 	t.Parallel()
 
-	quote := "Issue #268 [open]: program-report: make Program Pulse scheduled, incremental, and replay-safe"
+	quote := "Issue #268 [open]: program-report: make status report scheduled, incremental, and replay-safe"
 	ghResult := githubread.Result{
 		NewCount: 1,
 		Baseline: true,
@@ -517,19 +522,21 @@ func rulesFilesFromBootstrap(t *testing.T, cfgPath string) []string {
 	return root.Components["rule"].Config.RulesFiles
 }
 
-// TestProgramPulseCursorCommitOnEmitArtifactContract verifies the end-to-end
+// TestStatusReportCursorCommitOnEmitArtifactContract verifies the end-to-end
 // run-scoped cursor commit contract between github_read and emit_research_artifact:
 //  1. github_read in a gather loop stages cursors without advancing the
 //     committed store.
 //  2. emit_research_artifact commits staged cursors for all producer loops
 //     only after derivation verification and publication succeed.
 //  3. Failed emit_research_artifact calls leave staged cursors uncommitted.
-func TestProgramPulseCursorCommitOnEmitArtifactContract(t *testing.T) {
+//
+// spec: openspec/specs/status-report-github-read/spec.md#Requirement: Product-local read-only GitHub evidence adapter
+func TestStatusReportCursorCommitOnEmitArtifactContract(t *testing.T) {
 	t.Parallel()
 
-	fx, err := mock.LoadFixture("../fixtures/journeys/program-pulse.yaml")
+	fx, err := mock.LoadFixture("../fixtures/journeys/status-report.yaml")
 	if err != nil {
-		t.Fatalf("LoadFixture(program-pulse.yaml): %v", err)
+		t.Fatalf("LoadFixture(status-report.yaml): %v", err)
 	}
 	pf, err := portfolio.LoadFile("../../configs/portfolio-c360.json")
 	if err != nil {

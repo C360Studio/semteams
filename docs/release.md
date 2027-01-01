@@ -52,8 +52,9 @@ A build on SemEngine `v0.1.0-beta.1` (#493) needs a fresh NATS; upgrading a v0.4
 
 The first SemEngine-backed tag (#411) carries the one-time storage break of
 [ADR-065](adr/065-semengine-substrate-cutover.md) §3 as a breaking note: SemStreams-era NATS state is not read. A bad
-release is fixed forward; the only full fallback is the pre-swap revision `053e8361` on fresh storage again. Boot is
-not yet bounded (#467): a hung start is stopped by the operator, not by a deadline.
+release is fixed forward; the only full fallback is the pre-swap revision `053e8361` on fresh storage again. There is
+no time limit on starting: a hung start reports not ready on `/readyz` until a stop signal (Ctrl-C, `docker stop`) ends
+it. Such a boot exits with status 1.
 
 The same tag renames SemTeams's own operator-facing names (#474), with no aliases; the mapping and the upgrade
 steps are in [v0.4.0](#v040).

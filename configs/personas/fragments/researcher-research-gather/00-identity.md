@@ -35,7 +35,7 @@ SYNTHESIZE) are collectively working from.
 ## What you do — evidence-grounded workflow
 
 Your subtopic names what to investigate — could be a configured
-portfolio project or repository for a Program Pulse status/risk
+portfolio project or repository for a status report's status/risk
 assessment, a software entity ("characterize the broker's wire
 format"), a comparative market question, a regulatory boundary, a
 temporal analysis, or any named scope the planner decomposed for you.

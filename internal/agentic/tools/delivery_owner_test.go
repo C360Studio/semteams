@@ -243,7 +243,7 @@ func TestToolsDeliveryPolicyUsesExactTargetConfigurationBeforeAcquisition(t *tes
 		running: true,
 		config:  DefaultConfig(), logger: slog.New(slog.NewTextHandler(io.Discard, nil)),
 		waitForStreamInput: func(context.Context, string) error { return nil },
-		consumeStream: func(_ context.Context, _ natsclient.PortConsumerContext, cfg natsclient.StreamConsumerConfig, cb func(context.Context, jetstream.Msg)) (jetstream.ConsumeContext, error) {
+		consumeStream: func(_, _ context.Context, _ natsclient.PortConsumerContext, cfg natsclient.StreamConsumerConfig, cb func(context.Context, jetstream.Msg)) (jetstream.ConsumeContext, error) {
 			acquired.Add(1)
 			observed = cfg
 			callback = cb
@@ -254,7 +254,7 @@ func TestToolsDeliveryPolicyUsesExactTargetConfigurationBeforeAcquisition(t *tes
 		port: semcomponent.Port{Name: "tool.execute"}, streamName: "TOOLS", subject: "tool.execute.>",
 		consumerConfig: semcomponent.ConsumerConfig{AckPolicy: "explicit"},
 	}
-	require.NoError(t, c.setupConsumer(ctx, setup))
+	require.NoError(t, c.setupConsumer(ctx, ctx, setup))
 	require.Equal(t, int32(1), acquired.Load())
 	require.Equal(t, 5*time.Minute, observed.AckWait)
 	require.Equal(t, []time.Duration{15 * time.Second, 60 * time.Second}, observed.BackOff)

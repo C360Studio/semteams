@@ -195,10 +195,10 @@ func seamRefusalDrivers() []seamRefusalDriver {
 			},
 		},
 		{
-			seam: seamStatusCommand,
+			seam: seamLoopCommand,
 			drive: func(t *testing.T, c *Component, _ *captureSink, loopID, requester string) string {
 				t.Helper()
-				resp, err := c.handleStatusCommand(context.Background(),
+				resp, err := c.handleLoopCommand(context.Background(),
 					seamUserMessage(requester), []string{loopID}, "")
 				require.NoError(t, err)
 				require.Equal(t, agentic.ResponseTypeError, resp.Type)
@@ -675,11 +675,11 @@ func TestReadSeamsAnswerFromTheDurableRecordAfterReplacement(t *testing.T) {
 		}})
 	}
 
-	t.Run("status command", func(t *testing.T) {
+	t.Run("loop command", func(t *testing.T) {
 		c, _, _ := newSeamTestComponent(t)
 		arrange(c)
 
-		resp, err := c.handleStatusCommand(context.Background(),
+		resp, err := c.handleLoopCommand(context.Background(),
 			seamUserMessage("user-a"), []string{seamTestLoopA}, "")
 
 		require.NoError(t, err)
@@ -708,7 +708,7 @@ func TestReadSeamsAnswerFromTheDurableRecordAfterReplacement(t *testing.T) {
 
 // upstream spec: semstreams agentic-dispatch / Loop existence and ownership come from durable authority alone (8b99efe9)
 // spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
-// /status reports the state the gate READ. It used to print a hardcoded
+// /loop reports the state the gate READ. It used to print a hardcoded
 // "running" for anything the merged facts did not report settled, while
 // persistedLoopFacts had read record.State and thrown it away — so a user asking
 // about an awaiting_approval loop after dispatch was replaced was told to wait
@@ -731,7 +731,7 @@ func TestStatusReportsTheRecordedStateNotAFabricatedRunning(t *testing.T) {
 				ChannelType: "http", ChannelID: "session-1", State: tc.state, MaxIterations: 5,
 			}})
 
-			resp, err := c.handleStatusCommand(context.Background(),
+			resp, err := c.handleLoopCommand(context.Background(),
 				seamUserMessage("user-a"), []string{seamTestLoopA}, "")
 
 			require.NoError(t, err)
@@ -752,7 +752,7 @@ func TestStatusReportsTheRecordedStateNotAFabricatedRunning(t *testing.T) {
 				ChannelType: "http", ChannelID: "session-1", State: state, MaxIterations: 5,
 			}})
 
-			resp, err := c.handleStatusCommand(context.Background(),
+			resp, err := c.handleLoopCommand(context.Background(),
 				seamUserMessage("user-a"), []string{seamTestLoopA}, "")
 
 			require.NoError(t, err)
@@ -763,10 +763,10 @@ func TestStatusReportsTheRecordedStateNotAFabricatedRunning(t *testing.T) {
 	}
 }
 
-// /status answers iteration progress and age from the record.
+// /loop answers iteration progress and age from the record.
 //
 // At the base these two fields came only from the in-process tracker's
-// LoopInfo, so deleting the tracker silently dropped them from every /status
+// LoopInfo, so deleting the tracker silently dropped them from every /loop
 // answer — a user could no longer see whether a loop was on iteration 1 or 19
 // of its budget. The durable record carries Iterations, MaxIterations and
 // StartedAt, so the fields exist; nothing was reading them.
@@ -786,7 +786,7 @@ func TestStatusReportsIterationProgressAndAgeFromTheRecord(t *testing.T) {
 			Iterations: 7, MaxIterations: 19, StartedAt: time.Now().Add(-90 * time.Second),
 		}})
 
-		resp, err := c.handleStatusCommand(context.Background(),
+		resp, err := c.handleLoopCommand(context.Background(),
 			seamUserMessage("user-a"), []string{seamTestLoopA}, "")
 
 		require.NoError(t, err)
@@ -805,7 +805,7 @@ func TestStatusReportsIterationProgressAndAgeFromTheRecord(t *testing.T) {
 			Iterations: 2, MaxIterations: 5,
 		}})
 
-		resp, err := c.handleStatusCommand(context.Background(),
+		resp, err := c.handleLoopCommand(context.Background(),
 			seamUserMessage("user-a"), []string{seamTestLoopA}, "")
 
 		require.NoError(t, err)

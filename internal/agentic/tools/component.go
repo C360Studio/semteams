@@ -87,7 +87,7 @@ type Component struct {
 	waitForStreamInput  func(context.Context, string) error
 	acquireOutcomeStore func(context.Context) (completedOutcomeStore, error)
 	subscribeRequests   func(context.Context, string, func(context.Context, []byte) ([]byte, error)) (requestSubscription, error)
-	consumeStream       func(context.Context, natsclient.PortConsumerContext, natsclient.StreamConsumerConfig, func(context.Context, jetstream.Msg)) (jetstream.ConsumeContext, error)
+	consumeStream       func(context.Context, context.Context, natsclient.PortConsumerContext, natsclient.StreamConsumerConfig, func(context.Context, jetstream.Msg)) (jetstream.ConsumeContext, error)
 	waitConsumerClosed  func(context.Context, <-chan struct{}) error
 }
 
@@ -223,7 +223,9 @@ func (c *Component) Start(ctx context.Context) (startErr error) {
 		return errs.WrapFatal(errs.ErrNoConnection, "Component", "Start", "check NATS client")
 	}
 	parent := ctx
-	runCtx, cancel := context.WithCancel(ctx)
+	// ctx bounds setup only. Continuing work runs under runCtx, which only
+	// rollback or Stop ends (SemEngine ADR-113).
+	runCtx, cancel := context.WithCancel(context.WithoutCancel(ctx))
 	startDone := make(chan struct{})
 	c.lifecycleUsed = true
 	c.cleanupPending = true
@@ -260,10 +262,10 @@ func (c *Component) Start(ctx context.Context) (startErr error) {
 		return err
 	}
 	if c.acquireOutcomeStore != nil {
-		c.outcomes, err = c.acquireOutcomeStore(runCtx)
+		c.outcomes, err = c.acquireOutcomeStore(ctx)
 	} else {
 		var bucket jetstream.KeyValue
-		bucket, err = EnsureOutcomeBucket(runCtx, c.natsClient)
+		bucket, err = EnsureOutcomeBucket(ctx, c.natsClient)
 		c.outcomes = jetStreamCompletedOutcomeStore{bucket: bucket}
 	}
 	if err != nil {
@@ -278,7 +280,7 @@ func (c *Component) Start(ctx context.Context) (startErr error) {
 	if c.subscribeRequests != nil {
 		subscribe = c.subscribeRequests
 	}
-	sub, err := subscribe(runCtx, toolListSubject, c.handleToolListRequest)
+	sub, err := subscribe(ctx, toolListSubject, c.handleToolListRequest)
 	if err != nil {
 		return errs.WrapTransient(err, "Component", "Start", "subscribe to tool.list discovery")
 	}
@@ -288,7 +290,7 @@ func (c *Component) Start(ctx context.Context) (startErr error) {
 	c.logger.Info("Subscribed to tool.list", "subject", toolListSubject)
 
 	for _, consumer := range consumers {
-		if err := c.setupConsumer(runCtx, consumer); err != nil {
+		if err := c.setupConsumer(ctx, runCtx, consumer); err != nil {
 			return errs.Wrap(err, "Component", "Start", fmt.Sprintf("setup consumer for %s", consumer.port.Name))
 		}
 	}
@@ -298,6 +300,10 @@ func (c *Component) Start(ctx context.Context) (startErr error) {
 	// by the time agent loops dispatch. Keeping registration out of the
 	// component lets agentic-tools stay a pure tool-execution endpoint
 	// (it reads from the global registry, never writes).
+
+	if err := ctx.Err(); err != nil {
+		return errs.Wrap(err, "Component", "Start", "start context ended during setup")
+	}
 
 	c.mu.Lock()
 	c.running = true
@@ -366,8 +372,9 @@ func (c *Component) startupPlan() (string, []consumerSetup, error) {
 	return toolListSubject, consumers, nil
 }
 
-// setupConsumer sets up a JetStream consumer for an input port
-func (c *Component) setupConsumer(ctx context.Context, setup consumerSetup) error {
+// setupConsumer sets up a JetStream consumer for an input port. ctx bounds the
+// setup; runCtx parents the handlers and the lane observer.
+func (c *Component) setupConsumer(ctx, runCtx context.Context, setup consumerSetup) error {
 	streamName := setup.streamName
 	subject := setup.subject
 
@@ -449,15 +456,16 @@ func (c *Component) setupConsumer(ctx context.Context, setup consumerSetup) erro
 	// Without heartbeat, any tool exceeding AckWait gets redelivered
 	// while the original handler is still working — duplicate work +
 	// potential duplicate publishes.
-	// Handlers descend from ctx, as under frozen SemStreams; SemEngine's
-	// ConsumeStreamWithConfig would parent them on a client-owned context.
-	consume := func(ctx context.Context, owner natsclient.PortConsumerContext, cfg natsclient.StreamConsumerConfig, handler func(context.Context, jetstream.Msg)) (jetstream.ConsumeContext, error) {
-		return c.natsClient.ConsumeStreamWithConfigContexts(ctx, ctx, owner, cfg, handler)
+	// Handlers descend from runCtx, so rollback or Stop can cancel them after the
+	// drain; SemEngine's ConsumeStreamWithConfig would parent them on a
+	// client-owned context instead.
+	consume := func(ctx, runCtx context.Context, owner natsclient.PortConsumerContext, cfg natsclient.StreamConsumerConfig, handler func(context.Context, jetstream.Msg)) (jetstream.ConsumeContext, error) {
+		return c.natsClient.ConsumeStreamWithConfigContexts(ctx, runCtx, owner, cfg, handler)
 	}
 	if c.consumeStream != nil {
 		consume = c.consumeStream
 	}
-	handle, err := consume(ctx, natsclient.PortConsumerContext{Component: c.name, Port: setup.port.Name, ComponentOwned: true}, cfg, func(msgCtx context.Context, msg jetstream.Msg) {
+	handle, err := consume(ctx, runCtx, natsclient.PortConsumerContext{Component: c.name, Port: setup.port.Name, ComponentOwned: true}, cfg, func(msgCtx context.Context, msg jetstream.Msg) {
 		result, admitted := deliverylane.Consume(msgCtx, msg, deliveryPolicy, admission)
 		if admitted && !result.OwnerStopRequired() && result.Err() != nil {
 			c.recordHandlerError(msgCtx, result.Err())
@@ -469,11 +477,11 @@ func (c *Component) setupConsumer(ctx context.Context, setup consumerSetup) erro
 
 	// Track consumer for cleanup in Stop()
 	binding := deliverylane.NewBinding(handle)
-	// ctx, not the per-delivery context: recordHandlerError branches on
-	// ctx.Err() to classify an ambiguous effect as shutdown, and the observer
+	// runCtx, not the per-delivery context: recordHandlerError branches on its
+	// Err() to classify an ambiguous effect as shutdown, and the observer
 	// outlives every delivery.
-	deliverylane.Observe(ctx, binding, admission, func(result natsclient.DeliveryResult) {
-		c.recordHandlerError(ctx, result.Err())
+	deliverylane.Observe(runCtx, binding, admission, func(result natsclient.DeliveryResult) {
+		c.recordHandlerError(runCtx, result.Err())
 	})
 	c.lifecycleMu.Lock()
 	c.consumers = append(c.consumers, binding)
@@ -583,26 +591,15 @@ func (c *Component) waitForStream(ctx context.Context, streamName string) error 
 		return errs.WrapTransient(err, "Component", "waitForStream", "get JetStream context")
 	}
 
-	maxRetries := 30
-	retryInterval := 100 * time.Millisecond
-	maxInterval := 2 * time.Second
-
-	for i := range maxRetries {
+	found, err := deliverylane.AwaitStream(ctx, func(ctx context.Context) error {
 		_, err := js.Stream(ctx, streamName)
-		if err == nil {
-			return nil
-		}
-		if i < maxRetries-1 {
-			select {
-			case <-ctx.Done():
-				return ctx.Err()
-			case <-time.After(retryInterval):
-				retryInterval = min(retryInterval*2, maxInterval)
-			}
-		}
+		return err
+	})
+	if found || err != nil {
+		return err
 	}
 
-	return errs.WrapTransient(errs.ErrStorageUnavailable, "Component", "waitForStream", fmt.Sprintf("stream %s not found after %d retries", streamName, maxRetries))
+	return errs.WrapTransient(errs.ErrStorageUnavailable, "Component", "waitForStream", fmt.Sprintf("stream %s not found after %d retries", streamName, deliverylane.StreamProbes))
 }
 
 // sanitizeSubject converts a subject pattern to a valid consumer name suffix

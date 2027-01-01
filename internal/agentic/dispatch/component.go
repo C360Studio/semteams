@@ -158,7 +158,7 @@ type Component struct {
 	loadPersistedLoopFn    func(context.Context, string) (*agentic.LoopEntity, error)
 	terminalDeliveryDoneFn func(error)
 	waitForStreamInput     func(context.Context, string) error
-	consumeStream          func(context.Context, natsclient.PortConsumerContext, natsclient.StreamConsumerConfig, func(context.Context, jetstream.Msg)) (jetstream.ConsumeContext, error)
+	consumeStream          func(context.Context, context.Context, natsclient.PortConsumerContext, natsclient.StreamConsumerConfig, func(context.Context, jetstream.Msg)) (jetstream.ConsumeContext, error)
 	waitConsumerClosed     func(context.Context, <-chan struct{}) error
 }
 
@@ -388,7 +388,9 @@ func (c *Component) Start(ctx context.Context) (startErr error) {
 		return errs.ErrAlreadyStarted
 	}
 	parent := ctx
-	runCtx, cancel := context.WithCancel(ctx)
+	// ctx bounds setup only. Continuing work runs under runCtx, which only
+	// rollback or Stop ends (SemEngine ADR-113).
+	runCtx, cancel := context.WithCancel(context.WithoutCancel(ctx))
 	startDone := make(chan struct{})
 	activityCtx, activityCancel := context.WithCancel(runCtx)
 	activityCommands := make(chan activityViewCommand)
@@ -428,9 +430,13 @@ func (c *Component) Start(ctx context.Context) (startErr error) {
 	c.logger.Info("Starting router component")
 
 	// Setup subscriptions
-	if err := c.setupSubscriptions(runCtx); err != nil {
+	if err := c.setupSubscriptions(ctx, runCtx); err != nil {
 		return errs.Wrap(err, "Component", "Start", "setup subscriptions")
 	}
+	if err := ctx.Err(); err != nil {
+		return errs.Wrap(err, "Component", "Start", "start context ended during setup")
+	}
+
 	c.mu.Lock()
 	c.started = true
 	c.startTime = time.Now()
@@ -527,15 +533,15 @@ func (c *Component) awaitConsumerClosed(ctx context.Context, closed <-chan struc
 	}
 }
 
-func (c *Component) consumeStreamHandle(ctx context.Context, owner natsclient.PortConsumerContext, cfg natsclient.StreamConsumerConfig, handler func(context.Context, jetstream.Msg)) (jetstream.ConsumeContext, error) {
+func (c *Component) consumeStreamHandle(ctx, runCtx context.Context, owner natsclient.PortConsumerContext, cfg natsclient.StreamConsumerConfig, handler func(context.Context, jetstream.Msg)) (jetstream.ConsumeContext, error) {
 	if c.consumeStream != nil {
-		return c.consumeStream(ctx, owner, cfg, handler)
+		return c.consumeStream(ctx, runCtx, owner, cfg, handler)
 	}
 	// SemEngine's ConsumeStreamWithConfig parents handlers on a client-owned
-	// context (natsclient/stream.go:430-437 at alpha.16); frozen SemStreams
-	// parented them on ctx. Keep the frozen contract: ending the run context
-	// cancels in-flight terminal work so it settles with a shutdown delayed-NAK.
-	return c.natsClient.ConsumeStreamWithConfigContexts(ctx, ctx, owner, cfg, handler)
+	// context (natsclient/stream.go:438-460 at v0.1.0-beta.1). Here they descend
+	// from runCtx: ending it, which only rollback or Stop does, cancels in-flight
+	// terminal work so it settles with a shutdown delayed-NAK.
+	return c.natsClient.ConsumeStreamWithConfigContexts(ctx, runCtx, owner, cfg, handler)
 }
 
 func (c *Component) clearLifecycleHandles() {
@@ -552,8 +558,9 @@ func (c *Component) clearLifecycleHandles() {
 // component interface no longer carries.
 const consumerOwnerComponent = "router"
 
-// setupSubscriptions sets up JetStream consumers for durable messaging
-func (c *Component) setupSubscriptions(ctx context.Context) error {
+// setupSubscriptions sets up JetStream consumers for durable messaging. ctx
+// bounds the setup; runCtx parents the handlers and the lane observers.
+func (c *Component) setupSubscriptions(ctx, runCtx context.Context) error {
 	waitForStream := c.waitForStream
 	if c.waitForStreamInput != nil {
 		waitForStream = c.waitForStreamInput
@@ -582,7 +589,7 @@ func (c *Component) setupSubscriptions(ctx context.Context) error {
 	userMessageAdmission := deliverylane.NewAdmission(c.recordDeliveryOwnerFatal, func(subject string) {
 		c.recordDeliveryRefused(bindings.userMessage.portName, subject)
 	})
-	handle, err := c.consumeStreamHandle(ctx, natsclient.PortConsumerContext{Component: consumerOwnerComponent, Port: bindings.userMessage.portName}, userMsgCfg, func(msgCtx context.Context, msg jetstream.Msg) {
+	handle, err := c.consumeStreamHandle(ctx, runCtx, natsclient.PortConsumerContext{Component: consumerOwnerComponent, Port: bindings.userMessage.portName}, userMsgCfg, func(msgCtx context.Context, msg jetstream.Msg) {
 		result, admitted := deliverylane.Settle(msgCtx, msg, natsclient.ImmediateDeliveryRetry(),
 			userMessageAdmission, "dispatch", c.handleUserMessage)
 		// Guarded on admitted: a refused delivery returns the zero result,
@@ -596,7 +603,7 @@ func (c *Component) setupSubscriptions(ctx context.Context) error {
 		return errs.WrapTransient(err, "Component", "setupSubscriptions", "subscribe to user.message")
 	}
 	userMessageBinding := deliverylane.NewBinding(handle)
-	deliverylane.Observe(ctx, userMessageBinding, userMessageAdmission, c.reactDeliveryFatal)
+	deliverylane.Observe(runCtx, userMessageBinding, userMessageAdmission, c.reactDeliveryFatal)
 	c.lifecycleMu.Lock()
 	c.consumers = append(c.consumers, userMessageBinding)
 	c.lifecycleMu.Unlock()
@@ -624,7 +631,7 @@ func (c *Component) setupSubscriptions(ctx context.Context) error {
 	agentCompleteAdmission := deliverylane.NewAdmission(c.recordAgentCompleteFatal, func(subject string) {
 		c.recordDeliveryRefused(bindings.agentComplete.portName, subject)
 	})
-	handle, err = c.consumeStreamHandle(ctx, natsclient.PortConsumerContext{Component: consumerOwnerComponent, Port: bindings.agentComplete.portName}, agentCompleteCfg, func(msgCtx context.Context, msg jetstream.Msg) {
+	handle, err = c.consumeStreamHandle(ctx, runCtx, natsclient.PortConsumerContext{Component: consumerOwnerComponent, Port: bindings.agentComplete.portName}, agentCompleteCfg, func(msgCtx context.Context, msg jetstream.Msg) {
 		result, admitted := deliverylane.Consume(msgCtx, msg, agentCompletePolicy, agentCompleteAdmission)
 		if admitted && !result.OwnerStopRequired() {
 			c.observeTerminalDelivery(result.Err())
@@ -637,7 +644,7 @@ func (c *Component) setupSubscriptions(ctx context.Context) error {
 		return errs.WrapTransient(err, "Component", "setupSubscriptions", "subscribe to agent.complete")
 	}
 	agentCompleteBinding := deliverylane.NewBinding(handle)
-	deliverylane.Observe(ctx, agentCompleteBinding, agentCompleteAdmission, c.reactDeliveryFatal)
+	deliverylane.Observe(runCtx, agentCompleteBinding, agentCompleteAdmission, c.reactDeliveryFatal)
 	c.lifecycleMu.Lock()
 	c.consumers = append(c.consumers, agentCompleteBinding)
 	c.lifecycleMu.Unlock()
@@ -665,7 +672,7 @@ func (c *Component) setupSubscriptions(ctx context.Context) error {
 	agentFailedAdmission := deliverylane.NewAdmission(c.recordAgentFailedFatal, func(subject string) {
 		c.recordDeliveryRefused(bindings.agentFailed.portName, subject)
 	})
-	handle, err = c.consumeStreamHandle(ctx, natsclient.PortConsumerContext{Component: consumerOwnerComponent, Port: bindings.agentFailed.portName}, agentFailedCfg, func(msgCtx context.Context, msg jetstream.Msg) {
+	handle, err = c.consumeStreamHandle(ctx, runCtx, natsclient.PortConsumerContext{Component: consumerOwnerComponent, Port: bindings.agentFailed.portName}, agentFailedCfg, func(msgCtx context.Context, msg jetstream.Msg) {
 		result, admitted := deliverylane.Consume(msgCtx, msg, agentFailedPolicy, agentFailedAdmission)
 		if admitted && !result.OwnerStopRequired() {
 			c.observeTerminalDelivery(result.Err())
@@ -678,7 +685,7 @@ func (c *Component) setupSubscriptions(ctx context.Context) error {
 		return errs.WrapTransient(err, "Component", "setupSubscriptions", "subscribe to agent.failed")
 	}
 	agentFailedBinding := deliverylane.NewBinding(handle)
-	deliverylane.Observe(ctx, agentFailedBinding, agentFailedAdmission, c.reactDeliveryFatal)
+	deliverylane.Observe(runCtx, agentFailedBinding, agentFailedAdmission, c.reactDeliveryFatal)
 	c.lifecycleMu.Lock()
 	c.consumers = append(c.consumers, agentFailedBinding)
 	c.lifecycleMu.Unlock()
@@ -800,26 +807,15 @@ func (c *Component) waitForStream(ctx context.Context, streamName string) error 
 		return errs.WrapTransient(err, "Component", "waitForStream", "get JetStream context")
 	}
 
-	maxRetries := 30
-	retryInterval := 100 * time.Millisecond
-	maxInterval := 2 * time.Second
-
-	for i := 0; i < maxRetries; i++ {
+	found, err := deliverylane.AwaitStream(ctx, func(ctx context.Context) error {
 		_, err := js.Stream(ctx, streamName)
-		if err == nil {
-			return nil
-		}
-		if i < maxRetries-1 {
-			select {
-			case <-ctx.Done():
-				return ctx.Err()
-			case <-time.After(retryInterval):
-				retryInterval = min(retryInterval*2, maxInterval)
-			}
-		}
+		return err
+	})
+	if found || err != nil {
+		return err
 	}
 
-	return errs.WrapTransient(fmt.Errorf("stream %s not found after %d retries", streamName, maxRetries), "Component", "waitForStream", "find stream")
+	return errs.WrapTransient(fmt.Errorf("stream %s not found after %d retries", streamName, deliverylane.StreamProbes), "Component", "waitForStream", "find stream")
 }
 
 // handleUserMessage processes incoming user messages.
@@ -1005,7 +1001,7 @@ func (c *Component) handleCommand(ctx context.Context, msg agentic.UserMessage) 
 	//     publishing anything (commands.go:153-163); a signal that races the
 	//     loop's own settlement is dropped effect-free by the loop's cancel
 	//     owner.
-	//   - a bare `/status` and the three arms of bare `/cancel` that publish
+	//   - a bare `/loop` and the three arms of bare `/cancel` that publish
 	//     nothing (no active loop, gate refusal, already settled): they resolved
 	//     a target and did nothing with it.
 	//   - `/help` and `/loops`, which declare they consume no target

@@ -15,7 +15,7 @@ import (
 // did to the world. It exists because the settlement decision in handleCommand
 // is about THIS delivery's effect, not about the shape of the request that
 // produced it: a bare /cancel that published a signal cannot be replayed, while
-// a bare /status and the three arms of bare /cancel that publish nothing (no
+// a bare /loop and the three arms of bare /cancel that publish nothing (no
 // active loop, gate refusal, already settled) can — they resolved a target and
 // then did nothing with it. /help and /loops resolve no target at all
 // (ResolvesActiveLoop, command_registry.go:22-38), so they are replayable for

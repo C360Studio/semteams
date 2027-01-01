@@ -118,7 +118,7 @@ func TestRouterMetrics_RecordCommandExecuted(t *testing.T) {
 		command string
 	}{
 		{name: "cancel command", command: "/cancel"},
-		{name: "status command", command: "/status"},
+		{name: "loop command", command: "/loop"},
 		{name: "loops command", command: "/loops"},
 		{name: "help command", command: "/help"},
 	}
@@ -142,16 +142,16 @@ func TestRouterMetrics_RecordCommandExecuted_MultipleCommands(t *testing.T) {
 	metrics := getMetrics(registry)
 
 	// Execute commands
-	metrics.recordCommandExecuted("/status")
-	metrics.recordCommandExecuted("/status")
-	metrics.recordCommandExecuted("/status")
+	metrics.recordCommandExecuted("/loop")
+	metrics.recordCommandExecuted("/loop")
+	metrics.recordCommandExecuted("/loop")
 	metrics.recordCommandExecuted("/cancel")
 
 	// Verify counts
-	statusCount := getCounterValue(t, metrics.commandsExecuted, "/status")
+	loopCount := getCounterValue(t, metrics.commandsExecuted, "/loop")
 	cancelCount := getCounterValue(t, metrics.commandsExecuted, "/cancel")
 
-	assert.Equal(t, float64(3), statusCount, "Status should be executed 3 times")
+	assert.Equal(t, float64(3), loopCount, "Loop should be executed 3 times")
 	assert.Equal(t, float64(1), cancelCount, "Cancel should be executed 1 time")
 }
 

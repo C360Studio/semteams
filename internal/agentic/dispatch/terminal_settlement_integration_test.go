@@ -160,7 +160,7 @@ func TestIntegrationPersistedLoopMalformedJSONAndIDMismatchArePermanent(t *testi
 // A record that decodes and whose ID matches can still be one this component
 // must not act on. The owner ruling of 2026-09-03 (#1239) removed the paused
 // state with no compatibility machinery, so a record written before the
-// removal is refused HERE rather than carried into the seams: /status would
+// removal is refused HERE rather than carried into the seams: /loop would
 // otherwise report a state the vocabulary no longer defines, and the admission
 // gate would reason about it. It takes the reader's existing permanent
 // classification — a state outside the vocabulary never becomes valid — and no
@@ -673,16 +673,24 @@ func TestIntegrationProductionCallbackShutdownUsesSemanticRetry(t *testing.T) {
 	case <-time.After(5 * time.Second):
 		t.Fatal("production callback did not enter terminal work")
 	}
+	// The start context bounds Start only (#467), so ending it leaves the
+	// callback working. Shutdown is Stop: it waits for the drain, and when its
+	// bound ends first it cancels the callback, which settles as a retry.
 	cancel()
+	select {
+	case callbackErr := <-deliveryDone:
+		t.Fatalf("ending the start context ended the callback: %v", callbackErr)
+	case <-time.After(200 * time.Millisecond):
+	}
+	stopCtx, stopCancel := context.WithTimeout(t.Context(), 500*time.Millisecond)
+	defer stopCancel()
+	require.ErrorIs(t, comp.Stop(stopCtx), context.DeadlineExceeded)
 	select {
 	case callbackErr := <-deliveryDone:
 		require.ErrorIs(t, callbackErr, context.Canceled)
 	case <-time.After(3 * time.Second):
 		t.Fatal("production callback did not finish its shutdown delayed-NAK")
 	}
-	cleanupCtx, cleanupCancel := context.WithTimeout(t.Context(), 10*time.Second)
-	defer cleanupCancel()
-	require.NoError(t, comp.Stop(cleanupCtx))
 	redelivery, err := consumer.Fetch(1, jetstream.FetchMaxWait(35*time.Second))
 	require.NoError(t, err)
 	redelivered := <-redelivery.Messages()

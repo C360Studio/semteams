@@ -65,7 +65,7 @@ type Component struct {
 	cancel             context.CancelFunc
 	consumers          []*deliverylane.Binding
 	waitForStreamInput func(context.Context, string) error
-	consumeStream      func(context.Context, natsclient.PortConsumerContext, natsclient.StreamConsumerConfig, func(context.Context, jetstream.Msg)) (jetstream.ConsumeContext, error)
+	consumeStream      func(context.Context, context.Context, natsclient.PortConsumerContext, natsclient.StreamConsumerConfig, func(context.Context, jetstream.Msg)) (jetstream.ConsumeContext, error)
 	waitConsumerClosed func(context.Context, <-chan struct{}) error
 	closeModelClient   func(*Client) error
 	responseEvidence   retainedResponseEvidenceReader
@@ -260,7 +260,9 @@ func (c *Component) Start(ctx context.Context) (startErr error) {
 		return errs.WrapFatal(errs.ErrNoConnection, "Component", "Start", "check NATS client")
 	}
 	parent := ctx
-	runCtx, cancel := context.WithCancel(ctx)
+	// ctx bounds setup only. Continuing work runs under runCtx, which only
+	// rollback or Stop ends (SemEngine ADR-113).
+	runCtx, cancel := context.WithCancel(context.WithoutCancel(ctx))
 	startDone := make(chan struct{})
 	c.lifecycleUsed = true
 	c.cleanupPending = true
@@ -297,9 +299,13 @@ func (c *Component) Start(ctx context.Context) (startErr error) {
 			return errs.WrapInvalid(err, "Component", "Start", "project input port facts")
 		}
 		subject := facts.NATSSubjects()[0]
-		if err := c.setupConsumer(runCtx, port); err != nil {
+		if err := c.setupConsumer(ctx, runCtx, port); err != nil {
 			return errs.Wrap(err, "Component", "Start", fmt.Sprintf("setup consumer for %s", subject))
 		}
+	}
+
+	if err := ctx.Err(); err != nil {
+		return errs.Wrap(err, "Component", "Start", "start context ended during setup")
 	}
 
 	c.mu.Lock()
@@ -311,8 +317,9 @@ func (c *Component) Start(ctx context.Context) (startErr error) {
 	return nil
 }
 
-// setupConsumer sets up a JetStream consumer for an input port
-func (c *Component) setupConsumer(ctx context.Context, port component.Port) error {
+// setupConsumer sets up a JetStream consumer for an input port. ctx bounds the
+// setup; runCtx parents the handlers and the lane observer.
+func (c *Component) setupConsumer(ctx, runCtx context.Context, port component.Port) error {
 	facts, err := port.Facts()
 	if err != nil {
 		return err
@@ -406,15 +413,16 @@ func (c *Component) setupConsumer(ctx context.Context, port component.Port) erro
 		c.recordDeliveryRefused(port.Name, subject)
 	})
 
-	// Handlers descend from ctx, as under frozen SemStreams; SemEngine's
-	// ConsumeStreamWithConfig would parent them on a client-owned context.
-	consume := func(ctx context.Context, owner natsclient.PortConsumerContext, cfg natsclient.StreamConsumerConfig, handler func(context.Context, jetstream.Msg)) (jetstream.ConsumeContext, error) {
-		return c.natsClient.ConsumeStreamWithConfigContexts(ctx, ctx, owner, cfg, handler)
+	// Handlers descend from runCtx, so rollback or Stop can cancel them after the
+	// drain; SemEngine's ConsumeStreamWithConfig would parent them on a
+	// client-owned context instead.
+	consume := func(ctx, runCtx context.Context, owner natsclient.PortConsumerContext, cfg natsclient.StreamConsumerConfig, handler func(context.Context, jetstream.Msg)) (jetstream.ConsumeContext, error) {
+		return c.natsClient.ConsumeStreamWithConfigContexts(ctx, runCtx, owner, cfg, handler)
 	}
 	if c.consumeStream != nil {
 		consume = c.consumeStream
 	}
-	handle, err := consume(ctx, natsclient.PortConsumerContext{Component: c.name, Port: port.Name, ComponentOwned: true}, cfg, func(msgCtx context.Context, msg jetstream.Msg) {
+	handle, err := consume(ctx, runCtx, natsclient.PortConsumerContext{Component: c.name, Port: port.Name, ComponentOwned: true}, cfg, func(msgCtx context.Context, msg jetstream.Msg) {
 		result, admitted := deliverylane.Consume(msgCtx, msg, policy, admission)
 		if admitted && result.Err() != nil && !result.OwnerStopRequired() {
 			c.logger.Error("Model handler error", "error", result.Err())
@@ -425,7 +433,7 @@ func (c *Component) setupConsumer(ctx context.Context, port component.Port) erro
 	}
 
 	binding := deliverylane.NewBinding(handle)
-	deliverylane.Observe(ctx, binding, admission, c.reactDeliveryFatal)
+	deliverylane.Observe(runCtx, binding, admission, c.reactDeliveryFatal)
 	c.lifecycleMu.Lock()
 	c.consumers = append(c.consumers, binding)
 	c.lifecycleMu.Unlock()
@@ -457,26 +465,15 @@ func (c *Component) waitForStream(ctx context.Context, streamName string) error 
 		return errs.WrapTransient(err, "Component", "waitForStream", "get JetStream context")
 	}
 
-	maxRetries := 30
-	retryInterval := 100 * time.Millisecond
-	maxInterval := 2 * time.Second
-
-	for i := range maxRetries {
+	found, err := deliverylane.AwaitStream(ctx, func(ctx context.Context) error {
 		_, err := js.Stream(ctx, streamName)
-		if err == nil {
-			return nil
-		}
-		if i < maxRetries-1 {
-			select {
-			case <-ctx.Done():
-				return ctx.Err()
-			case <-time.After(retryInterval):
-				retryInterval = min(retryInterval*2, maxInterval)
-			}
-		}
+		return err
+	})
+	if found || err != nil {
+		return err
 	}
 
-	return errs.WrapTransient(fmt.Errorf("stream %s not found after %d retries", streamName, maxRetries), "Component", "waitForStream", "find stream")
+	return errs.WrapTransient(fmt.Errorf("stream %s not found after %d retries", streamName, deliverylane.StreamProbes), "Component", "waitForStream", "find stream")
 }
 
 // sanitizeSubject converts a subject pattern to a valid consumer name suffix

@@ -9,7 +9,7 @@
     "items": [
       {
         "number": 310,
-        "title": "Add a Program Pulse summary card to the portfolio overview",
+        "title": "Add a status report summary card to the portfolio overview",
         "body": "Show one evidence-backed line per project on the program overview so a program manager can see what moved since the last visit.\n\nBlocked by #314 until runs carry their issue reference.",
         "state": "open",
         "labels": [

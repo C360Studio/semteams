@@ -64,8 +64,8 @@ const (
 	seamHTTPSubmission = "http_submission"
 	// seamCancelCommand: the /cancel chat command, on either lane.
 	seamCancelCommand = "cancel_command"
-	// seamStatusCommand: the /status chat command, on either lane.
-	seamStatusCommand = "status_command"
+	// seamLoopCommand: the /loop chat command, on either lane.
+	seamLoopCommand = "loop_command"
 	// seamHTTPLoopRead: GET /loops/{id}.
 	seamHTTPLoopRead = "http_loop_read"
 	// seamHTTPLoopApproval: POST /loops/{id}/approval.
@@ -117,7 +117,7 @@ const (
 	loopOpCancel = "cancel"
 	// loopOpApprove: an approval decision on a gated tool call.
 	loopOpApprove = "approve"
-	// loopOpRead: reading a loop's record (/status, GET /loops/{id}).
+	// loopOpRead: reading a loop's record (/loop, GET /loops/{id}).
 	loopOpRead = "read"
 	// loopOpSubmit: the submission itself. It is NEVER passed to
 	// admitLoopRequest — a submission that names no existing loop mints one and
@@ -156,13 +156,13 @@ type loopFacts struct {
 	// State is the loop's recorded state, carried so a seam that must SAY what
 	// the loop is doing reports what was read instead of inventing a value.
 	// Terminal answers the gate's question — may this be continued — and cannot
-	// answer /status's: "not settled" covers executing and
+	// answer /loop's: "not settled" covers executing and
 	// awaiting_approval, and telling a user "running" for the second of those
 	// sends them to wait for an agent that is waiting for them.
 	State agentic.LoopState
 	// Iterations and MaxIterations are the loop's progress against its budget.
 	// They come from the record, not from a process that happens to be running
-	// the loop, so /status answers them after a replacement too.
+	// the loop, so /loop answers them after a replacement too.
 	Iterations    int
 	MaxIterations int
 

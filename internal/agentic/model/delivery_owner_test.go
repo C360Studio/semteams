@@ -115,15 +115,15 @@ func TestModelSetupWiresMetadataFailureToAcquiredOwner(t *testing.T) {
 		name: "agentic-model", config: DefaultConfig(), running: true, startTime: time.Now(),
 		logger:             slog.New(slog.NewTextHandler(io.Discard, nil)),
 		waitForStreamInput: func(context.Context, string) error { return nil },
-		consumeStream: func(_ context.Context, _ natsclient.PortConsumerContext, _ natsclient.StreamConsumerConfig, handler func(context.Context, jetstream.Msg)) (jetstream.ConsumeContext, error) {
+		consumeStream: func(_, _ context.Context, _ natsclient.PortConsumerContext, _ natsclient.StreamConsumerConfig, handler func(context.Context, jetstream.Msg)) (jetstream.ConsumeContext, error) {
 			index := len(callbacks)
 			callbacks = append(callbacks, handler)
 			return handles[index], nil
 		},
 	}
 	ctx, cancel := context.WithCancel(t.Context())
-	require.NoError(t, c.setupConsumer(ctx, port))
-	require.NoError(t, c.setupConsumer(ctx, port))
+	require.NoError(t, c.setupConsumer(ctx, ctx, port))
+	require.NoError(t, c.setupConsumer(ctx, ctx, port))
 	require.Len(t, callbacks, 2)
 	require.Len(t, c.consumers, 2)
 

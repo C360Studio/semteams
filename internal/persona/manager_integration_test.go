@@ -33,9 +33,9 @@ func (s *ManagerIntegrationSuite) SetupSuite() {
 
 func (s *ManagerIntegrationSuite) SetupTest() {
 	var err error
-	s.manager, err = NewManager(s.natsClient)
-	s.Require().NoError(err)
 	s.ctx, s.cancel = context.WithTimeout(context.Background(), 30*time.Second)
+	s.manager, err = NewManager(s.ctx, s.natsClient)
+	s.Require().NoError(err)
 }
 
 func (s *ManagerIntegrationSuite) TearDownTest() {

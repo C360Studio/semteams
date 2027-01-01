@@ -43,7 +43,7 @@ On a code/UI pull request (any changed file that is not Markdown or under `opens
 - **Observable-work truth ([ADR-061 §3](../../docs/adr/061-agent-runtime-ownership-and-observable-work.md), `observable-work` spec):**
   browser reads of portfolio/work state go through scoped SvelteKit server routes (`/api/work/*`), never direct browser
   NATS connections or admin credentials; explicit `known | none | unknown` overlay handling; no silent fallback turning
-  a partial/failed lookup into `none`; no simulated pulse or attention state; strict separation between GitHub-owned
+  a partial/failed lookup into `none`; no simulated report or attention state; strict separation between GitHub-owned
   work-item fields and runtime-owned run facts.
 - **Svelte 5 & reactivity hygiene:** no `$effect` subscription leaks that trigger SSE reconnect loops or drop
   `parent_loop_id` state across REST reconciles; proper `untrack` usage where effects trigger store loads; reactive URL

@@ -205,7 +205,7 @@ pack only. They claim nothing about quality or cost.
 | Orchestrator-workers | plan-and-execute | `research`: plan, then 1 to 4 gather agents in parallel, then synthesize | Approximate. The planner model chooses the split, but rules start the workers and wait for all of them; no orchestrator model supervises them. A separate synthesize agent combines the results. |
 | Evaluator-optimizer | reviewer loop, reflection | `research`: a reviewer `insufficient` returns to plan. `autoresearch`: a reviewer `insufficient` re-runs synthesize; each iteration proposes, executes, then keeps or reverts | Direct for the reviewers. Approximate for the iteration loop, where Go code comparing numbers (`emit_autoresearch_measurement`) is the evaluator, not a model. |
 | Human-in-the-loop | approval, HITL | `ask_user` puts a question to the user; an in-flight run that asks is marked as waiting until the reply ([agent-run rules](../../configs/rules/agent-run/README.md)) | Direct, with limits. Autonomous mode bars `ask_user`, and a scheduled run has no user to ask. Tool approval gates exist, but the default flow config requires approval for no tool. |
-| Scheduled run with saved state | no settled common name | Program Pulse: a cron rule, shipped disabled, sends an `@pulse` task to the Coordinator, which routes it to the `research` pack; `github_read` keeps per-repository cursors so a repeat run can read only new activity | No common name. |
+| Scheduled run with saved state | no settled common name | Status report: a cron rule, shipped disabled, sends an `@status` task to the Coordinator, which routes it to the `research` pack; `github_read` keeps per-repository cursors so a repeat run can read only new activity | No common name. |
 | Event-triggered single agent | no settled common name | `ops`: one observer agent started when a run reaches completed, failed, or cancelled | No common name. |
 
 A cursor is a saved marker of the activity earlier runs have already covered.
@@ -232,11 +232,11 @@ Patterns the live packs do not run:
 
 The diagrams leave out failure handling and run lifecycle bookkeeping.
 
-### Research (and Program Pulse)
+### Research (and the status report)
 
 ```mermaid
 flowchart TB
-    prompt(["/research or /pulse prompt"])
+    prompt(["/research or /status prompt"])
     cron(["Cron schedule<br/>shipped disabled"])
     subgraph route["Routing"]
         coord["Route<br/>coordinator"]
@@ -256,7 +256,7 @@ flowchart TB
     user(("User"))
 
     prompt -->|"user message"| coord
-    cron -->|"@pulse task"| coord
+    cron -->|"@status task"| coord
     coord -->|"research"| plan
     plan -->|"gather"| split
     split -->|"one per subtopic"| gather
@@ -280,7 +280,7 @@ cursors stay where they were, so the next run treats the same activity as new. A
 scheduled run has no user channel: it produces the artifact but sends no chat
 reply or question.
 
-Program Pulse (`/pulse`) is an opt-in profile of this pack, not a second pack;
+The status report (`/status`) is an opt-in profile of this pack, not a second pack;
 [Demo MVP Claims](../demo-mvp-claims.md) does not yet count it as a delivered
 MVP slice. See the [research rules](../../configs/rules/research/README.md):
 `01` to `07`, and `10` for the schedule. The `ask_user` and `respond_direct`

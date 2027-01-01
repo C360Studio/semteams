@@ -76,7 +76,7 @@
 // The agentic-dispatch component provides these built-in commands:
 //
 //   - /cancel [loop_id] - Cancel current or specified loop
-//   - /status [loop_id] - Show loop status
+//   - /loop [loop_id] - Show loop status
 //   - /loops - List active loops
 //   - /help - Show available commands
 //

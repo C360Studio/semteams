@@ -1,0 +1,122 @@
+[
+  {
+    "subject": "c360.semteams-bootstrap-11265d.agentic-loop.agent.execution.2a13a85d-84ed-424c-9448-623f8aecbc23",
+    "predicate": "agent.loop.tokens-in",
+    "object": 378547,
+    "source": "agentic-loop",
+    "timestamp": "2026-12-31T19:36:42.751606216Z",
+    "confidence": 1
+  },
+  {
+    "subject": "c360.semteams-bootstrap-11265d.agentic-loop.agent.execution.2a13a85d-84ed-424c-9448-623f8aecbc23",
+    "predicate": "agent.loop.tokens-out",
+    "object": 873,
+    "source": "agentic-loop",
+    "timestamp": "2026-12-31T19:36:42.751606216Z",
+    "confidence": 1
+  },
+  {
+    "subject": "c360.semteams-bootstrap-11265d.agentic-loop.agent.execution.2a13a85d-84ed-424c-9448-623f8aecbc23",
+    "predicate": "agent.loop.cost-usd",
+    "object": 0.574368,
+    "source": "agentic-loop",
+    "timestamp": "2026-12-31T19:36:42.751606216Z",
+    "confidence": 1
+  },
+  {
+    "subject": "c360.semteams-bootstrap-11265d.agentic-loop.agent.execution.500735d0-eb82-4093-9cd4-ab0df5a26dad",
+    "predicate": "agent.loop.tokens-in",
+    "object": 29801,
+    "source": "agentic-loop",
+    "timestamp": "2026-12-31T19:35:36.050398255Z",
+    "confidence": 1
+  },
+  {
+    "subject": "c360.semteams-bootstrap-11265d.agentic-loop.agent.execution.500735d0-eb82-4093-9cd4-ab0df5a26dad",
+    "predicate": "agent.loop.tokens-out",
+    "object": 4051,
+    "source": "agentic-loop",
+    "timestamp": "2026-12-31T19:35:36.050398255Z",
+    "confidence": 1
+  },
+  {
+    "subject": "c360.semteams-bootstrap-11265d.agentic-loop.agent.execution.500735d0-eb82-4093-9cd4-ab0df5a26dad",
+    "predicate": "agent.loop.cost-usd",
+    "object": 0.075084,
+    "source": "agentic-loop",
+    "timestamp": "2026-12-31T19:35:36.050398255Z",
+    "confidence": 1
+  },
+  {
+    "subject": "c360.semteams-bootstrap-11265d.agentic-loop.agent.execution.7266d5dc-d242-4c91-944e-648bbb50b519",
+    "predicate": "agent.loop.tokens-in",
+    "object": 648757,
+    "source": "agentic-loop",
+    "timestamp": "2026-12-31T19:36:47.92575351Z",
+    "confidence": 1
+  },
+  {
+    "subject": "c360.semteams-bootstrap-11265d.agentic-loop.agent.execution.7266d5dc-d242-4c91-944e-648bbb50b519",
+    "predicate": "agent.loop.tokens-out",
+    "object": 1503,
+    "source": "agentic-loop",
+    "timestamp": "2026-12-31T19:36:47.92575351Z",
+    "confidence": 1
+  },
+  {
+    "subject": "c360.semteams-bootstrap-11265d.agentic-loop.agent.execution.7266d5dc-d242-4c91-944e-648bbb50b519",
+    "predicate": "agent.loop.cost-usd",
+    "object": 0.9844080000000001,
+    "source": "agentic-loop",
+    "timestamp": "2026-12-31T19:36:47.92575351Z",
+    "confidence": 1
+  },
+  {
+    "subject": "c360.semteams-bootstrap-11265d.agentic-loop.agent.execution.a5b999a4-a5bf-42f2-9185-00f524ca7627",
+    "predicate": "agent.loop.tokens-in",
+    "object": 8010,
+    "source": "agentic-loop",
+    "timestamp": "2026-12-31T19:35:15.266419967Z",
+    "confidence": 1
+  },
+  {
+    "subject": "c360.semteams-bootstrap-11265d.agentic-loop.agent.execution.a5b999a4-a5bf-42f2-9185-00f524ca7627",
+    "predicate": "agent.loop.tokens-out",
+    "object": 68,
+    "source": "agentic-loop",
+    "timestamp": "2026-12-31T19:35:15.266419967Z",
+    "confidence": 1
+  },
+  {
+    "subject": "c360.semteams-bootstrap-11265d.agentic-loop.agent.execution.a5b999a4-a5bf-42f2-9185-00f524ca7627",
+    "predicate": "agent.loop.cost-usd",
+    "object": 0.012525,
+    "source": "agentic-loop",
+    "timestamp": "2026-12-31T19:35:15.266419967Z",
+    "confidence": 1
+  },
+  {
+    "subject": "c360.semteams-bootstrap-11265d.agentic-loop.agent.execution.ded51124-6151-409c-8898-105a7e03d9b3",
+    "predicate": "agent.loop.tokens-in",
+    "object": 0,
+    "source": "agentic-loop",
+    "timestamp": "2026-12-31T19:36:42.797009549Z",
+    "confidence": 1
+  },
+  {
+    "subject": "c360.semteams-bootstrap-11265d.agentic-loop.agent.execution.ded51124-6151-409c-8898-105a7e03d9b3",
+    "predicate": "agent.loop.tokens-out",
+    "object": 0,
+    "source": "agentic-loop",
+    "timestamp": "2026-12-31T19:36:42.797009549Z",
+    "confidence": 1
+  },
+  {
+    "subject": "c360.semteams-bootstrap-11265d.chain.agent.execution.a5b999a4-a5bf-42f2-9185-00f524ca7627",
+    "predicate": "agent.run.phase",
+    "object": "failed",
+    "source": "semengine-lifecycle",
+    "timestamp": "2026-12-31T19:36:42.772937716Z",
+    "confidence": 1
+  }
+]
