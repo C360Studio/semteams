@@ -2,10 +2,12 @@ package signin
 
 import (
 	"bufio"
+	"context"
 	"io"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
 	"time"
@@ -170,12 +172,12 @@ func waitForEnd(t *testing.T, resp *http.Response) {
 	t.Helper()
 	ended := make(chan error, 1)
 	go func() {
+		// The write limit can cut the last bytes, so the end may be an error.
 		_, err := io.Copy(io.Discard, resp.Body)
 		ended <- err
 	}()
 	select {
-	case err := <-ended:
-		require.NoError(t, err)
+	case <-ended:
 	case <-time.After(10 * time.Second):
 		t.Fatal("the stream outlived its limit")
 	}
@@ -222,18 +224,89 @@ func TestAStreamEndsWithItsSession(t *testing.T) {
 	}
 }
 
-// A GET route answers HEAD as well, so a stream asked for that way ends too.
+// deadlineRecorder records the write deadlines that a handler sets.
+type deadlineRecorder struct {
+	*httptest.ResponseRecorder
+	set []time.Time
+}
+
+func (r *deadlineRecorder) SetWriteDeadline(t time.Time) error {
+	r.set = append(r.set, t)
+	return nil
+}
+
+// Reads and writes of one request end together: at the stream limit, or at an
+// earlier end of the session or of the server's own write timeout. A GET route
+// answers HEAD as well.
 //
 // spec: sign-in / A live stream does not outlive its session
-func TestAHeadRequestHasTheStreamLimit(t *testing.T) {
-	s, cookie := signedInAs(t, Person{ID: "ada", AllPrograms: RoleRead})
-	r := httptest.NewRequest(http.MethodHead, "/teams-dispatch/activity", nil)
-	r.AddCookie(cookie)
-	ran := false
-	s.Middleware(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
-		_, ran = r.Context().Deadline()
-	})).ServeHTTP(httptest.NewRecorder(), r)
-	require.True(t, ran, "the route did not run with a limit")
+func TestAReadHasOneLimitForItsWrites(t *testing.T) {
+	cases := map[string]struct {
+		sessionLeft, serverTimeout, want time.Duration
+	}{
+		"stream limit":         {time.Hour, 10 * time.Minute, 120 * time.Second},
+		"no server timeout":    {time.Hour, 0, 120 * time.Second},
+		"session ends sooner":  {30 * time.Second, 10 * time.Minute, 30 * time.Second},
+		"server ends it first": {time.Hour, 20 * time.Second, 20 * time.Second},
+	}
+	for name, tc := range cases {
+		for _, method := range []string{http.MethodGet, http.MethodHead} {
+			t.Run(name+" "+method, func(t *testing.T) {
+				s, cookie := signedInAs(t, Person{ID: "ada", AllPrograms: RoleRead})
+				session := s.sessions[cookie.Value]
+				session.Expires = time.Now().Add(tc.sessionLeft)
+				s.sessions[cookie.Value] = session
+				r := httptest.NewRequest(method, "/teams-dispatch/activity", nil)
+				r.AddCookie(cookie)
+				r = r.WithContext(context.WithValue(r.Context(), http.ServerContextKey, &http.Server{WriteTimeout: tc.serverTimeout}))
+				w := &deadlineRecorder{ResponseRecorder: httptest.NewRecorder()}
+				var reads time.Time
+				s.Middleware(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+					reads, _ = r.Context().Deadline()
+				})).ServeHTTP(w, r)
+				require.NotEmpty(t, w.set)
+				writes := w.set[len(w.set)-1]
+				require.Equal(t, writes, reads)
+				require.WithinDuration(t, time.Now().Add(tc.want), writes, 5*time.Second)
+			})
+		}
+	}
+}
+
+// The handler writes without looking at its request, as the bucket watch does
+// while it sends an event, and the client reads nothing. The server itself
+// would wait ten minutes.
+//
+// spec: sign-in / A live stream does not outlive its session
+func TestAStalledClientCannotHoldAStreamOpen(t *testing.T) {
+	for _, path := range []string{"/teams-dispatch/activity", "/message-logger/kv/AGENT_LOOPS/watch"} {
+		t.Run(path, func(t *testing.T) {
+			s, cookie := signedInAs(t, Person{ID: "ada", AllPrograms: RoleAdmin})
+			s.StreamLimit = time.Second
+			ended := make(chan error, 1)
+			server := httptest.NewUnstartedServer(s.Middleware(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+				chunk := make([]byte, 1<<20)
+				for range 1000 { // far more than the socket buffers hold
+					if _, err := w.Write(chunk); err != nil {
+						ended <- err
+						return
+					}
+				}
+				ended <- nil
+			})))
+			server.Config.WriteTimeout = 10 * time.Minute
+			server.Start()
+			t.Cleanup(server.Close)
+			t.Cleanup(server.CloseClientConnections) // frees the handler if the limit failed
+			require.Equal(t, http.StatusOK, openStream(t, server.URL+path, cookie).StatusCode)
+			select {
+			case err := <-ended:
+				require.ErrorIs(t, err, os.ErrDeadlineExceeded)
+			case <-time.After(10 * time.Second):
+				t.Fatal("the stalled write outlived the limit")
+			}
+		})
+	}
 }
 
 // A change runs to its end, even when the session has a moment left.

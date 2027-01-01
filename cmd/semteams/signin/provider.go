@@ -3,6 +3,7 @@ package signin
 import (
 	"context"
 	"crypto/subtle"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -113,13 +114,16 @@ func (s *Service) checkToken(t *oidc.IDToken, nonce string) error {
 		return fmt.Errorf("the ID token is for %q, not only for this client", t.Audience)
 	}
 	var claims struct {
-		AuthorizedParty *string `json:"azp"`
+		AuthorizedParty json.RawMessage `json:"azp"` // keeps null apart from absent
 	}
 	if err := t.Claims(&claims); err != nil {
 		return fmt.Errorf("read the ID token: %w", err)
 	}
-	if claims.AuthorizedParty != nil && *claims.AuthorizedParty != s.settings.ClientID {
-		return fmt.Errorf("the ID token was issued to %q, not to this client", *claims.AuthorizedParty)
+	if claims.AuthorizedParty != nil {
+		var party *string
+		if err := json.Unmarshal(claims.AuthorizedParty, &party); err != nil || party == nil || *party != s.settings.ClientID {
+			return fmt.Errorf("the ID token was issued to %s, not to this client", claims.AuthorizedParty)
+		}
 	}
 	if subtle.ConstantTimeCompare([]byte(t.Nonce), []byte(nonce)) != 1 {
 		return errors.New("the ID token belongs to another sign-in attempt")

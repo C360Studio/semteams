@@ -285,16 +285,27 @@ func TestAFailedSignInKeepsTheOpenSession(t *testing.T) {
 	require.True(t, b.signedIn())
 }
 
-// The longest return address still fits in a cookie that browsers accept.
+// Browsers drop a cookie over 4096 bytes. Some characters grow when they are
+// stored, so the limit is on the cookie and not on the address.
 //
 // spec: sign-in / Only a listed account gets a session
 func TestTheAttemptFitsInACookie(t *testing.T) {
 	p := newStandIn(t)
 	b, _, _ := start(t, p)
-	address := "/" + strings.Repeat("a", maxReturnPath-1)
-	resp := b.get("/auth/login?return_to=" + address)
-	require.Less(t, len(resp.Header.Get("Set-Cookie")), 4096)
-	require.Equal(t, address, returnPath(address))
+	for address, want := range map[string]string{
+		"/work?q=" + strings.Repeat("a", 1990):  "/work?q=" + strings.Repeat("a", 1990),
+		"/work?q=" + strings.Repeat("&", 30):    "/work?q=" + strings.Repeat("&", 30),
+		"/work?q=" + strings.Repeat("&", 600):   "/",
+		"/work?q=" + strings.Repeat("<a>", 300): "/",
+		"/work?q=" + strings.Repeat("a", 4000):  "/",
+	} {
+		login := b.get("/auth/login?return_to=" + url.QueryEscape(address))
+		require.Less(t, len(login.Header.Get("Set-Cookie")), 4096, address)
+		sent, err := url.Parse(login.Header.Get("Location"))
+		require.NoError(t, err)
+		p.challenge, p.nonce = sent.Query().Get("code_challenge"), sent.Query().Get("nonce")
+		require.Equal(t, want, b.finish(sent.Query().Get("state")).Header.Get("Location"))
+	}
 }
 
 // spec: sign-in / Only a listed account gets a session
@@ -337,6 +348,8 @@ func TestATokenThatCannotBeTrusted(t *testing.T) {
 		"mixed audience":       func(p *standIn) { p.claims["aud"] = []string{testClient, "other-client"} },
 		"authorized party":     func(p *standIn) { p.claims["azp"] = "other-client" },
 		"empty authorized one": func(p *standIn) { p.claims["azp"] = "" },
+		"null authorized one":  func(p *standIn) { p.claims["azp"] = json.RawMessage("null") },
+		"numeric authorized":   func(p *standIn) { p.claims["azp"] = 7 },
 	}
 	for name, spoil := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -482,4 +495,43 @@ func TestStartingNeedsNoProvider(t *testing.T) {
 	p.Close()
 	require.False(t, b.signedIn())
 	require.Equal(t, http.StatusBadGateway, b.get("/auth/login").StatusCode)
+}
+
+// A person keeps their ID when the file gives them another provider or another
+// account. SemTeams restarts with the new file, and the old account is refused.
+//
+// spec: sign-in / A signed-in person is one graph entity
+func TestAMovedPersonLeavesTheOldAccountBehind(t *testing.T) {
+	one := newStandIn(t)
+	b, _, _ := start(t, one)
+	b.finish(b.begin(one, "/").Get("state"))
+	require.True(t, b.signedIn())
+	before := b.svc.EntityID(b.svc.settings.People[0])
+
+	// restart runs SemTeams with a new file, and the browser keeps its cookies.
+	restart := func(p *standIn, subject string) {
+		next, _, _ := start(t, p)
+		next.svc.settings.People[0].Subject = subject
+		b.svc = next.svc
+		require.False(t, b.signedIn(), "a session from before the restart must not work")
+	}
+	signIn := func(p *standIn, subject string) int {
+		p.subject = subject
+		return b.finish(b.begin(p, "/").Get("state")).StatusCode
+	}
+
+	restart(one, "2002") // another account at the same provider
+	require.Equal(t, http.StatusForbidden, signIn(one, "1001"))
+	require.False(t, b.signedIn())
+	require.Equal(t, http.StatusSeeOther, signIn(one, "2002"))
+	require.True(t, b.signedIn())
+
+	two := newStandIn(t) // another provider, where somebody else has the old number
+	restart(two, "3003")
+	require.Equal(t, http.StatusForbidden, signIn(two, "1001"))
+	require.Equal(t, http.StatusForbidden, signIn(two, "2002"))
+	require.False(t, b.signedIn())
+	require.Equal(t, http.StatusSeeOther, signIn(two, "3003"))
+	require.True(t, b.signedIn())
+	require.Equal(t, before, b.svc.EntityID(b.svc.settings.People[0]))
 }

@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"log/slog"
 	"net/http"
 	"testing"
 	"time"
@@ -92,8 +93,10 @@ func TestTheRealRoutesUseSignIn(t *testing.T) {
 	rig.services = types.ServiceConfigs{"message-logger": {
 		Enabled: true, Config: json.RawMessage(`{"max_entries":100,"monitor_subjects":["agent.>"]}`),
 	}}
+	var log bytes.Buffer
 	rig.compose = func(rt *composedRuntime) {
-		s := signin.New(settings, rt.platform.Org, rt.platform.Platform, quietLogger())
+		warnings := slog.New(slog.NewTextHandler(&log, &slog.HandlerOptions{Level: slog.LevelWarn}))
+		s := signin.New(settings, rt.platform.Org, rt.platform.Platform, warnings)
 		s.StreamLimit = 2 * time.Second
 		rt.manager.UseHTTPMiddleware(productMiddleware(s, rt.chainPauseHTTP, quietLogger())...)
 	}
@@ -134,8 +137,7 @@ func TestTheRealRoutesUseSignIn(t *testing.T) {
 		opened := time.Now()
 		stream := send(http.MethodGet, path, "")
 		require.Equal(t, http.StatusOK, stream.StatusCode, path)
-		_, err := io.Copy(io.Discard, stream.Body)
-		require.NoError(t, err, path)
+		_, _ = io.Copy(io.Discard, stream.Body) // the limit can cut the last bytes
 		require.GreaterOrEqual(t, time.Since(opened), 1900*time.Millisecond, "%s ended before its limit", path)
 		require.Less(t, time.Since(opened), 15*time.Second, "%s outlived its limit", path)
 	}
@@ -143,6 +145,7 @@ func TestTheRealRoutesUseSignIn(t *testing.T) {
 	// With sign-in on, a stranger gets 401 from the first answer on, while the
 	// services are still starting.
 	rig.stop()
+	require.Empty(t, log.String(), "the real server must accept the write limit")
 	settings = &signin.Settings{PublicURL: "https://semteams.example.net", People: []signin.Person{}}
 	var statuses chan map[int]int
 	booted := make(chan struct{})

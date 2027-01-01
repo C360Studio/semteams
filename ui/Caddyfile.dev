@@ -12,7 +12,8 @@
 #
 # Environment variables:
 #   BACKEND_HOST  - SemStreams backend host:port (default: backend:8080)
-#   GRAPHQL_HOST  - GraphQL gateway host:port (default: same as BACKEND_HOST)
+#   GRAPHQL_HOST  - GraphQL gateway host:port (default: backend:8080; Caddy cannot
+#                   nest defaults, so whoever sets BACKEND_HOST sets this too)
 #   UI_HOST       - Vite dev server host:port (default: host.docker.internal:5173)
 #   LISTEN_PORT   - Port Caddy listens on (default: 3000)
 
@@ -82,7 +83,12 @@
 	# so /graphql rewrites to /graph-gateway/graphql.
 	handle /graphql {
 		rewrite * /graph-gateway/graphql
-		reverse_proxy {$GRAPHQL_HOST:{$BACKEND_HOST:backend:8080}}
+		reverse_proxy {$GRAPHQL_HOST:backend:8080}
+	}
+
+	# Graph facts, which Work reads to find the runs of an item
+	handle /graph/triples {
+		reverse_proxy {$BACKEND_HOST:backend:8080}
 	}
 
 	# Vite dev server

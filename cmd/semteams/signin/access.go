@@ -2,6 +2,7 @@ package signin
 
 import (
 	"context"
+	"log/slog"
 	"net/http"
 	"strings"
 	"time"
@@ -83,9 +84,20 @@ func (s *Service) Middleware(next http.Handler) http.Handler {
 		// Every stream is a GET, and a GET route answers HEAD too. A change is
 		// never cut off part way.
 		if r.Method == http.MethodGet || r.Method == http.MethodHead {
+			left := s.timeLeft(session)
+			if server, ok := r.Context().Value(http.ServerContextKey).(*http.Server); ok && server.WriteTimeout > 0 {
+				left = min(left, server.WriteTimeout) // never longer than the server allows
+			}
+			deadline := time.Now().Add(left)
 			var cancel context.CancelFunc
-			ctx, cancel = context.WithTimeout(ctx, s.timeLeft(session))
+			ctx, cancel = context.WithDeadline(ctx, deadline)
 			defer cancel()
+			// The context cannot interrupt a write to a client that reads nothing.
+			// net/http's own writer always takes a deadline and drops it after the
+			// request, so a failure means that something wrapped the writer.
+			if err := http.NewResponseController(w).SetWriteDeadline(deadline); err != nil {
+				s.logger.WarnContext(ctx, "sign-in: a response has no write limit", slog.String("error", err.Error()))
+			}
 		}
 		next.ServeHTTP(w, r.WithContext(ctx))
 	}))

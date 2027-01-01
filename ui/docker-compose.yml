@@ -58,6 +58,7 @@ services:
       - "3000:3000" # UI via Caddy
     environment:
       - BACKEND_HOST=${BACKEND_HOST:-host.docker.internal:8080}
+      - UI_HOST=ui:5173 # the dev container's Vite, not the built server's 3000
     extra_hosts:
       - "host.docker.internal:host-gateway"
     restart: unless-stopped

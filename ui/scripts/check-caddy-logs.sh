@@ -6,7 +6,9 @@
 # It starts that Caddy in one container beside a stand-in backend (a second
 # Caddy), sends callbacks with marked values that succeed, are refused, and find
 # the backend down, and reads everything Caddy printed. It needs Docker and
-# opens no port on this machine.
+# opens no port on this machine. BACKEND_HOST and GRAPHQL_HOST are set, as the
+# tasks and compose files that start Caddy set them, and the file must also be
+# valid without them.
 #
 # Exit status: 0 no marked value printed, 1 one was printed, 2 the check did not run.
 set -euo pipefail
@@ -31,6 +33,8 @@ cat > /tmp/backend <<"EOF"
 EOF
 XDG_CONFIG_HOME=/tmp/b caddy run --adapter caddyfile --config /tmp/backend >/dev/null 2>&1 &
 backend=$!
+env -u BACKEND_HOST -u GRAPHQL_HOST caddy validate --adapter caddyfile --config /etc/caddy/Caddyfile >/tmp/log 2>&1 ||
+	{ cat /tmp/log; echo "Caddy refuses the file when its variables are unset"; exit 2; }
 caddy run --adapter caddyfile --config /etc/caddy/Caddyfile >/tmp/log 2>&1 &
 site=http://127.0.0.1:3000
 callback="$site/auth/callback?state=MARKED-STATE&code=MARKED-CODE"
@@ -55,6 +59,6 @@ echo "no sign-in value in $(wc -l < /tmp/log) log lines"
 
 status=0
 docker run --rm --network none --add-host backend:127.0.0.1 --add-host ui:127.0.0.1 \
-	-e LOG_LEVEL=DEBUG -v "$file:/etc/caddy/Caddyfile:ro" \
+	-e LOG_LEVEL=DEBUG -e BACKEND_HOST=backend:8080 -e GRAPHQL_HOST=backend:8080 -v "$file:/etc/caddy/Caddyfile:ro" \
 	caddy:2-alpine sh -c "$inside" || status=$?
 case $status in 0 | 1) exit $status ;; *) exit 2 ;; esac

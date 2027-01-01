@@ -167,7 +167,9 @@ tasks:
       - echo ""
       - echo "📱 Open http://localhost:{{.DEV_UI_PORT}} in your browser"
       - echo ""
-      - npm run dev -- --port {{.DEV_VITE_PORT}} --host
+      # Caddy has the only published port, so the UI's server asks the backend
+      # through it. BACKEND_HOST inside the Caddy container stays backend:8080.
+      - BACKEND_HOST=localhost:{{.DEV_UI_PORT}} npm run dev -- --port {{.DEV_VITE_PORT}} --host
 
   dev:docker:
     desc: Start UI in Docker (backend at host.docker.internal:8080)

@@ -210,8 +210,9 @@ export SEMTEAMS_SIGN_IN=/path/outside/the/repository/sign-in.json
 2. Add the redirect address `<public_url>/auth/callback`. Google accepts HTTPS addresses with a public domain ending, and
    `http://localhost`. It refuses `.local` names and plain IP addresses
    ([Google's rules](https://support.google.com/cloud/answer/15549257)).
-3. Under *Audience*, choose *External* for any Google account. The list in your file still decides who gets in. While the app is
-   in *Testing*, Google also lets in only the test users that you name there.
+3. Under *Audience*, choose *External* for any Google account. The list in your file still decides who gets in. You need
+   not add test users: an app that asks only for `openid` is exempt from that list, even while it is in *Testing*
+   ([Google's rules](https://support.google.com/cloud/answer/15549945)).
 4. SemTeams asks for the `openid` scope only. Add no other scope.
 
 #### Finding an account number
