@@ -13,9 +13,12 @@ Approving accepts the recommended option of each decision unless you name anothe
 - Typing `/status` starts the status report. That name is taken today by a command that shows the state of one agent
   loop, so that command becomes `/loop`, next to the existing `/loops` list. The other options are to delete it, or to
   call the report `/report`.
-- `/status` with nothing after it reports on every configured project, and so does the single word "status" in chat. Today
-  the Pulse button followed by Send gives "Unknown command". The cost: a bare `/status` was a free, instant lookup, and now
-  starts a research run that takes time and makes model calls. The other option is to answer with a usage line.
+- The command `/status` with nothing after it reports on every configured project. Today the Pulse button followed by Send
+  gives "Unknown command". The cost: a bare `/status` was a free, instant lookup, and now starts a research run that takes
+  time and makes model calls. The help text says so and names `/loop` as the free lookup. The other option is to answer
+  with a usage line.
+- With a work item selected, `/status` asks about that item only, not every project. The plain word "status" in chat gets
+  no special rule: the coordinator reads it in context, as it does today.
 - In the command menu on the graph page, `/status` is also a second name for the system health command. It stops being
   one there; `/health` and `/h` still work. The other option leaves two entries that answer to "status".
 - Everything else takes the same word: the button says "Status", and the report, its schedule, prompts, tests and current

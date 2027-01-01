@@ -4,7 +4,7 @@
 
 SemTeams SHALL expose `/status` as an operator slash command and UI action chip alongside `/research`. Dispatch SHALL
 republish it as an `@status` message that the coordinator routes into the `research` pack, with no separate
-`program-report` rule pack or role set. With no request it SHALL ask for the status of every configured project. No
+`program-report` rule pack or role set. A bare `/status` command SHALL ask for the status of every configured project. No
 built-in dispatch command SHALL be named `status`; the agent-loop lookup SHALL be `/loop [loop_id]`.
 
 #### Scenario: `/status` hint routes through dispatch and coordinator to the research pack
@@ -19,7 +19,22 @@ built-in dispatch command SHALL be named `status`; the agent-loop lookup SHALL b
 - **GIVEN** the shipped dispatch component with the SemTeams product commands loaded
 - **WHEN** an operator submits `/status` alone, or `/status semteams`
 - **THEN** dispatch SHALL run the status report command, not the agent-loop lookup, and SHALL NOT answer "Unknown command"
-- **AND** the republished message SHALL start with `@status` and, when the operator gave no request, SHALL ask for every configured project
+- **AND** for `/status` alone the republished message SHALL be an explicit `@status` request for all configured projects
+- **AND** a supplied request SHALL be preserved after `@status`
+- **AND** the command's help SHALL say that it starts research across all configured projects by default and that `/loop [loop_id]` is the free lookup
+
+#### Scenario: `/status` with a Work item selected is scoped to that item
+
+- **GIVEN** an operator has selected a Work item in the UI
+- **WHEN** they submit `/status` from the chat bar
+- **THEN** the sent message SHALL keep the leading `[Work item: ...]` header, with `/status` after it
+- **AND** the coordinator persona SHALL treat it as a status request scoped to that item, not to every configured project
+
+#### Scenario: The plain word "status" adds no trigger
+
+- **GIVEN** an operator sends the chat message `status` with no leading slash
+- **WHEN** the coordinator evaluates it
+- **THEN** its ordinary intent and clarification rules SHALL apply, with no rule that the word alone starts a report
 
 #### Scenario: `/loop` shows one agent loop
 

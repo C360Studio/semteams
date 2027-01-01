@@ -8,6 +8,8 @@ Read at `4d0abf22`. Lines move when #511 and #515 merge.
   `/pulse X` to `@pulse X` and republishes it (`commands/teamhint/command.go:57-97`). Its pattern needs text after the
   name, so a bare `/pulse` matches nothing. `ChatBar.svelte:37` inserts `"/pulse "` and `:121` trims on send, so button
   then Send is that case. The package has no test.
+- **With a Work item selected,** `ChatBar.svelte:102-124` sends `[Work item: ...]`, a new line, then the command. Dispatch
+  looks for a leading slash (`http.go:241`, `component.go:850`), so this goes to the coordinator as chat.
 - **`/status` is taken in dispatch:** `internal/agentic/dispatch/commands.go:30-36` registers `^/status\s*(\S*)$`, "Show
   loop status". Built-ins load first (`component.go:218`), and `loadGlobalCommands` (`:1459-1474`) logs a warning and
   drops a product command of the same name.
@@ -22,13 +24,14 @@ Read at `4d0abf22`. Lines move when #511 and #515 merge.
   (`10-scheduled-program-pulse.json:2,22,25`); tests on that id, prompt and path
   (`test/contract/program_pulse_contract_test.go`, `cron_containment_integration_test.go:47-50,249-266`,
   `research_loop_budget_test.go:417`); and the two `qualify-*-pulse` specs, on `@pulse`. The mock LLM picks replies by
-  a phrase in the system prompt, and no phrase has the word, so the prompt edits must keep those phrases. A fixture quote must equal the text in `test/e2e/mock/github_api.go:162`.
+  a phrase in the system prompt, and no phrase has the word, so the prompt edits must keep those phrases. A fixture quote
+  must equal the text in `test/e2e/mock/github_api.go:162`.
 - **`pulse_run_id`:** read at `emitartifact/executor.go:492` and `githubread/executor.go:249`. Nothing writes it, and
   nothing did in the commit that added it (`512b4bf2`).
 
 ## Goals / Non-Goals
 
-Goal: a person who types "status" gets the status report, and no current file calls it anything else. Non-goals are in the
+Goal: a person who types `/status` gets the status report, and no current file calls it anything else. Non-goals are in the
 proposal.
 
 ## Decisions
@@ -49,10 +52,16 @@ proposal.
 
 ### D2. `/status` with no request
 
-- **A (recommended): it asks for the status of every configured project.** `teamhint.New` gains a default request, set only
-  for `status`; the other hints keep their pattern. The persona says the word "status" alone means the same. Cost: a bare
-  `/status` now starts a research run with model calls.
+- **A (recommended): when the entire dispatch command is `/status`, republish an explicit `@status` request for all
+  configured projects.** Supplied requests are preserved. `teamhint.New` gains a default request, set only for `status`; the
+  other hints keep their pattern. Cost: a bare `/status` starts a research run with model calls, so its help says it starts
+  research across all configured projects by default and that `/loop [loop_id]` is the free lookup.
+  - **With a Work item selected,** the leading Work header stays first and the `/status` after it is a status request scoped
+    to that item. Dispatch sees no leading slash, so the default never applies; the persona hint says what it means.
+  - **Plain "status"** stays under the coordinator's ordinary intent and clarification rules, with no new trigger.
 - **B: answer with a usage line.** No run by accident, but the button followed by Send still gives no report.
+- **C: move the slash ahead of the Work header.** One path for both, but it breaks the work link, which needs the header
+  first (`overlays.ts:312-316`).
 - **Adopter seam:** a hint without a default still needs text after its name.
 
 ### D3. `/status` in the graph page's command menu
