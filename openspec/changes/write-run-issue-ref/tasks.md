@@ -6,7 +6,7 @@ Docker stacks and `task validate` wait while another session on this host runs o
 
 ## 1. Approval
 
-- [ ] 1.1 `proposal.md`, `design.md` (D1 to D4, D4 as option A or B) and the spec deltas are approved at the digest `task spec:queue` prints, and this hold is removed in the same edit. Hold: OPEN-Q proposal awaits owner approval
+- [x] 1.1 `proposal.md`, `design.md` (D1 to D4, D4 as option A or B) and the spec deltas are approved at the digest `task spec:queue` prints, and this hold is removed in the same edit.
 
 ## 2. Runtime
 

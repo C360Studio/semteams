@@ -1,6 +1,6 @@
 # Record which work item a run was started for (#464)
 
-Approved-by:
+Approved-by: Coby Leuschke (2027-01-01) sha256:a5f2a09382be
 
 Track: `design`. It adds a spec Requirement and touches two capabilities (`observable-work` and `work-vocabulary`).
 Closes #464 (PR #529), part of #492. It changes no gate file (protocol § 2 *Gate files*), and `tasks.md` names none.
