@@ -17,10 +17,26 @@ against a running stack yet. SemEngine paths are relative to the module root.
 | `semengine_graph_ingest_*` | `processor/graph-ingest/metrics.go`, `poison_inventory.go`, `graph/readiness/gauges.go` | yes |
 | graph-query search counters | `processor/graph-query/metrics.go:29,33` | yes |
 | `semengine_cache_*{component="entity_query_cache"}` | `internal/cache/metrics.go`, `processor/graph-ingest/component.go:640` | yes; no `cache` label |
-| `semengine_jetstream_*`, `semengine_nats_*` from the client | `natsclient/jetstream_metrics.go` | no: `cmd/semteams/main.go:842` builds the client without `WithMetrics` |
+| `semengine_jetstream_*`, `semengine_nats_server_refusals_total`, `semengine_nats_direct_read_fallbacks_total` | `natsclient/jetstream_metrics.go` | no: `cmd/semteams/main.go:842` builds the client without `WithMetrics` |
+| `semengine_nats_max_delivery_*` (3) | `internal/maxdelivery/handle.go:39-51` | registered; each appears after its first event, see below |
 | graph-index, clustering, embedding, lexical, spatial, temporal | `processor/graph-*/metrics.go` | no: not in `configs/flow-bootstrap.json` |
 | `semteams_agentic_loop_*`, `_agentic_model_*`, `_agentic_tools_*`, `semteams_router_*`, `semteams_agentrun_*` | `internal/agentic/` | yes; a family with labels appears after its first event |
 | `semteams_decide_tool_action_*` (2), `agentic_tool_web_emit_failures_total` | `internal/agentic/tools/decide.go:36,59`, `executors/web_emit.go:43` | no: `promauto` puts them on the default registry, which `/metrics` does not serve |
+
+## Max-delivery counter (asked for #480)
+
+From source, `semengine_nats_max_delivery_exhaustions_total{domain,stream,consumer}` is registered on the registry
+`/metrics` serves, and an absent series means nothing has been counted yet:
+
+- `ConfigureFromServices` resolves the defaults (`service/service_manager.go:155`), which add `max-delivery-observer`
+  unless it is set to false (`service/service_configs.go:93`). No SemTeams config names it.
+- The observer registers its counters on `deps.MetricsRegistry` when it is built (`service/max_delivery_observer.go:62`),
+  the registry SemTeams passes at `cmd/semteams/main.go:936`. The NATS client's missing `WithMetrics` does not matter.
+- It is a labelled counter with no preset labels, so `/metrics` prints neither its series nor its `# TYPE` line until the
+  first parked message. The scrape alone cannot tell that from "not registered".
+- `semengine_service_status{service="max-delivery-observer"}` can: 2 means the service is running, so its counters were
+  registered. If that series is absent or not 2, the reading above is wrong.
+- The first parked message makes the series appear at 1, so `rate()` or `increase()` misses it; read the value itself.
 
 ## Same-named successors of the 29 queried names
 
@@ -71,7 +87,12 @@ KEEP_STACK_UP=1 task ui:test:e2e:agentic:research-mvp
 docker exec semteams-ui-agentic-backend wget -qO- http://localhost:9090/metrics > "$OUT/metrics.txt"
 grep '^# TYPE' "$OUT/metrics.txt" | awk '{print $3, $4}' | sort > "$OUT/families.txt"; wc -l "$OUT/families.txt"
 grep -cE '^semstreams_' "$OUT/metrics.txt"   # expected 0
-grep -E '^(semengine_(messages|processing|health|log|jetstream|nats)|semteams_decide|agentic_tool_web)' "$OUT/metrics.txt"   # expected nothing
+grep -E '^(semengine_(messages|processing|health|log|jetstream|nats_server|nats_direct)|semteams_decide|agentic_tool_web)' "$OUT/metrics.txt"   # expected nothing
+
+# 2b. Max-delivery counter (#480): no exhaustions line is normal; the status line must read 2
+grep 'semengine_nats_max_delivery' "$OUT/metrics.txt" || echo 'no max-delivery series'
+grep 'semengine_service_status{service="max-delivery-observer"}' "$OUT/metrics.txt" || echo 'OBSERVER NOT RUNNING'
+docker logs semteams-ui-agentic-backend 2>&1 | grep -m1 'max-delivery observer started'
 
 # 3. Publish the backend's metrics on host :9090, as a native `task dev:start` backend does (the stack publishes none)
 docker run -d --rm --name semteams-475-relay --network semteams-agentic_agentic-net -p 9090:9090 \
