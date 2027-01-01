@@ -730,6 +730,40 @@ test.describe("Work board: in-page URL state", () => {
     await expect(page.getByTestId("work-chat-context")).toHaveCount(0);
   });
 
+  // The seam #522 broke: dispatch runs a command only when the message starts
+  // with "/", which a unit test with a mocked API cannot show.
+  // spec: openspec/specs/observable-work/spec.md#Requirement: Work-scoped prompt and context chip in ChatBar
+  test("lookup commands are answered and start no loop with a work item open", async ({
+    page,
+    request,
+  }) => {
+    const loopIDs = async (): Promise<string[]> => {
+      const response = await request.get("/teams-dispatch/loops");
+      expect(response.ok(), await response.text()).toBe(true);
+      const loops = ((await response.json()) ?? []) as LoopSummary[];
+      return loops.map((loop) => loop.loop_id).sort();
+    };
+
+    await page.goto("/work");
+    await waitForBoard(page);
+    await card(page, WORK_REF_ITEM).click();
+    await expect(page.getByTestId("work-chat-ref")).toHaveText(WORK_REF_ITEM);
+    // The loop list answers 503 until dispatch has caught up after a boot.
+    await expect(loopIDs).toPass({ timeout: DISPATCH_READY_TIMEOUT_MS });
+    const before = await loopIDs();
+
+    for (const [command, answer] of [
+      ["/help", "Available commands:"],
+      ["/loops", /No active loops\.|LOOP\s+STATE/],
+    ] as const) {
+      await page.getByTestId("chat-input").fill(command);
+      await page.getByTestId("send-button").click();
+      await expect(page.getByTestId("chat-answer-text")).toContainText(answer);
+    }
+
+    expect(await loopIDs()).toEqual(before);
+  });
+
   test("baton slice filter narrows visible cards without altering GitHub columns and shows review SHA parity", async ({
     page,
   }) => {

@@ -76,7 +76,8 @@
 // The agentic-dispatch component provides these built-in commands:
 //
 //   - /cancel [loop_id] - Cancel current or specified loop
-//   - /loop [loop_id] - Show loop status
+//   - /loop [loop_id] - Show one loop's status; without an id, the channel's
+//     active loop, else the loop at work in the user's most recently started run
 //   - /loops - List active loops
 //   - /help - Show available commands
 //
