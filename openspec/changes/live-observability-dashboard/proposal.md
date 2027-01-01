@@ -1,0 +1,49 @@
+# Keep one dashboard, on metrics SemTeams really exposes
+
+Approved-by:
+
+Track: `quick`. The change adds no Requirement, touches no capability under `openspec/specs/`, exports nothing, and
+touches no boot path of the product, no durability behavior and no gate file. Closes #475 (PR #520).
+
+## Decisions you are making by approving
+
+Approving accepts the recommended option of each decision unless you name another.
+
+- Four of the five dashboards are deleted: E2E Testing, IndexManager Metrics, Graph Processor and Cache Performance.
+  They describe test tiers, components and cache levels that SemTeams does not run. The other option is to rebuild them
+  on today's metrics, which makes new dashboards nobody has asked for.
+- The Overview dashboard stays, renamed SemTeams Overview, with its five panels showing agent work: is the backend up,
+  agent loops, failed share, model latency, and work in flight. The other option is to delete the whole monitoring
+  add-on (Prometheus and Grafana), since today it cannot show anything.
+- Prometheus moves from port 9090 to 9091 on your machine. Today it takes the port the SemTeams backend serves its
+  metrics on, so the two cannot run together. Anyone who opens `localhost:9090` for Prometheus must use 9091.
+- No automated check is added to catch the next metric rename. Each panel is proved once against a running stack; a
+  later rename could empty a panel again without a test failing.
+
+## Why
+
+The opt-in `observability` profile shows nothing. All 29 metric names its dashboards query start with `semstreams_`,
+which nothing emits since ADR-065 and #474. Six have a same-named `semengine_` metric at the pinned `v0.1.0-beta.1`,
+but none can fill its panel: two are never recorded, and the four cache ones lack the `l1`/`l2`/`l3` label.
+
+Renaming alone would not fix it. Prometheus publishes host port 9090 and scrapes `host.docker.internal:9090`
+(`docker/compose/services.yml:151`, `configs/prometheus/prometheus.yml:24`), so with no backend running it reaches
+itself and "Service Status" can read Up. The evidence and the map of all 38 panels are in `notes/metric-map.md`.
+
+The map was read from source. The live scrape #475 requires (task 1.1) has not run yet; it may change an expression
+below, and this proposal is updated before it goes for approval.
+
+## What changes
+
+- `configs/grafana/dashboards/`: four files deleted; `semstreams-overview.json` becomes `semteams-overview.json` with
+  the five expressions in `notes/metric-map.md`.
+- `configs/prometheus/prometheus.yml`: job and monitor become `semteams`; the second target (`:9190`) and the
+  `statistical`/`semantic` labels go, because the tiered stack they name is not in this repository.
+- `docker/compose/services.yml`: Prometheus host port 9091; Grafana's home dashboard path.
+- `configs/grafana/provisioning/dashboards/default.yml` and `taskfiles/services.yml`: the names and port they print.
+
+## Non-goals
+
+- New metrics, new panels, alerts, or a runtime code change.
+- Renaming the `semstreams-*` containers and network, which the other optional services share.
+- Archived evidence under `docs/migrations/` that records the old files' hashes.
