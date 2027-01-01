@@ -426,10 +426,15 @@ func TestEffectFreeCommandWithFailedResponseRetries(t *testing.T) {
 		// be sufficient to quarantine. The source moved from the process-local
 		// tracker to durable authority (#1329); the provenance fact the
 		// quarantine arm reads did not.
-		seedCurrentLoops(t, c, currentLoop(activeLoopID))
-		// The gate's read seam, recording. A bare /loop reaches it ONLY with
-		// a resolved target: given none it answers "No active loop" and returns
-		// before the gate (commands.go:241-251), and that answer settles
+		// A newer loop of the same user on another channel is what the /loop
+		// handler would show if the lane resolved nothing (latestRunLoop).
+		elsewhere := currentLoop(newerRunRoot)
+		elsewhere.ChannelID = "channel-2"
+		elsewhere.StartedAt = time.Now().Add(time.Hour)
+		seedCurrentLoops(t, c, currentLoop(activeLoopID), elsewhere)
+		// The gate's read seam, recording which loop the command read. The
+		// lane's own resolution reads this channel's loop; without one the
+		// handler reads the newer loop elsewhere, and that answer settles
 		// identically. Without this witness the case cannot tell the resolved
 		// path from the path that never resolved — which is exactly how it
 		// stopped covering what it claimed when /help stopped resolving.

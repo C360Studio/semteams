@@ -678,3 +678,129 @@ describe("ChatBar — work-item scope (workContext)", () => {
   });
 });
 
+describe("ChatBar — lookup commands (/loop, /loops, /help)", () => {
+  const LOOKUPS = [
+    "/loop",
+    "/loop 3f2504e0-4f89-41d3-9a0c-0305e82c3301",
+    "/loops",
+    "/help",
+  ];
+  const ANSWER = "LOOP   STATE\nabc    executing";
+
+  async function openWorkItem() {
+    const { workContext } = await import("$lib/stores/workContext.svelte");
+    workContext.setScope({
+      itemRef: "c360studio/semteams#312",
+      title: "Compare MQTT vs NATS",
+      repository: "c360studio/semteams",
+    });
+  }
+
+  function attachArtifact() {
+    chatHandoff.attachArtifact({
+      id: "artifact-1",
+      title: "MQTT vs NATS",
+      toolName: "emit_research_artifact",
+      content: "# MQTT vs NATS",
+    });
+  }
+
+  async function send(text: string) {
+    const user = userEvent.setup();
+    await user.type(screen.getByTestId("chat-input"), text);
+    await user.click(screen.getByTestId("send-button"));
+    return user;
+  }
+
+  beforeEach(async () => {
+    const { workContext } = await import("$lib/stores/workContext.svelte");
+    workContext.clear();
+  });
+
+  // spec: openspec/specs/observable-work/spec.md#Requirement: Work-scoped prompt and context chip in ChatBar
+  describe.each([
+    { state: "a work item open", workItem: true, artifact: false },
+    { state: "an artifact attached", workItem: false, artifact: true },
+    { state: "both", workItem: true, artifact: true },
+    { state: "neither", workItem: false, artifact: false },
+  ])("with $state", ({ workItem, artifact }) => {
+    // spec: openspec/specs/observable-work/spec.md#Requirement: Work-scoped prompt and context chip in ChatBar
+    it.each(LOOKUPS)("%s is sent alone and its answer is shown", async (command) => {
+      if (workItem) await openWorkItem();
+      if (artifact) attachArtifact();
+      vi.mocked(agentApi.sendMessage).mockResolvedValueOnce({ content: ANSWER });
+      render(ChatBar);
+
+      await send(command);
+
+      expect(vi.mocked(agentApi.sendMessage).mock.calls).toEqual([[command]]);
+      expect(screen.getByTestId("chat-answer-text").textContent).toBe(ANSWER);
+      expect(screen.getByRole("status")).toHaveTextContent("executing");
+      expect(screen.getByTestId("chat-input")).toHaveValue("");
+      expect(screen.queryAllByTestId("artifact-context-chip")).toHaveLength(
+        artifact ? 1 : 0,
+      );
+    });
+  });
+
+  // spec: openspec/specs/observable-work/spec.md#Requirement: Work-scoped prompt and context chip in ChatBar
+  it("sends a capitalized command in the form dispatch matches", async () => {
+    render(ChatBar);
+    await send("/Loops");
+    expect(agentApi.sendMessage).toHaveBeenCalledWith("/loops");
+  });
+
+  // spec: openspec/specs/observable-work/spec.md#Requirement: Work-scoped prompt and context chip in ChatBar
+  it("closing the answer removes it and returns focus to the input", async () => {
+    vi.mocked(agentApi.sendMessage).mockResolvedValueOnce({ content: ANSWER });
+    render(ChatBar);
+    const user = await send("/loops");
+
+    await user.click(screen.getByLabelText("Close answer"));
+
+    expect(screen.queryByTestId("chat-answer-text")).not.toBeInTheDocument();
+    expect(screen.getByTestId("chat-input")).toHaveFocus();
+  });
+
+  // spec: openspec/specs/observable-work/spec.md#Requirement: Work-scoped prompt and context chip in ChatBar
+  it("the next message removes the answer and shows none of its own", async () => {
+    vi.mocked(agentApi.sendMessage).mockResolvedValueOnce({ content: ANSWER });
+    render(ChatBar);
+    await send("/loops");
+    expect(screen.getByTestId("chat-answer-text")).toBeInTheDocument();
+
+    await send("Add a rule for high temperature");
+
+    expect(screen.queryByTestId("chat-answer-text")).not.toBeInTheDocument();
+  });
+
+  // spec: openspec/specs/observable-work/spec.md#Requirement: Work-scoped prompt and context chip in ChatBar
+  it("a refused lookup shows on the error line, not as an answer", async () => {
+    vi.mocked(agentApi.sendMessage).mockRejectedValueOnce(
+      new Error("loop_id is not a loop ID"),
+    );
+    render(ChatBar);
+
+    await send("/loop nope");
+
+    expect(screen.getByTestId("chat-error")).toHaveTextContent(
+      "loop_id is not a loop ID",
+    );
+    expect(screen.queryByTestId("chat-answer-text")).not.toBeInTheDocument();
+  });
+
+  // spec: openspec/specs/observable-work/spec.md#Requirement: Work-scoped prompt and context chip in ChatBar
+  it.each(["/status", "/research compare", "/optimize latency"])(
+    "%s keeps the work item line",
+    async (command) => {
+      await openWorkItem();
+      render(ChatBar);
+
+      await send(command);
+
+      expect(agentApi.sendMessage).toHaveBeenCalledWith(
+        `[Work item: c360studio/semteams#312 — Compare MQTT vs NATS]\n${command}`,
+      );
+    },
+  );
+});

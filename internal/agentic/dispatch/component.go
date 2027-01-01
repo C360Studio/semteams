@@ -903,7 +903,7 @@ func (c *Component) handleCommand(ctx context.Context, msg agentic.UserMessage) 
 	targetResolved := false
 	if len(args) > 0 && args[0] != "" {
 		loopID = args[0]
-	} else if cmd.Config.ResolvesActiveLoop && c.config.AutoContinue {
+	} else if c.resolvesChannelLoop(name, cmd.Config) {
 		var err error
 		loopID, err = c.activeLoop(ctx, msg)
 		if err != nil {

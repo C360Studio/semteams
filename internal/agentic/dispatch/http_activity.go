@@ -1,6 +1,7 @@
 package agenticdispatch
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -357,6 +358,93 @@ func (c *Component) activeLoop(ctx context.Context, msg agentic.UserMessage) (st
 		selected = entity.ID
 	}
 	return selected, nil
+}
+
+// latestRunLoop returns the unfinished loop that started last in the user's most
+// recently started run, or "" when none of their runs has one.
+//
+// A loop that a rule starts carries no user (rulefamily/publish_agent.go), so
+// the run is found first, then its start and its owner. The run started when its
+// first loop did. That loop has usually finished by then; the view still holds
+// it, and when it does not, the working loop stands in for it. A run waiting for
+// the user's answer to a question has no unfinished loop and is not found.
+func (c *Component) latestRunLoop(ctx context.Context, userID string) (string, error) {
+	if userID == "" {
+		return "", nil
+	}
+	snapshot, err := c.currentLoopSnapshot(ctx)
+	if err != nil {
+		return "", err
+	}
+	var latestRun, latest *LoopInfo
+	for _, entry := range snapshot.Entries {
+		if entry.Value.entity == nil || entry.Value.entity.State.IsTerminal() {
+			continue
+		}
+		first := entry.Value
+		if root, ok := snapshot.Entries[c.loopRunID(first.entity)]; ok && root.Value.entity != nil {
+			first = root.Value
+		}
+		if nearestLoopUser(snapshot, first.entity) != userID {
+			continue
+		}
+		run := loopInfoFromEntity(first.entity, first.createdAt)
+		loop := loopInfoFromEntity(entry.Value.entity, entry.Value.createdAt)
+		order := 1
+		if latest != nil {
+			order = cmp.Or(compareLoopStart(run, latestRun), compareLoopStart(loop, latest))
+		}
+		if order > 0 {
+			latestRun, latest = run, loop
+		}
+	}
+	if latest == nil {
+		return "", nil
+	}
+	return latest.LoopID, nil
+}
+
+// lineageRunEntityKey is the related_loops key under which a rule that fires on
+// a run entity, which has no run to inherit, names that run for its loops
+// (configs/rules/autoresearch/05-iteration-dispatch.json).
+const lineageRunEntityKey = "run-loop-entity-id"
+
+// loopRunID returns the id of the run a loop belongs to: the typed id, else the
+// one its lineage names when that is a run of this deployment, else "".
+func (c *Component) loopRunID(entity *agentic.LoopEntity) string {
+	if entity.RunID != "" {
+		return entity.RunID
+	}
+	related, _ := entity.Metadata[agentic.MetadataKeyRelatedLoops].(map[string]any)
+	named, _ := related[lineageRunEntityKey].(string)
+	runID := named[strings.LastIndex(named, ".")+1:]
+	own, err := agentic.TryChainExecutionEntityID(c.deps.Platform.Org, c.deps.Platform.Platform, runID)
+	if err != nil || own != named {
+		return ""
+	}
+	return runID
+}
+
+// nearestLoopUser returns the user of the loop or of its nearest ancestor that
+// has one. A linked retry starts a run of its own with no user, under the
+// coordinator loop the user started (cmd/semteams/chainpause/retry.go).
+func nearestLoopUser(snapshot graphview.Snapshot[activityRecord], entity *agentic.LoopEntity) string {
+	for range maxOriginHops {
+		if entity == nil || entity.UserID != "" {
+			break
+		}
+		entity = snapshot.Entries[entity.ParentLoopID].Value.entity
+	}
+	if entity == nil {
+		return ""
+	}
+	return entity.UserID
+}
+
+// compareLoopStart orders loops by start time, then by id so that equal times
+// give a stable answer.
+func compareLoopStart(a, b *LoopInfo) int {
+	return cmp.Or(a.CreatedAt.Compare(b.CreatedAt), strings.Compare(a.LoopID, b.LoopID))
 }
 
 // currentLoopInfos preserves the response DTO without treating completion or
