@@ -2,46 +2,47 @@
 
 Approved-by:
 
-Track: `quick`. The change modifies one Requirement in one capability (`observable-work`) and adds none. It exports
-nothing and touches no boot path, durability behavior or gate file. Closes #522 (PR #527).
+Track: `design`. The change edits Requirements in two capabilities (`observable-work` and `status-report-github-read`).
+It adds no Requirement, exports nothing and touches no boot path, durability behavior or gate file. Closes #522 (PR
+#527).
 
 ## Decisions you are making by approving
 
 Approving accepts the recommended option of each decision unless you name another.
 
-- `/loop`, `/loops` and `/help` leave the chat bar as the command alone, with no Work item line and no attached
-  artifact. The fix is in the chat bar. The other option is to teach the backend to look past the Work item line, which
-  would also have to cut the artifact text off the end, and would change what other clients' messages mean.
-- An attached artifact stays attached after one of these commands, ready for the next real message. Today every send
-  clears it. The other option is to clear it, which silently drops something the command never used.
-- The answer appears in a box above the chat input. It stays until the operator closes it or sends something else. It
-  is not kept as history. The other option is to wait for the chat drawer chosen in #507, which leaves the commands
-  without an answer until then.
-- Two weak answers from the backend stay as they are, and become visible. `/loop` with no id always says "No active
-  loop" from the chat bar, because the chat bar sends no channel id and the backend invents a new one per message
-  (`internal/agentic/dispatch/http.go:166-168`). `/loops` prints 12 characters of each loop id, and `/loop` accepts
-  only a whole one (`commands.go:311`, `loop_admission.go:228`). The other option is to add both to this change: about
-  ten lines of Go and their tests, plus a choice of which loop a bare `/loop` means.
+- `/loop` with no id shows your most recently started active run, as the owner chose on 2027-01-01. It reports the agent
+  that is working in that run now, even when the run started that agent itself. A run that waits for your answer to a
+  question has no agent working, so it is not shown; one that waits for an approval is (D1).
+- The same rule serves every way of sending `/loop`, not only the chat bar. A channel with its own active agent still
+  shows that one, and a channel with several still asks you to name one (D2).
+- `/loops` prints whole ids, so an id copied from it works in `/loop <id>`. The lines get longer (D3).
+- From the chat bar, `/loop`, `/loops` and `/help` go out alone, without the Work item line or an attached artifact. The
+  artifact stays attached for your next message, where today every send clears it (D4).
+- The answer appears in a box above the chat input until you close it or send something else. It is not kept as history
+  (D5).
 
 ## Why
 
-With a Work item open, the chat bar puts `[Work item: ...]` in front of everything it sends except `/approve`,
-`/reject` and `/cancel` (`ui/src/lib/components/layout/ChatBar.svelte`, `outboundMessage`). The backend treats only text
-that starts with `/` as a command (`http.go`, `processMessageSync`), so a free lookup starts an agent on a paid model.
-An attached artifact breaks `/loops` and `/help` another way: it is added after the command, and both patterns match to
-the end of the text, so the answer is "Unknown command". In every state the chat bar throws a successful answer away.
+With a Work item open, a free lookup starts an agent on a paid model, because the chat bar puts the Work item line in
+front of the command. An attached artifact turns `/loops` and `/help` into "Unknown command". In every state the chat bar
+throws a successful answer away.
+
+Showing the answers would expose two wrong ones: a bare `/loop` from the chat bar always says "No active loop", and
+`/loops` prints shortened ids that `/loop` refuses. On 2027-01-01 the owner ruled in the coordinator session: "#522: fix
+both; no id shows the most recently started active run".
 
 ## What changes
 
-- `ChatBar.svelte`: a set of the three lookup commands; they are sent bare, and the reply's text is shown in a
-  dismissible box that screen readers announce. Refusals keep using the existing error line.
-- `ChatBar.test.ts`: each command with a Work item open, with an artifact attached, and with neither, plus the answer
-  box, and `/status`, `/research` and `/optimize` still carrying the Work item line.
-- `ui/e2e/agentic/work-board.spec.ts`: one browser test against the real backend, with a Work item open: the command
-  is answered and no loop starts.
+- `internal/agentic/dispatch/`: the `/loop` handler falls back to the sender's most recently started active run;
+  `/loops` prints whole ids; the README, package comment and help text say so. Tests cover both.
+- `ChatBar.svelte` and its tests: the three lookups are sent bare and their answer is shown, with a Work item open, with
+  an artifact attached and with neither. `/status`, `/research` and `/optimize` still carry the Work item line.
+- `ui/e2e/agentic/work-board.spec.ts`: one browser test against the real backend, with a Work item open.
+- Review: a cross-agent review covering both the `go-reviewer` and `svelte-reviewer` lanes.
 
 ## Non-goals
 
-- Any Go change, and the chat drawer from #507.
+- `/cancel`, which keeps today's rule for finding its loop, and the chat drawer from #507.
 - Listing the three commands in the chat bar's `/` hints.
+- Which loops `/loops` lists. It still shows only loops you started yourself.
 - Other unknown `/words` typed with a Work item open, which still go to the coordinator as chat.
