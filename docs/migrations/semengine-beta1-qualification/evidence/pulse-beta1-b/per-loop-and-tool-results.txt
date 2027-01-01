@@ -1,0 +1,46 @@
+('coordinator', '02a120c3') {'calls': 1, 'in': 8021, 'cached': 0, 'vis': 68, 'think': 508, 'guard': 0.0163, 'real': 0.0164, 'stamp': 0.0125, 'maxin': 8021}
+('researcher-research-plan', 'bb5f4e5f') {'calls': 4, 'in': 28162, 'cached': 13878, 'vis': 2913, 'think': 896, 'guard': 0.051, 'real': 0.051, 'stamp': 0.0641, 'maxin': 8686}
+('researcher-research-gather', '1b899038') {'calls': 6, 'in': 132745, 'cached': 94740, 'vis': 10221, 'think': 3206, 'guard': 0.1648, 'real': 0.1648, 'stamp': 0.2758, 'maxin': 35942}
+('researcher-research-gather', 'c001a185') {'calls': 6, 'in': 125682, 'cached': 90228, 'vis': 8889, 'think': 1359, 'guard': 0.1368, 'real': 0.1368, 'stamp': 0.2552, 'maxin': 33391}
+('researcher-research-synthesize', '1c500323') {'calls': 6, 'in': 130581, 'cached': 89054, 'vis': 12935, 'think': 5774, 'guard': 0.2093, 'real': 0.2093, 'stamp': 0.2929, 'maxin': 39464}
+('reviewer-research', '650911f8') {'calls': 3, 'in': 19121, 'cached': 4778, 'vis': 243, 'think': 1873, 'guard': 0.0377, 'real': 0.0377, 'stamp': 0.0305, 'maxin': 11873}
+('coordinator', '8850e1ae') {'calls': 7, 'in': 70386, 'cached': 41509, 'vis': 841, 'think': 2263, 'guard': 0.1394, 'real': 0.1394, 'stamp': 0.2238, 'maxin': 18623}
+('ops-chain-observer', 'a98696af') {'calls': 4, 'in': 36742, 'cached': 21529, 'vis': 426, 'think': 1623, 'guard': 0.0398, 'real': 0.0398, 'stamp': 0.0583, 'maxin': 13165}
+TOTAL {'calls': 37, 'in': 551440, 'cached': 355716, 'vis': 36536, 'think': 17502, 'guard': 0.7953, 'real': 0.7953, 'stamp': 1.2131}
+23:50:28 02a120c3 oordinator decide 258  {"action": "research", "reason": "Program Pulse (@pulse) request: summarize the latest changes in semteams and semengine using configured GitHub repository access (github_read). Constraints: skip releases, and read at most 5 items
+23:50:29 bb5f4e5f earch-plan read_loop_result 258  {"loop_id": "02a120c3-ae8c-491c-86e2-bb4a4e7b3718"}
+23:50:36 bb5f4e5f earch-plan scratchpad 80  {"text": "Planning Program Pulse (@pulse) research arc for latest changes in `semteams` and `semengine`.\n\nSource request (from parent loop 02a120c3-ae8c-491c-86e2-bb4a4e7b3718):\n\"Program Pulse (@pulse) request: summarize the l
+23:50:39 bb5f4e5f earch-plan emit_plan 433  {"context": "Operators rely on Program Pulse (@pulse) to maintain concise situational awareness across the configured portfolio repositories `semteams` and `semengine` without exceeding read budgets. This work sits at the `github_
+23:50:48 bb5f4e5f earch-plan decide 4455  {"action": "gather", "reason": "plan emitted: 2026-12-31-program-pulse-semteams-and-semengine-latest-changes rev 1.\n\n# Program Pulse: semteams and semengine latest changes\n\n## Goal\nProduce an evidence-grounded Program Pulse (
+23:50:50 1b899038 rch-gather read_loop_result 4086  {"loop_id": "bb5f4e5f-9057-4636-83e9-125681eee30b"}
+23:50:51 c001a185 rch-gather read_loop_result 4455  {"loop_id": "bb5f4e5f-9057-4636-83e9-125681eee30b", "max_bytes": 8192}
+23:50:54 1b899038 rch-gather github_read 60815  {"kinds": ["commits", "pull_requests", "issues", "ci_status"], "limit": 5, "project": "semteams", "state": "all"}
+23:50:56 c001a185 rch-gather github_read 53709  {"kinds": ["commits", "pull_requests", "issues", "ci_status"], "limit": 5, "project": "semengine", "state": "all"}
+23:50:57 1b899038 rch-gather github_read 23552  {"include_unchanged": true, "kinds": ["issues"], "limit": 5, "project": "semteams", "state": "all"}
+23:50:59 c001a185 rch-gather github_read 18131  {"include_unchanged": true, "kinds": ["issues"], "limit": 5, "project": "semengine", "state": "all"}
+23:51:00 1b899038 rch-gather github_read 4102  {"include_unchanged": true, "kinds": ["ci_status"], "limit": 5, "project": "semteams", "state": "all"}
+23:51:01 c001a185 rch-gather github_read 4116  {"include_unchanged": true, "kinds": ["ci_status"], "limit": 5, "project": "semengine"}
+23:51:16 1b899038 rch-gather scratchpad 81  {"text": "# Subtopic Evidence Summary: semteams (C360Studio/semteams)\n\n## Scope & Constraints Check\n- Project queried: `semteams` -> resolved repository: `C360Studio/semteams`\n- Kinds queried: `commits`, `pull_requests`, `issu
+23:51:29 c001a185 rch-gather scratchpad 80  {"text": "Subtopic: semengine latest changes audit via github_read (no releases, max 5 per kind).\n\nResolved repository: C360Studio/semengine (project=\"semengine\")\nNote on cursor mode: Initial combined call returned baseline=t
+23:51:50 1b899038 rch-gather decide 13416  {"action": "synthesize", "reason": "Subtopic: Audit configured project `semteams` latest changes via `github_read`: read recent commits, pull requests, issues, and CI workflow status (if supported), strictly skipping releases and 
+23:52:04 c001a185 rch-gather decide 11890  {"action": "synthesize", "reason": "Subtopic: Audit configured project `semengine` latest changes via `github_read`: read recent commits, pull requests, issues, and CI workflow status (if supported), strictly skipping releases and
+23:52:06 1c500323 synthesize read_loop_result 4455  {"loop_id": "bb5f4e5f-9057-4636-83e9-125681eee30b", "max_bytes": 16384}
+23:52:07 1c500323 synthesize read_loop_result 13416  {"loop_id": "c360.semteams-bootstrap-e6d96c.agentic-loop.agent.execution.1b899038-2726-45bd-bde3-060fafc70ce7", "max_bytes": 32768}
+23:52:09 1c500323 synthesize read_loop_result 11890  {"loop_id": "c360.semteams-bootstrap-e6d96c.agentic-loop.agent.execution.c001a185-d7ed-4313-ab66-f71245db5ede", "max_bytes": 32768}
+23:52:42 1c500323 synthesize scratchpad 81  {"text": "PLAN & SUBTOPIC COVERAGE CHECK\n- Plan loop: bb5f4e5f-9057-4636-83e9-125681eee30b (rev 1, title: \"2026-12-31-program-pulse-semteams-and-semengine-latest-changes\")\n- Subtopic 1 (gather loop 1b899038-2726-45bd-bde3-060f
+23:53:01 1c500323 synthesize emit_research_artifact 349  {"actors": [{"evidence": [{"channel": "github", "locator": "github://C360Studio/semteams/commits/4d0abf222e210842026394829c5aae272e903af2", "quote": "feat(config): route to gemini-4-neon and gemini-helium (#512) (#513)", "revision
+23:53:03 1c500323 synthesize decide 1282  {"action": "emit", "reason": "Emitted artifact 'Program Pulse: C360Studio/semteams and C360Studio/semengine latest changes' (revision 1, loop 1c500323-a1c0-4d14-978e-2d60f3e40bfb, payload research.artifact.1c500323-a1c0-4d14-978e-
+23:53:04 650911f8 r-research read_loop_result 1282  {"loop_id": "1c500323-a1c0-4d14-978e-2d60f3e40bfb"}
+23:53:06 650911f8 r-research bash 17933  {"command": "cat /artifacts/research/2026-12-31-program-pulse-c360studio-semteams-and-c360studio-semengine-latest-changes.md"}
+23:53:13 650911f8 r-research decide 423  {"action": "approved", "reason": "Revision 1 artifact meets all checklist and evaluation criteria: both target actors (C360Studio/semteams, C360Studio/semengine), both directed cross-repo integration_points, 8 actionable recommend
+23:53:15 8850e1ae oordinator read_loop_result 423  {"loop_id": "650911f8-3fa6-4137-9cbd-fb26fc0540b5"}
+23:53:17 a98696af n-observer query_entity 9395  {"entity_id": "c360.semteams-bootstrap-e6d96c.chain.agent.execution.02a120c3-ae8c-491c-86e2-bb4a4e7b3718"}
+23:53:21 8850e1ae oordinator bash 888  {"command": "ls -la && find . -maxdepth 4 -type f 2>/dev/null | head -n 50"}
+23:53:24 a98696af n-observer read_loop_result 258  {"loop_id": "02a120c3-ae8c-491c-86e2-bb4a4e7b3718"}
+23:53:27 8850e1ae oordinator bash 865  {"command": "pwd && env && ls -la .. /tmp /workspace 2>/dev/null"}
+23:53:28 a98696af n-observer query_entity 6222  {"entity_id": "c360.semteams-bootstrap-e6d96c.agentic-loop.agent.execution.02a120c3-ae8c-491c-86e2-bb4a4e7b3718"}
+23:53:35 8850e1ae oordinator bash 4386  {"command": "ls -la / /home/sandbox && mount | grep -E \"sandbox|work|shared|artifact|research|data\" || true"}
+23:53:39 a98696af n-observer decide 567  {"action": "observed", "reason": "Examined run entity c360.semteams-bootstrap-e6d96c.chain.agent.execution.02a120c3-ae8c-491c-86e2-bb4a4e7b3718 and coordinator loop 02a120c3-ae8c-491c-86e2-bb4a4e7b3718; the run transitioned cleanl
+23:53:41 8850e1ae oordinator bash 285  {"command": "find /artifacts -type f -printf \"%T@ %Tc %p\\n\" 2>/dev/null | sort -n | tail -n 30"}
+23:53:45 8850e1ae oordinator bash 17933  {"command": "cat /artifacts/research/2026-12-31-program-pulse-c360studio-semteams-and-c360studio-semengine-latest-changes.md"}
+23:54:00 8850e1ae oordinator decide 1871  {"action": "respond_direct", "reason": "Across C360Studio/semteams and C360Studio/semengine, C360Studio/semteams merits attention first because its active SemEngine beta.1 qualification is waiting on a decision. In C360Studio/semt

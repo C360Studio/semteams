@@ -1,0 +1,202 @@
+[
+  {
+    "subject": "c360.semteams-bootstrap-e6d96c.agentic-loop.agent.execution.02a120c3-ae8c-491c-86e2-bb4a4e7b3718",
+    "predicate": "agent.loop.tokens-in",
+    "object": 8021,
+    "source": "agentic-loop",
+    "timestamp": "2026-12-31T23:50:28.269232012Z",
+    "confidence": 1
+  },
+  {
+    "subject": "c360.semteams-bootstrap-e6d96c.agentic-loop.agent.execution.02a120c3-ae8c-491c-86e2-bb4a4e7b3718",
+    "predicate": "agent.loop.tokens-out",
+    "object": 68,
+    "source": "agentic-loop",
+    "timestamp": "2026-12-31T23:50:28.269232012Z",
+    "confidence": 1
+  },
+  {
+    "subject": "c360.semteams-bootstrap-e6d96c.agentic-loop.agent.execution.02a120c3-ae8c-491c-86e2-bb4a4e7b3718",
+    "predicate": "agent.loop.cost-usd",
+    "object": 0.0125415,
+    "source": "agentic-loop",
+    "timestamp": "2026-12-31T23:50:28.269232012Z",
+    "confidence": 1
+  },
+  {
+    "subject": "c360.semteams-bootstrap-e6d96c.agentic-loop.agent.execution.1b899038-2726-45bd-bde3-060fafc70ce7",
+    "predicate": "agent.loop.tokens-in",
+    "object": 132745,
+    "source": "agentic-loop",
+    "timestamp": "2026-12-31T23:51:50.306159883Z",
+    "confidence": 1
+  },
+  {
+    "subject": "c360.semteams-bootstrap-e6d96c.agentic-loop.agent.execution.1b899038-2726-45bd-bde3-060fafc70ce7",
+    "predicate": "agent.loop.tokens-out",
+    "object": 10221,
+    "source": "agentic-loop",
+    "timestamp": "2026-12-31T23:51:50.306159883Z",
+    "confidence": 1
+  },
+  {
+    "subject": "c360.semteams-bootstrap-e6d96c.agentic-loop.agent.execution.1b899038-2726-45bd-bde3-060fafc70ce7",
+    "predicate": "agent.loop.cost-usd",
+    "object": 0.275775,
+    "source": "agentic-loop",
+    "timestamp": "2026-12-31T23:51:50.306159883Z",
+    "confidence": 1
+  },
+  {
+    "subject": "c360.semteams-bootstrap-e6d96c.agentic-loop.agent.execution.1c500323-a1c0-4d14-978e-2d60f3e40bfb",
+    "predicate": "agent.loop.tokens-in",
+    "object": 130581,
+    "source": "agentic-loop",
+    "timestamp": "2026-12-31T23:53:03.743931917Z",
+    "confidence": 1
+  },
+  {
+    "subject": "c360.semteams-bootstrap-e6d96c.agentic-loop.agent.execution.1c500323-a1c0-4d14-978e-2d60f3e40bfb",
+    "predicate": "agent.loop.tokens-out",
+    "object": 12935,
+    "source": "agentic-loop",
+    "timestamp": "2026-12-31T23:53:03.743931917Z",
+    "confidence": 1
+  },
+  {
+    "subject": "c360.semteams-bootstrap-e6d96c.agentic-loop.agent.execution.1c500323-a1c0-4d14-978e-2d60f3e40bfb",
+    "predicate": "agent.loop.cost-usd",
+    "object": 0.29288400000000003,
+    "source": "agentic-loop",
+    "timestamp": "2026-12-31T23:53:03.743931917Z",
+    "confidence": 1
+  },
+  {
+    "subject": "c360.semteams-bootstrap-e6d96c.agentic-loop.agent.execution.650911f8-3fa6-4137-9cbd-fb26fc0540b5",
+    "predicate": "agent.loop.tokens-in",
+    "object": 19121,
+    "source": "agentic-loop",
+    "timestamp": "2026-12-31T23:53:13.129162755Z",
+    "confidence": 1
+  },
+  {
+    "subject": "c360.semteams-bootstrap-e6d96c.agentic-loop.agent.execution.650911f8-3fa6-4137-9cbd-fb26fc0540b5",
+    "predicate": "agent.loop.tokens-out",
+    "object": 243,
+    "source": "agentic-loop",
+    "timestamp": "2026-12-31T23:53:13.129162755Z",
+    "confidence": 1
+  },
+  {
+    "subject": "c360.semteams-bootstrap-e6d96c.agentic-loop.agent.execution.650911f8-3fa6-4137-9cbd-fb26fc0540b5",
+    "predicate": "agent.loop.cost-usd",
+    "object": 0.030504,
+    "source": "agentic-loop",
+    "timestamp": "2026-12-31T23:53:13.129162755Z",
+    "confidence": 1
+  },
+  {
+    "subject": "c360.semteams-bootstrap-e6d96c.agentic-loop.agent.execution.8850e1ae-f921-4307-8157-0c405c5e5664",
+    "predicate": "agent.loop.tokens-in",
+    "object": 70386,
+    "source": "agentic-loop",
+    "timestamp": "2026-12-31T23:54:00.805795138Z",
+    "confidence": 1
+  },
+  {
+    "subject": "c360.semteams-bootstrap-e6d96c.agentic-loop.agent.execution.8850e1ae-f921-4307-8157-0c405c5e5664",
+    "predicate": "agent.loop.tokens-out",
+    "object": 841,
+    "source": "agentic-loop",
+    "timestamp": "2026-12-31T23:54:00.805795138Z",
+    "confidence": 1
+  },
+  {
+    "subject": "c360.semteams-bootstrap-e6d96c.agentic-loop.agent.execution.8850e1ae-f921-4307-8157-0c405c5e5664",
+    "predicate": "agent.loop.cost-usd",
+    "object": 0.223773,
+    "source": "agentic-loop",
+    "timestamp": "2026-12-31T23:54:00.805795138Z",
+    "confidence": 1
+  },
+  {
+    "subject": "c360.semteams-bootstrap-e6d96c.agentic-loop.agent.execution.a98696af-8488-40c6-a267-5fa35a4c1f4a",
+    "predicate": "agent.loop.tokens-in",
+    "object": 36742,
+    "source": "agentic-loop",
+    "timestamp": "2026-12-31T23:53:39.560595086Z",
+    "confidence": 1
+  },
+  {
+    "subject": "c360.semteams-bootstrap-e6d96c.agentic-loop.agent.execution.a98696af-8488-40c6-a267-5fa35a4c1f4a",
+    "predicate": "agent.loop.tokens-out",
+    "object": 426,
+    "source": "agentic-loop",
+    "timestamp": "2026-12-31T23:53:39.560595086Z",
+    "confidence": 1
+  },
+  {
+    "subject": "c360.semteams-bootstrap-e6d96c.agentic-loop.agent.execution.a98696af-8488-40c6-a267-5fa35a4c1f4a",
+    "predicate": "agent.loop.cost-usd",
+    "object": 0.058308,
+    "source": "agentic-loop",
+    "timestamp": "2026-12-31T23:53:39.560595086Z",
+    "confidence": 1
+  },
+  {
+    "subject": "c360.semteams-bootstrap-e6d96c.agentic-loop.agent.execution.bb5f4e5f-9057-4636-83e9-125681eee30b",
+    "predicate": "agent.loop.tokens-in",
+    "object": 28162,
+    "source": "agentic-loop",
+    "timestamp": "2026-12-31T23:50:48.453004007Z",
+    "confidence": 1
+  },
+  {
+    "subject": "c360.semteams-bootstrap-e6d96c.agentic-loop.agent.execution.bb5f4e5f-9057-4636-83e9-125681eee30b",
+    "predicate": "agent.loop.tokens-out",
+    "object": 2913,
+    "source": "agentic-loop",
+    "timestamp": "2026-12-31T23:50:48.453004007Z",
+    "confidence": 1
+  },
+  {
+    "subject": "c360.semteams-bootstrap-e6d96c.agentic-loop.agent.execution.bb5f4e5f-9057-4636-83e9-125681eee30b",
+    "predicate": "agent.loop.cost-usd",
+    "object": 0.0640905,
+    "source": "agentic-loop",
+    "timestamp": "2026-12-31T23:50:48.453004007Z",
+    "confidence": 1
+  },
+  {
+    "subject": "c360.semteams-bootstrap-e6d96c.agentic-loop.agent.execution.c001a185-d7ed-4313-ab66-f71245db5ede",
+    "predicate": "agent.loop.tokens-in",
+    "object": 125682,
+    "source": "agentic-loop",
+    "timestamp": "2026-12-31T23:52:04.901914001Z",
+    "confidence": 1
+  },
+  {
+    "subject": "c360.semteams-bootstrap-e6d96c.agentic-loop.agent.execution.c001a185-d7ed-4313-ab66-f71245db5ede",
+    "predicate": "agent.loop.tokens-out",
+    "object": 8889,
+    "source": "agentic-loop",
+    "timestamp": "2026-12-31T23:52:04.901914001Z",
+    "confidence": 1
+  },
+  {
+    "subject": "c360.semteams-bootstrap-e6d96c.agentic-loop.agent.execution.c001a185-d7ed-4313-ab66-f71245db5ede",
+    "predicate": "agent.loop.cost-usd",
+    "object": 0.2551905,
+    "source": "agentic-loop",
+    "timestamp": "2026-12-31T23:52:04.901914001Z",
+    "confidence": 1
+  },
+  {
+    "subject": "c360.semteams-bootstrap-e6d96c.chain.agent.execution.02a120c3-ae8c-491c-86e2-bb4a4e7b3718",
+    "predicate": "agent.run.phase",
+    "object": "completed",
+    "source": "semengine-lifecycle",
+    "timestamp": "2026-12-31T23:53:13.137698088Z",
+    "confidence": 1
+  }
+]

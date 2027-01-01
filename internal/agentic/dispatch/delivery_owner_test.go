@@ -48,14 +48,14 @@ func TestDispatchProductionCallbacksDoNotAckFalseDone(t *testing.T) {
 		c.waitForStreamInput = func(context.Context, string) error { return nil }
 		callbacks := make(map[string]func(context.Context, jetstream.Msg))
 		handles := make(map[string]*causalConsumeHandle)
-		c.consumeStream = func(_ context.Context, owner natsclient.PortConsumerContext, _ natsclient.StreamConsumerConfig, callback func(context.Context, jetstream.Msg)) (jetstream.ConsumeContext, error) {
+		c.consumeStream = func(_, _ context.Context, owner natsclient.PortConsumerContext, _ natsclient.StreamConsumerConfig, callback func(context.Context, jetstream.Msg)) (jetstream.ConsumeContext, error) {
 			handle := &causalConsumeHandle{closed: make(chan struct{}), closedCalls: make(chan struct{}, 1)}
 			callbacks[owner.Port] = callback
 			handles[owner.Port] = handle
 			return handle, nil
 		}
 		ctx, cancel := context.WithCancel(t.Context())
-		require.NoError(t, c.setupSubscriptions(ctx))
+		require.NoError(t, c.setupSubscriptions(ctx, ctx))
 
 		msg := &dispatchSettlementMsg{data: mustMarshalDispatchSettlementPayload(t, &agentic.UserMessage{
 			MessageID: "message-failed-publish", ChannelType: "cli", ChannelID: "channel-1", UserID: "user-1",
@@ -95,14 +95,14 @@ func TestDispatchProductionCallbacksDoNotAckFalseDone(t *testing.T) {
 		c.waitForStreamInput = func(context.Context, string) error { return nil }
 		callbacks := make(map[string]func(context.Context, jetstream.Msg))
 		handles := make(map[string]*causalConsumeHandle)
-		c.consumeStream = func(_ context.Context, owner natsclient.PortConsumerContext, _ natsclient.StreamConsumerConfig, callback func(context.Context, jetstream.Msg)) (jetstream.ConsumeContext, error) {
+		c.consumeStream = func(_, _ context.Context, owner natsclient.PortConsumerContext, _ natsclient.StreamConsumerConfig, callback func(context.Context, jetstream.Msg)) (jetstream.ConsumeContext, error) {
 			handle := &causalConsumeHandle{closed: make(chan struct{}), closedCalls: make(chan struct{}, 1)}
 			callbacks[owner.Port] = callback
 			handles[owner.Port] = handle
 			return handle, nil
 		}
 		ctx, cancel := context.WithCancel(t.Context())
-		require.NoError(t, c.setupSubscriptions(ctx))
+		require.NoError(t, c.setupSubscriptions(ctx, ctx))
 
 		// An unrecognised command: handleCommand answers it with a typed error
 		// response (component.go:855-863) and publishes nothing else, so the
@@ -278,12 +278,12 @@ func TestDispatchProductionCallbacksTerminateMalformedNonHeartbeatInputs(t *test
 	responses := make([]agentic.UserResponse, 0, 1)
 	c.sendResponseFn = func(response agentic.UserResponse) { responses = append(responses, response) }
 	callbacks := make(map[string]func(context.Context, jetstream.Msg))
-	c.consumeStream = func(_ context.Context, owner natsclient.PortConsumerContext, _ natsclient.StreamConsumerConfig, callback func(context.Context, jetstream.Msg)) (jetstream.ConsumeContext, error) {
+	c.consumeStream = func(_, _ context.Context, owner natsclient.PortConsumerContext, _ natsclient.StreamConsumerConfig, callback func(context.Context, jetstream.Msg)) (jetstream.ConsumeContext, error) {
 		callbacks[owner.Port] = callback
 		return &causalConsumeHandle{closed: make(chan struct{}), closedCalls: make(chan struct{}, 1)}, nil
 	}
 	ctx, cancel := context.WithCancel(t.Context())
-	require.NoError(t, c.setupSubscriptions(ctx))
+	require.NoError(t, c.setupSubscriptions(ctx, ctx))
 
 	require.NotContains(t, callbacks, "agent.created")
 	require.NotContains(t, callbacks, "agent.approval_pending")
@@ -373,14 +373,14 @@ func TestEffectFreeCommandWithFailedResponseRetries(t *testing.T) {
 		c.waitForStreamInput = func(context.Context, string) error { return nil }
 		callbacks := make(map[string]func(context.Context, jetstream.Msg))
 		handles := make(map[string]*causalConsumeHandle)
-		c.consumeStream = func(_ context.Context, owner natsclient.PortConsumerContext, _ natsclient.StreamConsumerConfig, callback func(context.Context, jetstream.Msg)) (jetstream.ConsumeContext, error) {
+		c.consumeStream = func(_, _ context.Context, owner natsclient.PortConsumerContext, _ natsclient.StreamConsumerConfig, callback func(context.Context, jetstream.Msg)) (jetstream.ConsumeContext, error) {
 			handle := &causalConsumeHandle{closed: make(chan struct{}), closedCalls: make(chan struct{}, 1)}
 			callbacks[owner.Port] = callback
 			handles[owner.Port] = handle
 			return handle, nil
 		}
 		ctx, cancel := context.WithCancel(t.Context())
-		require.NoError(t, c.setupSubscriptions(ctx))
+		require.NoError(t, c.setupSubscriptions(ctx, ctx))
 		return c, callbacks["user.message"], handles, ctx, cancel
 	}
 	currentLoop := func(loopID string) *agentic.LoopEntity {
@@ -567,14 +567,14 @@ func TestLatchedSettlementLaneRefusesTheNextDeliveryWithoutWorkOrSettlement(t *t
 	c.sendResponseFn = func(agentic.UserResponse) { responses++ }
 	callbacks := make(map[string]func(context.Context, jetstream.Msg))
 	handles := make(map[string]*causalConsumeHandle)
-	c.consumeStream = func(_ context.Context, owner natsclient.PortConsumerContext, _ natsclient.StreamConsumerConfig, callback func(context.Context, jetstream.Msg)) (jetstream.ConsumeContext, error) {
+	c.consumeStream = func(_, _ context.Context, owner natsclient.PortConsumerContext, _ natsclient.StreamConsumerConfig, callback func(context.Context, jetstream.Msg)) (jetstream.ConsumeContext, error) {
 		handle := &causalConsumeHandle{closed: make(chan struct{}), closedCalls: make(chan struct{}, 1)}
 		callbacks[owner.Port] = callback
 		handles[owner.Port] = handle
 		return handle, nil
 	}
 	ctx, cancel := context.WithCancel(t.Context())
-	require.NoError(t, c.setupSubscriptions(ctx))
+	require.NoError(t, c.setupSubscriptions(ctx, ctx))
 
 	// Unknown durable state quarantines: the lane loses delivery ownership and
 	// latches, settling nothing.

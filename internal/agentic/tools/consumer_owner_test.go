@@ -28,7 +28,7 @@ func TestConsumerNamesToolsAsOwner(t *testing.T) {
 	}
 	stop := errors.New("owner captured")
 	var owner string
-	c.consumeStream = func(_ context.Context, o natsclient.PortConsumerContext, _ natsclient.StreamConsumerConfig, _ func(context.Context, jetstream.Msg)) (jetstream.ConsumeContext, error) {
+	c.consumeStream = func(_, _ context.Context, o natsclient.PortConsumerContext, _ natsclient.StreamConsumerConfig, _ func(context.Context, jetstream.Msg)) (jetstream.ConsumeContext, error) {
 		owner = o.Component
 		return nil, stop
 	}

@@ -76,7 +76,7 @@ func TestLifecycleCausalStartStopRollbackRetention(t *testing.T) {
 	acquireErr, cleanupErr := errors.New("later acquisition"), errors.New("bounded cleanup")
 	var calls atomic.Int32
 	var callbackCtx context.Context
-	c.consumeStream = func(ctx context.Context, _ natsclient.PortConsumerContext, _ natsclient.StreamConsumerConfig, _ func(context.Context, jetstream.Msg)) (jetstream.ConsumeContext, error) {
+	c.consumeStream = func(_, ctx context.Context, _ natsclient.PortConsumerContext, _ natsclient.StreamConsumerConfig, _ func(context.Context, jetstream.Msg)) (jetstream.ConsumeContext, error) {
 		if calls.Add(1) == 1 {
 			callbackCtx = ctx
 			return handle, nil
@@ -209,7 +209,7 @@ func TestComponentStopJoinsBlockedActivityAcquisition(t *testing.T) {
 	}
 	c := discoverable.(*Component)
 	c.waitForStreamInput = func(context.Context, string) error { return nil }
-	c.consumeStream = func(context.Context, natsclient.PortConsumerContext, natsclient.StreamConsumerConfig, func(context.Context, jetstream.Msg)) (jetstream.ConsumeContext, error) {
+	c.consumeStream = func(context.Context, context.Context, natsclient.PortConsumerContext, natsclient.StreamConsumerConfig, func(context.Context, jetstream.Msg)) (jetstream.ConsumeContext, error) {
 		h := &causalConsumeHandle{closed: make(chan struct{}), closedCalls: make(chan struct{}, 3)}
 		close(h.closed)
 		return h, nil

@@ -24,7 +24,7 @@ func TestConsumersNameDispatchAsOwner(t *testing.T) {
 	c.waitForStreamInput = func(context.Context, string) error { return nil }
 	var mu sync.Mutex
 	owners := map[string]string{}
-	c.consumeStream = func(_ context.Context, owner natsclient.PortConsumerContext, _ natsclient.StreamConsumerConfig, _ func(context.Context, jetstream.Msg)) (jetstream.ConsumeContext, error) {
+	c.consumeStream = func(_, _ context.Context, owner natsclient.PortConsumerContext, _ natsclient.StreamConsumerConfig, _ func(context.Context, jetstream.Msg)) (jetstream.ConsumeContext, error) {
 		mu.Lock()
 		owners[owner.Port] = owner.Component
 		mu.Unlock()

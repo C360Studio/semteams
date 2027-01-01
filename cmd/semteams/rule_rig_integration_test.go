@@ -64,7 +64,8 @@ type ruleRig struct {
 	status    jetstream.KeyValue
 	ports     func(*testing.T) (int, int) // freePorts, unless a test forces a taken port
 	cancel    context.CancelFunc          // ends the current boot's context
-	stopped   chan struct{}
+	signal    context.CancelFunc          // sends the current boot its stop signal
+	compose   func(*composedRuntime)      // changes the composition before StartAll, when set
 	done      chan error
 	org       string
 	platform  string
@@ -201,10 +202,16 @@ func (r *ruleRig) bootOnce() error {
 	components, ok := svc.(*service.ComponentManager)
 	require.True(r.t, ok, "component-manager is %T", svc)
 	r.rt, r.cancel = rt, cancel
-	r.stopped, r.done = make(chan struct{}), make(chan error, 1)
-	go func(stopped <-chan struct{}, done chan<- error) {
-		done <- runUntilShutdown(ctx, rt.manager, rt.rules, stopped, 10*time.Second)
-	}(r.stopped, r.done)
+	if r.compose != nil {
+		r.compose(rt)
+	}
+	// The signal's context descends from the boot's, as in runWithSignalHandling,
+	// so the signal leaves the pause subscribers to the boot's own cancel.
+	signalCtx, signal := context.WithCancel(ctx)
+	r.signal, r.done = signal, make(chan error, 1)
+	go func(done chan<- error) {
+		done <- runUntilShutdown(signalCtx, rt.manager, rt.rules, 10*time.Second)
+	}(r.done)
 
 	returned, bootErr := false, error(nil)
 	require.Eventually(r.t, func() bool {
@@ -287,7 +294,7 @@ func (r *ruleRig) entityPack() bool {
 // every service) and stops the configuration manager after it, as run() does.
 func (r *ruleRig) stop() {
 	r.t.Helper()
-	close(r.stopped)
+	r.signal()
 	select {
 	case err := <-r.done:
 		require.NoError(r.t, err)
