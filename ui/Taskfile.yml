@@ -1852,10 +1852,8 @@ tasks:
   test:e2e:agentic:probe:approve:
     desc: |
       Approve a loop's pending tool call (R2 source-acquisition + any
-      approval-gated journey). Pass the loop_id as CLI arg; optional
-      X-User-Id via USER_ID env var (default "ui-anonymous").
+      approval-gated journey). Pass the loop_id as CLI arg.
         task test:e2e:agentic:probe:approve -- loop_70876992
-        USER_ID=alice task test:e2e:agentic:probe:approve -- loop_70876992
     cmds:
       - |
         LOOP_ID="{{.CLI_ARGS}}"
@@ -1863,11 +1861,9 @@ tasks:
           echo "Usage: task test:e2e:agentic:probe:approve -- <loop_id>" >&2
           exit 1
         fi
-        USER_ID="${USER_ID:-ui-anonymous}"
         curl -sf -X POST "http://localhost:3100/teams-dispatch/loops/$LOOP_ID/approval" \
           -H 'Content-Type: application/json' \
-          -H "X-User-Id: $USER_ID" \
-          -d "$(jq -nc --arg uid "$USER_ID" '{decision:"approve",user_id:$uid}')" \
+          -d "$(jq -nc '{decision:"approve"}')" \
           | jq
 
   test:e2e:agentic:probe:reject:
@@ -1883,12 +1879,10 @@ tasks:
           echo "Usage: task test:e2e:agentic:probe:reject -- <loop_id>" >&2
           exit 1
         fi
-        USER_ID="${USER_ID:-ui-anonymous}"
         REASON="${REASON:-rejected via probe task}"
         curl -sf -X POST "http://localhost:3100/teams-dispatch/loops/$LOOP_ID/approval" \
           -H 'Content-Type: application/json' \
-          -H "X-User-Id: $USER_ID" \
-          -d "$(jq -nc --arg uid "$USER_ID" --arg r "$REASON" '{decision:"reject",user_id:$uid,reason:$r}')" \
+          -d "$(jq -nc --arg r "$REASON" '{decision:"reject",reason:$r}')" \
           | jq
 
   test:e2e:agentic:probe:triples:

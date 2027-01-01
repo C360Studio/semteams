@@ -212,13 +212,6 @@ export interface ApprovalRequest {
   modified_arguments?: Record<string, unknown>;
   /** Free-form reason; surfaced in the audit trail. */
   reason?: string;
-  /**
-   * Body fallback for the approver identity. The product middleware
-   * lifts X-User-Id into ctx, which dominates this field. Sending
-   * both keeps the request resolvable even if the middleware is not
-   * deployed (e.g., during a partial rollout).
-   */
-  user_id?: string;
 }
 
 export interface ApprovalAcceptResponse {

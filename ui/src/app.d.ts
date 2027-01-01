@@ -3,7 +3,10 @@
 declare global {
   namespace App {
     // interface Error {}
-    // interface Locals {}
+    interface Locals {
+      /** Set by the server hook for every /api/* route. */
+      caller?: import("$lib/server/session/check").Caller;
+    }
     // interface PageData {}
     // interface PageState {}
     // interface Platform {}

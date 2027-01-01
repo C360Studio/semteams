@@ -122,7 +122,6 @@ test.describe("ADR-053 Phase 4c â€” approval resumes the run (awaiting_approvalâ
           data: {
             decision: "approve",
             execution_id: pendingExecutionId,
-            user_id: "e2e-operator",
           },
         },
       );

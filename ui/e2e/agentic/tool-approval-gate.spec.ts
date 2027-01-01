@@ -22,13 +22,12 @@ import { test, expect } from "@playwright/test";
  *   - Turn 2: completion("Rule created successfully...")
  *
  * Run via:
- *   FIXTURE=tool-approval-gate.yaml \
- *     npx playwright test --config playwright.agentic.config.ts \
- *     e2e/agentic/tool-approval-gate.spec.ts
+ *   FIXTURE=tool-approval-gate.yaml AGENTIC_CONFIG=e2e-flow-bootstrap.json \
+ *     task ui:test:e2e:agentic:dev
+ *   task ui:test:e2e:agentic:run-spec -- e2e/agentic/tool-approval-gate.spec.ts
  *
- * Backend wiring is feature-flag-free as of semstreams beta.22 + the
- * cmd/semteams/middleware.go X-User-Id lift. UI wiring landed in this
- * branch (feat/approval-flow-ui).
+ * The approval is recorded against the signed-in person; this stack runs with
+ * sign-in off, where that is the built-in local operator.
  */
 
 test.describe("Tool Approval Gate", () => {
@@ -119,9 +118,7 @@ test.describe("Tool Approval Gate", () => {
 
     // -----------------------------------------------------------------
     // Step 7 — click Approve. The component POSTs to
-    // /teams-dispatch/loops/{id}/approval with X-User-Id from the
-    // userIdentity store (default "ui-anonymous"). The dispatch
-    // publishes ApprovalResponse on agent.approval_response.<loop_id>;
+    // /teams-dispatch/loops/{id}/approval. The dispatch publishes ApprovalResponse on agent.approval_response.<loop_id>;
     // the agentic-loop resumes, runs the tool, takes the next mock-llm
     // turn, and terminates.
     // -----------------------------------------------------------------

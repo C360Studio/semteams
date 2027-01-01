@@ -6,12 +6,12 @@ vi.mock("$env/dynamic/private", async () => ({
 }));
 
 import * as route from "./+server";
-import { setEnv } from "$lib/server/work/testkit";
+import { operator, setEnv } from "$lib/server/work/testkit";
 
 afterEach(() => setEnv({}));
 
 const call = (owner: string, repo: string, number: string) =>
-  route.GET({ params: { owner, repo, number } } as unknown as Parameters<typeof route.GET>[0]);
+  route.GET({ locals: { caller: operator }, params: { owner, repo, number } } as unknown as Parameters<typeof route.GET>[0]);
 
 describe("GET /api/work/items/{owner}/{repo}/{number}", () => {
   it("returns the overview fields, with two linked PRs as delivery context", async () => {

@@ -81,7 +81,8 @@ tasks:
         echo "  Press Ctrl+C to stop"
         echo "============================================"
         echo ""
-      - ./bin/semteams --config configs/flow-bootstrap.json
+      # Sign-in is off unless the variable says otherwise (docs/getting-started.md).
+      - SEMTEAMS_SIGN_IN="${SEMTEAMS_SIGN_IN:-off}" ./bin/semteams --config configs/flow-bootstrap.json
 
   stop:
     desc: Stop SemTeams and NATS
@@ -218,7 +219,7 @@ tasks:
         echo "Config: configs/flow-bootstrap.json"
         echo "Default model endpoint: gemini-flash"
         echo ""
-        ./bin/semteams --config configs/flow-bootstrap.json &
+        SEMTEAMS_SIGN_IN="${SEMTEAMS_SIGN_IN:-off}" ./bin/semteams --config configs/flow-bootstrap.json &
         SEMTEAMS_PID=$!
         echo "Backend PID: $SEMTEAMS_PID (kill with: task dev:stop)"
         echo ""

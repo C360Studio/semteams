@@ -18,7 +18,10 @@ import * as portfolioRoute from "../api/work/portfolio/+server";
 import * as itemsRoute from "../api/work/items/+server";
 import * as itemRoute from "../api/work/items/[owner]/[repo]/[number]/+server";
 import * as runsRoute from "../api/work/items/[owner]/[repo]/[number]/runs/+server";
-import { fakeBackend, setEnv, triple } from "$lib/server/work/testkit";
+import { fakeBackend, operator, setEnv, triple } from "$lib/server/work/testkit";
+
+// What the server hook sets for a person who reads everything.
+const locals = { caller: operator };
 
 const PROMPT =
   "Compare MQTT vs NATS for IoT edge deployments — which has lower latency on constrained ARM devices?";
@@ -43,7 +46,7 @@ const backend = fakeBackend({
 // way the service does for an unmatched sibling binding.
 let downgradeRunsToPartial = false;
 async function runsResponse(params: { owner: string; repo: string; number: string }): Promise<Response> {
-  const real = await runsRoute.GET({ params } as never);
+  const real = await runsRoute.GET({ locals, params } as never);
   if (!downgradeRunsToPartial) return real;
   const body = (await real.json()) as Record<string, unknown>;
   return new Response(
@@ -60,8 +63,8 @@ function serve(input: Parameters<typeof fetch>[0]): Promise<Response> | Response
   if (!raw.startsWith("/")) return backend(new URL(raw));
 
   const url = new URL(raw, "http://ui.test");
-  if (url.pathname === "/api/work/portfolio") return portfolioRoute.GET({} as never);
-  if (url.pathname === "/api/work/items") return itemsRoute.GET({ url } as never);
+  if (url.pathname === "/api/work/portfolio") return portfolioRoute.GET({ locals } as never);
+  if (url.pathname === "/api/work/items") return itemsRoute.GET({ locals, url } as never);
   if (url.pathname === "/graph/triples") return backend(new URL(raw, "http://backend.test"));
   if (url.pathname === `/trajectory-gateway/trajectories/${encodeURIComponent(LOOP_ID)}`) {
     return new Response(
@@ -111,7 +114,7 @@ function serve(input: Parameters<typeof fetch>[0]): Promise<Response> | Response
   if (runs) return runsResponse({ owner: runs[1], repo: runs[2], number: runs[3] });
   // The single-item read the page falls back to for a ?item= the lists do not carry.
   const single = /^\/api\/work\/items\/([^/]+)\/([^/]+)\/(\d+)$/.exec(url.pathname);
-  if (single) return itemRoute.GET({ params: { owner: single[1], repo: single[2], number: single[3] } } as never);
+  if (single) return itemRoute.GET({ locals, params: { owner: single[1], repo: single[2], number: single[3] } } as never);
   return new Response(JSON.stringify({ code: "TEST_UNROUTED", error: raw }), { status: 404 });
 }
 

@@ -3,6 +3,7 @@
 // can set it per case.
 
 import { env } from "$env/dynamic/private";
+import { DEFAULT_BACKEND_HOST } from "$lib/server/session/check";
 import type { PortfolioIssue } from "$lib/types/work";
 
 export type WorkSourceMode = "fixture" | "github" | "unconfigured";
@@ -50,7 +51,6 @@ export class WorkConfigError extends Error {
 }
 
 export const DEFAULT_FIXTURE_SET = "board-mvp";
-export const DEFAULT_BACKEND_HOST = "localhost:8080";
 export const DEFAULT_GITHUB_API_URL = "https://api.github.com";
 
 function nonEmpty(value: string | undefined): string | undefined {

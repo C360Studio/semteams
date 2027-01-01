@@ -58,6 +58,8 @@ services:
     environment:
       - SEMTEAMS_NATS_URLS=nats://nats:4222
       - SEMTEAMS_LOG_LEVEL=${LOG_LEVEL:-debug}
+      # SemTeams does not start without this choice (docs/getting-started.md).
+      - SEMTEAMS_SIGN_IN=off
     volumes:
       - ${BACKEND_CONTEXT:-..}/configs/${BACKEND_CONFIG:-flow-bootstrap.json}:/etc/semteams/config.json:ro
     # NO ports exposed - internal Docker network only

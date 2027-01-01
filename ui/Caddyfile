@@ -5,6 +5,26 @@
 	# Global options
 	auto_https off
 	admin off
+
+	# One filter for the access log and for everything else Caddy prints, a failed
+	# request to the backend included. A sign-in reply carries its code and state
+	# in the address, and the login redirect carries the state.
+	log {
+		output stdout
+		format filter {
+			wrap json
+			fields {
+				request>uri query {
+					delete code
+					delete state
+				}
+				request>headers>Referer delete
+				resp_headers>Location delete
+				headers>Location delete
+			}
+		}
+		level {$LOG_LEVEL:INFO} # DEBUG, INFO, WARN or ERROR
+	}
 }
 
 :3000 {
@@ -18,6 +38,11 @@
 	}
 
 	handle /health {
+		reverse_proxy {$BACKEND_HOST:backend:8080}
+	}
+
+	# Sign-in, sign-out and who is signed in
+	handle /auth/* {
 		reverse_proxy {$BACKEND_HOST:backend:8080}
 	}
 
@@ -59,12 +84,6 @@
 	@notSSE not path /teams-dispatch/activity
 	encode @notSSE gzip
 
-	# Logging - stdout is Docker best practice (12-factor app)
-	# Docker captures stdout/stderr and routes to logging systems
-	# For production, use LOG_LEVEL env var to control verbosity
-	log {
-		output stdout
-		format json  # JSON for log aggregators (CloudWatch, Datadog, etc.)
-		level {$LOG_LEVEL:INFO}  # Configurable: DEBUG, INFO, WARN, ERROR
-	}
+	# Requests go to the filtered log in the global options
+	log
 }

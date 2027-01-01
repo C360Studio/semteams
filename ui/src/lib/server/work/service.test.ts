@@ -24,8 +24,15 @@ vi.mock("./fixtureSource", async (importOriginal) => {
 });
 
 import { WORK_ITEM_REF_UNMATCHED_REASON } from "./overlays";
-import { getItem, getItems, getPortfolio, getRuns } from "./service";
-import { fakeBackend, setEnv, stubBackend, triple } from "./testkit";
+import {
+  getItem,
+  getItems,
+  getPortfolio,
+  getRuns,
+  RUNS_NEED_ALL_PROGRAMS_REASON,
+  WORK_PROBLEM_MESSAGE,
+} from "./service";
+import { callerWith, fakeBackend, operator, requestedUrls, setEnv, stubBackend, triple } from "./testkit";
 
 let dir: string;
 // Config problems are logged server-side; capture them so they neither clutter
@@ -78,7 +85,7 @@ async function useDocument(document: unknown): Promise<string> {
 describe("github source", () => {
   it("serves the operator's portfolio document and names github as the source", async () => {
     await useDocument(validDocument);
-    const { status, body } = await getPortfolio();
+    const { status, body } = await getPortfolio(operator);
     expect(status).toBe(200);
     expect(body).toMatchObject({ source: "github", programs: [{ id: "c360" }] });
   });
@@ -136,7 +143,7 @@ describe("github source", () => {
       return new Response(JSON.stringify({ message: "not found" }), { status: 404 });
     });
 
-    const { status, body } = await getItems("c360studio/semteams");
+    const { status, body } = await getItems(operator, "c360studio/semteams");
     expect(status).toBe(200);
     expect(body).toMatchObject({
       lookup: "complete",
@@ -180,7 +187,7 @@ describe("github source", () => {
   it("answers failed for items when GitHub returns an error, never an empty complete list", async () => {
     await useDocument(validDocument);
     stubBackend(() => new Response(JSON.stringify({ message: "rate limit" }), { status: 403 }));
-    const { status, body } = await getItems("c360studio/semteams");
+    const { status, body } = await getItems(operator, "c360studio/semteams");
     expect(status).toBe(200);
     expect(body).toMatchObject({
       lookup: "failed",
@@ -193,7 +200,7 @@ describe("github source", () => {
   it("answers failed for one item when GitHub errors, and 404 when GitHub answers 404", async () => {
     await useDocument(validDocument);
     stubBackend(() => new Response(JSON.stringify({ message: "unavailable" }), { status: 502 }));
-    const failed = await getItem("C360Studio", "semteams", "296");
+    const failed = await getItem(operator, "C360Studio", "semteams", "296");
     expect(failed.status).toBe(200);
     expect(failed.body).toEqual({
       lookup: "failed",
@@ -201,7 +208,7 @@ describe("github source", () => {
     });
 
     stubBackend(() => new Response(JSON.stringify({ message: "not found" }), { status: 404 }));
-    const missing = await getItem("C360Studio", "semteams", "296");
+    const missing = await getItem(operator, "C360Studio", "semteams", "296");
     expect(missing.status).toBe(404);
     expect(missing.body).toMatchObject({ code: "ITEM_NOT_FOUND" });
   });
@@ -233,7 +240,7 @@ describe("github source", () => {
         loops: { [loopId]: { loop_id: loopId, state: "executing" } },
       })(url);
     });
-    const matched = await getRuns("C360Studio", "semteams", "296");
+    const matched = await getRuns(operator, "C360Studio", "semteams", "296");
     expect(matched.status).toBe(200);
     expect(matched.body).toMatchObject({
       lookup: "complete",
@@ -260,7 +267,7 @@ describe("github source", () => {
       }
       return fakeBackend({ triples: [] })(url);
     });
-    const unmatched = await getRuns("C360Studio", "semteams", "296");
+    const unmatched = await getRuns(operator, "C360Studio", "semteams", "296");
     expect(unmatched.status).toBe(200);
     expect(unmatched.body).toEqual({
       lookup: "partial",
@@ -374,7 +381,7 @@ describe("github source", () => {
       return new Response(JSON.stringify({ message: "not found" }), { status: 404 });
     });
 
-    const { status, body } = await getItems("c360studio/semteams");
+    const { status, body } = await getItems(operator, "c360studio/semteams");
     expect(status).toBe(200);
     expect(body).toMatchObject({
       lookup: "complete",
@@ -392,8 +399,8 @@ describe("github source", () => {
 
   it("still scopes to configured repositories", async () => {
     await useDocument(validDocument);
-    expect((await getItems("someone/else")).status).toBe(404);
-    expect((await getRuns("someone", "else", "1")).status).toBe(404);
+    expect((await getItems(operator, "someone/else")).status).toBe(404);
+    expect((await getRuns(operator, "someone", "else", "1")).status).toBe(404);
   });
 });
 
@@ -406,10 +413,10 @@ describe("invalid or missing portfolio document refuses the work API", () => {
       ],
     });
     const results = [
-      await getPortfolio(),
-      await getItems("o/r"),
-      await getItem("o", "r", "1"),
-      await getRuns("o", "r", "1"),
+      await getPortfolio(operator),
+      await getItems(operator, "o/r"),
+      await getItem(operator, "o", "r", "1"),
+      await getRuns(operator, "o", "r", "1"),
     ];
     for (const { status, body } of results) {
       expect(status).toBe(503);
@@ -422,24 +429,24 @@ describe("invalid or missing portfolio document refuses the work API", () => {
 
   it("answers 503 when SEMTEAMS_PORTFOLIO_PATH is missing in github mode", async () => {
     setEnv({ WORK_SOURCE: "github" });
-    const { status, body } = await getPortfolio();
+    const { status, body } = await getPortfolio(operator);
     expect(status).toBe(503);
     expect(body).toMatchObject({ code: "PORTFOLIO_PATH_REQUIRED" });
   });
 
   it("answers 503 for an unreadable file and for malformed JSON", async () => {
     setEnv({ WORK_SOURCE: "github", SEMTEAMS_PORTFOLIO_PATH: join(dir, "absent.json") });
-    expect(await getPortfolio()).toMatchObject({ status: 503, body: { code: "PORTFOLIO_UNREADABLE" } });
+    expect(await getPortfolio(operator)).toMatchObject({ status: 503, body: { code: "PORTFOLIO_UNREADABLE" } });
     await useDocument("{ not json");
-    expect(await getPortfolio()).toMatchObject({ status: 503, body: { code: "PORTFOLIO_UNREADABLE" } });
+    expect(await getPortfolio(operator)).toMatchObject({ status: 503, body: { code: "PORTFOLIO_UNREADABLE" } });
   });
 
   it("logs the path and the raw read/parse error server-side and never sends them", async () => {
 
     setEnv({ WORK_SOURCE: "github", SEMTEAMS_PORTFOLIO_PATH: join(dir, "absent.json") });
-    const missing = await getPortfolio();
+    const missing = await getPortfolio(operator);
     const path = await useDocument("{ not json");
-    const malformed = await getPortfolio();
+    const malformed = await getPortfolio(operator);
 
     for (const result of [missing, malformed]) {
       expect(result.status).toBe(503);
@@ -457,7 +464,7 @@ describe("invalid or missing portfolio document refuses the work API", () => {
 
   it("keeps the document path out of the invalid-document 503 while still naming every issue", async () => {
     const path = await useDocument({ programs: [{ id: "p" }] });
-    const { status, body } = await getPortfolio();
+    const { status, body } = await getPortfolio(operator);
     expect(status).toBe(503);
     expect(JSON.stringify(body)).not.toContain(path);
     expect(body).toMatchObject({ code: "PORTFOLIO_INVALID" });
@@ -467,7 +474,7 @@ describe("invalid or missing portfolio document refuses the work API", () => {
 
   it("does not echo an unrecognised WORK_SOURCE value back to the browser", async () => {
     setEnv({ WORK_SOURCE: "gitlab-secret-token" });
-    const { status, body } = await getPortfolio();
+    const { status, body } = await getPortfolio(operator);
     expect(status).toBe(503);
     expect(body).toMatchObject({ code: "WORK_CONFIG_INVALID" });
     expect(JSON.stringify(body)).not.toContain("gitlab-secret-token");
@@ -481,10 +488,10 @@ describe("invalid or missing portfolio document refuses the work API", () => {
       "c360studio/semteams": { items: [{ number: 1, title: "t", state: "open", pm_status: 5 }] },
     };
     for (const result of [
-      await getPortfolio(),
-      await getItems("c360studio/semteams"),
-      await getItem("c360studio", "semteams", "1"),
-      await getRuns("c360studio", "semteams", "1"),
+      await getPortfolio(operator),
+      await getItems(operator, "c360studio/semteams"),
+      await getItem(operator, "c360studio", "semteams", "1"),
+      await getRuns(operator, "c360studio", "semteams", "1"),
     ]) {
       expect(result.status).toBe(503);
       expect(result.body).toMatchObject({
@@ -496,7 +503,7 @@ describe("invalid or missing portfolio document refuses the work API", () => {
 
   it("does not let a stray SEMTEAMS_PORTFOLIO_PATH override a fixture set", async () => {
     setEnv({ WORK_SOURCE: "fixture", SEMTEAMS_PORTFOLIO_PATH: join(dir, "absent.json") });
-    const { status, body } = await getPortfolio();
+    const { status, body } = await getPortfolio(operator);
     expect(status).toBe(200);
     expect(body).toMatchObject({ source: "fixture" });
   });
@@ -505,16 +512,16 @@ describe("invalid or missing portfolio document refuses the work API", () => {
 describe("unconfigured work source", () => {
   it("serves an empty portfolio marked unconfigured", async () => {
     setEnv({});
-    expect(await getPortfolio()).toEqual({ status: 200, body: { source: "unconfigured", programs: [] } });
+    expect(await getPortfolio(operator)).toEqual({ status: 200, body: { source: "unconfigured", programs: [] } });
   });
 
   it("answers 503 WORK_SOURCE_UNCONFIGURED on items, item and runs, not a 404 about a repository", async () => {
     setEnv({});
     const fetchMock = stubBackend(fakeBackend({}));
     for (const result of [
-      await getItems("c360studio/semteams"),
-      await getItem("c360studio", "semteams", "1"),
-      await getRuns("c360studio", "semteams", "1"),
+      await getItems(operator, "c360studio/semteams"),
+      await getItem(operator, "c360studio", "semteams", "1"),
+      await getRuns(operator, "c360studio", "semteams", "1"),
     ]) {
       expect(result.status).toBe(503);
       expect(result.body).toMatchObject({ code: "WORK_SOURCE_UNCONFIGURED" });
@@ -524,8 +531,149 @@ describe("unconfigured work source", () => {
 
   it("still answers a parameter error as 400 before looking at configuration", async () => {
     setEnv({});
-    expect((await getItems(null)).status).toBe(400);
-    expect((await getItem("o", "r", "x")).status).toBe(400);
-    expect((await getRuns("o", "r", "x")).status).toBe(400);
+    expect((await getItems(operator, null)).status).toBe(400);
+    expect((await getItem(operator, "o", "r", "x")).status).toBe(400);
+    expect((await getRuns(operator, "o", "r", "x")).status).toBe(400);
+  });
+});
+
+// A portfolio with two programs: the reader may see the first one only.
+const twoPrograms = {
+  programs: [
+    { id: "one", name: "One", projects: [{ id: "p1", name: "P1", repositories: [{ owner: "acme", name: "open" }] }] },
+    {
+      id: "two",
+      name: "Two",
+      projects: [
+        { id: "p2", name: "Secret project", repositories: [{ owner: "acme", name: "hidden" }, { owner: "acme", name: "open" }] },
+      ],
+    },
+  ],
+};
+const reader = callerWith({ programs: { one: "read" } });
+
+// spec: sign-in / Work shows only the programs a person may read
+describe("a person with a role on one program", () => {
+  function githubWithEveryItem() {
+    return stubBackend((url) =>
+      url.pathname.endsWith("/issues/1")
+        ? Response.json({ number: 1, title: "One", state: "open", labels: [], assignees: [] })
+        : Response.json([]),
+    );
+  }
+
+  it("sees that program only", async () => {
+    await useDocument(twoPrograms);
+    const { status, body } = await getPortfolio(reader);
+    expect(status).toBe(200);
+    expect(body).toEqual({ source: "github", programs: [twoPrograms.programs[0]] });
+    expect((await getPortfolio(operator)).body).toEqual({ source: "github", programs: twoPrograms.programs });
+  });
+
+  it("gets the answer of an unknown repository for one that only a hidden program has", async () => {
+    await useDocument(twoPrograms);
+    const fetchMock = githubWithEveryItem();
+    const answers = (name: string) =>
+      Promise.all([getItems(reader, `acme/${name}`), getItem(reader, "acme", name, "1"), getRuns(reader, "acme", name, "1")]);
+    const hidden = await answers("hidden");
+    const unknown = await answers("absent");
+    expect(hidden.map((a) => a.status)).toEqual([404, 404, 404]);
+    expect(JSON.stringify(hidden).replaceAll("hidden", "absent")).toBe(JSON.stringify(unknown));
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("can read a repository that a hidden program lists too", async () => {
+    await useDocument(twoPrograms);
+    githubWithEveryItem();
+    expect((await getItem(reader, "acme", "open", "1")).status).toBe(200);
+  });
+
+  it("gets an empty portfolio, not an error, when its program is not in the document", async () => {
+    await useDocument(twoPrograms);
+    const gone = callerWith({ programs: { three: "admin" } });
+    expect((await getPortfolio(gone)).body).toEqual({ source: "github", programs: [] });
+  });
+
+  it("gets one program for a role on an id that reads like a wildcard or an object key", async () => {
+    await useDocument({
+      programs: ["*", "constructor", "all_programs"].map((id) => ({ id, name: id, projects: [] })),
+    });
+    const ids = async (programs: Record<string, "admin">) =>
+      ((await getPortfolio(callerWith({ programs }))).body as { programs: { id: string }[] }).programs.map((p) => p.id);
+    expect(await ids({ "*": "admin" })).toEqual(["*"]);
+    expect(await ids({ all_programs: "admin" })).toEqual(["all_programs"]);
+    expect(await ids({})).toEqual([]);
+  });
+
+  it("is told only the code of a mistake in a hidden program, and the log has the rest", async () => {
+    await useDocument({
+      programs: [twoPrograms.programs[0], { id: "two", name: "Two", projects: [{ id: "p2", name: "Secret project" }, { id: "p2", name: "Again", repositories: [] }] }],
+    });
+    for (const { status, body } of [
+      await getPortfolio(reader),
+      await getItems(reader, "acme/open"),
+      await getItem(reader, "acme", "open", "1"),
+      await getRuns(reader, "acme", "open", "1"),
+    ]) {
+      expect(status).toBe(503);
+      expect(body).toEqual({ code: "PORTFOLIO_INVALID", error: WORK_PROBLEM_MESSAGE });
+    }
+    expect(logged.mock.calls.join()).toContain('duplicate project id "p2"');
+    expect((await getPortfolio(operator)).body).toHaveProperty("issues");
+  });
+
+  it("gets unknown with a reason for an item's runs, never none, and the backend is not asked", async () => {
+    await useDocument(twoPrograms);
+    const github = githubWithEveryItem();
+    expect(await getRuns(reader, "acme", "open", "1")).toEqual({
+      status: 200,
+      body: { lookup: "failed", reason: RUNS_NEED_ALL_PROGRAMS_REASON, runs: [] },
+    });
+    expect(new Set(requestedUrls(github).map((u) => u.host))).toEqual(new Set(["github.test"]));
+
+    // Fixture item 311 declares no run, so an operator is told there is none.
+    setEnv({ WORK_SOURCE: "fixture" });
+    const fixtureReader = callerWith({ programs: { c360: "read" } });
+    expect((await getRuns(operator, "c360studio", "semteams", "311")).body).toEqual({ lookup: "complete", runs: [] });
+    expect((await getRuns(fixtureReader, "c360studio", "semteams", "311")).body).toMatchObject({ lookup: "failed" });
+  });
+});
+
+// spec: sign-in / Work shows only the programs a person may read
+describe("who the work API reads as", () => {
+  it("sends the caller's cookie to the backend, and never to GitHub", async () => {
+    await useDocument(validDocument);
+    const fetchMock = stubBackend((url) => {
+      if (url.pathname.endsWith("/issues/1")) return Response.json({ number: 1, title: "t", state: "open", labels: [], assignees: [] });
+      if (url.host === "github.test") return Response.json([]);
+      return fakeBackend({
+        triples: [triple("a.b.chain.agent.execution.r1", "run.issue.ref", "c360studio/semteams#1"), triple("a.b.chain.agent.execution.r1", "agent.run.handoff", "r1")],
+        loops: { r1: { state: "complete" } },
+      })(url);
+    });
+    await getRuns(operator, "C360Studio", "semteams", "1");
+    const calls = fetchMock.mock.calls as unknown as [string, RequestInit | undefined][];
+    const cookies = calls.map(([url, init]) => ({
+      path: new URL(url).pathname,
+      github: new URL(url).host === "github.test",
+      cookie: new Headers(init?.headers).get("cookie"),
+    }));
+    expect(cookies.filter((c) => c.github && c.cookie !== null)).toEqual([]);
+    const backend = cookies.filter((c) => !c.github);
+    expect(backend.map((c) => c.path)).toContain("/graph/triples");
+    expect(backend.map((c) => c.path)).toContain("/teams-dispatch/loops/r1");
+    expect(new Set(backend.map((c) => c.cookie))).toEqual(new Set([operator.cookie]));
+  });
+
+  it("answers 401 with no work data when no caller was set", async () => {
+    setEnv({ WORK_SOURCE: "fixture" });
+    for (const result of [
+      await getPortfolio(undefined),
+      await getItems(undefined, "c360studio/semteams"),
+      await getItem(undefined, "c360studio", "semteams", "311"),
+      await getRuns(undefined, "c360studio", "semteams", "311"),
+    ]) {
+      expect(result).toEqual({ status: 401, body: { code: "NOT_SIGNED_IN", error: "not signed in" } });
+    }
   });
 });

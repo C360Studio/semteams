@@ -6,7 +6,7 @@ vi.mock("$env/dynamic/private", async () => ({
 }));
 
 import * as route from "./+server";
-import { fakeBackend, requestedUrls, setEnv, stubBackend, triple } from "$lib/server/work/testkit";
+import { fakeBackend, operator, requestedUrls, setEnv, stubBackend, triple } from "$lib/server/work/testkit";
 
 afterEach(() => {
   setEnv({});
@@ -14,7 +14,7 @@ afterEach(() => {
 });
 
 const call = (owner: string, repo: string, number: string) =>
-  route.GET({ params: { owner, repo, number } } as unknown as Parameters<typeof route.GET>[0]);
+  route.GET({ locals: { caller: operator }, params: { owner, repo, number } } as unknown as Parameters<typeof route.GET>[0]);
 
 const PROMPT =
   "Compare MQTT vs NATS for IoT edge deployments — which has lower latency on constrained ARM devices?";

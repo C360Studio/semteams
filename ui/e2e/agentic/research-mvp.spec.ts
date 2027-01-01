@@ -362,7 +362,7 @@ test.describe("ADR-042 MVP-5 — Research category mock-LLM journey", () => {
     expect(rootTask.loop_id).toBe(rootCoordinator.loop_id);
     expect(rootTask.channel_type).toBe("http");
     expect(rootTask.channel_id).toBeTruthy();
-    expect(rootTask.user_id).toBe("ui-anonymous");
+    expect(rootTask.user_id).toMatch(/\.semteams\.work\.person\.local-operator$/);
     expect(terminalTask.run_id).toBe(rootCoordinator.loop_id);
     expect(terminalTask.parent_loop_id).toBe(reviewerLoop!.loop_id);
     expect(terminalTask.metadata?.["agent.decide.action_allowlist"]).toEqual([

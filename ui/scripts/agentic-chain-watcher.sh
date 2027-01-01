@@ -98,8 +98,7 @@ while true; do
         emit "  ⊕ AUTO-APPROVING ${LOOP_ID:0:12} call_id=${CALL_ID:0:14} tool=$PENDING"
         RESP=$(curl -sf -X POST "${APPROVE_URL_BASE}/${LOOP_ID}/approval" \
           -H 'Content-Type: application/json' \
-          -H "X-User-Id: ${PREFIX}-watcher" \
-          -d "{\"decision\":\"approve\",\"user_id\":\"${PREFIX}-watcher\"}" 2>&1)
+          -d '{"decision":"approve"}' 2>&1)
         emit "  ⊕ approve resp: ${RESP:0:140}"
       fi
     fi

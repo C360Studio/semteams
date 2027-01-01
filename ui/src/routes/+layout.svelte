@@ -1,6 +1,7 @@
 <script lang="ts">
 	import favicon from '$lib/assets/favicon.svg';
 	import '../styles/global.css';
+	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { agentStore } from '$lib/stores/agentStore.svelte';
 	import { systemStatus } from '$lib/stores/systemStatus.svelte';
@@ -8,11 +9,25 @@
 	import { taskStore } from '$lib/stores/taskStore.svelte';
 	import { runStatus } from '$lib/stores/runStatus.svelte';
 	import { controlsStore } from '$lib/stores/controlsStore.svelte';
+	import { session } from '$lib/stores/session.svelte';
 	import TopNav from '$lib/components/layout/TopNav.svelte';
 	import ChatBar from '$lib/components/layout/ChatBar.svelte';
+	import SignInScreen from '$lib/components/layout/SignInScreen.svelte';
 	import ControlsNotice from '$lib/components/board/ControlsNotice.svelte';
 
 	let { children } = $props();
+
+	const signedIn = $derived(session.phase === 'signed-in');
+	// Runs, the graph and chat need a role on all programs. Someone with a role on
+	// single programs has Work, so nothing else is started or shown for them.
+	const readsRuns = $derived(signedIn && session.allows('read'));
+	const showsPage = $derived(readsRuns || page.route.id === '/work');
+
+	$effect(() => {
+		const stop = session.watch();
+		void session.check();
+		return stop;
+	});
 
 	// Tie SSE + status-poll lifecycles to the layout via $effect — Svelte
 	// runs the cleanup on layout teardown. systemStatus polls /health on
@@ -23,6 +38,7 @@
 	// (once, cached) to tell run controls from run members, so the board can fold
 	// only the controls into the card of the run that fired them.
 	$effect(() => {
+		if (!readsRuns) return;
 		agentStore.connect();
 		systemStatus.start();
 		runStatus.start();
@@ -57,15 +73,27 @@
 </svelte:head>
 
 <div class="app-shell">
-	<TopNav />
-	{#if page.route.id === '/'}
-		<!-- The board is the only view that folds controls into cards. -->
-		<ControlsNotice />
+	{#if !signedIn}
+		<SignInScreen />
+	{:else}
+		<TopNav />
+		{#if page.route.id === '/' && readsRuns}
+			<!-- The board is the only view that folds controls into cards. -->
+			<ControlsNotice />
+		{/if}
+		{#if session.allows('write')}
+			<ChatBar />
+		{/if}
+		<main class="app-main">
+			{#if showsPage}
+				{@render children?.()}
+			{:else}
+				<p class="no-access" data-testid="needs-all-programs">
+					This page needs a role on all programs. Your programs are in <a href={resolve('/work')}>Work</a>.
+				</p>
+			{/if}
+		</main>
 	{/if}
-	<ChatBar />
-	<main class="app-main">
-		{@render children?.()}
-	</main>
 </div>
 
 <style>
@@ -74,6 +102,11 @@
 		flex-direction: column;
 		height: 100vh;
 		overflow: hidden;
+	}
+
+	.no-access {
+		margin: 2rem;
+		color: var(--ui-text-primary, #111827);
 	}
 
 	.app-main {

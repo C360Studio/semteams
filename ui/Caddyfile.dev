@@ -19,6 +19,25 @@
 {
 	auto_https off
 	admin off
+
+	# One filter for the access log and for everything else Caddy prints, a failed
+	# request to the backend included. A sign-in reply carries its code and state
+	# in the address, and the login redirect carries the state.
+	log {
+		output stdout
+		format filter {
+			wrap console
+			fields {
+				request>uri query {
+					delete code
+					delete state
+				}
+				request>headers>Referer delete
+				resp_headers>Location delete
+				headers>Location delete
+			}
+		}
+	}
 }
 
 :{$LISTEN_PORT:3000} {
@@ -32,6 +51,11 @@
 	}
 
 	handle /health {
+		reverse_proxy {$BACKEND_HOST:backend:8080}
+	}
+
+	# Sign-in, sign-out and who is signed in
+	handle /auth/* {
 		reverse_proxy {$BACKEND_HOST:backend:8080}
 	}
 
@@ -66,8 +90,6 @@
 		reverse_proxy {$UI_HOST:host.docker.internal:5173}
 	}
 
-	log {
-		output stdout
-		format console
-	}
+	# Requests go to the filtered log in the global options
+	log
 }

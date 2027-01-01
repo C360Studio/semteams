@@ -80,7 +80,7 @@ From the semteams repo root:
 
 ```bash
 task build                    # Build the semteams binary
-./bin/semteams --config configs/flow-bootstrap.json
+SEMTEAMS_SIGN_IN=off ./bin/semteams --config configs/flow-bootstrap.json
 task ui:dev:connect           # Start the UI pointing at :8080
 ```
 
@@ -100,6 +100,7 @@ Browser --> Caddy (:3001) --+--> /teams-dispatch/* --> semteams (:8080)
                             +--> /flowbuilder/*      --> semteams (:8080)
                             +--> /components/*       --> semteams (:8080)
                             +--> /health             --> semteams (:8080)
+                            +--> /auth/*             --> semteams (:8080)
                             +--> /graphql            --> GraphQL gateway
                             +--> /*                  --> Vite (:5173)
 ```

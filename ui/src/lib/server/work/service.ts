@@ -12,6 +12,8 @@ import type {
   RunsResponse,
   WorkApiError,
 } from "$lib/types/work";
+import { includesRole, mayReadProgram } from "$lib/types/session";
+import type { Caller } from "$lib/server/session/check";
 import { readWorkConfig, WorkConfigError } from "./config";
 import type { WorkConfig } from "./config";
 import { createFixtureSource, listFixtureSets, loadFixtureSet } from "./fixtureSource";
@@ -33,7 +35,24 @@ function failure(status: number, code: string, error: string): WorkResult<never>
   return { status, body: { code, error } };
 }
 
-async function loadContext(): Promise<Context> {
+/** What a person without a role on all programs is told about any configuration problem. */
+export const WORK_PROBLEM_MESSAGE = "Work cannot be shown now. The operator can find the reason in the server log.";
+/** Why the runs of an item are unknown to a person without a role on all programs. */
+export const RUNS_NEED_ALL_PROGRAMS_REASON = "seeing runs needs a role on all programs";
+
+function readsAllPrograms(caller: Caller): boolean {
+  return includesRole(caller.session.all_programs, "read");
+}
+
+/**
+ * The portfolio as this person may see it. A hidden program is gone before any
+ * lookup, so a repository that only it has answers as one that is not there.
+ */
+function visiblePortfolio(portfolio: Portfolio, { session }: Caller): Portfolio {
+  return { programs: portfolio.programs.filter((program) => mayReadProgram(session, program.id)) };
+}
+
+async function loadContext(caller: Caller): Promise<Context> {
   const config = readWorkConfig();
   if (config.source === "unconfigured") return { kind: "unconfigured" };
 
@@ -59,7 +78,7 @@ async function loadContext(): Promise<Context> {
     return {
       kind: "ready",
       config,
-      portfolio: checked.portfolio,
+      portfolio: visiblePortfolio(checked.portfolio, caller),
       source: createFixtureSource(checked.portfolio, set.items),
     };
   }
@@ -95,7 +114,7 @@ async function loadContext(): Promise<Context> {
   return {
     kind: "ready",
     config,
-    portfolio: checked.portfolio,
+    portfolio: visiblePortfolio(checked.portfolio, caller),
     source: createGithubSource({
       token: config.githubToken,
       apiUrl: config.githubApiUrl,
@@ -104,18 +123,25 @@ async function loadContext(): Promise<Context> {
 }
 
 /**
- * Runs a handler against the loaded context; a config problem becomes 503 with
- * its code and validation issues. The error's `detail` (paths, raw exception
- * text) is logged here and never sent.
+ * Runs a handler against what the caller may see; a config problem becomes 503
+ * with its code. Its message and validation issues can name a hidden project, so
+ * they go only to a person who reads all programs, and to the log. The error's
+ * `detail` (paths, raw exception text) is logged here and never sent.
  */
 async function withContext<T>(
-  handler: (context: Context) => Promise<WorkResult<T>>,
+  caller: Caller | undefined,
+  handler: (context: Context, caller: Caller) => Promise<WorkResult<T>>,
 ): Promise<WorkResult<T>> {
+  // The server hook sets the caller. Without one, refuse.
+  if (!caller) return failure(401, "NOT_SIGNED_IN", "not signed in");
   try {
-    return await handler(await loadContext());
+    return await handler(await loadContext(caller), caller);
   } catch (err) {
     if (err instanceof WorkConfigError) {
-      console.error(`[work-api] ${err.code}: ${err.message}${err.detail ? ` (${err.detail})` : ""}`);
+      const issues = err.issues?.map((issue) => `${issue.path} ${issue.message}`).join("; ");
+      const detail = [err.detail, issues].filter(Boolean).join("; ");
+      console.error(`[work-api] ${err.code}: ${err.message}${detail ? ` (${detail})` : ""}`);
+      if (!readsAllPrograms(caller)) return failure(503, err.code, WORK_PROBLEM_MESSAGE);
       return {
         status: 503,
         body: {
@@ -166,8 +192,8 @@ function scope(context: Context, owner: string, name: string): Scoped {
 // Endpoints
 // ---------------------------------------------------------------------------
 
-export function getPortfolio(): Promise<WorkResult<PortfolioResponse>> {
-  return withContext<PortfolioResponse>(async (context) => {
+export function getPortfolio(caller: Caller | undefined): Promise<WorkResult<PortfolioResponse>> {
+  return withContext<PortfolioResponse>(caller, async (context) => {
     if (context.kind === "unconfigured") {
       return { status: 200, body: { source: "unconfigured", programs: [] } };
     }
@@ -178,7 +204,10 @@ export function getPortfolio(): Promise<WorkResult<PortfolioResponse>> {
   });
 }
 
-export function getItems(repositoryParam: string | null): Promise<WorkResult<ItemsResponse>> {
+export function getItems(
+  caller: Caller | undefined,
+  repositoryParam: string | null,
+): Promise<WorkResult<ItemsResponse>> {
   if (!repositoryParam) {
     return Promise.resolve(failure(400, "REPOSITORY_REQUIRED", "query parameter repository=owner/name is required"));
   }
@@ -186,7 +215,7 @@ export function getItems(repositoryParam: string | null): Promise<WorkResult<Ite
   if (!owner || !name || extra.length > 0 || !PART.test(owner) || !PART.test(name)) {
     return Promise.resolve(failure(400, "REPOSITORY_INVALID", "repository must look like owner/name"));
   }
-  return withContext<ItemsResponse>(async (context) => {
+  return withContext<ItemsResponse>(caller, async (context) => {
     const scoped = scope(context, owner, name);
     if (!scoped.ok) return scoped.result;
     const result = await scoped.context.source.listItems(scoped.repository);
@@ -204,12 +233,17 @@ export function getItems(repositoryParam: string | null): Promise<WorkResult<Ite
   });
 }
 
-export function getItem(owner: string, name: string, numberParam: string): Promise<WorkResult<ItemResponse>> {
+export function getItem(
+  caller: Caller | undefined,
+  owner: string,
+  name: string,
+  numberParam: string,
+): Promise<WorkResult<ItemResponse>> {
   const number = parseItemNumber(numberParam);
   if (number === null) {
     return Promise.resolve(failure(400, "ITEM_NUMBER_INVALID", "item number must be a positive integer"));
   }
-  return withContext<ItemResponse>(async (context) => {
+  return withContext<ItemResponse>(caller, async (context) => {
     const scoped = scope(context, owner, name);
     if (!scoped.ok) return scoped.result;
     const result = await scoped.context.source.getItem({ repository: scoped.repository, number });
@@ -227,12 +261,17 @@ export function getItem(owner: string, name: string, numberParam: string): Promi
   });
 }
 
-export function getRuns(owner: string, name: string, numberParam: string): Promise<WorkResult<RunsResponse>> {
+export function getRuns(
+  caller: Caller | undefined,
+  owner: string,
+  name: string,
+  numberParam: string,
+): Promise<WorkResult<RunsResponse>> {
   const number = parseItemNumber(numberParam);
   if (number === null) {
     return Promise.resolve(failure(400, "ITEM_NUMBER_INVALID", "item number must be a positive integer"));
   }
-  return withContext<RunsResponse>(async (context) => {
+  return withContext<RunsResponse>(caller, async (context, asker) => {
     const scoped = scope(context, owner, name);
     if (!scoped.ok) return scoped.result;
     const ref = { repository: scoped.repository, number };
@@ -241,6 +280,12 @@ export function getRuns(owner: string, name: string, numberParam: string): Promi
     const item = await source.getItem(ref);
     if (item.lookup === "complete" && !item.item) {
       return failure(404, "ITEM_NOT_FOUND", `${repositoryId(scoped.repository)}#${number} does not exist`);
+    }
+
+    // The backend would refuse every read below. Saying so here also covers an
+    // item with nothing to read, which would otherwise answer "no runs".
+    if (!readsAllPrograms(asker)) {
+      return { status: 200, body: { lookup: "failed", reason: RUNS_NEED_ALL_PROGRAMS_REASON, runs: [] } };
     }
 
     const declared = await source.linkedRunBindings(ref);
@@ -254,7 +299,7 @@ export function getRuns(owner: string, name: string, numberParam: string): Promi
         },
       };
     }
-    const resolution = await resolveLinkedRuns(declared.bindings, config.backendHost);
+    const resolution = await resolveLinkedRuns(declared.bindings, config.backendHost, asker.cookie);
     return {
       status: 200,
       body: {
