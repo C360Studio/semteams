@@ -28,7 +28,7 @@ facts below were read again at the pin.
 - **Probe** (`go test -overlay`, nothing committed): a pack with six of these names and one entity type registers twice
   without error; `run.issue.ref` passes `RequireDeclaredPredicate` afterwards and fails it before; a day stored with the
   `xsd:date` hint and a cost stored as `float64` export as `xsd:date` and `xsd:integer`; the entity passes
-  `graph.MarshalEntityState`. `go.mod` gains one line.
+  `graph.MarshalEntityState`.
 
 **Framework alignment** (`cmd/semteams/tools/README.md`): neither SemEngine nor SemVocab ships a work pack, and SemEngine tells
 products to declare their own (`vocabulary/predicates.go`, closing note). This is a pack on `RegisterPack`, in SemTeams by the
@@ -66,19 +66,18 @@ proposal.
   text.** It matches what `/work` has (`state` and `pm_status`, `ui/src/lib/types/work.ts:165-170`), and #488 needs open or
   closed. **B: one fixed status list** needs a mapping per board and loses the board's words.
 - **Dates, A (recommended):** `work.item.start-date` and `work.item.due-date` are strings `YYYY-MM-DD`, written with the
-  `xsd:date` hint. **B: `datetime`** needs an invented time of day and zone, which can move the day.
-- **Adopter seam:** without the hint a date still sorts correctly but exports as plain text.
+  `xsd:date` hint. **B: `datetime`** needs an invented time and zone. **Adopter seam:** without the hint a date exports as text.
 
 ### D4. Money
 
-- **A (recommended): fields on the item.** `work.cost.estimated-minor` and `work.cost.actual-minor` are `int`,
-  `work.cost.currency` is the ISO 4217 code for both, and `work.cost.supported-by` links to documents. Cost: an item with
-  several receipts has one total and no amount per receipt.
+- **A (recommended): fields on the item.** Keep the two minor-unit amounts (`work.cost.estimated-minor`,
+  `work.cost.actual-minor`) and one currency (`work.cost.currency`, ISO 4217) on the item. Link the estimate to its documents
+  with `work.cost.estimate-supported-by` and the actual to its documents with `work.cost.actual-supported-by`. Both links are
+  subject to the pricing-document read restriction. Cost: several receipts share one total, with no amount for each.
 - **B: an entity per cost line.** Each amount has its own document and the lines form a history, but every item total becomes
   a sum and the writer has a second thing to create. It can be added after A with new names only.
-- **Agent reads:** everything about money is under `work.cost.`, so one prefix filters it, and a document that a
-  `supported-by` link points at is a pricing document. Registration cannot enforce the filter, so the spec puts it on the
-  first writer. **Alternative:** add the filter now, with nothing to filter and no way to see it work.
+- **Agent reads:** one prefix, `work.cost.`, covers all of it, and a document either link points at is a pricing document.
+  Registration cannot enforce the filter, so the spec puts it on the first writer.
 - **Adopter seam:** amounts are whole minor units, exact up to 2^53. "One currency for the MVP" is the writer's check.
 
 ### D5. Who asserted a link
@@ -86,19 +85,21 @@ proposal.
 - **A (recommended): the triple's own `Source` and `Timestamp`.** Sources are `operator:<person>`, `rule:<id>` or
   `observed:<kind>`. Two people can assert one link, and removing one leaves the other. Cost: RDF export drops both.
 - **B: an entity per link,** with its own fields. It survives export, but every traversal takes two steps.
-- **Adopter seam:** a triple has no place for a derivation reference, so links from a model wait for #353. Use a person as the source only on links. On a single-valued field, such as status, a second person's value
-  would sit beside the first instead of replacing it; use one fixed source per writer there.
+- **Adopter seam:** a triple has no place for a derivation reference, so links from a model wait for #353. Use a
+  person as the source only on links: on a single-valued field, such as status, a second person's value would sit beside the
+  first instead of replacing it, so use one fixed source per writer there.
 
 ### D6. Standard terms
 
-- **A (recommended): import `semvocab/catalog/cco` at `v0.2.2`.** Item, project and program get local classes under
-  `cco.Plan` (a plan prescribes intended acts; the act itself may never happen), goal is `cco.Objective`, person is
-  `cco.Person`, document is a local class under `cco.InformationContentEntity`. `about` is `cco.IsAbout`, `work.source.key`
-  is `dcterms:identifier`, and titles use SemEngine's `dc.terms.title`. Every other predicate gets a local IRI.
-- **B: copy the five IRIs with a citation.** No dependency, but a mistyped IRI compiles.
+- **The mapping:** item, project and program get local classes under `cco.Plan` (a plan prescribes intended acts; the act may
+  never happen), goal is `cco.Objective`, person is `cco.Person`, document is a local class under
+  `cco.InformationContentEntity`. `about` is `cco.IsAbout`, `work.source.key` is SemEngine's `DcIdentifier`, titles use its
+  `dc.terms.title`, and the rest get local IRIs. Only the direct superclass is declared.
+- **A: import `semvocab/catalog/cco`,** a new module for five constants.
+- **B (recommended): use the five verified CCO IRIs as constants in the work pack,** citing the corresponding
+  `semvocab/catalog/cco` symbols at `v0.2.2`. The tests keep the literal IRI and superclass assertions.
 - **Local namespace, A (recommended):** `https://semteams.semanticstream.ing/vocab/work#`, next to SemEngine's own base.
-  **B:** leave the IRI out, which exports our terms under SemEngine's address.
-- **Adopter seam:** two predicates never share an IRI. Turtle output shows full IRIs, since no prefix is registered.
+  **B:** leave it out, which exports our terms under SemEngine's. **Adopter seam:** two predicates never share an IRI.
 
 ### D7. `run.issue.ref`
 
@@ -108,8 +109,7 @@ proposal.
 
 ## Risks / Trade-offs
 
-- **Nothing uses the names yet,** so the two fixtures are the only check on them before the next step.
-- **Required fields are a rule in words** until the first writer enforces it.
+Nothing uses the names yet, so the two fixtures are the only check. The first writer must enforce the required fields.
 
 ## Migration Plan
 
@@ -117,4 +117,4 @@ None: nothing is stored under these names. Rollback is a revert.
 
 ## Open Questions
 
-None beyond the decisions above. The web address in D6 needs the owner's ruling; A is recommended.
+None.

@@ -17,16 +17,17 @@ Approving accepts the recommended option of each decision unless you name anothe
   fixed list of statuses, which needs a translation table for every board.
 - **Start and due dates are calendar days, not moments in time,** so a due date never shifts by a day for someone in another
   time zone.
-- **A task has one estimated cost, one actual cost and one currency, with links to the documents behind them.** To record
-  three receipts separately, you make three sub-tasks. The other option is a separate record for each cost line; it can be
-  added later without renaming anything.
+- **A task has one estimated cost, one actual cost and one currency. Each cost links to its own documents,** so you can tell
+  the quote from the receipt. Three receipts share one total. The other option is a separate record for each cost line; it
+  can be added later without renaming anything.
 - **A link between two things records who made it and when.** Links suggested by a model are not stored until #353 settles
   how they show their evidence.
 - **Nothing may store a cost until agents are stopped from reading it.** Today an agent that looks up a record gets all of
   it, so the first change that writes costs must add that filter first.
-- **We use SemVocab's checked list of standard terms by adding it as a dependency,** instead of copying addresses by hand.
+- **We copy five standard terms from SemVocab's checked list, each with its source,** and a test checks every address. The
+  other option adds SemVocab as a dependency for those five.
 - **Names with no standard equivalent are exported under a SemTeams web address** that is ours by declaration and not
-  registered anywhere. I have not checked that you own it; it can change later without touching stored data.
+  registered anywhere. Nobody has checked that you own it; it can change later without touching stored data.
 
 ## Why
 
@@ -36,7 +37,7 @@ them. Adding a name later is cheap, so this change declares only what #490 lists
 
 ## What changes
 
-- **Six entity types and 20 predicates** in `cmd/semteams/vocab`, registered at boot with the existing ones. The full list
+- **Six entity types and 21 predicates** in `cmd/semteams/vocab`, registered at boot with the existing ones. The full list
   is in the spec delta.
 - **`run.issue.ref` is in:** this change declares it, as the text `owner/repo#number` that `/work` already looks for. The
   writer stays in #464, so `/work` still shows no explicit run links until then.

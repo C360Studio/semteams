@@ -13,7 +13,7 @@ checked. A refused declaration SHALL stop startup.
 - **THEN** the six entity types are registered, and the `work.` predicates are exactly:
   - string: `work.source.authority`, `work.source.kind`, `work.source.key`, `work.source.url`, `work.item.state`, `work.item.status`, `work.item.priority`, `work.item.start-date`, `work.item.due-date`, `work.cost.currency`
   - int: `work.cost.estimated-minor`, `work.cost.actual-minor`
-  - entity reference: `work.cost.supported-by`, `work.relation.part-of`, `work.relation.parent`, `work.relation.blocked-by`, `work.relation.assigned-to`, `work.relation.serves`, `work.relation.about`, `work.relation.evidenced-by`
+  - entity reference: `work.cost.estimate-supported-by`, `work.cost.actual-supported-by`, `work.relation.part-of`, `work.relation.parent`, `work.relation.blocked-by`, `work.relation.assigned-to`, `work.relation.serves`, `work.relation.about`, `work.relation.evidenced-by`
 
 #### Scenario: A conflicting declaration
 
@@ -53,9 +53,8 @@ any level can serve, for a software-only program and for a program that mixes ha
 
 ### Requirement: Money and calendar days keep their exact value
 
-A cost SHALL be a whole number of minor units with one ISO 4217 currency code on the same entity, the same code for every cost in the deployment. A start or due date SHALL
-be a `YYYY-MM-DD` string. No writer SHALL store a `work.cost.` predicate until the graph read tools keep those values, and
-the documents they link to, out of model requests by default.
+The two minor-unit amounts and one ISO 4217 currency code SHALL be on the item, the same code for every cost in the
+deployment. A start or due date SHALL be a `YYYY-MM-DD` string.
 
 #### Scenario: Values survive storage and export
 
@@ -63,15 +62,28 @@ the documents they link to, out of model requests by default.
 - **WHEN** the entity goes through the stored JSON form and is exported as RDF
 - **THEN** the cost is the `xsd:integer` 124050 and the date is the `xsd:date` 2027-03-01
 
+### Requirement: Each cost links to its own documents
+
+The estimate SHALL link to its documents with `work.cost.estimate-supported-by` and the actual to its documents with
+`work.cost.actual-supported-by`. No writer SHALL store a `work.cost.` predicate until the graph read tools keep those
+values, and the documents that either link points at, out of model requests by default.
+
+#### Scenario: A quote and a receipt are not interchangeable
+
+- **GIVEN** a parts purchase whose estimate comes from a quote and whose actual cost comes from a receipt
+- **WHEN** the documents behind each cost are read
+- **THEN** the estimate gives only the quote and the actual gives only the receipt
+- **AND** swapping the two documents fails the check
+
 ### Requirement: Every work term has an export address
 
-Each work entity type and predicate SHALL carry an IRI: a term that SemEngine or the pinned SemVocab catalog exports, or one
+Each work entity type and predicate SHALL carry an IRI: a term that SemEngine exports, a CCO term that SemVocab admits, or one
 under the declared SemTeams namespace, which is local and not registered. No two predicates SHALL share an IRI.
 
 #### Scenario: Standard and local terms
 
 - **GIVEN** the registered vocabulary
-- **WHEN** the IRIs of the six entity types and 20 `work.` predicates are read
+- **WHEN** the IRIs of the six entity types and 21 `work.` predicates are read
 - **THEN** goal is CCO Objective, person is CCO Person, `work.relation.about` is CCO "is about", and `work.source.key` is the Dublin Core identifier
 - **AND** every other one is under the SemTeams namespace, with CCO Plan as a superclass of item, project and program, and CCO Information Content Entity as a superclass of document
 
