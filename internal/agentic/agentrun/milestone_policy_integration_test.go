@@ -23,7 +23,7 @@ import (
 // MaxDeliver 0 means unlimited in JetStream, so drift back to it is a one-token
 // edit that turns a poison milestone into an infinite redelivery loop with no
 // exhaustion advisory — the loop is silent, and the counter the owner chose as
-// the stuck-milestone signal (semstreams_nats_max_delivery_exhaustions_total,
+// the stuck-milestone signal (semengine_nats_max_delivery_exhaustions_total,
 // ruling Q2) never fires. The bound is 5 rather than the port default 3 because
 // each attempt re-runs every registered handler against one 30s deadline.
 //

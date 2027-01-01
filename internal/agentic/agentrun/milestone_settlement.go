@@ -311,7 +311,7 @@ func (s *MilestoneSubscriber) recordDeliveryRefused(lane, subject string) {
 		slog.String("lane", lane),
 		slog.String("subject", subject),
 		slog.Bool("settled", false),
-		slog.String("resolution", "unsettled; consumes one delivery attempt, redelivered while max_deliver allows, otherwise counted by semstreams_nats_max_delivery_exhaustions_total"))
+		slog.String("resolution", "unsettled; consumes one delivery attempt, redelivered while max_deliver allows, otherwise counted by semengine_nats_max_delivery_exhaustions_total"))
 }
 
 // observeLane wraps one acquired handle in its binding and starts that lane's
