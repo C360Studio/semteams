@@ -23,6 +23,6 @@ Docker stacks and `task validate` wait while another session on this host runs o
 
 ## 4. Gates, review and archive
 
-- [ ] 4.1 Run `task validate` on a clean tree. Acceptance: it passes, with the result in the pull request.
-- [ ] 4.2 The `go-reviewer` and `svelte-reviewer` lanes of a cross-agent review record `Verdict: APPROVE`.
-- [ ] 4.3 In one documents-only commit, archive this change with every task ticked. Acceptance: `task spec:check` and `task test:spec` pass.
+- [x] 4.1 Run `task validate` on a clean tree. Acceptance: it passes, with the result in the pull request.
+- [x] 4.2 The `go-reviewer` and `svelte-reviewer` lanes of a cross-agent review record `Verdict: APPROVE`.
+- [x] 4.3 In one documents-only commit, archive this change with every task ticked. Acceptance: `task spec:check` and `task test:spec` pass.
