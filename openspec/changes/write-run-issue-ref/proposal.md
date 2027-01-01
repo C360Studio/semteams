@@ -17,8 +17,8 @@ Approving accepts the recommended option of each decision unless you name anothe
   item (D2).
 - The stored reference is in lower case, so a line typed with other capitals still finds its item. This replaces the
   spelling rule that came with #490 (D3).
-- The Work page says how many runs are **recorded for this item**. It does not claim to show every run ever started for
-  it (D4).
+- The Work page says how many runs are **recorded for this item**, and only when it could read all of them. It does not
+  claim to show every run ever started. A failed run and its retry can each be opened (D4).
 
 **Already decided by the owner, 2027-01-01:** "yes, drop links for older runs we are greenfield"
 ([record](https://github.com/C360Studio/semteams/pull/529#issuecomment-8289698293)). Runs started before this
@@ -39,7 +39,7 @@ report on a goal need to know which item a run belongs to.
   that loop and on the run it starts, and carried to runs that restart the work.
 - `cmd/semteams/chainpause/`: a retry run takes the reference of the run that failed.
 - `ui/`: the run lookup asks only for the stored reference. The read of past messages and the unused "no writer is wired"
-  text go, and the run count is worded as in D4.
+  text go. The run count, and choosing between a run and its retries, follow D4.
 - The name's description, and two documents that say nothing writes it.
 - Review: a cross-agent review covering both the `go-reviewer` and `svelte-reviewer` lanes.
 

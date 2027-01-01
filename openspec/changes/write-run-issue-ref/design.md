@@ -25,12 +25,10 @@ Read at `b0e3e44d`, which includes #522 (PR #527), with SemEngine at the pin `v0
   (`service/graph_triples_http.go:193-196`), and loop ids are random UUIDs, so past 50 loops the listing is an arbitrary
   50. A research run has 7 to 10 loops. Both sides take the spelling of a repository from the portfolio file
   (`githubSource.ts:1171`, `:1496`).
-- **Dead text:** nothing uses `GITHUB_RUNS_UNSUPPORTED` (`ui/src/lib/server/work/source.ts:56-57`).
 - **Probe** (`go test -overlay`, nothing committed): a run field tagged with `run.issue.ref` fails
   `lifecycle` registration with "not declared" in packages that do not load `cmd/semteams/vocab`. With the name added to
   the list `agentrun` declares in `init()` (`agentrun.go:95-107`), the `agentrun`, `chainpause`, `vocab` and
   `publish_agent` contract tests pass.
-
 - **Parser probe:** a Go expression without lookahead gives the same answer as the reader's JavaScript one
   (`overlays.ts:312-320`) on 11 headers: the variants in `overlays.test.ts:506-526`, and malformed or misplaced ones.
 
@@ -64,6 +62,8 @@ Goal: every run started for a work item names that item, from the moment the run
   replanned runs stay missing, and every later reader of a run's item needs a second read.
 - **C: a rule copies it from loop to run.** Configuration only, but the run exists for a moment without it, and retry and
   replanning each need a rule of their own.
+- **Several runs now share one coordinator.** A retry's handoff names the first run's coordinator (`retry.go:446`), so `/work`
+  lists both with one coordinator ID. D4 says how the page tells them apart.
 - **If that run cannot be read,** the new run starts without a reference and an error is logged, as `Mint`'s own failure is
   handled today (`publish_agent.go:301-307`): losing the link is better than losing the work.
 - **Adopter seam:** anything new that mints a run must pass the reference; the parameter makes the compiler ask. The name
@@ -88,17 +88,26 @@ The owner decided on 2027-01-01: "yes, drop links for older runs we are greenfie
 So the lookup reads `run.issue.ref` only, and the unfiltered listing of `agent.loop.description` goes. Call A a run stored
 before this change, known only by its line, and B a new one on the same item: B is listed and A is not.
 
-Today the page would then say "1 linked run read." under a `complete` lookup, which reads as the item's whole history
-(`WorkItemOverview.svelte:380-383`).
+`WorkItemOverview.svelte` has two faults this brings out. It says "1 linked run read." for any row (`:380-383`). It also keys,
+presses and finds the run options by coordinator ID (`:97-104`, `:456-464`), so a run and its retry stop the page with
+Svelte's `each_key_duplicate` error in a component test, and only the first could be chosen.
 
-- **A (recommended): say what was read.** The count becomes "1 run recorded for this item." and the reason when nothing
-  matches becomes "no run is recorded for this item", still under `unknown`. `complete` means that every run recorded for
-  the item was read, and the spec says so. The wording also holds for a run D2 had to start without a reference.
-- **B: keep the wording.** No text changes, but the page claims a history it does not have.
+- **A (recommended): say what was read, and tell runs apart by their own ID.**
+  - "1 run recorded for this item." appears only on a `complete` lookup. `complete` means every recorded run was read. An
+    incomplete one keeps its rows and reason, with no total. No match stays unknown: "No matching run reference was found."
+  - An option's key, selection and pressed state use the run entity ID, or the coordinator ID for a row with no run. If a
+    chosen row gains its run on a reload, it stays chosen. Links to the loop keep the coordinator ID.
+  - The health and waiting panels come from the coordinator's card, which follows its own run. They show only when that is
+    the chosen run: with the retry chosen, they would describe the failed one. Activity and trajectory are the
+    coordinator's, and stay the same for both.
+  - Rows with no run name their coordinator, and the board's "at least N runs" stops counting them (`workView.ts:114-118`).
+- **B: keep the page as it is.** It fails on the first retry and counts answers as runs.
+
+`notes/3.1.md` lists every state the rows can take, checked with a probe, and what the page shows in each.
 
 ## Risks / Trade-offs
 
-- A question the coordinator answers itself starts no run, and its row stays "run entity not yet stamped", as today.
+- A question the coordinator answers itself starts no run. Its row keeps the lookup partial, so that item shows no total.
 - The line is not verified, as today. `/work` shows a link from it, and no permission depends on it.
 
 ## Migration Plan

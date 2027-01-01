@@ -37,8 +37,8 @@ SHALL record none.
 ### Requirement: Linked runs are the runs recorded for the item
 
 `/work` SHALL resolve a live item's linked runs through `run.issue.ref` facts only, in lower case. A `complete` lookup
-means that every run recorded for the item was read. The page SHALL word the count as runs recorded for the item, and
-SHALL NOT present it as every run ever started for it.
+means that every run recorded for the item was read. Only then SHALL the page state a count, worded as runs recorded for
+the item. Any other lookup SHALL keep the rows it read and its reason, and SHALL state neither a total nor an absence.
 
 #### Scenario: One run is recorded and an older one is not
 
@@ -46,6 +46,20 @@ SHALL NOT present it as every run ever started for it.
 - **WHEN** the operator loads the item's linked runs
 - **THEN** only B SHALL be listed
 - **AND** the page SHALL say "1 run recorded for this item."
+
+#### Scenario: A coordinator that started no run
+
+- **GIVEN** a coordinator loop that carries the item's reference and answered directly
+- **WHEN** the operator loads the item's linked runs
+- **THEN** its row SHALL be listed with its reason, and the lookup SHALL be `partial`
+- **AND** neither the page nor the board SHALL count it as a run
+
+#### Scenario: The listing is cut short or matches nothing
+
+- **GIVEN** a reference listing that reaches its limit, or that returns no match
+- **WHEN** the operator loads the item's linked runs
+- **THEN** a listing cut short SHALL keep its rows and say that it was truncated, with no total
+- **AND** one with no match SHALL stay unknown and say "No matching run reference was found."
 
 ## MODIFIED Requirements
 
@@ -84,3 +98,27 @@ render `unknown` with its reason. Attention and at-risk findings SHALL be absent
 - **THEN** any run or coordinator entity carrying that reference in `run.issue.ref`, as a work-scoped prompt records it,
   SHALL resolve to a `LinkedRun` with its execution stage and needs-you state
 - **AND** when none matches, the lookup SHALL report `partial` with its reason rather than fabricating "no linked run"
+
+### Requirement: Inline agentic run workbench in the work item drawer
+
+Once an item's linked runs are loaded and one resolves a `coordinator_loop_id`, `WorkItemOverview` SHALL render a
+workbench for the chosen run inside the `/work` drawer: an `Activity | Evidence` tab bar with `TaskStory` and
+`RunEvidencePanel`, plus `RunHealthPanel`, `PendingApprovalSection` and `RunWaitingSection` while `taskStore` holds live
+state for it. Each such run SHALL be its own option, also when runs share a coordinator. The link to the Runs lens
+(`/?task=<loopId>`) SHALL stay.
+
+#### Scenario: Inspecting a linked run's story and evidence inline on `/work`
+
+- **GIVEN** a work item on `/work` whose loaded linked run resolves `coordinator_loop_id`
+- **WHEN** the operator loads the item's linked runs in the `/work` drawer
+- **THEN** the inline run workbench SHALL render `TaskStory` under the `Activity` tab inside the `/work` drawer, including
+  rule-fired control explanations and sub-loop focus navigation
+- **AND** selecting the `Evidence` tab SHALL render `RunEvidencePanel` for that run inline, with its raw trajectory, message
+  log and run entity graph triples, without leaving `/work`
+
+#### Scenario: A failed run and its retry share a coordinator
+
+- **GIVEN** a failed run and its retry, both recorded for the item, with one `coordinator_loop_id`
+- **WHEN** the operator chooses either option
+- **THEN** exactly that option SHALL be pressed, and the graph triples SHALL be those of its run entity
+- **AND** the failed run's health and waiting panels SHALL NOT show while the retry is chosen
