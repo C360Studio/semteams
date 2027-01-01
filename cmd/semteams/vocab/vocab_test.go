@@ -206,6 +206,11 @@ var expectedSemTeamsPredicates = []expectedVocabPredicate{
 		description: "Evidence summary for a completed chain is available for ops consumption",
 		dataType:    vocabulary.DataTypeString,
 	},
+	{
+		name:        "run.issue.ref",
+		description: "GitHub issue a run was started for, as owner/repo#number in GitHub's own spelling (/work matches the exact text); nothing writes it yet (#464)",
+		dataType:    vocabulary.DataTypeString,
+	},
 }
 
 // spec: openspec/specs/runtime-composition/spec.md#Requirement: Product-owned registration boundary
@@ -223,8 +228,9 @@ func TestRegisterDeclaresSemTeamsVocabularyIdempotently(t *testing.T) {
 
 	registered := vocabulary.ListRegisteredPredicates()
 	sort.Strings(registered)
-	if len(registered) != 38 || len(expectedSemTeamsPredicates) != 38 {
-		t.Fatalf("registered predicate count = %d, want 38 (%v)", len(registered), registered)
+	// 39 in the table above and 21 in the work vocabulary (work_test.go).
+	if len(registered) != 60 || len(expectedSemTeamsPredicates) != 39 {
+		t.Fatalf("registered predicate count = %d, want 60 (%v)", len(registered), registered)
 	}
 
 	for _, exp := range expectedSemTeamsPredicates {
