@@ -18,6 +18,6 @@ Gate files this change edits (`.agents/protocol.md` § 2 *Gate files*): none.
 
 ## 4. Verify, review, archive
 
-- [ ] 4.1 Run `task validate` on a clean tree, once no other run is using the host. Acceptance: it passes, with the result in the pull request.
+- [x] 4.1 Run `task validate` on a clean tree, once no other run is using the host. Acceptance: it passes, with the result in the pull request.
 - [ ] 4.2 The `go-reviewer` lane of a cross-agent review records `Verdict: APPROVE`.
 - [ ] 4.3 In one documents-only commit, archive this change with every task ticked and the spec synced. Acceptance: `task spec:check` and `task test:spec` pass.
