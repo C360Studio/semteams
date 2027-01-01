@@ -33,13 +33,16 @@ itself and "Service Status" reads Up.
 A live run on the mock model on 2026-12-31 confirmed this. 67 of the 70 panel queries returned nothing, and the other
 three only ask whether a target is up. Prometheus refused to start beside a backend on port 9090, and with no backend it
 reported itself as up. With the port changed, the new queries returned values, except model latency, which had no
-model call to measure while Prometheus ran; task 3.1 must show it. The results and the map of all 38 panels are in
+model call to measure while Prometheus ran; task 3.1 must show it, and must check the loop panels with the backend
+stopped. The results and the map of all 38 panels are in
 `notes/metric-map.md`.
 
 ## What changes
 
 - `configs/grafana/dashboards/`: four files deleted; `semstreams-overview.json` becomes `semteams-overview.json` with
-  the five expressions in `notes/metric-map.md`.
+  the expressions in `notes/metric-map.md`. The loop chart counts "Failed or cancelled" loops and shows a gap, not a
+  zero, while the backend is down. The failed share leaves cancelled loops out and shows only the current backend
+  process. The active-loop line says on the panel that it can read low after a restart.
 - `configs/prometheus/prometheus.yml`: job and monitor become `semteams`; the second target (`:9190`) and the
   `statistical`/`semantic` labels go, because the tiered stack they name is not in this repository.
 - `docker/compose/services.yml`: Prometheus host port 9091; Grafana's home dashboard path.

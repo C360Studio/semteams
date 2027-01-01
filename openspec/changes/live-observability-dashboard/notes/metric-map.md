@@ -57,16 +57,22 @@ Six of 29 have one. `messages_processed_total` and `processing_duration_seconds`
 | Overview panel today | Becomes | Candidate expression |
 | --- | --- | --- |
 | Service Status | Service Status | `up{job="semteams"}` |
-| Message Throughput | Agent Loops (since backend start) | `semteams_agentic_loop_loops_created_total`; `semteams_agentic_loop_loops_completed_total`; `sum(semteams_agentic_loop_loops_failed_total) or vector(0)` |
-| Error Rate | Failed Loops (share since backend start) | `(sum(semteams_agentic_loop_loops_failed_total{reason!="cancelled"}) or vector(0)) / ((sum(semteams_agentic_loop_loops_completed_total) + (sum(semteams_agentic_loop_loops_failed_total{reason!="cancelled"}) or vector(0))) > 0)` |
+| Message Throughput | Agent Loops (since backend start) | `semteams_agentic_loop_loops_created_total`; `semteams_agentic_loop_loops_completed_total`; `sum(semteams_agentic_loop_loops_failed_total) or (0 * sum(semteams_agentic_loop_loops_completed_total))`, labelled "Failed or cancelled" |
+| Error Rate | Failed Loops (share since backend start) | Instant query: `(sum(semteams_agentic_loop_loops_failed_total{reason!="cancelled"}) or vector(0)) / ((sum(semteams_agentic_loop_loops_completed_total) + (sum(semteams_agentic_loop_loops_failed_total{reason!="cancelled"}) or vector(0))) > 0)` |
 | Processing Latency | Model Request Latency (p50, p95, p99) | `histogram_quantile(0.50, sum by (le) (rate(semteams_agentic_model_request_duration_seconds_bucket[5m])))`, same for 0.95 and 0.99; unit `s` (today `ms` on a seconds value) |
-| Worker Pool Status | Work In Flight | `semteams_agentic_loop_active_loops`; `sum(semteams_agentic_model_requests_in_flight)` |
+| Worker Pool Status | Work In Flight | `semteams_agentic_loop_active_loops`; `sum(semteams_agentic_model_requests_in_flight)`; the first is labelled "Active loops (can read low after a restart)" |
 
 - Totals, not `rate()`, for loops: a labelled counter first appears already at 1, so `rate()` hides the first failure.
+- The failed count falls back to zero times the completed count, not `vector(0)` ([judge ruling 1](https://github.com/C360Studio/semteams/pull/520#issuecomment-8270124221)). The
+  completed counter exists from process start, so a clean run reads 0, and a stopped backend leaves a gap. `vector(0)`
+  would draw a zero during an outage.
+- The share is an instant query. The panel shows the last value it has, so a range query could show the previous
+  process's share after a restart with no finished loop.
 - `loops_failed_total` counts cancelled loops under `reason="cancelled"` (`internal/agentic/loop/terminal_owner.go:237`).
+  The count includes them, hence its label; the share leaves them out.
 - `active_loops` starts at 0 in each process, and only a created loop adds to it (`loop/metrics.go:517`). A loop that
-  finishes after a backend restart subtracts one that was never added, so it can read low or negative. The panel
-  description says so.
+  finishes after a backend restart subtracts one that was never added, so it can read low or negative. The series
+  label says so on the panel itself, not only in a hover text.
 - Latency buckets stop at 51.2 s (`model/metrics.go:73`), so a slower call reads as 51.2 s.
 
 ## Scrape results (2026-12-31, task 1.1)
@@ -92,7 +98,8 @@ below ran at `af11999d`; the stack, the profile and their volumes were removed a
 | p95 model latency | `NaN`: no model call happened while Prometheus was scraping. The 11 buckets exist, 10 requests each |
 | active loops / model requests in flight | 0 / 0 |
 
-No expression changed. Latency with a real number is still to be shown in task 3.1.
+The scrape changed no expression. Judge ruling 1 later replaced the failed-count fallback; the new one has not run yet.
+Task 3.1 runs it, with the backend up and stopped, and must show latency with a real number.
 
 `semengine_`:
 cache_deletes_total, cache_evictions_total, cache_hits_total, cache_misses_total, cache_sets_total, cache_size,
@@ -175,6 +182,7 @@ jq -r '.panels[].targets[]?.expr' configs/grafana/dashboards/*.json | sort -u | 
 F='(sum(semteams_agentic_loop_loops_failed_total{reason!="cancelled"}) or vector(0))'
 for e in semteams_agentic_loop_loops_created_total semteams_agentic_loop_loops_completed_total \
   'sum(semteams_agentic_loop_loops_failed_total) or vector(0)' \
+  'sum(semteams_agentic_loop_loops_failed_total) or (0 * sum(semteams_agentic_loop_loops_completed_total))' \
   "$F / ((sum(semteams_agentic_loop_loops_completed_total) + $F) > 0)" \
   'histogram_quantile(0.95, sum by (le) (rate(semteams_agentic_model_request_duration_seconds_bucket[5m])))' \
   'sum by (le) (semteams_agentic_model_request_duration_seconds_bucket)' \
