@@ -24,7 +24,7 @@ Docker stacks and `task validate` wait while another session on this host runs o
   - ruling 3: a reply inside an unscoped run is one row with no run, and a reply listed first inside a run of the same item leaves that run its own coordinator; both stay so when the run's handoff names the reply as well (state 18);
   - a stamped run is found for an item spelled in another case, and no match is `partial`;
   - with a header-only run A and a stamped run B on one item, only B is listed and the lookup is `complete`.
-- [ ] 3.2 Failing tests first, then D4-A in `WorkItemOverview.svelte` and `workView.ts`. Premise: `WorkItemOverview.svelte:67-69`, `:97-110`, `:372-384`, `:456-485`, `workView.ts:110-120`. The test fixtures that pair `run-1` with `loop-1` get matching IDs. Acceptance, each with a mutation that fails (`cp` and SHA-256 restore):
+- [x] 3.2 Failing tests first, then D4-A in `WorkItemOverview.svelte` and `workView.ts`. Premise: `WorkItemOverview.svelte:67-69`, `:97-110`, `:372-384`, `:456-485`, `workView.ts:110-120`. The test fixtures that pair `run-1` with `loop-1` get matching IDs. Acceptance, each with a mutation that fails (`cp` and SHA-256 restore):
   - a failed run with one retry, and with two, has an option for each; choosing one reads that run's graph facts and presses exactly one;
   - with a retry chosen, the health and waiting panels are absent, and they return with the first run;
   - a run and a reply listed on the same item each open their own loop, trajectory and link;
@@ -33,8 +33,8 @@ Docker stacks and `task validate` wait while another session on this host runs o
   - two rows with no run have different names, and "at least N runs" counts neither;
   - the work-board journey passes with the new text.
 - [x] 3.3 Share the header cases between `workContext.test.ts` and the Go parser's tests. Premise: `workContext.svelte.ts:41-47`. Acceptance: changing the line's format in `formatWorkScopeHeader` fails a test that names the parser.
-- [ ] 3.4 Keep the header-only HTTP case of `ui/e2e/agentic/qualify-work-item-ref.spec.ts` with its unmatched step, and add one that opens the item and sends from the chat bar. Acceptance: both pass on a fresh mock-LLM stack, and the run entity carries the reference in each.
-- [ ] 3.5 Update `docs/adr/065-semengine-substrate-cutover.md:108` and `docs/migrations/semengine-qualification/README.md:14,137` with a dated note that the link is now written. The measured results stay as recorded.
+- [x] 3.4 Keep the header-only HTTP case of `ui/e2e/agentic/qualify-work-item-ref.spec.ts` with its unmatched step, and add one that opens the item and sends from the chat bar. Acceptance: both pass on a fresh mock-LLM stack, and the run entity carries the reference in each.
+- [x] 3.5 Update `docs/adr/065-semengine-substrate-cutover.md:108` and `docs/migrations/semengine-qualification/README.md:14,137` with a dated note that the link is now written. The measured results stay as recorded.
 
 ## 4. Gates, review and archive
 
