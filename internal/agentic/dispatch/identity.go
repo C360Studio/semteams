@@ -67,7 +67,7 @@ func IdentityFromRequest(r *http.Request, fallbackBody string) string {
 //
 // Not yet part of the public component API surface — the contract
 // settles in ADR-030. Exported for product-shell middleware (e.g.,
-// semteams reading X-User-Id and writing to ctx) to call without a
+// SemTeams' sign-in writing the person to ctx) to call without a
 // framework-internal import.
 func WithIdentity(ctx context.Context, identity string) context.Context {
 	return context.WithValue(ctx, identityKey{}, identity)
