@@ -1,6 +1,7 @@
 # Name the things work is made of (#490)
 
 Approved-by:
+Judged-by: codex (gpt-6.3-astra, high) sha256:12dd8ab8f19d
 
 Track: `design`: it adds spec Requirements. Closes #490 (PR #528), part of #492. It changes no gate file (protocol § 2
 *Gate files*), and `tasks.md` names none.
