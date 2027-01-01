@@ -27,11 +27,11 @@ Docker stacks, integration tests and `task validate` wait until the coordinator 
 
 - [x] 4.1 Apply D5-A: `git mv openspec/specs/program-pulse-github-read openspec/specs/status-report-github-read`, apply the wording there and in `research-containment` and `observable-work`, and point the test citations at the new names. Only names and wording change here; the new behavior arrives with the delta at 5.4. Acceptance: `git diff` of the three specs shows no other edit; `task test:spec` and `task spec:check` pass.
 - [x] 4.2 Update `README.md`, `AGENTS.md`, `.agents/rules-index.md`, the two svelte contracts, the `preflight` skill, `docs/ROADMAP.md`, `docs/demo-mvp-claims.md`, `docs/product/`, `configs/rules/*/README.md`, `openspec/project.md`, `openspec/config.yaml`, and the remaining code comments and fixture titles. Acceptance: `AGENTS.md` is under 24,000 bytes and `task ateam:doctor` passes.
-- [ ] 4.3 List what still has the word in the pull request, with the reason. Acceptance: `git grep -il pulse -- ':!openspec/changes' ':!docs/adr' ':!docs/migrations'` prints only `docs/release.md` (v0.4.0 notes), the Svelte files with the CSS animation, and the two browser specs #507 renames.
+- [x] 4.3 List what still has the word in the pull request, with the reason. Acceptance: `git grep -il pulse -- ':!openspec/changes' ':!docs/adr' ':!docs/migrations'` prints only `docs/release.md` (v0.4.0 notes), the Svelte files with the CSS animation, and the two browser specs #507 renames.
 
 ## 5. Verify, review, archive
 
-- [ ] 5.1 Once the host is free, run `task ui:test:e2e:agentic:action-chips` and both `qualify-*-pulse` specs on fresh stacks. Acceptance: all pass, with the results in the pull request.
+- [x] 5.1 Once the host is free, run `task ui:test:e2e:agentic:action-chips` and both `qualify-*-pulse` specs on fresh stacks. Acceptance: all pass, with the results in the pull request.
 - [ ] 5.2 `task validate` passes on a clean tree.
 - [ ] 5.3 The `go-reviewer` and `svelte-reviewer` lanes of a cross-agent review record `Verdict: APPROVE`.
 - [ ] 5.4 In one documents-only commit, run `openspec archive rename-pulse-to-status` with every task ticked. Acceptance: `task spec:check` and `task test:spec` pass.
