@@ -569,7 +569,7 @@ func (c *Component) recordDeliveryRefused(lane, subject string) {
 			"lane", lane,
 			"subject", subject,
 			"settled", false,
-			"resolution", "unsettled; consumes one delivery attempt, redelivered while max_deliver allows, otherwise counted by semstreams_nats_max_delivery_exhaustions_total")
+			"resolution", "unsettled; consumes one delivery attempt, redelivered while max_deliver allows, otherwise counted by semengine_nats_max_delivery_exhaustions_total")
 	}
 }
 
