@@ -1,0 +1,33 @@
+('coordinator', 'a5b999a4') {'calls': 1, 'in': 8010, 'cached': 0, 'vis': 68, 'think': 299, 'guard': 0.0148, 'real': 0.0148, 'stamp': 0.0125}
+('researcher-research-plan', '500735d0') {'calls': 4, 'in': 29801, 'cached': 16271, 'vis': 4051, 'think': 1131, 'guard': 0.0836, 'real': 0.0604, 'stamp': 0.0751}
+('researcher-research-gather', '7266d5dc') {'calls': 12, 'in': 648757, 'cached': 555104, 'vis': 1503, 'think': 3691, 'guard': 1.0121, 'real': 0.2211, 'stamp': 0.9844}
+('researcher-research-gather', '2a13a85d') {'calls': 11, 'in': 378547, 'cached': 286486, 'vis': 873, 'think': 2715, 'guard': 0.5947, 'real': 0.1865, 'stamp': 0.5744}
+TOTAL {'calls': 28, 'in': 1065115, 'cached': 857861, 'vis': 6495, 'think': 7836, 'guard': 1.7051, 'real': 0.4827, 'stamp': 1.6464}
+19:35:15 a5b999a4 oordinator decide 263  {"action": "research", "reason": "Program Pulse request (@pulse): Summarize what changed across the semteams and semengine repositories in the last 7 days, including completed work, active work, waiting or at-risk items, and any n
+19:35:16 500735d0 earch-plan read_loop_result 263  {"loop_id": "a5b999a4-a5bf-42f2-9185-00f524ca7627"}
+19:35:25 500735d0 earch-plan scratchpad 80  {"text": "Task: Program Pulse (@pulse) research plan for the `semteams` and `semengine` repositories over the last 7 days.\nRevision: 1 (first pass, parent loop a5b999a4-a5bf-42f2-9185-00f524ca7627).\n\nInput from coordinator:\n\"
+19:35:30 500735d0 earch-plan emit_plan 433  {"context": "The @pulse stakeholder requested a 7-day Program Pulse covering the semteams and semengine repositories. The work sits at the boundary of each repository's GitHub activity surface (commits, releases/tags, pull request
+19:35:36 500735d0 earch-plan decide 6847  {"action": "gather", "reason": "plan emitted: 2026-12-31-program-pulse-semteams-and-semengine-7-day-activity rev 1 (/artifacts/plans/2026-12-31-program-pulse-semteams-and-semengine-7-day-activity.md).\n\n## Goal\nProduce an eviden
+19:35:37 7266d5dc rch-gather read_loop_result 6847  {"loop_id": "500735d0-eb82-4093-9cd4-ab0df5a26dad", "max_bytes": 8192, "offset": 0}
+19:35:38 2a13a85d rch-gather read_loop_result 4086  {"loop_id": "500735d0-eb82-4093-9cd4-ab0df5a26dad"}
+19:35:41 7266d5dc rch-gather github_read 186540  {"include_unchanged": true, "kinds": ["releases"], "limit": 10}
+19:35:42 2a13a85d rch-gather read_loop_result 2761  {"loop_id": "500735d0-eb82-4093-9cd4-ab0df5a26dad", "offset": 4096}
+19:35:45 7266d5dc rch-gather github_read 53440  {"include_unchanged": true, "kinds": ["releases"], "limit": 5, "repository": "C360Studio/semteams"}
+19:35:47 2a13a85d rch-gather bash 42  {"command": "date -u +\"%Y-%m-%dT%H:%M:%SZ\" && date -u -d \"7 days ago\" +\"%Y-%m-%dT%H:%M:%SZ\""}
+19:35:49 7266d5dc rch-gather github_read 153387  {"include_unchanged": true, "kinds": ["commits"], "limit": 50, "repository": "C360Studio/semteams"}
+19:35:51 2a13a85d rch-gather github_read 31931  {"include_unchanged": true, "kinds": ["releases"], "limit": 1}
+19:35:52 7266d5dc rch-gather github_read 6997  {"include_unchanged": true, "kinds": ["pull_requests"], "limit": 50, "repository": "C360Studio/semteams", "state": "open"}
+19:35:54 2a13a85d rch-gather github_read 121370  {"include_unchanged": true, "kinds": ["releases"], "limit": 20, "repository": "C360Studio/semengine"}
+19:35:59 7266d5dc rch-gather github_read 80123  {"include_unchanged": true, "kinds": ["pull_requests"], "limit": 25, "repository": "C360Studio/semteams", "state": "closed"}
+19:36:02 2a13a85d rch-gather bash 2126  {"command": "curl -sL 'https://api.github.com/repos/C360Studio/semengine/releases?per_page=15' | jq -r '.[] | \"\\(.published_at) | \\(.tag_name) | prerelease=\\(.prerelease) | draft=\\(.draft) | \\(.html_url)\"'"}
+19:36:06 7266d5dc rch-gather github_read 23456  {"include_unchanged": true, "kinds": ["ci_status"], "limit": 30, "repository": "C360Studio/semteams"}
+19:36:10 2a13a85d rch-gather github_read 23582  {"include_unchanged": true, "kinds": ["ci_status"], "limit": 30, "repository": "C360Studio/semengine"}
+19:36:14 7266d5dc rch-gather github_read 144703  {"include_unchanged": true, "kinds": ["issues"], "limit": 50, "repository": "C360Studio/semteams", "state": "open"}
+19:36:15 2a13a85d rch-gather github_read 30587  {"include_unchanged": true, "kinds": ["pull_requests"], "limit": 20, "repository": "C360Studio/semengine", "state": "open"}
+19:36:18 7266d5dc rch-gather bash 21  {"command": "date -u +\"%Y-%m-%dT%H:%M:%SZ\" && command -v gh && gh auth status 2>&1 || true"}
+19:36:19 2a13a85d rch-gather github_read 60120  {"include_unchanged": true, "kinds": ["commits"], "limit": 30, "repository": "C360Studio/semengine"}
+19:36:25 7266d5dc rch-gather bash 4  {"command": "if [ -n \"${GITHUB_TOKEN:-}\" ]; then AUTH=(-H \"Authorization: Bearer $GITHUB_TOKEN\"); else AUTH=(); fi; curl -sS -o /dev/null -w \"%{http_code}\\n\" \"${AUTH[@]}\" https://api.github.com/repos/C360Studio/semteams"}
+19:36:28 2a13a85d rch-gather github_read 56566  {"include_unchanged": true, "kinds": ["issues"], "limit": 20, "repository": "C360Studio/semengine", "state": "open"}
+19:36:36 7266d5dc rch-gather bash 1356  {"command": "if [ -n \"${GITHUB_TOKEN:-}\" ]; then AUTH=(-H \"Authorization: Bearer $GITHUB_TOKEN\"); else AUTH=(); fi\necho \"=== REPO ===\"\ncurl -sS \"${AUTH[@]}\" \"https://api.github.com/repos/C360Studio/semteams\" | jq '{ful
+19:36:42 2a13a85d rch-gather bash 4051  {"command": "for pr in 1233 1227 1226; do\n  echo \"=== PR #$pr ===\"\n  curl -sL \"https://api.github.com/repos/C360Studio/semengine/pulls/$pr\" | jq -r '{number, title, state, draft, user: .user.login, created_at, updated_at, he
+19:36:47 7266d5dc rch-gather bash 7702  {"command": "if [ -n \"${GITHUB_TOKEN:-}\" ]; then AUTH=(-H \"Authorization: Bearer $GITHUB_TOKEN\"); else AUTH=(); fi\necho \"=== PRs (closed, sorted updated desc, top 30) ===\"\ncurl -sS \"${AUTH[@]}\" \"https://api.github.com/r
