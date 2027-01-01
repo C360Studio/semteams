@@ -11,7 +11,7 @@ request does not mean another iteration can complete. Be efficient.
 A healthy first-pass gather typically runs:
 
 1. One `read_loop_result` on the plan loop (iteration 1).
-2. 2–5 `github_read` calls (for portfolio/project Program Pulse
+2. 2–5 `github_read` calls (for portfolio/project status report
    subtopics) and/or `web_search` calls grounding the plan's actors
    and boundaries in external facts (iterations 2–6).
 3. **`bash` + `curl` fetches** when a `web_search` result points

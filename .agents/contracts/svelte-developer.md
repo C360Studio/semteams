@@ -59,7 +59,7 @@ four questions with evidence and include them in your handoff:
   browser reads of portfolio and work state go through scoped SvelteKit server routes (`/api/work/*`), never direct
   browser NATS connections or admin credentials.
 - **Explicit overlay truth (`known | none | unknown`):** graph-derived overlays carry explicit `known | none | unknown`
-  states; never report a failed, partial, or unsupported lookup as "no linked run" (`none`) or simulate unshipped pulse
+  states; never report a failed, partial, or unsupported lookup as "no linked run" (`none`) or simulate unshipped report
   or attention state. Keep GitHub-owned work-item fields strictly separate from runtime-owned run facts.
 - **Svelte 5 runes and navigation hygiene:** use Svelte 5 runes (`$state`, `$derived`, `$effect`, `$props`) and
   `untrack` where effects trigger store loads so SSE subscriptions never reconnect in a loop or drop `parent_loop_id`

@@ -27,16 +27,16 @@ function argsAfterFirst(args: string): string | undefined {
 
 export const COMMANDS: SlashCommand[] = [
   {
-    name: "pulse",
+    name: "status",
     aliases: [],
     description:
-      "Ask the coordinator to validate and route a portfolio or project Program Pulse prompt",
-    usage: "/pulse <portfolio or project question>",
+      "Ask for a status report; starts research across all configured projects by default",
+    usage: "/status [portfolio or project question]",
     intent: "general",
     availableOn: ["flow-builder", "data-view"],
     parse: (args: string) => ({
       intent: "general",
-      content: `/pulse ${args}`.trim(),
+      content: `/status ${args}`.trim(),
       params: { requestedTeam: "research", prompt: args },
     }),
   },
@@ -124,7 +124,7 @@ export const COMMANDS: SlashCommand[] = [
   },
   {
     name: "health",
-    aliases: ["h", "status"],
+    aliases: ["h"],
     description: "Show system health summary",
     usage: "/health",
     intent: "health",

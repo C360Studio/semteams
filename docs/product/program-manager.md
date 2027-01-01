@@ -2,7 +2,7 @@
 
 **Status:** Owner-approved product direction, 2026-08-26; amended 2026-09-03 per the owner ruling on
 [#264](https://github.com/C360Studio/semteams/issues/264), 2026-10-03 for agent-runtime ownership and SemDev
-absorption ([ADR-061](../adr/061-agent-runtime-ownership-and-observable-work.md)), and 2026-10-17 for the Program Pulse
+absorption ([ADR-061](../adr/061-agent-runtime-ownership-and-observable-work.md)), and 2026-10-17 for the status report
 walking skeleton ([#267](https://github.com/C360Studio/semteams/issues/267),
 [ADR-060 addendum](../adr/060-program-manager-direction-and-research-design.md)). For the behavior available today, see
 the [README](../../README.md) and [demo claim boundary](../demo-mvp-claims.md).
@@ -36,7 +36,7 @@ evidence need reconsideration. Human checkpoints should correspond to uncertaint
 
 The development pack preserves issue → OpenSpec → implementation → verification → PR. Harness-owned outcome facts
 and independent clean-room verification travel with SemDev's workflow. Absorption is separately qualified and does
-not expand the read-only pulse MVP. HumanLayer and Pi provide ideas to assess against this purpose; feature parity
+not expand the read-only status report MVP. HumanLayer and Pi provide ideas to assess against this purpose; feature parity
 and an alternative freeform coding workflow are not goals.
 
 ## Operating model
@@ -77,7 +77,7 @@ each repository.
 those future managers: source adapters produce scoped observations, category rule packs decide bounded follow-up, and
 typed requests carry explicit program/project authority. Outbound GitHub polling is the first planned proof for
 deployments without inbound webhooks. SemSource indexing is recommended when code or documentation evidence is needed,
-but it is optional for forge observation. These are design commitments; the current Program Pulse profile does not
+but it is optional for forge observation. These are design commitments; the current status report profile does not
 run durable Project Managers or an inter-manager inbox.
 
 ## The program-management loop
@@ -105,26 +105,26 @@ and ADR-065 records. SemEngine's generic durability contracts (SemEngine #24) ar
 
 | Capability | Purpose | Product posture |
 |---|---|---|
-| `program-report` (`/pulse`) | Evidence-backed program pulse and project drill-down over configured portfolio repositories. | Shipped as an operator profile of `research` (`/pulse` + opt-in scheduled cron `10-scheduled-program-pulse.json` + replay-safe incremental `github_read`, [#267](https://github.com/C360Studio/semteams/issues/267), [#268](https://github.com/C360Studio/semteams/issues/268)) alongside deterministic structural state on `/work` ([#309](https://github.com/C360Studio/semteams/issues/309)). |
-| `research` (`/research`) | Configurable-depth evidence gathering (`github_read`, `web_search`, `bash`), synthesis, and review. | Shipped foundation; powers both `/pulse` and `/research`. |
+| `program-report` (`/status`) | Evidence-backed status report and project drill-down over configured portfolio repositories. | Shipped as an operator profile of `research` (`/status` + opt-in scheduled cron `10-scheduled-status-report.json` + replay-safe incremental `github_read`, [#267](https://github.com/C360Studio/semteams/issues/267), [#268](https://github.com/C360Studio/semteams/issues/268)) alongside deterministic structural state on `/work` ([#309](https://github.com/C360Studio/semteams/issues/309)). |
+| `research` (`/research`) | Configurable-depth evidence gathering (`github_read`, `web_search`, `bash`), synthesis, and review. | Shipped foundation; powers both `/status` and `/research`. |
 | `project-plan` | Propose sequencing, milestones, risks, and issue-shaped work. | Valid post-MVP capability. |
 | `design-review` | Develop or assess product and technical designs in project context. | Valid post-MVP capability. |
 | `project-action` | Draft or file approved project work and monitor disposition. | Later authority stage. |
 | `pr-review` | Independent review using issue, evidence, and program impact. | Later authority stage. |
-| Development pack (name unsettled) | Absorb SemDev's issue/OpenSpec-to-verified-PR workflow on the shared runtime. | Separately qualified future activation; outside the read-only pulse MVP. |
+| Development pack (name unsettled) | Absorb SemDev's issue/OpenSpec-to-verified-PR workflow on the shared runtime. | Separately qualified future activation; outside the read-only status report MVP. |
 
-General research, deep research, and Program Pulse are profiles of the `research` capability unless experience proves they
+General research, deep research, and the status report are profiles of the `research` capability unless experience proves they
 have meaningfully different terminal contracts. Packs may reuse tools, evidence contracts, and persona fragments. The
 first MVP must not depend on opaque pack-to-pack composition: each user-visible journey has an explicit entry point,
 terminal result, and authority boundary.
 
-Evidence-verified research is the program manager's core competence, and Program Pulse (`/pulse`) is built directly as a
+Evidence-verified research is the program manager's core competence, and the status report (`/status`) is built directly as a
 profile of the `research` capability, not beside it: the planner decomposes the operator's portfolio (`1..4` epics),
 gatherers read GitHub through the product-owned `github_read` adapter (and external web sources when needed), synthesis
 emits a research artifact whose every factual claim carries an evidence record, and review enforces mechanical
 derivation (every cited object appears in a tool result in the run's own trajectory) plus plan conformance. Deterministic
 structural portfolio inspection lives on `/work`; semantic cross-project status, risk synthesis, and recommendations run
-through `/pulse` on demand or via the opt-in `scheduled_program_pulse` cron rule (`configs/rules/research/10-scheduled-program-pulse.json`,
+through `/status` on demand or via the opt-in `scheduled_status_report` cron rule (`configs/rules/research/10-scheduled-status-report.json`,
 toggled live via Pattern-B `RULE_CONFIG` KV) backed by run-scoped, replay-safe incremental cursors ([#268](https://github.com/C360Studio/semteams/issues/268)).
 Custom work-classification buckets remain deferred to `horizon:post-mvp`.
 
@@ -141,7 +141,7 @@ It must:
 - load an operator-authored program, project, and repository configuration;
 - observe activity from configured GitHub repositories through a deterministic product-owned adapter;
 - maintain cursors and stable identities so repeated runs do not duplicate old activity;
-- produce scheduled and on-demand program pulses;
+- produce scheduled and on-demand status reports;
 - classify work as completed, in progress, waiting, or at risk;
 - recommend projects that warrant attention and explain why;
 - drill from a program finding into the supporting project and work-item evidence;
@@ -150,9 +150,9 @@ It must:
 
 The first implementation slice is the smallest useful version of that promise:
 
-> Produce an evidence-backed daily program pulse across configured projects and repositories.
+> Produce an evidence-backed daily status report across configured projects and repositories.
 
-Deeper targeted research over open-web or SemSource channels may enrich a pulse when the observed evidence is
+Deeper targeted research over open-web or SemSource channels may enrich a status report when the observed evidence is
 insufficient; it is not a prerequisite for the first end-to-end proof. What is a prerequisite is the shared evidence
 contract and the containment budget: the first proof must not ship a fetch-and-summarize pipeline with its own evidence
 shape or an unbounded loop.

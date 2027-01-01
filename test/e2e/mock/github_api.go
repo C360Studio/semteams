@@ -103,7 +103,7 @@ type mockGHWorkflowRunsEnvelope struct {
 
 // handleGitHubRepos serves deterministic, read-only GitHub REST API v3 responses
 // for the configured portfolio repositories (C360Studio/semteams,
-// C360Studio/semengine, C360Studio/semstreams) so Program Pulse (/pulse) and
+// C360Studio/semengine, C360Studio/semstreams) so the status report (/status) and
 // github_read E2E/contract journeys run without external network calls (#267).
 func (s *OpenAIServer) handleGitHubRepos(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
@@ -159,8 +159,8 @@ func lookupSemTeamsSurface(surface, stateFilter string) (any, bool) {
 		issues := []mockGHIssue{
 			{
 				Number:    267,
-				Title:     "program-report: deliver a read-only Program Pulse walking skeleton",
-				Body:      "Deliver a read-only Program Pulse walking skeleton backed by github_read.",
+				Title:     "program-report: deliver a read-only status report walking skeleton",
+				Body:      "Deliver a read-only status report walking skeleton backed by github_read.",
 				State:     "open",
 				HTMLURL:   "https://github.com/C360Studio/semteams/issues/267",
 				User:      mockGHUser{Login: "coby"},

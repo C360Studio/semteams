@@ -1,4 +1,4 @@
-// Package teamhint wires the public team slash commands (/research,
+// Package teamhint wires the public team slash commands (/status, /research,
 // /optimize) as coordinator-routed hints.
 //
 // beta.159's agentic-dispatch treats EVERY leading-slash message as a command
@@ -34,31 +34,54 @@ const publishSource = "semteams-team-hint"
 
 // Command is one registered team-hint slash command.
 type Command struct {
-	name   string // slash-command name, e.g. "research"
-	team   string // canonical hint token the content is rewritten to
-	help   string
-	logger *slog.Logger
+	name           string // slash-command name, e.g. "research"
+	team           string // canonical hint token the content is rewritten to
+	help           string
+	defaultRequest string // request a bare command sends; "" needs one typed
+	logger         *slog.Logger
 }
 
 // New builds a team-hint command. name is the slash token (without the
 // slash); team is the canonical @-hint the content is rewritten to (usually
 // the same string; aliases like /autoresearch → optimize differ).
-func New(name, team, help string, logger *slog.Logger) *Command {
+// defaultRequest is what the bare command asks for; "" means the command
+// needs a request.
+func New(name, team, help, defaultRequest string, logger *slog.Logger) *Command {
 	if logger == nil {
 		logger = slog.Default()
 	}
-	return &Command{name: name, team: team, help: help, logger: logger}
+	return &Command{name: name, team: team, help: help, defaultRequest: defaultRequest, logger: logger}
 }
 
 // Config implements agenticdispatch.CommandExecutor.
 func (c *Command) Config() agenticdispatch.CommandConfig {
+	// (?s) so a multi-line prompt stays one hint body.
+	pattern := `(?s)^/` + c.name + `\s+(.+)$`
+	if c.defaultRequest != "" {
+		pattern = `(?s)^/` + c.name + `(?:\s+(.*))?$`
+	}
 	return agenticdispatch.CommandConfig{
-		// (?s) so a multi-line prompt stays one hint body.
-		Pattern:     `(?s)^/` + c.name + `\s+(.+)$`,
+		Pattern:     pattern,
 		Permission:  "submit_task",
 		RequireLoop: false,
 		Help:        c.help,
 	}
+}
+
+// hintedContent is the @-prefix form of the command's matched arguments, or
+// "" when there is no request to send.
+func (c *Command) hintedContent(args []string) string {
+	body := ""
+	if len(args) > 0 {
+		body = strings.TrimSpace(args[0])
+	}
+	if body == "" {
+		body = c.defaultRequest
+	}
+	if body == "" {
+		return ""
+	}
+	return "@" + c.team + " " + body
 }
 
 // Execute implements agenticdispatch.CommandExecutor: rewrite the hint to
@@ -70,11 +93,8 @@ func (c *Command) Execute(
 	args []string,
 	_ string,
 ) (agentic.UserResponse, error) {
-	body := ""
-	if len(args) > 0 {
-		body = strings.TrimSpace(args[0])
-	}
-	if body == "" {
+	content := c.hintedContent(args)
+	if content == "" {
 		return c.response(msg, agentic.ResponseTypeError,
 			fmt.Sprintf("Usage: /%s <request>", c.name)), nil
 	}
@@ -85,7 +105,7 @@ func (c *Command) Execute(
 
 	hinted := msg
 	hinted.MessageID = uuid.NewString()
-	hinted.Content = "@" + c.team + " " + body
+	hinted.Content = content
 
 	envelope := message.NewBaseMessage(hinted.Schema(), &hinted, publishSource)
 	data, err := json.Marshal(envelope)

@@ -238,8 +238,8 @@ layering, product-shell wiring map, mandatory protocols
 Active development. Breaking changes expected. The current runtime is not yet
 the program-manager MVP: today the live product-facing packs are `research`
 (MVP supporting capability) and `autoresearch` (retained framework
-demonstration). The next product slice is a read-only, evidence-backed program
-pulse across operator-configured projects and repositories; see the
+demonstration). The next product slice is a read-only, evidence-backed status
+report across operator-configured projects and repositories; see the
 [`roadmap`](docs/ROADMAP.md).
 
 Current architecture is **substrate-plus-overlays**: a single bootstrap configuration wires

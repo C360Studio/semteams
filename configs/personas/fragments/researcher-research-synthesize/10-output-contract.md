@@ -102,9 +102,9 @@ Notes on shape:
   verifiable tool result for a planned claim, propagate it here
   verbatim rather than fabricating an `evidence` entry.
 
-### Program Pulse / Portfolio Status Mapping
+### Status report / Portfolio Status Mapping
 
-When the research prompt is a **Program Pulse** or portfolio/project status and risk synthesis (triggered via `/pulse` or a portfolio status question):
+When the research prompt is a **status report** or portfolio/project status and risk synthesis (triggered via `/status` or a portfolio status question):
 
 - **`actors`** represent each configured portfolio project or repository investigated in the run, with `role` summarizing its observed health, active milestone/release posture, and key blockers, backed by `channel: "github"`, `source_class: "primary"` citations from `github_read` (verbatim `quote` substrings from `raw_body`). When `github_read` reported `baseline: true`, frame the summary as an initial onboarding baseline; when `github_read` reported `no_change: true` on an incremental run, explicitly state that no new activity occurred since the prior cursor watermark.
 - **`integration_points`** capture cross-project dependencies, shared contract boundaries, or blocker edges observed between portfolio projects (each backed by verifiable `github_read` or `web_search` evidence).

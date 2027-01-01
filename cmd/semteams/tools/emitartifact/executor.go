@@ -488,11 +488,6 @@ func (e *Executor) commitRunCursors(call agentic.ToolCall, producerLoops []strin
 		}
 		addKey(runEntityID)
 	}
-	if call.Metadata != nil {
-		if pulseRunID, ok := call.Metadata["pulse_run_id"].(string); ok {
-			addKey(pulseRunID)
-		}
-	}
 	addKey(call.LoopID)
 	for _, loopID := range producerLoops {
 		addKey(loopID)

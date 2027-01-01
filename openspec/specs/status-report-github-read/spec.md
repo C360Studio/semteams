@@ -1,4 +1,4 @@
-# program-pulse-github-read Specification
+# status-report-github-read Specification
 
 ## Purpose
 TBD - created by archiving change github-read-adapter. Update Purpose after archive.
@@ -58,22 +58,54 @@ cursors.
 
 - **GIVEN** a multi-repository `github_read` call where one configured repository returns an HTTP or rate-limit failure
   and another configured repository succeeds
-- **WHEN** `github_read` executes and `emit_research_artifact` verifies the synthesized Program Pulse artifact
+- **WHEN** `github_read` executes and `emit_research_artifact` verifies the synthesized status report artifact
 - **THEN** `github_read` SHALL return the healthy repository's `EvidenceRecord` entries alongside a structured
   `failures` entry for the failed repository without advancing the failed repository's cursor
 - **AND** `emit_research_artifact` (`VerifyDerivation`) SHALL reject the artifact with `ToolErrorInvalidArgs` unless
   every failed repository in the cited `github_read` result is explicitly named in `artifact.open_gaps`
 
-### Requirement: Program Pulse execution via the research pack and `/pulse` operator command
+### Requirement: Status report execution via the research pack and `/status` operator command
 
-SemTeams SHALL expose `/pulse` as a registered operator slash command and UI action chip alongside `/research`, rewriting `/pulse <request>` to `@pulse <request>` via `teamhint` and routing through the coordinator into the `research` pack (`decide(action="research")`) without introducing a duplicate `program-report` rule pack or role set. `configs/rules/research/02-plan-to-gather.json` SHALL include `github_read` in `researcher-research-gather`'s allowed `tools` list so gatherers can query configured portfolio repositories alongside `web_search` and `bash`.
+SemTeams SHALL expose `/status` as an operator slash command and UI action chip alongside `/research`. Dispatch SHALL
+republish it as an `@status` message that the coordinator routes into the `research` pack, with no separate
+`program-report` rule pack or role set. A bare `/status` command SHALL ask for the status of every configured project. No
+built-in dispatch command SHALL be named `status`; the agent-loop lookup SHALL be `/loop [loop_id]`.
 
-#### Scenario: `/pulse` hint routes through dispatch and coordinator to the research pack
+#### Scenario: `/status` hint routes through dispatch and coordinator to the research pack
 
-- **GIVEN** an operator submits `/pulse summarize portfolio activity across semteams and semengine` from the UI chat bar or dispatch API
-- **WHEN** `teamhint` processes the command and the coordinator evaluates the `@pulse` hint
-- **THEN** `teamhint` SHALL rewrite and republish the message as `@pulse summarize portfolio activity across semteams and semengine`
-- **AND** the coordinator persona SHALL classify the portfolio pulse request as `decide(action="research")`, spawning `researcher-research-plan`
+- **GIVEN** an operator submits `/status summarize portfolio activity across semteams and semengine` from the UI chat bar or dispatch API
+- **WHEN** `teamhint` processes the command and the coordinator evaluates the `@status` hint
+- **THEN** `teamhint` SHALL rewrite and republish the message as `@status summarize portfolio activity across semteams and semengine`
+- **AND** the coordinator persona SHALL classify the portfolio status request as `decide(action="research")`, spawning `researcher-research-plan`
+
+#### Scenario: `/status` with no request, or with one word, starts the report
+
+- **GIVEN** the shipped dispatch component with the SemTeams product commands loaded
+- **WHEN** an operator submits `/status` alone, or `/status semteams`
+- **THEN** dispatch SHALL run the status report command, not the agent-loop lookup, and SHALL NOT answer "Unknown command"
+- **AND** for `/status` alone the republished message SHALL be an explicit `@status` request for all configured projects
+- **AND** a supplied request SHALL be preserved after `@status`
+- **AND** the command's help SHALL say that it starts research across all configured projects by default and that `/loop [loop_id]` is the free lookup
+
+#### Scenario: `/status` with a Work item selected is scoped to that item
+
+- **GIVEN** an operator has selected a Work item in the UI
+- **WHEN** they submit `/status` from the chat bar
+- **THEN** the sent message SHALL keep the leading `[Work item: ...]` header, with `/status` after it
+- **AND** the coordinator persona SHALL treat it as a status request scoped to that item, not to every configured project
+
+#### Scenario: The plain word "status" adds no trigger
+
+- **GIVEN** an operator sends the chat message `status` with no leading slash
+- **WHEN** the coordinator evaluates it
+- **THEN** its ordinary intent and clarification rules SHALL apply, with no rule that the word alone starts a report
+
+#### Scenario: `/loop` shows one agent loop
+
+- **GIVEN** an operator submits `/loop`, or `/loop <loop_id>`
+- **WHEN** dispatch matches the command
+- **THEN** it SHALL answer with the current or named loop's state
+- **AND** `/loops` SHALL still list the operator's active loops
 
 #### Scenario: Research gather rule permits `github_read`
 
@@ -81,14 +113,14 @@ SemTeams SHALL expose `/pulse` as a registered operator slash command and UI act
 - **WHEN** the rule's `publish_agent` action is inspected or executed
 - **THEN** its `tools` allowlist SHALL include `"github_read"` alongside `"read_loop_result"`, `"web_search"`, `"bash"`, `"scratchpad"`, and `"decide"`
 
-### Requirement: Multi-project Program Pulse decomposition and evidence-backed synthesis
+### Requirement: Multi-project status report decomposition and evidence-backed synthesis
 
-When an operator requests a Program Pulse or portfolio/project status synthesis across configured projects, `researcher-research-plan` SHALL decompose the inquiry into `1..4` project- or repository-scoped subtopics honoring the operator-authored portfolio mapping (`SEMTEAMS_PORTFOLIO_PATH`) without inferring unconfigured project membership. Each `researcher-research-gather` loop SHALL read configured GitHub repositories via `github_read`, and `researcher-research-synthesize` SHALL emit a `research.Artifact` whose factual `actors` and `integration_points` claims carry mechanically verified `channel: "github"` `EvidenceRecord` citations, while keeping attention recommendations (`tasks`) and incomplete-evidence disclosures (`open_gaps`) visibly separate.
+When an operator requests a status report or portfolio/project status synthesis across configured projects, `researcher-research-plan` SHALL decompose the inquiry into `1..4` project- or repository-scoped subtopics honoring the operator-authored portfolio mapping (`SEMTEAMS_PORTFOLIO_PATH`) without inferring unconfigured project membership. Each `researcher-research-gather` loop SHALL read configured GitHub repositories via `github_read`, and `researcher-research-synthesize` SHALL emit a `research.Artifact` whose factual `actors` and `integration_points` claims carry mechanically verified `channel: "github"` `EvidenceRecord` citations, while keeping attention recommendations (`tasks`) and incomplete-evidence disclosures (`open_gaps`) visibly separate.
 
-#### Scenario: Multi-project Program Pulse journey passes mechanical derivation across configured projects
+#### Scenario: Multi-project status report journey passes mechanical derivation across configured projects
 
 - **GIVEN** a portfolio configuration with at least two projects (`semteams` and `semengine` under program `c360`) and deterministic GitHub activity records served for each repository
-- **WHEN** the `program-pulse.yaml` journey executes `researcher-research-plan` (`N=2` project subtopics) → `researcher-research-gather` (`×2` calling `github_read`) → `researcher-research-synthesize` (`emit_research_artifact`) → `reviewer-research` → `coordinator`
+- **WHEN** the `status-report.yaml` journey executes `researcher-research-plan` (`N=2` project subtopics) → `researcher-research-gather` (`×2` calling `github_read`) → `researcher-research-synthesize` (`emit_research_artifact`) → `reviewer-research` → `coordinator`
 - **THEN** `emit_research_artifact` SHALL mechanically verify every `actors` and `integration_points` citation against the gather loops' `github_read` tool outputs (`channel: "github"`, `source_class: "primary"`, matching `locator`/`origin_id`, and verbatim `quote` from `raw_body`)
 - **AND** the resulting artifact SHALL identify completed, active, waiting/at-risk work and labeled attention recommendations (`tasks`) across both configured projects without mutating any GitHub repository state
 

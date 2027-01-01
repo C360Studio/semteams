@@ -283,3 +283,37 @@ func TestCommandRegistry_HandlerExecution(t *testing.T) {
 	assert.Equal(t, "loop-123", resp.InReplyTo)
 	assert.Contains(t, resp.Content, "hello")
 }
+
+// `/loop` is a prefix of `/loops`, and Match takes the first hit of a map walk,
+// so the two patterns must never match the same input. No built-in may hold
+// `status`: dispatch would drop the product command of that name.
+//
+// spec: openspec/specs/status-report-github-read/spec.md#Requirement: Status report execution via the research pack and `/status` operator command
+func TestBuiltinLoopCommandIsSeparateFromLoopsAndStatus(t *testing.T) {
+	c := &Component{registry: NewCommandRegistry()}
+	c.registerBuiltinCommands()
+	for input, want := range map[string]struct {
+		name string
+		args []string
+	}{
+		"/loop":                 {"loop", []string{""}},
+		"/loop ":                {"loop", []string{""}},
+		"/loop " + routeLoopA:   {"loop", []string{routeLoopA}},
+		"/loops":                {"loops", []string{}},
+		"/status":               {},
+		"/status " + routeLoopA: {},
+	} {
+		var matched []string
+		for name, cmd := range c.registry.commands {
+			if groups := cmd.Pattern.FindStringSubmatch(input); groups != nil {
+				matched = append(matched, name)
+				assert.Equal(t, want.args, groups[1:], "%q", input)
+			}
+		}
+		if want.name == "" {
+			assert.Empty(t, matched, "%q", input)
+			continue
+		}
+		assert.Equal(t, []string{want.name}, matched, "%q", input)
+	}
+}

@@ -132,7 +132,7 @@ Known boundaries remain:
   are separately tested; mock orchestration does not qualify live-model interpretation of those prompts.
 - Rich artifact/prose evidence-body rendering and context handoff remain limited by
   [#261](https://github.com/C360Studio/semteams/issues/261). Raw envelope inspection is a narrower capability.
-- No retained beta.160 state conversion, SemSource dogfooding, SemEngine acceptance or Program Pulse shipment is
+- No retained beta.160 state conversion, SemSource dogfooding, SemEngine acceptance or status report shipment is
   established by this pack. Parked development packs remain unwired.
 
 The pack has no `chain.mode`, phasevalidator or chainstall dependency. Those historical mechanisms remain retired.

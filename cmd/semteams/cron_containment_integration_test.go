@@ -26,7 +26,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// cronTestRule is a cron rule with the shipped pulse action's shape, ticking
+// cronTestRule is a cron rule with the shipped status report action's shape, ticking
 // every second so a test sees several ticks.
 func cronTestRule(t *testing.T, id string, enabled bool, cooldown string) json.RawMessage {
 	t.Helper()
@@ -34,19 +34,19 @@ func cronTestRule(t *testing.T, id string, enabled bool, cooldown string) json.R
 		"id": id, "type": "cron", "name": id, "enabled": enabled, "schedule": "@every 1s", "cooldown": cooldown,
 		"actions": []any{map[string]any{
 			"type": "publish_agent", "max_iterations": 0, "subject": "agent.task.coordinator", "role": "coordinator",
-			"loop_max_iterations": "8", "model": "coordinator", "prompt": "Scheduled pulse check.",
+			"loop_max_iterations": "8", "model": "coordinator", "prompt": "Scheduled status report check.",
 		}},
 	})
 	require.NoError(t, err)
 	return raw
 }
 
-// pulseRule is the shipped scheduled pulse with only its schedule and
+// statusReportRule is the shipped scheduled status report with only its schedule and
 // cooldown shortened and its enabled flag set, decoded as the rule processor
 // decodes it.
-func pulseRule(t *testing.T, enabled bool) rulepkg.Definition {
+func statusReportRule(t *testing.T, enabled bool) rulepkg.Definition {
 	t.Helper()
-	const path = "../../configs/rules/research/10-scheduled-program-pulse.json"
+	const path = "../../configs/rules/research/10-scheduled-status-report.json"
 	data, err := os.ReadFile(path)
 	require.NoError(t, err)
 	var fields map[string]any
@@ -121,7 +121,7 @@ func cronTickCount(t *testing.T, registry *metric.MetricsRegistry, ruleID, statu
 // spec: openspec/specs/research-containment/spec.md#Requirement: Scheduled cron inflight, cooldown, and Pattern-B kill-switch containment
 func TestScheduledCronInflightAndCooldownContainment(t *testing.T) {
 	t.Run("inflight_skips_overlapping_ticks", func(t *testing.T) {
-		const ruleID = "scheduled_pulse_inflight_test"
+		const ruleID = "scheduled_status_report_inflight_test"
 		broker := natstest.New(t)
 		ctx, cancel := context.WithTimeout(context.WithoutCancel(t.Context()), time.Minute)
 		t.Cleanup(cancel)
@@ -208,7 +208,7 @@ func TestScheduledCronInflightAndCooldownContainment(t *testing.T) {
 	})
 
 	t.Run("cooldown_suppresses_subsequent_ticks_across_a_restart", func(t *testing.T) {
-		const ruleID = "scheduled_pulse_cooldown_test"
+		const ruleID = "scheduled_status_report_cooldown_test"
 		rig := startRuleRig(t, nil, func(c map[string]any) {
 			cronOnlyPack(c)
 			c["inline_rules"] = []json.RawMessage{cronTestRule(t, ruleID, true, "1h")}
@@ -242,16 +242,16 @@ func TestScheduledCronInflightAndCooldownContainment(t *testing.T) {
 // cron rule through the rule ConfigManager (SaveRule with enabled false)
 // reaches the running rule processor without a restart and stops its ticks
 // (processor/rule docs/configuration.md, "Cron": a running processor takes a
-// new rule set). The shipped pulse rule is disabled by default.
+// new rule set). The shipped status report rule is disabled by default.
 //
 // spec: openspec/specs/research-containment/spec.md#Requirement: Scheduled cron inflight, cooldown, and Pattern-B kill-switch containment
 func TestScheduledCronPatternBKillSwitch(t *testing.T) {
-	const ruleID = "scheduled_program_pulse"
-	require.False(t, decodeRigRule(t, "research/10-scheduled-program-pulse.json").Enabled,
-		"shipped 10-scheduled-program-pulse.json must be disabled by default")
-	rig := startRuleRig(t, []string{"research/10-scheduled-program-pulse.json"}, cronOnlyPack)
+	const ruleID = "scheduled_status_report"
+	require.False(t, decodeRigRule(t, "research/10-scheduled-status-report.json").Enabled,
+		"shipped 10-scheduled-status-report.json must be disabled by default")
+	rig := startRuleRig(t, []string{"research/10-scheduled-status-report.json"}, cronOnlyPack)
 
-	require.NoError(t, rig.rt.rules.SaveRule(rig.ctx, ruleID, pulseRule(t, true)))
+	require.NoError(t, rig.rt.rules.SaveRule(rig.ctx, ruleID, statusReportRule(t, true)))
 	fetch, fetchCancel := context.WithTimeout(rig.ctx, 10*time.Second)
 	defer fetchCancel()
 	msg, err := rig.tasks.Next(jetstream.FetchContext(fetch))
@@ -263,9 +263,9 @@ func TestScheduledCronPatternBKillSwitch(t *testing.T) {
 	require.True(t, ok, "payload %T", env.Payload())
 	require.NotNil(t, task.MaxIterations)
 	require.Equal(t, 8, *task.MaxIterations)
-	require.Contains(t, task.Prompt, "@pulse")
+	require.Contains(t, task.Prompt, "@status")
 
-	require.NoError(t, rig.rt.rules.SaveRule(rig.ctx, ruleID, pulseRule(t, false)))
+	require.NoError(t, rig.rt.rules.SaveRule(rig.ctx, ruleID, statusReportRule(t, false)))
 	// The rule manager applies the save asynchronously and ticks come every
 	// second, so the absence of a tick is observed over windows: the first may
 	// hold the one tick admitted before the apply, the second must hold none.
