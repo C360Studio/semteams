@@ -328,7 +328,7 @@ var _ component.Discoverable = (*Component)(nil)
 
 // R1 quarantined a post-effect response failure on the command lane, and round
 // 6 found the predicate too wide: it keyed on where the TARGET came from, which
-// is true of a bare `/status` and of the three arms of bare `/cancel` that
+// is true of a bare `/loop` and of the three arms of bare `/cancel` that
 // publish nothing. It was true of `/help` and `/loops` too, until the commands
 // that declare they consume no target stopped being given one
 // (`ResolvesActiveLoop`, command_registry.go:22-38); those two now fail the
@@ -421,13 +421,13 @@ func TestEffectFreeCommandWithFailedResponseRetries(t *testing.T) {
 		c, deliver, handles, ctx, cancel := newLane(t)
 		defer cancel()
 		// A current loop on this route, so handleCommand's auto-continue branch
-		// resolves a target for the argument-less /status, which declares it
+		// resolves a target for the argument-less /loop, which declares it
 		// consumes one (commands.go:29-35) — the exact condition that used to
 		// be sufficient to quarantine. The source moved from the process-local
 		// tracker to durable authority (#1329); the provenance fact the
 		// quarantine arm reads did not.
 		seedCurrentLoops(t, c, currentLoop(activeLoopID))
-		// The gate's read seam, recording. A bare /status reaches it ONLY with
+		// The gate's read seam, recording. A bare /loop reaches it ONLY with
 		// a resolved target: given none it answers "No active loop" and returns
 		// before the gate (commands.go:241-251), and that answer settles
 		// identically. Without this witness the case cannot tell the resolved
@@ -445,7 +445,7 @@ func TestEffectFreeCommandWithFailedResponseRetries(t *testing.T) {
 			return currentLoop(activeLoopID), nil
 		}
 
-		msg := command(t, "message-bare-status", "/status")
+		msg := command(t, "message-bare-loop", "/loop")
 		deliver(ctx, msg)
 
 		readMu.Lock()
@@ -456,7 +456,7 @@ func TestEffectFreeCommandWithFailedResponseRetries(t *testing.T) {
 
 		// And the lane still takes work, which is the cost a Quarantine here
 		// would have imposed on every later user message.
-		second := command(t, "message-bare-status-2", "/status")
+		second := command(t, "message-bare-loop-2", "/loop")
 		deliver(ctx, second)
 		require.Equal(t, int32(1), second.naks.Load(), "the lane refused a later delivery")
 	})
@@ -491,7 +491,7 @@ func TestEffectFreeCommandWithFailedResponseRetries(t *testing.T) {
 	// This one discriminates neither predicate: with no loop to resolve,
 	// targetResolved is false, so the old provenance-only arm retried it too.
 	// It pins the no-loop path against a future widening, and is not coverage of
-	// the two-conjunct rule — the bare /status and settled bare /cancel above
+	// the two-conjunct rule — the bare /loop and settled bare /cancel above
 	// are, and both prove the target was resolved by the DELIVERY rather than
 	// by a separate call the delivery need not have made.
 	t.Run("a bare cancel with no loop to resolve", func(t *testing.T) {

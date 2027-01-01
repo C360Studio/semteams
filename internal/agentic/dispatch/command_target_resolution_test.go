@@ -288,10 +288,10 @@ func TestCommandsThatConsumeNoTargetRunUnderRouteAmbiguity(t *testing.T) {
 	})
 
 	t.Run("a command that does take a target still resolves one", func(t *testing.T) {
-		// The negative half: /status consumes the target it is given, so it
+		// The negative half: /loop consumes the target it is given, so it
 		// keeps resolving — and keeps refusing when the route is ambiguous.
 		// Without this a fix that simply stopped resolving would pass.
-		rec := httpCommand(t, newAmbiguousHTTPRoute(t), "/status")
+		rec := httpCommand(t, newAmbiguousHTTPRoute(t), "/loop")
 
 		require.Equal(t, http.StatusConflict, rec.Code, rec.Body.String())
 		assert.Contains(t, rec.Body.String(), "multiple current loops match the user/channel route")
@@ -336,7 +336,7 @@ func TestRouteAmbiguityRefusalIsAnsweredAndMeteredOnTheRouteSeam(t *testing.T) {
 		c := newAmbiguousHTTPRoute(t)
 		require.Zero(t, testutil.CollectAndCount(c.metrics.loopAdmissionRefusals))
 
-		rec := httpCommand(t, c, "/status")
+		rec := httpCommand(t, c, "/loop")
 
 		require.Equal(t, http.StatusConflict, rec.Code, rec.Body.String())
 		require.Equal(t, float64(1),

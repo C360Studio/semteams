@@ -3,7 +3,7 @@
 ## Purpose
 
 SemTeams is an always-on program manager for a configurable portfolio. Its first target MVP is a read-only,
-evidence-backed Program Pulse; current research and autoresearch packs demonstrate the agent foundation.
+evidence-backed status report; current research and autoresearch packs demonstrate the agent foundation.
 
 Today SemTeams composes SemEngine's substrate and its own absorbed agent runtime through its product shell, Svelte UI, category rule packs,
 persona corpus, product tools and journeys. ADR-061 assigns the target agent runtime to SemTeams and the shared
@@ -50,7 +50,7 @@ controls. This direction does not claim that pack activation or the future UI is
 
 - Runtime saved-flow authoring, managers and template seeds are retired. The UI exposes admitted composition and
   graph exploration. The rule manager joins configuration through a registered key family and readiness barrier.
-- Evidence-body rendering and artifact handoff remain limited by #261. Program Pulse remains the target product,
+- Evidence-body rendering and artifact handoff remain limited by #261. The status report remains the target product,
   not shipped behavior. The absorbed development pack and new artifact/control UI are also future behavior.
 - SemSource-backed dogfooding waits for SemSource readiness. The SemEngine cutover is done (ADR-065): rollback is
   fix-forward, the only full fallback is pre-swap `053e8361` on fresh storage, and a stop signal ends a
