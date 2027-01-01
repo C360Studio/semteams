@@ -150,6 +150,63 @@ jobs:
       - name: Test publish verify script
         run: task publish:verify-test
 
+  # Four browser journeys on the mock-LLM Docker stack (#507). Not in required.needs: a red one shows on the pull request
+  # and does not block it. No key or secret is set, so no model or provider call can be paid.
+  journeys:
+    name: ${{ github.event.pull_request.draft && 'Journeys (draft, skipped)' || 'Journeys' }}
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Go
+        uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22.20.0
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+
+      - name: Install pinned task runner
+        run: go install github.com/go-task/task/v3/cmd/task@v3.55.0
+
+      - name: Install UI dependencies and Chromium
+        working-directory: ui
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      # KEEP_STACK_UP leaves the last stack running, so a failed one still has its logs. Each journey resets the stack
+      # before it starts. This step times out before the job does, so a hang still uploads them.
+      - name: Journeys
+        timeout-minutes: 25
+        env:
+          KEEP_STACK_UP: "1"
+        run: task ui:test:e2e:ci
+
+      # Written after Playwright ran, which empties test-results when it starts.
+      - name: Collect container logs
+        if: failure()
+        run: |
+          mkdir -p ui/test-results/container-logs
+          docker ps -a --filter label=com.docker.compose.project=semteams-agentic --format '{{.Names}}' | while read -r name; do
+            docker logs "$name" > "ui/test-results/container-logs/$name.log" 2>&1
+          done
+
+      - name: Upload traces and container logs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: journeys-failure
+          path: ui/test-results/
+
   # Single required status check: anything other than success in a needed job fails the aggregate. Merge check is
   # its own workflow and required check (merge-check.yml, ateam #255), so an open flake issue or a missing review never
   # fails Required.

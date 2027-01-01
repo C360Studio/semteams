@@ -671,15 +671,29 @@ test.describe("Work board: fixtures + live ops control", () => {
 // backend, so they sit outside the describe whose beforeAll requires /health.
 // Selection and view live in the URL; a click has to be a real client-side
 // navigation for page.url (and so the view and the open item) to follow.
+//
+// CI runs the first two alone on a fresh stack (task test:e2e:ci filters on
+// their titles), so they meet a UI server that has compiled nothing yet:
+// waitForBoard may use up to 90s, more than Playwright's default test timeout.
 test.describe("Work board: in-page URL state", () => {
+  test.setTimeout(120_000);
+
+  // spec: openspec/specs/observable-work/spec.md#Requirement: Work lens over GitHub issue-backed work items
   test("in-page Table toggle renders the table", async ({ page }) => {
     await page.goto("/work");
     await waitForBoard(page);
+    const boardCards = await page.getByTestId("work-item-card").count();
+    expect(boardCards, "the fixture board has items").toBeGreaterThan(0);
+
     await page.getByTestId("view-table").click();
     await expect(page).toHaveURL(/[?&]view=table(&|$)/);
     await expect(page.getByTestId("work-table")).toBeVisible({
       timeout: 5_000,
     });
+    await expect(
+      page.getByTestId("work-item-row"),
+      "table and board must list the same items",
+    ).toHaveCount(boardCards);
   });
 
   test("in-page card selection opens the item overview and scopes ChatBar context", async ({

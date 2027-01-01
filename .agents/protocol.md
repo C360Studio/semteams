@@ -170,9 +170,11 @@ rewired parked pack, or an unproved composition-root invariant.
 ## 3. Verification and CI baseline
 
 `.github/workflows/ci.yml` runs the Go, UI, and Governance/OpenSpec jobs for every non-draft pull request and push to
-`main`; all three feed the stable `Required` aggregate check-run. `.github/workflows/merge-check.yml` runs `Merge check`
+`main`; all three feed the stable `Required` aggregate check-run. Its `Journeys` job runs four browser journeys on the
+mock-LLM stack (`task ui:test:e2e:ci`) outside `Required`, so a red one shows without blocking, and `task validate` does
+not run it. `.github/workflows/merge-check.yml` runs `Merge check`
 (`ateam review gate` from the base commit) as a second required check; the `main` ruleset requires both. Locally,
-`task validate` (`scripts/validate.sh`, alias `task verify`) mirrors all three lanes (including `task ateam:doctor`) in
+`task validate` (`scripts/validate.sh`, alias `task verify`) mirrors the three lanes `Required` needs (including `task ateam:doctor`) in
 read-only mode without mutating tracked or untracked worktree files. Gate selection per diff and evidence recording live in [preflight](skills/preflight/SKILL.md).
 Publication is tag-only through `.github/workflows/publish.yml`; see [`docs/release.md`](../docs/release.md).
 
@@ -242,6 +244,8 @@ change's spec moves to `openspec/specs/` in the archive commit (owner ruling on 
   explain by your diff is filed before the next push. An open `class:flake` the PR does not close fails `Merge check`,
   not `Required`. A fresh green over an open `class:flake` in a required job is rerun-to-green, not a fix: fix the flake
   in a PR that closes the `class:flake` issue and shows the reproduction (command and failure rate before and after). A flake that comes back reopens its issue.
+  A journey that flakes while `Journeys` is outside `Required` is filed as an ordinary issue naming the job, without
+  `class:flake`, which would block every merge.
 - **Hold-my-beer:** `.agents/review-policy.json` sets `"hold_my_beer": true` (owner decision of 2026-12-04 on
   [#412](https://github.com/C360Studio/semteams/issues/412#issuecomment-7412995277), item 4; #435). Under `/coordinate`
   only, the coordinator starts a judge ([`contracts/judge.md`](contracts/judge.md)) instead of asking the owner, once
