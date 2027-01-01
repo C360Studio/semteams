@@ -25,9 +25,19 @@
           "color": {
             "mode": "thresholds"
           },
-          "mappings": [],
-          "max": 1,
-          "min": 0,
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "text": "Down"
+                },
+                "1": {
+                  "text": "Up"
+                }
+              },
+              "type": "value"
+            }
+          ],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -36,158 +46,41 @@
                 "value": null
               },
               {
-                "color": "yellow",
-                "value": 0.5
-              },
-              {
                 "color": "green",
-                "value": 0.8
+                "value": 1
               }
             ]
-          },
-          "unit": "percentunit"
+          }
         }
       },
       "gridPos": {
-        "h": 6,
-        "w": 8,
+        "h": 4,
+        "w": 4,
         "x": 0,
         "y": 0
       },
       "id": 1,
       "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
         "orientation": "auto",
         "reduceOptions": {
           "calcs": ["lastNotNull"],
           "fields": "",
           "values": false
         },
-        "showThresholdLabels": false,
-        "showThresholdMarkers": true
+        "textMode": "value"
       },
       "pluginVersion": "9.0.0",
       "targets": [
         {
-          "expr": "semstreams_cache_hits_total{cache=\"l1\"} / (semstreams_cache_hits_total{cache=\"l1\"} + semstreams_cache_misses_total{cache=\"l1\"})",
+          "expr": "up{job=\"semteams\"}",
           "refId": "A"
         }
       ],
-      "title": "L1 Cache Hit Rate",
-      "type": "gauge"
-    },
-    {
-      "datasource": "Prometheus",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "mappings": [],
-          "max": 1,
-          "min": 0,
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "red",
-                "value": null
-              },
-              {
-                "color": "yellow",
-                "value": 0.5
-              },
-              {
-                "color": "green",
-                "value": 0.7
-              }
-            ]
-          },
-          "unit": "percentunit"
-        }
-      },
-      "gridPos": {
-        "h": 6,
-        "w": 8,
-        "x": 8,
-        "y": 0
-      },
-      "id": 2,
-      "options": {
-        "orientation": "auto",
-        "reduceOptions": {
-          "calcs": ["lastNotNull"],
-          "fields": "",
-          "values": false
-        },
-        "showThresholdLabels": false,
-        "showThresholdMarkers": true
-      },
-      "pluginVersion": "9.0.0",
-      "targets": [
-        {
-          "expr": "semstreams_cache_hits_total{cache=\"l2\"} / (semstreams_cache_hits_total{cache=\"l2\"} + semstreams_cache_misses_total{cache=\"l2\"})",
-          "refId": "A"
-        }
-      ],
-      "title": "L2 Cache Hit Rate",
-      "type": "gauge"
-    },
-    {
-      "datasource": "Prometheus",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "mappings": [],
-          "max": 1,
-          "min": 0,
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "red",
-                "value": null
-              },
-              {
-                "color": "yellow",
-                "value": 0.3
-              },
-              {
-                "color": "green",
-                "value": 0.5
-              }
-            ]
-          },
-          "unit": "percentunit"
-        }
-      },
-      "gridPos": {
-        "h": 6,
-        "w": 8,
-        "x": 16,
-        "y": 0
-      },
-      "id": 3,
-      "options": {
-        "orientation": "auto",
-        "reduceOptions": {
-          "calcs": ["lastNotNull"],
-          "fields": "",
-          "values": false
-        },
-        "showThresholdLabels": false,
-        "showThresholdMarkers": true
-      },
-      "pluginVersion": "9.0.0",
-      "targets": [
-        {
-          "expr": "semstreams_cache_hits_total{cache=\"l3\"} / (semstreams_cache_hits_total{cache=\"l3\"} + semstreams_cache_misses_total{cache=\"l3\"})",
-          "refId": "A"
-        }
-      ],
-      "title": "L3 Cache Hit Rate",
-      "type": "gauge"
+      "title": "Service Status",
+      "type": "stat"
     },
     {
       "datasource": "Prometheus",
@@ -197,7 +90,152 @@
             "mode": "palette-classic"
           },
           "custom": {
-            "axisLabel": "Hit Rate",
+            "axisLabel": "Loops",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "tooltip": false,
+              "viz": false,
+              "legend": false
+            },
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "short"
+        }
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 4,
+        "y": 0
+      },
+      "id": 2,
+      "options": {
+        "legend": {
+          "calcs": ["last"],
+          "displayMode": "table",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "pluginVersion": "9.0.0",
+      "targets": [
+        {
+          "expr": "semteams_agentic_loop_loops_created_total",
+          "legendFormat": "Created",
+          "refId": "A"
+        },
+        {
+          "expr": "semteams_agentic_loop_loops_completed_total",
+          "legendFormat": "Completed",
+          "refId": "B"
+        },
+        {
+          "expr": "sum(semteams_agentic_loop_loops_failed_total) or (0 * sum(semteams_agentic_loop_loops_completed_total))",
+          "legendFormat": "Failed or cancelled",
+          "refId": "C"
+        }
+      ],
+      "title": "Agent Loops (since backend start)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 0.05
+              },
+              {
+                "color": "red",
+                "value": 0.1
+              }
+            ]
+          },
+          "unit": "percentunit"
+        }
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 16,
+        "y": 0
+      },
+      "id": 3,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value"
+      },
+      "pluginVersion": "9.0.0",
+      "targets": [
+        {
+          "expr": "(sum(semteams_agentic_loop_loops_failed_total{reason!=\"cancelled\"}) or vector(0)) / ((sum(semteams_agentic_loop_loops_completed_total) + (sum(semteams_agentic_loop_loops_failed_total{reason!=\"cancelled\"}) or vector(0))) > 0)",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "Failed Loops (share since backend start)",
+      "type": "stat"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisLabel": "Latency",
             "axisPlacement": "auto",
             "barAlignment": 0,
             "drawStyle": "line",
@@ -225,8 +263,6 @@
             }
           },
           "mappings": [],
-          "max": 1,
-          "min": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -236,19 +272,19 @@
               }
             ]
           },
-          "unit": "percentunit"
+          "unit": "s"
         }
       },
       "gridPos": {
         "h": 8,
-        "w": 24,
+        "w": 12,
         "x": 0,
-        "y": 6
+        "y": 8
       },
       "id": 4,
       "options": {
         "legend": {
-          "calcs": ["mean", "min", "max"],
+          "calcs": ["mean", "max", "p95"],
           "displayMode": "table",
           "placement": "bottom"
         },
@@ -259,22 +295,22 @@
       "pluginVersion": "9.0.0",
       "targets": [
         {
-          "expr": "rate(semstreams_cache_hits_total{cache=\"l1\"}[5m]) / (rate(semstreams_cache_hits_total{cache=\"l1\"}[5m]) + rate(semstreams_cache_misses_total{cache=\"l1\"}[5m]))",
-          "legendFormat": "L1 Hit Rate",
+          "expr": "histogram_quantile(0.50, sum by (le) (rate(semteams_agentic_model_request_duration_seconds_bucket[5m])))",
+          "legendFormat": "p50",
           "refId": "A"
         },
         {
-          "expr": "rate(semstreams_cache_hits_total{cache=\"l2\"}[5m]) / (rate(semstreams_cache_hits_total{cache=\"l2\"}[5m]) + rate(semstreams_cache_misses_total{cache=\"l2\"}[5m]))",
-          "legendFormat": "L2 Hit Rate",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(semteams_agentic_model_request_duration_seconds_bucket[5m])))",
+          "legendFormat": "p95",
           "refId": "B"
         },
         {
-          "expr": "rate(semstreams_cache_hits_total{cache=\"l3\"}[5m]) / (rate(semstreams_cache_hits_total{cache=\"l3\"}[5m]) + rate(semstreams_cache_misses_total{cache=\"l3\"}[5m]))",
-          "legendFormat": "L3 Hit Rate",
+          "expr": "histogram_quantile(0.99, sum by (le) (rate(semteams_agentic_model_request_duration_seconds_bucket[5m])))",
+          "legendFormat": "p99",
           "refId": "C"
         }
       ],
-      "title": "Cache Hit Rates Over Time",
+      "title": "Model Request Latency",
       "type": "timeseries"
     },
     {
@@ -285,7 +321,7 @@
             "mode": "palette-classic"
           },
           "custom": {
-            "axisLabel": "Size",
+            "axisLabel": "Count",
             "axisPlacement": "auto",
             "barAlignment": 0,
             "drawStyle": "line",
@@ -327,8 +363,8 @@
       "gridPos": {
         "h": 8,
         "w": 12,
-        "x": 0,
-        "y": 14
+        "x": 12,
+        "y": 8
       },
       "id": 5,
       "options": {
@@ -344,115 +380,24 @@
       "pluginVersion": "9.0.0",
       "targets": [
         {
-          "expr": "semstreams_cache_size{cache=\"l1\"}",
-          "legendFormat": "L1 Size",
+          "expr": "semteams_agentic_loop_active_loops",
+          "legendFormat": "Active loops (can read low after a restart)",
           "refId": "A"
         },
         {
-          "expr": "semstreams_cache_size{cache=\"l2\"}",
-          "legendFormat": "L2 Size",
+          "expr": "sum(semteams_agentic_model_requests_in_flight)",
+          "legendFormat": "Model requests in flight",
           "refId": "B"
-        },
-        {
-          "expr": "semstreams_cache_size{cache=\"l3\"}",
-          "legendFormat": "L3 Size",
-          "refId": "C"
         }
       ],
-      "title": "Cache Sizes",
-      "type": "timeseries"
-    },
-    {
-      "datasource": "Prometheus",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisLabel": "Evictions/sec",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "drawStyle": "line",
-            "fillOpacity": 10,
-            "gradientMode": "none",
-            "hideFrom": {
-              "tooltip": false,
-              "viz": false,
-              "legend": false
-            },
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 5,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "never",
-            "spanNulls": true,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          },
-          "unit": "ops"
-        }
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 14
-      },
-      "id": 6,
-      "options": {
-        "legend": {
-          "calcs": ["mean", "max"],
-          "displayMode": "table",
-          "placement": "bottom"
-        },
-        "tooltip": {
-          "mode": "multi"
-        }
-      },
-      "pluginVersion": "9.0.0",
-      "targets": [
-        {
-          "expr": "rate(semstreams_cache_evictions_total{cache=\"l1\"}[5m])",
-          "legendFormat": "L1 Evictions",
-          "refId": "A"
-        },
-        {
-          "expr": "rate(semstreams_cache_evictions_total{cache=\"l2\"}[5m])",
-          "legendFormat": "L2 Evictions",
-          "refId": "B"
-        },
-        {
-          "expr": "rate(semstreams_cache_evictions_total{cache=\"l3\"}[5m])",
-          "legendFormat": "L3 Evictions",
-          "refId": "C"
-        }
-      ],
-      "title": "Cache Eviction Rates",
+      "title": "Work In Flight",
       "type": "timeseries"
     }
   ],
   "refresh": "10s",
   "schemaVersion": 36,
   "style": "dark",
-  "tags": ["semstreams", "cache", "performance"],
+  "tags": ["semteams", "overview"],
   "templating": {
     "list": []
   },
@@ -462,7 +407,7 @@
   },
   "timepicker": {},
   "timezone": "browser",
-  "title": "Cache Performance",
-  "uid": "semstreams-cache",
+  "title": "SemTeams Overview",
+  "uid": "semteams-overview",
   "version": 1
 }

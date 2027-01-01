@@ -1,7 +1,4 @@
-# Prometheus configuration for SemStreams
-#
-# This configuration scrapes metrics from SemStreams components.
-# All metrics are exposed at a single endpoint with component labels.
+# Prometheus configuration for SemTeams
 
 global:
   scrape_interval: 15s # How frequently to scrape targets
@@ -9,38 +6,19 @@ global:
 
   # Attach these labels to any time series or alerts
   external_labels:
-    monitor: "semstreams"
+    monitor: "semteams"
     environment: "local"
 
 # Scrape configurations
 scrape_configs:
-  # SemStreams unified metrics endpoint
-  # All component metrics are exposed here with 'component' labels
-  - job_name: "semstreams"
+  # SemTeams backend on the host (`task dev:start`). One endpoint serves the
+  # agent runtime's semteams_* and SemEngine's semengine_* metrics.
+  - job_name: "semteams"
     static_configs:
-      - targets:
-          # Primary SemStreams instance (e2e.yml, tiered.yml statistical profile)
-          - "host.docker.internal:9090"
-        labels:
-          tier: "primary"
-      - targets:
-          # Secondary SemStreams instance (tiered.yml semantic profile)
-          - "host.docker.internal:9190"
-        labels:
-          tier: "semantic"
+      - targets: ["host.docker.internal:9090"]
     metrics_path: "/metrics"
     scrape_interval: 10s
     scrape_timeout: 5s
-    # Relabel to add instance info
-    relabel_configs:
-      - source_labels: [__address__]
-        regex: ".*:9090"
-        target_label: instance
-        replacement: "statistical"
-      - source_labels: [__address__]
-        regex: ".*:9190"
-        target_label: instance
-        replacement: "semantic"
 
   # Prometheus self-monitoring
   - job_name: "prometheus"
