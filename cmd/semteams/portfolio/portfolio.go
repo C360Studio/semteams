@@ -1,7 +1,7 @@
 // Package portfolio loads and validates the operator-authored program, project,
 // and repository configuration defined by configs/portfolio/portfolio.schema.json.
 //
-// Shared by the github_read product tool (#273) and the program-report pulse
+// Shared by the github_read product tool (#273) and the status report
 // walking skeleton (#267). Enforces the same structural and uniqueness rules as
 // ui/src/lib/server/work/portfolio.ts:
 //   - unknown JSON properties are rejected;

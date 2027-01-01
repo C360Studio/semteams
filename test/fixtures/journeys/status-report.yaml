@@ -1,5 +1,5 @@
-name: program-pulse
-description: "Multi-project Program Pulse (/pulse) journey over the C360 portfolio (semteams + semengine) using github_read (#267, #273). Proves coordinator routing, 2-epic project fan-out, primary GitHub evidence collection via github_read, mechanical derivation verification in emit_research_artifact, and separation of observed facts, recommendations, and open gaps."
+name: status-report
+description: "Multi-project status report (/status) journey over the C360 portfolio (semteams + semengine) using github_read (#267, #273). Proves coordinator routing, 2-epic project fan-out, primary GitHub evidence collection via github_read, mechanical derivation verification in emit_research_artifact, and separation of observed facts, recommendations, and open gaps."
 responses_by_role:
   - match: Delegation rules
     responses:
@@ -8,14 +8,14 @@ responses_by_role:
           arguments_json: >
             {
               "action": "research",
-              "reason": "The operator requested a Program Pulse (/pulse) across the configured C360 portfolio projects (semteams and semengine). Routing to the research category so the planner decomposes by configured project and gatherers collect primary GitHub evidence via github_read."
+              "reason": "The operator requested a status report (/status) across the configured C360 portfolio projects (semteams and semengine). Routing to the research category so the planner decomposes by configured project and gatherers collect primary GitHub evidence via github_read."
             }
       - tool_call:
           name: decide
           arguments_json: >
             {
               "action": "respond_direct",
-              "reason": "Program Pulse — C360 Platform (semteams + semengine):\n\nObserved Facts (GitHub evidence):\n- SemTeams (C360Studio/semteams): Issue #267 (Program Pulse walking skeleton) is open for milestone v0.2.0; PR #336 (planner fan-out ceiling and containment budgets) merged at commit 6777381e with Repository CI run #9001 passing; release v0.1.3 is published.\n- SemEngine (C360Studio/semengine): Issue #24 (generic attempt, effect ledger, and replay contract) is open as the cross-repo durability dependency for ADR-061; commit a1b2c3d4 passed CI run #9002.\n\nRecommendations:\n- Complete and merge #267 on C360Studio/semteams to close epic #269 and tag v0.2.0.\n- Keep SemTeams on its existing recovery surface until C360Studio/semengine#24 lands.\n\nOpen Gaps:\n- C360Studio/semengine has no published GitHub releases (releases surface returned 0 records)."
+              "reason": "Status report — C360 Platform (semteams + semengine):\n\nObserved Facts (GitHub evidence):\n- SemTeams (C360Studio/semteams): Issue #267 (status report walking skeleton) is open for milestone v0.2.0; PR #336 (planner fan-out ceiling and containment budgets) merged at commit 6777381e with Repository CI run #9001 passing; release v0.1.3 is published.\n- SemEngine (C360Studio/semengine): Issue #24 (generic attempt, effect ledger, and replay contract) is open as the cross-repo durability dependency for ADR-061; commit a1b2c3d4 passed CI run #9002.\n\nRecommendations:\n- Complete and merge #267 on C360Studio/semteams to close epic #269 and tag v0.2.0.\n- Keep SemTeams on its existing recovery surface until C360Studio/semengine#24 lands.\n\nOpen Gaps:\n- C360Studio/semengine has no published GitHub releases (releases surface returned 0 records)."
             }
   - match: Emit the typed plan
     responses:
@@ -24,9 +24,9 @@ responses_by_role:
           arguments_json: >
             {
               "revision": 1,
-              "title": "C360 Platform Program Pulse — semteams and semengine",
-              "goal": "Produce an evidence-backed Program Pulse across configured C360 portfolio projects semteams and semengine, covering open issues, pull requests, releases, recent commits, CI health, cross-project risks, and explicit gaps.",
-              "context": "The operator invoked /pulse for the C360 Platform portfolio. Two parallel gatherers will query github_read for the configured semteams and semengine projects.",
+              "title": "C360 Platform status report — semteams and semengine",
+              "goal": "Produce an evidence-backed status report across configured C360 portfolio projects semteams and semengine, covering open issues, pull requests, releases, recent commits, CI health, cross-project risks, and explicit gaps.",
+              "context": "The operator invoked /status for the C360 Platform portfolio. Two parallel gatherers will query github_read for the configured semteams and semengine projects.",
               "scope_in": [
                 "Configured project semteams (C360Studio/semteams) issues, PRs, releases, commits, and CI status",
                 "Configured project semengine (C360Studio/semengine) issues, PRs, releases, commits, and CI status",
@@ -76,7 +76,7 @@ responses_by_role:
           arguments_json: >
             {
               "revision": 1,
-              "title": "C360 Platform Program Pulse",
+              "title": "C360 Platform status report",
               "actors": [
                 {
                   "name": "SemTeams (C360Studio/semteams)",
@@ -88,7 +88,7 @@ responses_by_role:
                       "origin_id": "github://c360studio/semteams/issues/267",
                       "retrieved_at": "2026-10-17T08:00:00Z",
                       "source_class": "primary",
-                      "quote": "Title: program-report: deliver a read-only Program Pulse walking skeleton",
+                      "quote": "Title: program-report: deliver a read-only status report walking skeleton",
                       "tool_result_ref": "call_gather_gh_c360",
                       "revision": 1
                     },
@@ -156,11 +156,11 @@ responses_by_role:
                 "Recommendation: preserve existing SemTeams recovery mechanics until C360Studio/semengine#24 ships the generic attempt/effect/replay substrate contract"
               ],
               "addressed_gaps": [
-                "Program Pulse covers both configured projects (semteams and semengine) with primary GitHub citations and explicit gap disclosure"
+                "Status report covers both configured projects (semteams and semengine) with primary GitHub citations and explicit gap disclosure"
               ],
               "open_gaps": [
                 "No published GitHub releases found for configured repository C360Studio/semengine (releases surface returned 0 records)",
-                "needs_test_harness: not applicable — read-only portfolio Program Pulse synthesis"
+                "needs_test_harness: not applicable — read-only portfolio status report synthesis"
               ],
               "substrate_mutations": []
             }
@@ -169,7 +169,7 @@ responses_by_role:
           arguments_json: >
             {
               "action": "emit",
-              "reason": "Program Pulse artifact rev 1 emitted for C360 Platform (semteams + semengine) with primary github_read citations, explicit recommendations, and open_gaps disclosure."
+              "reason": "Status report artifact rev 1 emitted for C360 Platform (semteams + semengine) with primary github_read citations, explicit recommendations, and open_gaps disclosure."
             }
   - match: Reviewer — RESEARCH phase
     responses:
@@ -178,7 +178,7 @@ responses_by_role:
           arguments_json: >
             {
               "action": "approved",
-              "reason": "Program Pulse artifact verified: both configured portfolio projects (SemTeams, SemEngine) carry primary github_read citations, cross-project durability dependency is documented, recommendations are clearly labeled in tasks, and the missing SemEngine release surface is disclosed in open_gaps."
+              "reason": "Status report artifact verified: both configured portfolio projects (SemTeams, SemEngine) carry primary github_read citations, cross-project durability dependency is documented, recommendations are clearly labeled in tasks, and the missing SemEngine release surface is disclosed in open_gaps."
             }
   - match: operations analyst
     responses:
@@ -187,5 +187,5 @@ responses_by_role:
           arguments_json: >
             {
               "action": "observed",
-              "reason": "Read the run entity and coordinator loop result. Program Pulse run completed cleanly with verified github_read citations; emitting no findings."
+              "reason": "Read the run entity and coordinator loop result. Status report run completed cleanly with verified github_read citations; emitting no findings."
             }

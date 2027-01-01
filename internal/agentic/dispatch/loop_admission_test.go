@@ -487,7 +487,7 @@ func TestGateReportsExactCurrentStateWithoutMutatingAuthority(t *testing.T) {
 			withPersistedLoops(c, map[string]*agentic.LoopEntity{admissionLoopA: record})
 
 			facts, err := c.admitLoopRequest(context.Background(), loopAdmissionRequest{
-				Seam: seamStatusCommand, Field: "id", Operation: loopOpRead,
+				Seam: seamLoopCommand, Field: "id", Operation: loopOpRead,
 				LoopID: admissionLoopA, Requester: "user-a",
 			})
 

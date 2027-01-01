@@ -32,7 +32,7 @@ type CommandConfig struct {
 	//
 	// This is not RequireLoop, which refuses a command that ends up with no
 	// target at all. All four built-ins declare that false because a bare
-	// `/cancel` and `/status` answer for themselves, which is why it cannot
+	// `/cancel` and `/loop` answer for themselves, which is why it cannot
 	// carry this fact. The two are independent: a command may require a NAMED
 	// loop and still accept no resolved one.
 	ResolvesActiveLoop bool   `json:"resolves_active_loop"`

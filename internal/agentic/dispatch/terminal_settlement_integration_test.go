@@ -160,7 +160,7 @@ func TestIntegrationPersistedLoopMalformedJSONAndIDMismatchArePermanent(t *testi
 // A record that decodes and whose ID matches can still be one this component
 // must not act on. The owner ruling of 2026-09-03 (#1239) removed the paused
 // state with no compatibility machinery, so a record written before the
-// removal is refused HERE rather than carried into the seams: /status would
+// removal is refused HERE rather than carried into the seams: /loop would
 // otherwise report a state the vocabulary no longer defines, and the admission
 // gate would reason about it. It takes the reader's existing permanent
 // classification — a state outside the vocabulary never becomes valid — and no

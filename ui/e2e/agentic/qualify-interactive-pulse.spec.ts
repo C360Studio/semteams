@@ -3,26 +3,26 @@ import type { APIRequestContext } from "@playwright/test";
 
 /**
  * Task 4.1 probe (semengine-workload-qualification, #408): the interactive
- * `/pulse` operator command, as openspec/specs/program-pulse-github-read
- * "Program Pulse execution via the research pack and `/pulse` operator
- * command" states it: teamhint rewrites `/pulse <request>` to
- * `@pulse <request>`, and the coordinator routes it to the research pack,
+ * `/status` operator command, as openspec/specs/status-report-github-read
+ * "Status report execution via the research pack and `/status` operator
+ * command" states it: teamhint rewrites `/status <request>` to
+ * `@status <request>`, and the coordinator routes it to the research pack,
  * spawning researcher-research-plan.
  *
  * Review round 1 on PR #462 (issuecomment-7656871393): the chip spec sends no
- * message and the scheduled probe starts from a formed @pulse prompt, so a
- * mis-mapped token (e.g. pulse -> @research in
+ * message and the scheduled probe starts from a formed @status prompt, so a
+ * mis-mapped token (e.g. status -> @research in
  * cmd/semteams/product_commands.go) passed both. This probe sends the slash
  * command through the dispatch front door and checks the exact text the
  * coordinator received.
  *
- * Stack: FIXTURE=program-pulse.yaml, AGENTIC_CONFIG=e2e-flow-bootstrap.json
- * (the scheduled pulse rule ships disabled), fresh storage.
+ * Stack: FIXTURE=status-report.yaml, AGENTIC_CONFIG=e2e-flow-bootstrap.json
+ * (the scheduled status report rule ships disabled), fresh storage.
  */
 
-const REQUEST = "qualify-408 interactive pulse across semteams and semengine";
-const COMMAND = `/pulse ${REQUEST}`;
-const EXPECTED_PROMPT = `@pulse ${REQUEST}`;
+const REQUEST = "qualify-408 interactive status report across semteams and semengine";
+const COMMAND = `/status ${REQUEST}`;
+const EXPECTED_PROMPT = `@status ${REQUEST}`;
 
 type Loop = { loop_id: string; task_id: string; role?: string; state: string };
 type Entry = {
@@ -61,8 +61,8 @@ async function tasks(request: APIRequestContext): Promise<Entry[]> {
   );
 }
 
-// spec: openspec/specs/program-pulse-github-read/spec.md#Requirement: Program Pulse execution via the research pack and `/pulse` operator command
-test("/pulse reaches the coordinator as @pulse and spawns that coordinator's research planner", async ({
+// spec: openspec/specs/status-report-github-read/spec.md#Requirement: Status report execution via the research pack and `/status` operator command
+test("/status reaches the coordinator as @status and spawns that coordinator's research planner", async ({
   request,
 }) => {
   test.setTimeout(180_000);
@@ -111,7 +111,7 @@ test("/pulse reaches the coordinator as @pulse and spawns that coordinator's res
       {
         timeout: 90_000,
         message:
-          "the @pulse coordinator never spawned a researcher-research-plan task",
+          "the @status coordinator never spawned a researcher-research-plan task",
       },
     )
     .toBe(true);
@@ -125,6 +125,6 @@ test("/pulse reaches the coordinator as @pulse and spawns that coordinator's res
     decisions
       .filter((t) => t.subject.endsWith(`.${coordinatorLoopId}`))
       .map((t) => t.object),
-    "the @pulse coordinator routed to research",
+    "the @status coordinator routed to research",
   ).toEqual(["research"]);
 });

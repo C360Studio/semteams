@@ -3,9 +3,9 @@ import type { APIRequestContext } from "@playwright/test";
 
 /**
  * Task 4.1 probe (semengine-workload-qualification, #408): the SCHEDULED
- * Program Pulse runs to a terminal phase.
+ * status report runs to a terminal phase.
  *
- * The shipped rule configs/rules/research/10-scheduled-program-pulse.json is
+ * The shipped rule configs/rules/research/10-scheduled-status-report.json is
  * disabled on disk (cmd/semteams/cron_containment_integration_test.go,
  * TestScheduledCronPatternBKillSwitch). The probe config
  * configs/qualify-scheduled-pulse.gen.json (git ignored) drops that file from
@@ -16,7 +16,7 @@ import type { APIRequestContext } from "@playwright/test";
  * This spec sends NOTHING to dispatch. Every loop it sees is started by the
  * cron tick, which is the property under test.
  *
- * Required fixture: test/fixtures/journeys/program-pulse.yaml
+ * Required fixture: test/fixtures/journeys/status-report.yaml
  * Required config:  configs/qualify-scheduled-pulse.gen.json
  */
 
@@ -56,7 +56,7 @@ async function triples(
 }
 
 // spec: openspec/specs/research-containment/spec.md#Requirement: Scheduled cron inflight, cooldown, and Pattern-B kill-switch containment
-test("an enabled scheduled pulse rule starts one research run that completes with its artifact", async ({
+test("an enabled scheduled status report rule starts one research run that completes with its artifact", async ({
   request,
 }, testInfo) => {
   test.setTimeout(240_000);
@@ -77,7 +77,7 @@ test("an enabled scheduled pulse rule starts one research run that completes wit
       },
       {
         timeout: 200_000,
-        message: "the scheduled pulse run never reached a terminal phase",
+        message: "the scheduled status report run never reached a terminal phase",
       },
     )
     .toBe("complete");
@@ -99,13 +99,13 @@ test("an enabled scheduled pulse rule starts one research run that completes wit
   );
   const cronTasks = coordinatorTasks.filter((e) =>
     e.raw_data?.payload?.prompt?.startsWith(
-      "@pulse Run the scheduled incremental Program Pulse",
+      "@status Run the scheduled incremental status report",
     ),
   );
   // One fire only: the 20h cooldown holds every later 20s tick.
   expect(
     cronTasks,
-    "exactly one cron-started @pulse coordinator task",
+    "exactly one cron-started @status coordinator task",
   ).toHaveLength(1);
 
   const forRole = (role: string) =>
@@ -165,7 +165,7 @@ test("an enabled scheduled pulse rule starts one research run that completes wit
     /(?:^|\/)\.?artifacts\/research\/.+\.md$/,
   );
 
-  await testInfo.attach("scheduled-pulse-proof", {
+  await testInfo.attach("scheduled-status-proof", {
     contentType: "application/json",
     body: JSON.stringify(
       {

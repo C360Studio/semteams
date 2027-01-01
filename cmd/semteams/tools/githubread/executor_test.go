@@ -363,6 +363,7 @@ func TestExecutorRunScopedCursorStagingAndReplaySafety(t *testing.T) {
 	}
 }
 
+// spec: openspec/specs/status-report-github-read/spec.md#Requirement: Product-local read-only GitHub evidence adapter
 func TestExecutorPartialRepositoryFailureResilience(t *testing.T) {
 	t.Parallel()
 
@@ -394,7 +395,7 @@ func TestExecutorPartialRepositoryFailureResilience(t *testing.T) {
 		case "/repos/C360Studio/semteams/issues":
 			_, _ = w.Write([]byte(`[{
 				"number": 268,
-				"title": "Make Program Pulse scheduled, incremental, and replay-safe",
+				"title": "Make status report scheduled, incremental, and replay-safe",
 				"body": "Incremental cursor and cron cadence.",
 				"state": "open",
 				"html_url": "https://github.com/C360Studio/semteams/issues/268",

@@ -38,10 +38,10 @@
      "characterize X's interface to Y, including the message
      shapes and error semantics", "compare A's Q3 2025
      revenue trajectory against B's, citing quarterly filings", or
-     (for a Program Pulse / portfolio status ask) "audit configured
+     (for a status report / portfolio status ask) "audit configured
      project `<project>` (`<owner>/<repo>`) open issues, PR velocity,
      recent commits/releases, and CI workflow status via `github_read`."
-     For Program Pulse asks, decompose across the operator-configured
+     For a status report ask, decompose across the operator-configured
      portfolio projects/repositories named in the prompt or scope
      (up to 4 epics; group related projects when a portfolio has more
      than 4) and never infer or invent unconfigured repositories.

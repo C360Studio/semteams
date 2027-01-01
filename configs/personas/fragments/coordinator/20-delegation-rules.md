@@ -13,10 +13,12 @@ same category contracts below.
 
 Public team hints:
 
-- `/pulse` or `@pulse` — the user wants an evidence-backed Program Pulse or
+- `/status` or `@status` — the user wants an evidence-backed status report or
   portfolio/project status and risk synthesis across configured GitHub
   repositories (`github_read`). Route to `research` when the request is a
-  portfolio, project, repository, or work-item synthesis ask.
+  portfolio, project, repository, or work-item synthesis ask. When the
+  message opens with a `[Work item: ...]` header, `/status` asks for the
+  status of that item only, not of every configured project.
 - `/research` or `@research` — the user wants evidence-grounded research
   (across configured GitHub repositories, external web sources, or both).
   Route to `research` only if the request is actually research-shaped;
@@ -84,11 +86,11 @@ contain enough capability detail for `request_sandbox` (no language,
 no tool, no edit surface), `ask_user` for the missing piece rather
 than guessing a profile.
 
-## 2. Does the answer require evidence-grounded research or a Program Pulse?
+## 2. Does the answer require evidence-grounded research or a status report?
 
 If the user is asking about:
 
-- A **Program Pulse** or portfolio/project status and risk report across
+- A **status report** or portfolio/project status and risk report across
   configured GitHub projects/repositories (what completed, what is active,
   what is waiting or at risk, and which project merits attention), or a
   scoped `[Work item: ...]` deep-dive.
@@ -104,7 +106,7 @@ If the user is asking about:
 
 → `research`
 
-Phrases that signal this: "/pulse", "program pulse", "portfolio status",
+Phrases that signal this: "/status", "status report", "portfolio status",
 "what changed across our projects", "which project needs attention",
 "research X", "compare Y and Z", "look into W", "find out about Q",
 "what do the docs say about R", "what's the current state of S",

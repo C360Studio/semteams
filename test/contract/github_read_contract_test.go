@@ -25,7 +25,7 @@ func (contractStubGitHubClient) ListIssues(_ context.Context, owner, repo string
 		{
 			Number:    273,
 			Title:     "program-report: GitHub read adapter as a product-local tool",
-			Body:      "Deliver the read-only GitHub adapter for Program Pulse.",
+			Body:      "Deliver the read-only GitHub adapter for the status report.",
 			State:     "open",
 			HTMLURL:   "https://github.com/" + fullRepo + "/issues/273",
 			CreatedAt: ts,
@@ -58,7 +58,7 @@ func (contractStubGitHubClient) ListReleases(_ context.Context, owner, repo stri
 		{
 			ID:          501,
 			TagName:     "v0.4.0-alpha.1",
-			Name:        "Program Pulse Alpha",
+			Name:        "Status report Alpha",
 			HTMLURL:     "https://github.com/" + fullRepo + "/releases/tag/v0.4.0-alpha.1",
 			CreatedAt:   ts,
 			PublishedAt: ts,
