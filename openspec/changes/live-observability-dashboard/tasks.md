@@ -5,12 +5,12 @@ Gate files this change edits (`.agents/protocol.md` § 2 *Gate files*): none.
 ## 1. Evidence and approval
 
 - [x] 1.1 Scrape a mock-LLM stack with the commands in `notes/metric-map.md` § Live scrape and update the map and `proposal.md` where the scrape disagrees. Acceptance: the notes carry the exposed family list and one result per candidate expression.
-- [ ] 1.2 Proposal approval: `Approved-by:` is filled with the digest `task spec:queue` prints and this hold is removed in the same edit.
+- [x] 1.2 Proposal approval: `Approved-by:` is filled with the digest `task spec:queue` prints and this hold is removed in the same edit.
 
 ## 2. Change
 
-- [ ] 2.1 Delete the four dashboards and write `semteams-overview.json` with the mapped expressions, the "Failed or cancelled" label, an instant query for the share and the restart note in the active-loops label. Acceptance: `jq empty` passes and `git grep semstreams_ configs` prints nothing.
-- [ ] 2.2 Update `configs/prometheus/prometheus.yml`, `docker/compose/services.yml`, `configs/grafana/provisioning/dashboards/default.yml` and `taskfiles/services.yml`. Acceptance: `docker compose -f docker/compose/services.yml --profile observability config -q` passes.
+- [x] 2.1 Delete the four dashboards and write `semteams-overview.json` with the mapped expressions, the "Failed or cancelled" label, an instant query for the share and the restart note in the active-loops label. Acceptance: `jq empty` passes and `git grep semstreams_ configs` prints nothing.
+- [x] 2.2 Update `configs/prometheus/prometheus.yml`, `docker/compose/services.yml`, `configs/grafana/provisioning/dashboards/default.yml` and `taskfiles/services.yml`. Acceptance: `docker compose -f docker/compose/services.yml --profile observability config -q` passes.
 
 ## 3. Evidence, gates and archive
 
