@@ -30,6 +30,7 @@ import (
 	"github.com/c360studio/semteams/cmd/semteams/chain"
 	"github.com/c360studio/semteams/cmd/semteams/chainpause"
 	"github.com/c360studio/semteams/cmd/semteams/portresolver"
+	"github.com/c360studio/semteams/cmd/semteams/signin"
 	"github.com/c360studio/semteams/cmd/semteams/vocab"
 	"github.com/c360studio/semteams/internal/agentic"
 	"github.com/c360studio/semteams/internal/agentic/agentrun"
@@ -126,6 +127,11 @@ func run() error {
 		return fmt.Errorf("invalid configuration: %w", err)
 	}
 
+	// Sign-in is checked before anything is contacted (#491).
+	if err := checkSignIn(cliCfg.Validate); err != nil {
+		return err
+	}
+
 	if cliCfg.Validate {
 		fmt.Println("✓ Configuration is valid")
 		return nil
@@ -179,6 +185,24 @@ func run() error {
 
 	// 13. Run application with signal handling
 	return runWithSignalHandling(ctx, manager, rt.rules, cliCfg.ShutdownTimeout)
+}
+
+// checkSignIn refuses to start unless sign-in is set up or switched off. With
+// validateOnly, an unset variable is accepted: --validate checks a config file,
+// and nothing is served.
+func checkSignIn(validateOnly bool) error {
+	value := os.Getenv(signin.EnvSignIn)
+	if validateOnly && value == "" {
+		return nil
+	}
+	settings, err := signin.Load(value, os.Getenv(signin.EnvClientSecret), os.Getenv(envPortfolioPath))
+	if err != nil {
+		return fmt.Errorf("sign-in: %w", err)
+	}
+	if settings.Off {
+		slog.Warn("sign-in is off: anyone who can reach SemTeams has full access", "variable", signin.EnvSignIn)
+	}
+	return nil
 }
 
 // stopConfigManager stops the configuration manager under a fresh bounded
