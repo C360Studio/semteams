@@ -6,7 +6,7 @@ Docker stacks, `task validate` and integration tests wait until the coordinator 
 
 ## 1. Approval and base
 
-- [ ] 1.1 The owner approves `proposal.md` and `design.md` (D1 to D6) by filling `Approved-by: <name> (<YYYY-MM-DD>) sha256:<12 hex>` with the digest `task spec:queue` prints, removing this hold in the same edit. Hold: OPEN-Q proposal awaits owner approval
+- [x] 1.1 The owner approves `proposal.md` and `design.md` (D1 to D6) by filling `Approved-by: <name> (<YYYY-MM-DD>) sha256:<12 hex>` with the digest `task spec:queue` prints, removing this hold in the same edit.
 - [ ] 1.2 Merge `origin/main` once #517 has landed, and re-read the command, rule, fixture and spec names it chose. Acceptance: the tasks below use those names, and `git log` shows #517 in the branch's history.
 
 ## 2. Change

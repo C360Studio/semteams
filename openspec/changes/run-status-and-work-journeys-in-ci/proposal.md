@@ -1,6 +1,6 @@
 # Run four browser journeys in CI, outside Required
 
-Approved-by:
+Approved-by: Coby Leuschke (2026-12-31) sha256:cc313f9b8f33
 
 Track: `design`: the change adds a Requirement and edits `.github/workflows/ci.yml`, a gate file, so the owner approves
 it, not a judge. Closes #507 (PR #518). Scope is the owner decisions of 2026-12-31 on #507.
