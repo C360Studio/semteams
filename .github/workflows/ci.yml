@@ -185,7 +185,8 @@ jobs:
           npx playwright install --with-deps chromium
 
       # KEEP_STACK_UP leaves the last stack running, so a failed one still has its logs. Each journey resets the stack
-      # before it starts. This step times out before the job does, so a hang still uploads them.
+      # before it starts. This step has a shorter limit than the job, so a hang usually leaves time to upload them.
+      # That is best effort: the job's limit also covers the setup above, and slow installs can use up the difference.
       - name: Journeys
         timeout-minutes: 25
         env:
