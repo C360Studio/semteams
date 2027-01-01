@@ -98,8 +98,27 @@ below ran at `af11999d`; the stack, the profile and their volumes were removed a
 | p95 model latency | `NaN`: no model call happened while Prometheus was scraping. The 11 buckets exist, 10 requests each |
 | active loops / model requests in flight | 0 / 0 |
 
-The scrape changed no expression. Judge ruling 1 later replaced the failed-count fallback; the new one has not run yet.
-Task 3.1 runs it, with the backend up and stopped, and must show latency with a real number.
+The scrape changed no expression. Judge ruling 1 later replaced the failed-count fallback; § Live proof runs the new one.
+
+## Live proof (task 3.1)
+
+The changed profile as committed at `7b76d4f4`, beside the same mock stack with its metrics on host port 9090. Grafana
+lists one dashboard, SemTeams Overview; the `semteams` target is up; the monitor label is `semteams`. Every query below is
+read from `semteams-overview.json`.
+
+| Reading | Clean run | Traffic (4 prompts) | 1 cancelled, 1 failed | Backend stopped | Restarted |
+| --- | --- | --- | --- | --- | --- |
+| Created / completed | 7 / 7 | 11 / 11 | 13 / 11 | none | 0 / 0 |
+| Failed or cancelled | 0 | 0 | 2 | none | 0 |
+| Failed share | 0 | 0 | 0.0833 (1 of 12) | none | none |
+| Latency p50 / p95 / p99 (s) | none | 0.05 / 0.095 / 0.099 | 0.06 / 10.88 / 12.42 | as before, for the 5-minute window | as before |
+| Old `vector(0)` fallback | 0 | 0 | 2 | **0: fails the outage check** | 0 |
+
+- `/metrics` read `cancelled` 1 and `model_error` 1 at the third column. The failure came from stopping the mock model.
+- Model requests in flight read 1 while the mock model was paused. Active loops read 0 at every sample; a loop in
+  progress was never caught.
+- In Grafana the Agent Loops lines stop at the outage and start again at 0, with a gap between them. The "Failed Loops"
+  title was cut off, so that tile is now 8 columns wide instead of 4; the wider tile was checked in Grafana.
 
 `semengine_`:
 cache_deletes_total, cache_evictions_total, cache_hits_total, cache_misses_total, cache_sets_total, cache_size,

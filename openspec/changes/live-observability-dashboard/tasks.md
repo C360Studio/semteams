@@ -14,6 +14,6 @@ Gate files this change edits (`.agents/protocol.md` § 2 *Gate files*): none.
 
 ## 3. Evidence, gates and archive
 
-- [ ] 3.1 Start the changed profile against a mock-LLM stack and make model calls while Prometheus scrapes it. Acceptance: the `semteams` target is up; each latency percentile returns a number (not `NaN`) during traffic; the in-flight expressions return a number; and Grafana lists exactly one dashboard. Check zero failures on a healthy clean run, the count and share against known terminal outcomes, and no loop count or share once the backend stops and Prometheus marks its series stale. Confirm the original unconditional fallback fails the outage check. Results in the pull request.
+- [x] 3.1 Start the changed profile against a mock-LLM stack and make model calls while Prometheus scrapes it. Acceptance: the `semteams` target is up; each latency percentile returns a number (not `NaN`) during traffic; the in-flight expressions return a number; and Grafana lists exactly one dashboard. Check zero failures on a healthy clean run, the count and share against known terminal outcomes, and no loop count or share once the backend stops and Prometheus marks its series stale. Confirm the original unconditional fallback fails the outage check. Results in the pull request.
 - [ ] 3.2 Run `task validate` on a clean tree. Acceptance: it passes.
 - [ ] 3.3 After the approving review record, archive this change in one documents-only commit that ticks every task.
