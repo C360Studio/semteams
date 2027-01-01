@@ -28,7 +28,9 @@ export default defineConfig({
 
   forbidOnly: !!process.env.CI,
 
-  retries: process.env.CI ? 2 : 0,
+  // A retry would meet the same stack with its mock replies already used and an
+  // extra run in the graph, so its result would say little.
+  retries: 0,
 
   // Single worker because the stack is single-tenant — sharing one
   // mock-llm across parallel tests would interleave fixture responses.
@@ -38,7 +40,7 @@ export default defineConfig({
 
   use: {
     baseURL: `http://localhost:${E2E_AGENTIC_UI_PORT}`,
-    trace: "on-first-retry",
+    trace: "retain-on-failure",
     screenshot: "only-on-failure",
     video: "retain-on-failure",
   },

@@ -216,8 +216,10 @@ then `ateam state spec-check`). The separate `Merge check` workflow runs
 The live `main` branch ruleset (`main-required-checks`) requires
 `Required` and `Merge check` with
 strict up-to-date (`strict_required_status_checks_policy=true`) and
-squash-only PR merges, while required mock E2E in CI remains future
-work.
+squash-only PR merges. A `Journeys` job also runs four browser journeys
+on the mock-LLM stack (`task ui:test:e2e:ci`). It is not part of
+`Required`, so a red one does not block a merge; the other mock E2E
+journeys run only on demand.
 
 Before pushing:
 

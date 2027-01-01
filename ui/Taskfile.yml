@@ -219,6 +219,23 @@ tasks:
       - task: test:e2e:agentic:clarification-autonomous
       - task: test:e2e:agentic:approval-pause
       - task: test:e2e:agentic:approval-resume
+      - task: test:e2e:agentic:status-requested
+      - task: test:e2e:agentic:status-scheduled
+
+  test:e2e:ci:
+    desc: Run the four journeys the Journeys job in Repository CI runs (three fresh stacks, mock-LLM only)
+    summary: |
+      Work table loads, Work board loads and a card opens the item panel, a
+      requested status report finishes with evidence, and a scheduled one does
+      the same. The first failing journey ends the run. To add a journey to CI,
+      add its task here. The work-board filter matches test titles: a renamed
+      test drops out of it.
+    cmds:
+      - task: test:e2e:agentic:work-board
+        vars:
+          PLAYWRIGHT_ARGS: '--grep "in-page (Table toggle|card selection)"'
+      - task: test:e2e:agentic:status-requested
+      - task: test:e2e:agentic:status-scheduled
 
   test:e2e:agentic:demo-mvp:
     desc: Run the black-box demo MVP evidence pack
@@ -1163,6 +1180,8 @@ tasks:
 
       Same mock-LLM fixture and config as :ops-agent: the observer is what
       proves the run reached agent.run.phase = completed.
+
+      PLAYWRIGHT_ARGS adds Playwright arguments, e.g. a --grep filter.
     vars:
       FIXTURE: ops-run-terminal.yaml
       AGENTIC_CONFIG: e2e-flow-bootstrap.json
@@ -1172,7 +1191,48 @@ tasks:
         vars:
           FIXTURE: "{{.FIXTURE}}"
           AGENTIC_CONFIG: "{{.AGENTIC_CONFIG}}"
-      - npx playwright test e2e/agentic/work-board.spec.ts
+      - npx playwright test e2e/agentic/work-board.spec.ts {{.PLAYWRIGHT_ARGS | default ""}}
+      - task: test:e2e:agentic:cleanup
+
+  test:e2e:agentic:status-requested:
+    desc: Run the requested status report journey (/status to a finished report with evidence)
+    vars:
+      FIXTURE: status-report.yaml
+      AGENTIC_CONFIG: e2e-flow-bootstrap.json
+    cmds:
+      - defer: { task: test:e2e:agentic:cleanup:on-failure, vars: { FAILED_WITH: '{{.EXIT_CODE}}' } }
+      - task: test:e2e:agentic:stack:up
+        vars:
+          FIXTURE: "{{.FIXTURE}}"
+          AGENTIC_CONFIG: "{{.AGENTIC_CONFIG}}"
+      - npx playwright test e2e/agentic/status-requested.spec.ts
+      - task: test:e2e:agentic:cleanup
+
+  test:e2e:agentic:status-scheduled:
+    desc: Run the scheduled status report journey (cron tick to a finished report with evidence)
+    summary: |
+      Boots a config DERIVED from e2e-flow-bootstrap.json at run time (via jq):
+      the shipped scheduled status report rule, which is disabled on disk, moves
+      from rules_files to inline_rules with enabled=true and a 20s schedule. Its
+      20h cooldown is kept, so it fires once. The generated config
+      (configs/*.gen.json) is gitignored and removed when the task ends.
+    vars:
+      FIXTURE: status-report.yaml
+      AGENTIC_CONFIG: e2e-status-scheduled.gen.json
+    cmds:
+      - defer: { task: test:e2e:agentic:cleanup:on-failure, vars: { FAILED_WITH: '{{.EXIT_CODE}}' } }
+      - defer: rm -f ../configs/{{.AGENTIC_CONFIG}}
+      - >-
+        jq --slurpfile rule ../configs/rules/research/10-scheduled-status-report.json
+        '.components.rule.config |= (
+        .rules_files |= map(select(endswith("/10-scheduled-status-report.json") | not))
+        | .inline_rules = [$rule[0] + {enabled: true, schedule: "@every 20s"}])'
+        ../configs/e2e-flow-bootstrap.json > ../configs/{{.AGENTIC_CONFIG}}
+      - task: test:e2e:agentic:stack:up
+        vars:
+          FIXTURE: "{{.FIXTURE}}"
+          AGENTIC_CONFIG: "{{.AGENTIC_CONFIG}}"
+      - npx playwright test e2e/agentic/status-scheduled.spec.ts
       - task: test:e2e:agentic:cleanup
 
   test:e2e:agentic:artifact-context-handoff:

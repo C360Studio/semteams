@@ -3,6 +3,7 @@ package contract
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -63,6 +64,8 @@ type gateJob struct {
 	Permissions map[string]string `yaml:"permissions"`
 	Outputs     map[string]string `yaml:"outputs"`
 	Steps       []gateStep        `yaml:"steps"`
+
+	ContinueOnError any `yaml:"continue-on-error"`
 }
 
 // needsList accepts both forms GitHub allows for needs: a single job id or a list.
@@ -244,14 +247,17 @@ func ciWorkflowGateViolations(data []byte) []string {
 		bad("pull_request types are %q, want %q (an edited trigger reruns every lane on a description edit)", wf.On.PullRequest.Types, want)
 	}
 	lanes := map[string]string{"go": "Go", "ui": "UI", "governance": "Governance"}
+	// Journeys runs and skips like a lane, but Required does not need it (#507).
+	guarded := maps.Clone(lanes)
+	guarded["journeys"] = "Journeys"
 	for id := range wf.Jobs {
 		if id == "merge-check" {
 			bad("merge-check job is still in ci.yml; it belongs to merge-check.yml")
-		} else if _, ok := lanes[id]; !ok && id != "required" {
+		} else if _, ok := guarded[id]; !ok && id != "required" {
 			bad("unexpected job %q", id)
 		}
 	}
-	for id, display := range lanes {
+	for id, display := range guarded {
 		job, ok := wf.Jobs[id]
 		if !ok {
 			bad("no %s job", id)
@@ -284,6 +290,13 @@ func ciWorkflowGateViolations(data []byte) []string {
 			if step.If != "" || step.ContinueOnError != nil {
 				bad("governance test:spec step must carry no if or continue-on-error")
 			}
+		}
+	}
+	if journeys, ok := wf.Jobs["journeys"]; ok {
+		if i := slices.IndexFunc(journeys.Steps, func(s gateStep) bool { return strings.TrimSpace(s.Run) == "task ui:test:e2e:ci" }); i < 0 {
+			bad("journeys has no step that runs task ui:test:e2e:ci")
+		} else if step := journeys.Steps[i]; step.If != "" || step.ContinueOnError != nil || journeys.ContinueOnError != nil {
+			bad("journeys must fail when a journey fails: no continue-on-error, and no if on the journeys step")
 		}
 	}
 	req, ok := wf.Jobs["required"]
@@ -429,12 +442,19 @@ func TestCIWorkflowGate(t *testing.T) {
 	const needs = "needs: [go, ui, governance]"
 	runWorkflowMutations(t, text, ciWorkflowGateViolations, []workflowMutation{
 		{"required still needs merge-check", needs, "needs: [go, ui, governance, merge-check]", []string{"required needs"}},
+		{"required needs journeys", needs, "needs: [go, ui, governance, journeys]", []string{"required needs"}},
 		{"required lane dropped", needs, "needs: [go, ui]", []string{"required needs"}},
 		{"merge-check job left in ci.yml", "\n  required:\n", "\n  merge-check:\n    name: Merge check\n    runs-on: ubuntu-latest\n    steps:\n      - run: scripts/merge-check.sh\n\n  required:\n", []string{"merge-check job is still in ci.yml"}},
 		{"draft guard dropped on required", "if: always() && (" + ciDraftGuard + ")", "if: ${{ always() }}", []string{"required if"}},
 		{"rename dropped on required", "name: " + draftName("Required"), "name: Required", []string{"required name", "draft rename"}},
 		{"draft guard dropped on go", "name: " + draftName("Go") + "\n    if: " + ciDraftGuard + "\n", "name: " + draftName("Go") + "\n", []string{"go if"}},
 		{"rename dropped on governance", "name: " + draftName("Governance"), "name: Governance", []string{"governance name"}},
+		{"journeys job dropped", "\n  journeys:\n", "\n  browser:\n", []string{"no journeys job"}},
+		{"draft guard dropped on journeys", "name: " + draftName("Journeys") + "\n    if: " + ciDraftGuard + "\n", "name: " + draftName("Journeys") + "\n", []string{"journeys if"}},
+		{"rename dropped on journeys", "name: " + draftName("Journeys"), "name: Journeys", []string{"journeys name"}},
+		{"journeys job continue-on-error", "\n  journeys:\n", "\n  journeys:\n    continue-on-error: true\n", []string{"no continue-on-error"}},
+		{"journeys step continue-on-error", "        run: task ui:test:e2e:ci\n", "        continue-on-error: true\n        run: task ui:test:e2e:ci\n", []string{"no continue-on-error"}},
+		{"journeys step dropped", "        run: task ui:test:e2e:ci\n", "        run: echo skipped\n", []string{"runs task ui:test:e2e:ci"}},
 		{"edited added to ci triggers", "ready_for_review]", "ready_for_review, edited]", []string{"pull_request types"}},
 		{"go lane compared to failure only", `"${{ needs.go.result }}" != "success"`, `"${{ needs.go.result }}" == "failure"`, []string{"needs.go.result is success"}},
 		{"required step exits 0", "            exit 1\n", "            exit 0\n", []string{"exit 1"}},
