@@ -6,7 +6,7 @@ Docker stacks, integration tests and `task validate` wait until the coordinator 
 
 ## 1. Approval and base
 
-- [ ] 1.1 `proposal.md`, `design.md` (D1 to D5) and the spec delta are approved at the digest `task spec:queue` prints, and this hold is removed in the same edit. Hold: OPEN-Q proposal awaits owner approval
+- [ ] 1.1 `proposal.md`, `design.md` (D1 to D5) and the spec delta are approved at the digest `task spec:queue` prints, and this hold is removed in the same edit.
 - [ ] 1.2 Merge `origin/main` once #494 (PR #511) and #467 (PR #515) have landed, and list the old word again with `git grep -il pulse`. Acceptance: both merges are in the branch's history, and any new current use is added to the tasks below.
 
 ## 2. Commands

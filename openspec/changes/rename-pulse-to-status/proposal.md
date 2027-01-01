@@ -1,6 +1,7 @@
 # Call the status report "Status", not "Pulse"
 
 Approved-by:
+Judged-by: codex (gpt-6.3-astra, high) sha256:5d84968655a9
 
 Track: `design`: the change touches three capabilities under `openspec/specs/`. It touches no gate file (protocol § 2
 *Gate files*: `.agents/review-policy.json`, `.agents/hosts/`, `scripts/merge-check.sh`, `.github/workflows/`), and
