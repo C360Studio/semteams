@@ -103,8 +103,8 @@ Consumer naming: `agentic-dispatch-{port-name}`
 | Command | Permission | Description |
 |---------|------------|-------------|
 | `/cancel [id]` | `cancel_own` | Cancel current or specified loop |
-| `/loop [id]` | `view` | Show loop status |
-| `/loops` | `view` | List your active loops |
+| `/loop [id]` | `view` | Show one loop's status; without an id, the channel's active loop, else the loop at work in your most recently started active run |
+| `/loops` | `view` | List your active loops, with ids `/loop` accepts |
 | `/help` | (none) | Show available commands |
 
 ## Custom Command Registration

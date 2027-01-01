@@ -8,6 +8,8 @@
   let input = $state("");
   let sending = $state(false);
   let error = $state<string | null>(null);
+  /** The text a lookup command was answered with. */
+  let answer = $state<string | null>(null);
   let inputEl = $state<HTMLInputElement>();
 
   /** Slash commands that operate on the selected task. */
@@ -22,6 +24,12 @@
   // packs are re-wired.
   const TEAM_MESSAGE_COMMANDS = new Set(["/status", "/research", "/optimize"]);
   const RUN_MESSAGE_COMMANDS = new Set<string>([]);
+  /**
+   * Dispatch answers these itself and starts no agent, but only when the
+   * command is the whole message: anything in front of the slash makes the
+   * message a task (http.go, processMessageSync).
+   */
+  const LOOKUP_COMMANDS = new Set(["/loop", "/loops", "/help"]);
   const TASK_SLASH_COMMANDS = Object.keys(TASK_COMMANDS);
   const ALL_SLASH_COMMANDS = [
     ...TEAM_MESSAGE_COMMANDS,
@@ -120,7 +128,6 @@
   async function handleSubmit() {
     const text = input.trim();
     if (!text || sending) return;
-    const message = outboundMessage(text);
 
     error = null;
 
@@ -136,8 +143,20 @@
     }
 
     sending = true;
+    answer = null;
 
     try {
+      if (LOOKUP_COMMANDS.has(firstWord)) {
+        const reply = await agentApi.sendMessage(
+          firstWord + text.slice(firstWord.length),
+        );
+        answer = reply.content;
+        input = "";
+        // The artifact was not sent, so it stays attached.
+        return;
+      }
+
+      const message = outboundMessage(text);
       if (firstWord in TASK_COMMANDS) {
         // Slash command — route to signal API on the selected task.
         const signal = TASK_COMMANDS[firstWord];
@@ -202,6 +221,32 @@
       >
     </div>
   {/if}
+
+  <!-- The live region is always in the page: screen readers announce text
+       added to one, not a region that arrives with its text. -->
+  <div role="status">
+    {#if answer !== null}
+      <div class="chat-answer" data-testid="chat-answer">
+        <!-- Focusable so a long answer can be scrolled from the keyboard. -->
+        <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+        <pre
+          class="chat-answer-text"
+          data-testid="chat-answer-text"
+          role="group"
+          aria-label="Command answer"
+          tabindex="0">{answer}</pre>
+        <button
+          class="answer-close"
+          type="button"
+          onclick={() => {
+            answer = null;
+            inputEl?.focus();
+          }}
+          aria-label="Close answer">×</button
+        >
+      </div>
+    {/if}
+  </div>
 
   {#if taskStore.selectedTask}
     <!-- Just the task as a chip. No "Task:" label (the chip-shape says
@@ -369,6 +414,43 @@
 
   .error-dismiss:hover {
     opacity: 1;
+  }
+
+  .chat-answer {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-bottom: 0.375rem;
+    padding: 0.375rem 0.5rem;
+    border: 1px solid var(--ui-border-subtle, #d1d5db);
+    border-radius: 4px;
+    background: var(--ui-surface-primary, #fff);
+  }
+
+  .chat-answer-text {
+    flex: 1;
+    min-width: 0;
+    max-height: 40vh;
+    margin: 0;
+    overflow: auto;
+    font-size: 0.75rem;
+    color: var(--ui-text-primary, #111827);
+  }
+
+  .answer-close {
+    all: unset;
+    cursor: pointer;
+    flex-shrink: 0;
+    padding: 0 0.25rem;
+    font-size: 1rem;
+    line-height: 1;
+    color: var(--ui-text-secondary, #4b5563);
+  }
+
+  .answer-close:focus-visible,
+  .chat-answer-text:focus-visible {
+    outline: 2px solid var(--ui-interactive-primary, #3b82f6);
+    outline-offset: 2px;
   }
 
   .chat-context {

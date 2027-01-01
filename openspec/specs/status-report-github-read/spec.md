@@ -105,7 +105,15 @@ built-in dispatch command SHALL be named `status`; the agent-loop lookup SHALL b
 - **GIVEN** an operator submits `/loop`, or `/loop <loop_id>`
 - **WHEN** dispatch matches the command
 - **THEN** it SHALL answer with the current or named loop's state
-- **AND** `/loops` SHALL still list the operator's active loops
+- **AND** `/loops` SHALL still list the operator's active loops, each with an id that `/loop <loop_id>` accepts
+
+#### Scenario: `/loop` with no id finds the operator's latest active run
+
+- **GIVEN** an operator submits `/loop` with no id, on a channel with no unfinished loop of theirs
+- **WHEN** one or more runs they started still have an unfinished loop, including a loop that a rule started
+- **THEN** dispatch SHALL answer with the state of the unfinished loop that started last in the run that started last
+- **AND** it SHALL NOT show a run that another user started
+- **AND** with no such run it SHALL answer "No active loop"
 
 #### Scenario: Research gather rule permits `github_read`
 
