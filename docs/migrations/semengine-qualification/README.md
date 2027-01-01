@@ -11,7 +11,7 @@ every fixture used here. Every result in §§2–4 was re-run at that head on a 
 The commit adding this record changes documents only. Earlier runs are kept only where they explain a cause (§§2.2–2.3,
 §4.4).
 
-Status: all sections measured. The explicit `run.issue.ref` link is unwired on both runtimes (§4.3, #464) and is recorded as such, not as a pass.
+Status: all sections measured. The explicit `run.issue.ref` link is unwired on both runtimes (§4.3, #464) and is recorded as such, not as a pass. *Note, 2027-01-01: #464 now writes the link; the results here stay as measured.*
 
 ## 1. Identities
 
@@ -134,7 +134,7 @@ Explicit skips, unchanged from #403 §4.4: `artifact-context-handoff`, `run-fail
 | `/work` live GitHub WorkSource | probe `qualify-work-live-github.spec.ts`, anonymous REST on `C360Studio/semteams`: the newest open issue, read directly from api.github.com, renders with its live title and state | pass. The lookup is `partial` (`pulls truncated at 100 items`), which is the declared truncation. **No floor counterpart** |
 | Overlays and inline workbench | `work-board` (4 tests, fixture source) | pass |
 | Work-scoped run link (`work_item_ref`, #314) | probe `qualify-work-item-ref.spec.ts`, fresh stack, fixture source. Before any run: #314's lookup is `partial` with zero rows and `linked-runs-unknown`. Then a run is sent through dispatch with the `[Work item: c360studio/semteams#314 — …]` header that ChatBar sends; after it settles, the lookup is `complete` with exactly one row, the submitted coordinator's run, at stage `known`/`completed`. A mutant pointing the header at #311 stays `partial` (detection at `:103`; `cp` backup and SHA-256 restore verified) | pass. **No floor counterpart** |
-| Explicit `run.issue.ref` link | **unwired on both runtimes**: nothing writes `run.issue.ref` (`ui/src/lib/server/work/source.ts:56-57`), and SemEngine refuses the undeclared predicate in a rule. Tracked by #464. Judge ruling, PR #462 issuecomment-7656324594 | **not a pass**; retired from #408 by that ruling |
+| Explicit `run.issue.ref` link | **unwired on both runtimes**: nothing writes `run.issue.ref` (`ui/src/lib/server/work/source.ts:56-57`), and SemEngine refuses the undeclared predicate in a rule. Tracked by #464. Judge ruling, PR #462 issuecomment-7656324594 | **not a pass**; retired from #408 by that ruling. *Note, 2027-01-01: since written by #464 (the source line cited is gone); this result stays as measured* |
 | Run-scoped approval (`approvalpause`) | `run-approval-boundary`, `approval-boundary-*`, `approval-pause`, `approval-resume` | pass |
 | Failure pause (`chainpause`) | `run-failed` (`chain.paused.marker`) | pass |
 | Pause retry | probe `qualify-run-failed-retry.spec.ts`: `POST /teams-loop/chain-pause/decide` `retry` is accepted, and the retried planner completes and hands off | pass. The retried chain detaches from its run, so the run stays `failed` (#465). This is independent: that file is unchanged since `053e8361` except for imports. **No floor counterpart** |

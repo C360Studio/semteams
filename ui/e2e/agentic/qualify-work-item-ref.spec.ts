@@ -11,18 +11,24 @@ import type { APIRequestContext, Page } from "@playwright/test";
  * `unknown` assertion." work-board.spec.ts step 6 binds #312 by exact
  * coordinator prompt, a different branch of overlays.ts; #314 in the
  * board-mvp fixtures declares `{ by: "work_item_ref" }`, the branch the
- * GitHub source uses. No writer, injected triple or harness: the run is
- * started through the dispatch API with the header ChatBar sends
- * (formatWorkScopeHeader, ui/src/lib/stores/workContext.svelte.ts:41-47).
+ * GitHub source uses. No injected triple or harness: one run is started through
+ * the dispatch API with the header ChatBar sends, the other from the chat bar
+ * itself, and the backend writes run.issue.ref on both (#464).
  *
  * Stack: the work-board journey's (FIXTURE=ops-run-terminal.yaml,
  * AGENTIC_CONFIG=e2e-flow-bootstrap.json, ui WORK_SOURCE=fixture) on fresh
- * storage, so #314 starts with no matching run.
+ * storage, so #314 starts with no matching run. The fixture answers one chain,
+ * so each test needs its own fresh stack. From ui/, once per test title:
+ *
+ *   task test:e2e:agentic:work-board \
+ *     PLAYWRIGHT_ARGS='e2e/agentic/qualify-work-item-ref.spec.ts --grep "sent from the chat bar"'
  */
 
 const ITEM = "c360studio/semteams#314";
 const HEADER = `[Work item: ${ITEM} — Stamp run.issue.ref when a run starts from a work item]`;
-const PROMPT = `${HEADER}\nCompare MQTT vs NATS for IoT edge deployments — which has lower latency on constrained ARM devices?`;
+const QUESTION =
+  "Compare MQTT vs NATS for IoT edge deployments — which has lower latency on constrained ARM devices?";
+const PROMPT = `${HEADER}\n${QUESTION}`;
 const CHAIN_TIMEOUT_MS = 210_000;
 
 interface LoopSummary {
@@ -77,6 +83,64 @@ async function openLinkedRuns(page: Page) {
   return runs;
 }
 
+/**
+ * Waits for the run to settle (the ops observer exists only once the run entity
+ * is terminal), then checks the stored reference and the item's one linked run.
+ */
+async function expectRecordedRun(
+  page: Page,
+  request: APIRequestContext,
+  coordinatorId: string,
+) {
+  const deadline = Date.now() + CHAIN_TIMEOUT_MS;
+  let settled = false;
+  while (!settled && Date.now() < deadline) {
+    const resp = await request.get("/teams-dispatch/loops");
+    if (resp.ok()) {
+      const list = (await resp.json()) as LoopSummary[];
+      settled = list.some(
+        (l) =>
+          l.role === "ops-chain-observer" &&
+          l.task_id.includes(`.chain.agent.execution.${coordinatorId}-`) &&
+          l.state === "complete",
+      );
+    }
+    if (!settled) await new Promise((r) => setTimeout(r, 1_000));
+  }
+  expect(
+    settled,
+    `run ${coordinatorId} never reached a terminal phase observed by ops`,
+  ).toBe(true);
+
+  const stored = await request.get(
+    "/graph/triples?predicate=run.issue.ref&limit=50",
+  );
+  expect(stored.ok()).toBe(true);
+  const facts = (await stored.json()) as { subject: string; object: string }[];
+  expect(
+    facts.map((t) => [t.subject.split(".").slice(2).join("."), t.object]),
+  ).toEqual([
+    [`agentic-loop.agent.execution.${coordinatorId}`, ITEM],
+    [`chain.agent.execution.${coordinatorId}`, ITEM],
+  ]);
+
+  const runs = await openLinkedRuns(page);
+  await expect(runs).toHaveAttribute("data-lookup", "complete");
+  await expect(page.getByTestId("linked-runs-summary")).toHaveText(
+    "1 run recorded for this item.",
+  );
+  const row = page.getByTestId("linked-run-row");
+  await expect(row, "exactly the run this probe submitted").toHaveCount(1);
+  await expect(row).toHaveAttribute(
+    "data-run",
+    new RegExp(`\\.chain\\.agent\\.execution\\.${coordinatorId}$`),
+  );
+  const stage = row.getByTestId("overlay-execution-stage");
+  await expect(stage).toHaveAttribute("data-state", "known");
+  await expect(stage).toHaveAttribute("data-value", "completed");
+  await expect(page.getByTestId("linked-runs-unknown")).toHaveCount(0);
+}
+
 test.describe("qualify #408: work_item_ref binds a work-scoped run", () => {
   test.setTimeout(CHAIN_TIMEOUT_MS + 120_000);
 
@@ -87,46 +151,30 @@ test.describe("qualify #408: work_item_ref binds a work-scoped run", () => {
   }) => {
     // Unmatched: no run carries the header yet, so the declared binding
     // degrades to partial with zero rows, never "no linked run".
-    let runs = await openLinkedRuns(page);
+    const runs = await openLinkedRuns(page);
     await expect(runs).toHaveAttribute("data-lookup", "partial");
     await expect(page.getByTestId("linked-run-row")).toHaveCount(0);
     await expect(page.getByTestId("no-linked-run")).toHaveCount(0);
     await expect(page.getByTestId("linked-runs-unknown")).toBeVisible();
 
-    // Matched: submit with the header and wait for the run to settle (the
-    // ops observer exists only once the run entity is terminal).
-    const coordinatorId = await startRun(request);
-    const deadline = Date.now() + CHAIN_TIMEOUT_MS;
-    let settled = false;
-    while (!settled && Date.now() < deadline) {
-      const resp = await request.get("/teams-dispatch/loops");
-      if (resp.ok()) {
-        const list = (await resp.json()) as LoopSummary[];
-        settled = list.some(
-          (l) =>
-            l.role === "ops-chain-observer" &&
-            l.task_id.includes(`.chain.agent.execution.${coordinatorId}-`) &&
-            l.state === "complete",
-        );
-      }
-      if (!settled) await new Promise((r) => setTimeout(r, 1_000));
-    }
-    expect(
-      settled,
-      `run ${coordinatorId} never reached a terminal phase observed by ops`,
-    ).toBe(true);
+    await expectRecordedRun(page, request, await startRun(request));
+  });
 
-    runs = await openLinkedRuns(page);
-    await expect(runs).toHaveAttribute("data-lookup", "complete");
-    const row = page.getByTestId("linked-run-row");
-    await expect(row, "exactly the run this probe submitted").toHaveCount(1);
-    await expect(row).toHaveAttribute(
-      "data-run",
-      new RegExp(`\\.chain\\.agent\\.execution\\.${coordinatorId}$`),
+  // spec: openspec/specs/observable-work/spec.md#Requirement: Explicit unknown overlays over scoped reads
+  test("a run sent from the chat bar with #314 open is recorded for it", async ({
+    page,
+    request,
+  }) => {
+    await openLinkedRuns(page);
+    await expect(page.getByTestId("work-chat-ref")).toContainText(ITEM);
+    await page.getByTestId("chat-input").fill(QUESTION);
+    const answered = page.waitForResponse(
+      (r) => r.url().endsWith("/teams-dispatch/message") && r.ok(),
     );
-    const stage = row.getByTestId("overlay-execution-stage");
-    await expect(stage).toHaveAttribute("data-state", "known");
-    await expect(stage).toHaveAttribute("data-value", "completed");
-    await expect(page.getByTestId("linked-runs-unknown")).toHaveCount(0);
+    await page.getByTestId("send-button").click();
+    const body = (await (await answered).json()) as { in_reply_to?: string };
+    expect(body.in_reply_to, "dispatch named no coordinator loop").toBeTruthy();
+
+    await expectRecordedRun(page, request, body.in_reply_to!);
   });
 });
