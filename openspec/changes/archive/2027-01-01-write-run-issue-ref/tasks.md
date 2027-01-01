@@ -16,6 +16,7 @@ Docker stacks and `task validate` wait while another session on this host runs o
 - [x] 2.4 Failing tests first, then the two restarts of D2-A: the rule handler's read of the firing loop's run, and the copy in `cmd/semteams/chainpause/retry.go`. Premise: `publish_agent.go:336-345`, `retry.go:184-195` and `:430`. Acceptance: both new runs carry the reference; an unreadable run gives an unlinked run and one error log; `detection` for each copy removed.
 - [x] 2.5 One integration test in `cmd/semteams`, on real NATS with the live rule files: a header-only message through dispatch, then a stored `research` decision, gives a run entity with the reference. Acceptance: it fails with the `Mint` argument emptied.
 - [x] 2.6 Correct the description in `cmd/semteams/vocab/vocab.go:266-268` and its test: lower case, and written. Acceptance: the package's tests pass.
+- [x] 2.7 From round 1 of the review: read the Work item header exactly as `main`'s reader did. Whitespace is JavaScript's, no line break is accepted between the number and the closing bracket, and U+017F and U+212A are not read as ASCII letters. Correct two comments in `overlays.ts`. Acceptance: the record's six rows and one for U+212A in the words `Work item` are in `work_item_headers.json`, and the rows that differed fail on the earlier parser; a throwaway comparison with `main`'s `extractScopedWorkItemRef` finds no difference.
 
 ## 3. Work page
 
@@ -38,6 +39,6 @@ Docker stacks and `task validate` wait while another session on this host runs o
 
 ## 4. Gates, review and archive
 
-- [ ] 4.1 Run `task validate` on a clean tree. Acceptance: it passes, with the result in the pull request.
-- [ ] 4.2 The `go-reviewer` and `svelte-reviewer` lanes of a cross-agent review record `Verdict: APPROVE`.
-- [ ] 4.3 In one documents-only commit, archive this change with every task ticked. Acceptance: `task spec:check` and `task test:spec` pass.
+- [x] 4.1 Run `task validate` on a clean tree. Acceptance: it passes, with the result in the pull request.
+- [x] 4.2 The `go-reviewer` and `svelte-reviewer` lanes of a cross-agent review record `Verdict: APPROVE`.
+- [x] 4.3 In one documents-only commit, archive this change with every task ticked. Acceptance: `task spec:check` and `task test:spec` pass.
