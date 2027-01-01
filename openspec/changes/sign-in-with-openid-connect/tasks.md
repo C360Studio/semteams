@@ -4,7 +4,7 @@ Gate files this change edits (`.agents/protocol.md` § 2 *Gate files*): none.
 
 ## 1. Approval
 
-- [ ] 1.1 `proposal.md`, `design.md` (D1 to D7) and the spec delta are approved at the digest `task spec:queue` prints, and this hold is removed in the same edit. Hold: OPEN-Q proposal awaits owner approval
+- [ ] 1.1 `proposal.md`, `design.md` (D1 to D7) and the spec delta are approved at the digest `task spec:queue` prints, and this hold is removed in the same edit.
 - [ ] 1.2 Merge `main` once #527 and #529 have landed, and read the lines cited in `design.md` again. Acceptance: any cite that moved is corrected in `openspec/changes/sign-in-with-openid-connect/notes/1.2.md`.
 
 ## 2. Backend

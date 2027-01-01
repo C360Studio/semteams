@@ -1,6 +1,7 @@
 # Sign in with a real account (#491)
 
 Approved-by:
+Judged-by: codex (gpt-6.3-astra, high) sha256:28f4c6224b57
 
 Track: `design`: it adds spec Requirements, changes what startup needs, and is a trust boundary. Closes #491 (PR #530), part
 of #492. It changes no gate file (protocol § 2 *Gate files*), and `tasks.md` names none.
