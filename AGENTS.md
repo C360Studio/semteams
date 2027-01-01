@@ -20,8 +20,8 @@ dispatch, model/tool orchestration, context, approval/governance, trajectories, 
 SemDev as a separately qualified development pack. Dev-pack activation is a future change that preserves existing
 recovery.
 
-Deterministic structural portfolio visibility lives on `/work` (`#309`), while the read-only, evidence-backed **Program
-Pulse** (`#267`, `#268`) runs as an operator profile (`/pulse` and opt-in cron `10-scheduled-program-pulse.json`) of
+Deterministic structural portfolio visibility lives on `/work` (`#309`), while the read-only, evidence-backed **status
+report** (`#267`, `#268`) runs as an operator profile (`/status` and opt-in cron `10-scheduled-status-report.json`) of
 the `research` pack using replay-safe incremental `github_read` cursors (`#273`) under the `1..4` containment
 budget (`#272`). Custom work-classification buckets remain deferred to `horizon:post-mvp`.
 
@@ -33,7 +33,7 @@ is its `mock-llm` clone) — wiring substrate singletons (`graph-ingest`, `graph
 **category-keyed rule packs** (`configs/rules/<category>/`) + persona bundles (`configs/personas/fragments/`) +
 coordinator `decide(action=<category>)` ([ADR-042](docs/adr/042-coordinator-instantiated-flows-via-templates.md)).
 
-- **Live categories ([ADR-058](docs/adr/058-beta159-realignment-and-demo-lane-focus.md)):** `research` (`/pulse` and
+- **Live categories ([ADR-058](docs/adr/058-beta159-realignment-and-demo-lane-focus.md)):** `research` (`/status` and
   `/research`: `researcher-research-plan → researcher-research-gather ×1..4 → researcher-research-synthesize →
   reviewer-research → coordinator`) and `autoresearch` (`/optimize`).
 - **Parked packs (ADR-058):** `create-change`, `proof-readiness`, `dev-from-task`, `dev-via-test` are on disk but
@@ -133,7 +133,7 @@ Short names in "Where": `arch`, `go-dev`, `go-rev`, `svelte-dev`, `svelte-rev`, 
 | Gate | Rule | Where |
 | --- | --- | --- |
 | `verify+review` | Browser reads of portfolio and work state go through scoped SvelteKit server routes (`/api/work/*`), never direct browser NATS connections or admin credentials | `svelte-dev`, `svelte-rev`; `observable-work` spec |
-| `verify+review` | Graph-derived overlays carry explicit `known | none | unknown` states; never collapse a failed, partial, or unsupported lookup into `none` or simulate unshipped pulse/attention state | `svelte-dev`, `svelte-rev`; ADR-061 §3; `observable-work` spec |
+| `verify+review` | Graph-derived overlays carry explicit `known | none | unknown` states; never collapse a failed, partial, or unsupported lookup into `none` or simulate unshipped report/attention state | `svelte-dev`, `svelte-rev`; ADR-061 §3; `observable-work` spec |
 | `verify+review` | Svelte 5 runes (`$state`, `$derived`, `$effect`, `$props`) avoid subscription/SSE reconnect loops and preserve keyboard focus order, `aria-busy`/`aria-disabled`, and WCAG 2.5.3 compliance | `svelte-dev`, `svelte-rev`; `task ui:check`, `task ui:test` |
 | `verify` | Frontend `npm run lint`, `npm run check`, `npm run test:unit`, `npm run generate-types:check`, and `npm run build` pass without overwriting tracked generated types | `task validate`; `TestValidateTaskMirrorsRepositoryCI`, `TestValidateTaskAndDocsContract` |
 

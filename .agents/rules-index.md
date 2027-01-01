@@ -36,7 +36,7 @@ is listed as a gap until it exists.
 | Rule | Enforced by | Gaps |
 | --- | --- | --- |
 | Browser reads of portfolio and work state go through scoped SvelteKit server routes (`/api/work/*`), never direct browser NATS connections or admin credentials | Vitest route/store tests under `ui/src/`; review: `svelte-developer`, `svelte-reviewer` | No AST import guard in `ui/src/routes/` yet |
-| Graph-derived overlays carry explicit `known \| none \| unknown` states; never collapse a failed, partial, or unsupported lookup into `none` or simulate unshipped pulse/attention state | Vitest unit tests (`ui/src/lib/`); `observable-work` spec; review: `svelte-developer`, `svelte-reviewer` | Semantic UI rendering edge cases are review + E2E |
+| Graph-derived overlays carry explicit `known \| none \| unknown` states; never collapse a failed, partial, or unsupported lookup into `none` or simulate unshipped report/attention state | Vitest unit tests (`ui/src/lib/`); `observable-work` spec; review: `svelte-developer`, `svelte-reviewer` | Semantic UI rendering edge cases are review + E2E |
 | Svelte 5 runes (`$state`, `$derived`, `$effect`, `$props`) avoid subscription/SSE reconnect loops and preserve keyboard focus order, `aria-busy`/`aria-disabled`, and WCAG 2.5.3 compliance | `task ui:lint`, `task ui:check`, `task ui:test`; review: `svelte-developer`, `svelte-reviewer` | Reconnect-loop and focus-restoration subtleties are review + component/E2E tests |
 | Frontend `npm run lint`, `npm run check`, `npm run test:unit`, `npm run generate-types:check`, and `npm run build` pass without overwriting tracked generated types | `task validate` (`scripts/validate.sh`); `test/contract/validate_task_contract_test.go` | None |
 

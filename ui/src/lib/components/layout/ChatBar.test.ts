@@ -161,6 +161,7 @@ describe("ChatBar — initial render", () => {
     ).not.toBeInTheDocument();
   });
 
+  // spec: openspec/specs/status-report-github-read/spec.md#Requirement: Status report execution via the research pack and `/status` operator command
   it("shows slash hints only after the user types '/'", async () => {
     mockSelectedTask.mockReturnValue(selectedTask());
     const user = userEvent.setup();
@@ -171,7 +172,7 @@ describe("ChatBar — initial render", () => {
 
     await user.type(screen.getByTestId("chat-input"), "/");
 
-    expect(screen.getByText("/pulse")).toBeInTheDocument();
+    expect(screen.getByText("/status")).toBeInTheDocument();
     expect(screen.getByText("/research")).toBeInTheDocument();
     expect(screen.getByText("/optimize")).toBeInTheDocument();
     expect(screen.getByText("/approve")).toBeInTheDocument();
@@ -182,13 +183,14 @@ describe("ChatBar — initial render", () => {
     expect(screen.queryByText("/implement-spec")).not.toBeInTheDocument();
   });
 
+  // spec: openspec/specs/status-report-github-read/spec.md#Requirement: Status report execution via the research pack and `/status` operator command
   it("shows only front-door team slash hints without a selected task", async () => {
     const user = userEvent.setup();
     render(ChatBar);
 
     await user.type(screen.getByTestId("chat-input"), "/");
 
-    expect(screen.getByText("/pulse")).toBeInTheDocument();
+    expect(screen.getByText("/status")).toBeInTheDocument();
     expect(screen.getByText("/research")).toBeInTheDocument();
     expect(screen.getByText("/optimize")).toBeInTheDocument();
     expect(screen.queryByText("/create-change")).not.toBeInTheDocument();
@@ -418,17 +420,18 @@ describe("ChatBar — slash commands", () => {
     expect(agentApi.submitApproval).not.toHaveBeenCalled();
   });
 
-  it("/pulse routes through coordinator chat without a selected task", async () => {
+  // spec: openspec/specs/status-report-github-read/spec.md#Requirement: Status report execution via the research pack and `/status` operator command
+  it("/status routes through coordinator chat without a selected task", async () => {
     mockSelectedTask.mockReturnValue(undefined);
     const user = userEvent.setup();
     render(ChatBar);
 
     const input = screen.getByTestId("chat-input");
-    await user.type(input, "/pulse c360 portfolio status");
+    await user.type(input, "/status c360 portfolio status");
     await user.click(screen.getByTestId("send-button"));
 
     expect(agentApi.sendMessage).toHaveBeenCalledWith(
-      "/pulse c360 portfolio status",
+      "/status c360 portfolio status",
     );
     expect(agentApi.submitApproval).not.toHaveBeenCalled();
   });
@@ -503,9 +506,10 @@ describe("ChatBar — slash commands", () => {
 // ---------------------------------------------------------------------------
 
 describe("ChatBar — action chips", () => {
+  // spec: openspec/specs/status-report-github-read/spec.md#Requirement: Status report execution via the research pack and `/status` operator command
   it("shows team chips on the empty state", () => {
     render(ChatBar);
-    expect(screen.getByTestId("action-chip-pulse")).toBeInTheDocument();
+    expect(screen.getByTestId("action-chip-status")).toBeInTheDocument();
     expect(screen.getByTestId("action-chip-research")).toBeInTheDocument();
     expect(screen.getByTestId("action-chip-optimize")).toBeInTheDocument();
     // Spec and Build chips are parked with their category packs (ADR-058).
@@ -528,18 +532,30 @@ describe("ChatBar — action chips", () => {
     expect(screen.queryByTestId("action-chips")).not.toBeInTheDocument();
   });
 
+  // spec: openspec/specs/status-report-github-read/spec.md#Requirement: Status report execution via the research pack and `/status` operator command
   it("clicking a team chip prefixes the input and focuses it", async () => {
     const user = userEvent.setup();
     render(ChatBar);
 
-    await user.click(screen.getByTestId("action-chip-pulse"));
+    await user.click(screen.getByTestId("action-chip-status"));
 
     const input = screen.getByTestId("chat-input") as HTMLInputElement;
-    expect(input.value).toBe("/pulse ");
+    expect(input.value).toBe("/status ");
     expect(document.activeElement).toBe(input);
 
     await user.click(screen.getByTestId("action-chip-research"));
     expect(input.value).toBe("/research ");
+  });
+
+  // spec: openspec/specs/status-report-github-read/spec.md#Requirement: Status report execution via the research pack and `/status` operator command
+  it("the Status chip followed by Send posts the bare command", async () => {
+    const user = userEvent.setup();
+    render(ChatBar);
+
+    await user.click(screen.getByTestId("action-chip-status"));
+    await user.click(screen.getByTestId("send-button"));
+
+    expect(agentApi.sendMessage).toHaveBeenCalledWith("/status");
   });
 
   it("clicking a team chip replaces a legacy @team prefix", async () => {
@@ -622,6 +638,26 @@ describe("ChatBar — work-item scope (workContext)", () => {
 
     expect(agentApi.sendMessage).toHaveBeenCalledWith(
       "[Work item: c360studio/semteams#312 (c360 / SemTeams) — Compare MQTT vs NATS for IoT edge deployments]\n/research focus on ARM idle memory",
+    );
+  });
+
+  // spec: openspec/specs/status-report-github-read/spec.md#Requirement: Status report execution via the research pack and `/status` operator command
+  it("the Status chip followed by Send keeps the work item header first", async () => {
+    const { workContext } = await import("$lib/stores/workContext.svelte");
+    workContext.setScope({
+      itemRef: "c360studio/semteams#312",
+      title: "Compare MQTT vs NATS",
+      repository: "c360studio/semteams",
+    });
+
+    const user = userEvent.setup();
+    render(ChatBar);
+
+    await user.click(screen.getByTestId("action-chip-status"));
+    await user.click(screen.getByTestId("send-button"));
+
+    expect(agentApi.sendMessage).toHaveBeenCalledWith(
+      "[Work item: c360studio/semteams#312 — Compare MQTT vs NATS]\n/status",
     );
   });
 

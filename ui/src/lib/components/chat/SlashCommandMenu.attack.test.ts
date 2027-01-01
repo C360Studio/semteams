@@ -118,7 +118,7 @@ describe("SlashCommandMenu — large command lists", () => {
 describe("SlashCommandMenu — adversarial filter values", () => {
   const commands = [
     makeCommand("search", ["s", "find"], "Search"),
-    makeCommand("health", ["h", "status"], "Health"),
+    makeCommand("health", ["h"], "Health"),
   ];
 
   it("handles filter with regex special chars '.*' without throwing", () => {

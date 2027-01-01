@@ -1001,7 +1001,7 @@ func (c *Component) handleCommand(ctx context.Context, msg agentic.UserMessage) 
 	//     publishing anything (commands.go:153-163); a signal that races the
 	//     loop's own settlement is dropped effect-free by the loop's cancel
 	//     owner.
-	//   - a bare `/status` and the three arms of bare `/cancel` that publish
+	//   - a bare `/loop` and the three arms of bare `/cancel` that publish
 	//     nothing (no active loop, gate refusal, already settled): they resolved
 	//     a target and did nothing with it.
 	//   - `/help` and `/loops`, which declare they consume no target

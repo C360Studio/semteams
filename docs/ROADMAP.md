@@ -19,7 +19,7 @@ current runnable truth remains the shipped configs, journeys, and
 - **Autoresearch pack (retained framework demonstration)** — metric optimization
   with empirical keep/revert in an attested per-tenant devcontainer. It remains
   wired on disk with contract/integration coverage and opt-in browser journeys
-  as a framework demonstration, but it is not part of the Program Pulse MVP
+  as a framework demonstration, but it is not part of the status report MVP
   claim or the required `demo-mvp` / `test:e2e` browser gates.
 - **Governed repository workflow** — issues, OpenSpec changes where behavior
   changes, draft PR claims, explicit closure authority, and a readable
@@ -54,7 +54,7 @@ harness-owned outcomes and independent verification preserved.
 
 ## Delivery sequence
 
-### 1. Program pulse MVP
+### 1. Status report MVP
 
 - Load an operator-authored program → project → repository mapping.
 - Observe configured GitHub repositories through a deterministic,

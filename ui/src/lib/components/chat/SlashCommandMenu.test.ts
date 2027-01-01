@@ -50,7 +50,7 @@ const debugCommand = makeCommand("debug", ["d"], "Diagnose runtime issues", [
 ]);
 const healthCommand = makeCommand(
   "health",
-  ["h", "status"],
+  ["h"],
   "Show system health summary",
 );
 
@@ -211,18 +211,6 @@ describe("SlashCommandMenu — filtering by alias prefix", () => {
       },
     });
     expect(screen.getByText(/\/search/)).toBeInTheDocument();
-  });
-
-  it("shows /health when filter is 'st' (matches 'status' alias)", () => {
-    render(SlashCommandMenu, {
-      props: {
-        commands: allCommands,
-        filter: "st",
-        onSelect: vi.fn(),
-        onDismiss: vi.fn(),
-      },
-    });
-    expect(screen.getByText(/\/health/)).toBeInTheDocument();
   });
 });
 

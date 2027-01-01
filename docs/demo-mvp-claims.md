@@ -41,7 +41,7 @@ non-ready/denied sandbox attestation instead of dispatching work into an unprepa
 The `autoresearch` pack (`configs/rules/autoresearch/`, `configs/personas/fragments/*autoresearch*`, and
 `test/contract/autoresearch_*`) remains wired in `flow-bootstrap.json` as a framework demonstration of baseline
 measurement, bounded proposal/execution in an attested sandbox, empirical keep/revert decisions, synthesis, review,
-and origin-coordinator wake-up. It is not part of the Program Pulse MVP product claim or the required `demo-mvp` /
+and origin-coordinator wake-up. It is not part of the status report MVP product claim or the required `demo-mvp` /
 `test:e2e` browser aggregates; its browser journeys (`task ui:test:e2e:agentic:autoresearch` and
 `task ui:test:e2e:agentic:autoresearch-guardrails`) remain runnable on demand.
 
@@ -66,7 +66,7 @@ and freshly reconciled change required to dereference each fact's `StorageRefere
 
 ## Non-Claims
 
-Program Pulse is the approved target MVP, not a delivered slice. SemSource-backed dogfooding is held until SemSource
+The status report is the approved target MVP, not a delivered slice. SemSource-backed dogfooding is held until SemSource
 is ready. The SemEngine cutover (ADR-065) adds no demo claim: starting has no time limit and SemEngine #24's
 durability contracts are not shipped.
 

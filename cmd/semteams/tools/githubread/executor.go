@@ -245,11 +245,6 @@ func resolveRunScopeKey(call agentic.ToolCall) string {
 		}
 		return strings.TrimSpace(runEntityID)
 	}
-	if call.Metadata != nil {
-		if pulseRunID, ok := call.Metadata["pulse_run_id"].(string); ok && strings.TrimSpace(pulseRunID) != "" {
-			return strings.TrimSpace(pulseRunID)
-		}
-	}
 	return strings.TrimSpace(call.LoopID)
 }
 

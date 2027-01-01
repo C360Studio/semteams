@@ -120,6 +120,8 @@ func TestResearchRulePack_NoChainMachinery(t *testing.T) {
 // MVP-4 coordinator action allowlist. Adding a role here without
 // updating the personas (or vice versa) is the regression class this
 // catches.
+//
+// spec: openspec/specs/status-report-github-read/spec.md#Requirement: Status report execution via the research pack and `/status` operator command
 func TestResearchRulePack_ExpectedRolesSpawned(t *testing.T) {
 	files, err := filepath.Glob(filepath.Join(researchPackDir, "*.json"))
 	if err != nil {
@@ -148,7 +150,7 @@ func TestResearchRulePack_ExpectedRolesSpawned(t *testing.T) {
 		"researcher-research-gather",
 		"researcher-research-synthesize",
 		"reviewer-research",
-		"coordinator", // wake-up on terminal approval and scheduled @pulse entry
+		"coordinator", // wake-up on terminal approval and scheduled @status entry
 	}
 	for _, r := range want {
 		if !spawnedRoles[r] {
@@ -203,8 +205,10 @@ func TestResearchRulePack_RuleIDsUnique(t *testing.T) {
 
 // TestResearchRulePack_AllEnabled asserts every reactive expression rule in the
 // pack is enabled: true, while scheduled cron rules (such as
-// 10-scheduled-program-pulse.json) ship enabled: false by default so operators
+// 10-scheduled-status-report.json) ship enabled: false by default so operators
 // enable them at runtime via Pattern-B RULE_CONFIG KV (#268).
+//
+// spec: openspec/specs/research-containment/spec.md#Requirement: Scheduled cron inflight, cooldown, and Pattern-B kill-switch containment
 func TestResearchRulePack_AllEnabled(t *testing.T) {
 	files, err := filepath.Glob(filepath.Join(researchPackDir, "*.json"))
 	if err != nil {
@@ -282,7 +286,9 @@ func TestResearchRulePack_WiredIntoBootstrap(t *testing.T) {
 // TestResearchRulePack_GatherIncludesGitHubRead pins that
 // 02-plan-to-gather.json grants github_read alongside web_search and bash
 // so researcher-research-gather can collect primary GitHub portfolio evidence
-// for Program Pulse (/pulse) and repository research runs (#267).
+// for the status report (/status) and repository research runs (#267).
+//
+// spec: openspec/specs/status-report-github-read/spec.md#Requirement: Status report execution via the research pack and `/status` operator command
 func TestResearchRulePack_GatherIncludesGitHubRead(t *testing.T) {
 	path := filepath.Join(researchPackDir, "02-plan-to-gather.json")
 	data, err := os.ReadFile(path)
