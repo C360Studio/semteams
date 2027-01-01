@@ -33,3 +33,54 @@ SHALL record none.
 - **GIVEN** a coordinator inside a run, with no reference of its own, whose run cannot be read
 - **WHEN** it decides `research` again
 - **THEN** the new run SHALL start without a reference and the failure SHALL be logged as an error
+
+### Requirement: Linked runs are the runs recorded for the item
+
+`/work` SHALL resolve a live item's linked runs through `run.issue.ref` facts only, in lower case. A `complete` lookup
+means that every run recorded for the item was read. The page SHALL word the count as runs recorded for the item, and
+SHALL NOT present it as every run ever started for it.
+
+#### Scenario: One run is recorded and an older one is not
+
+- **GIVEN** an item with run A, whose loop only opens with its Work item header, and run B, which carries its `run.issue.ref`
+- **WHEN** the operator loads the item's linked runs
+- **THEN** only B SHALL be listed
+- **AND** the page SHALL say "1 run recorded for this item."
+
+## MODIFIED Requirements
+
+### Requirement: Explicit unknown overlays over scoped reads
+
+Each graph-derived overlay (linked runs, stage, needs-you) and coordination overlay (builder claim, review, hold gate) SHALL
+carry `known`, `none` or `unknown`. "No linked run", "unclaimed", "no review" or "no hold gate" SHALL be shown only after
+a complete, successful, repository-scoped lookup that inspected the records; a failed, partial or uninspected source SHALL
+render `unknown` with its reason. Attention and at-risk findings SHALL be absent until the status report supplies them.
+
+#### Scenario: Partial lookup
+
+- **GIVEN** a run lookup that fails or returns a partial result for a work item
+- **WHEN** the card and overview render
+- **THEN** the linked-run overlay SHALL show unknown
+- **AND** it SHALL NOT show "no linked run"
+
+#### Scenario: Where graph-derived overlays come from
+
+- **GIVEN** a linked run
+- **WHEN** its overlays are read
+- **THEN** its execution stage SHALL come from `agent.run.phase`, and needs-you from `ask_user`, approval or park
+- **AND** attention and at-risk findings SHALL NOT be simulated
+
+#### Scenario: Uninspected pull request review records
+
+- **GIVEN** a work item whose source does not supply linked pull requests or pull request review records
+- **WHEN** the card, table row, and overview render
+- **THEN** the review baton overlay SHALL show `unknown` with its reason
+- **AND** it SHALL NOT show "no review" or "not requested"
+
+#### Scenario: Live work item run linkage via work-scoped prompt or `run.issue.ref`
+
+- **GIVEN** a work item `owner/repo#number` whose run bindings declare `{ by: "work_item_ref", ref: "owner/repo#number" }`
+- **WHEN** `/api/work/items/owner/repo/number/runs` resolves against `/graph/triples`
+- **THEN** any run or coordinator entity carrying that reference in `run.issue.ref`, as a work-scoped prompt records it,
+  SHALL resolve to a `LinkedRun` with its execution stage and needs-you state
+- **AND** when none matches, the lookup SHALL report `partial` with its reason rather than fabricating "no linked run"

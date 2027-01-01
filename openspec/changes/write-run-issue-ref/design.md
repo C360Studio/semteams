@@ -82,6 +82,20 @@ which counts only matching facts toward the limit (`:231-250`).
   references, up to SemEngine's limit of 1000, so it fails for everyone once the deployment has about 500 runs.
 - **Adopter seam:** a writer or reader of `run.issue.ref` uses lower case. Do nothing and the match finds nothing.
 
+### D4. What `/work` says about the runs it finds
+
+The owner decided on 2027-01-01: "yes, drop links for older runs we are greenfield" ([record](https://github.com/C360Studio/semteams/pull/529#issuecomment-8289698293)).
+So the lookup reads `run.issue.ref` only, and the unfiltered listing of `agent.loop.description` goes. Call A a run stored
+before this change, known only by its line, and B a new one on the same item: B is listed and A is not.
+
+Today the page would then say "1 linked run read." under a `complete` lookup, which reads as the item's whole history
+(`WorkItemOverview.svelte:380-383`).
+
+- **A (recommended): say what was read.** The count becomes "1 run recorded for this item." and the reason when nothing
+  matches becomes "no run is recorded for this item", still under `unknown`. `complete` means that every run recorded for
+  the item was read, and the spec says so. The wording also holds for a run D2 had to start without a reference.
+- **B: keep the wording.** No text changes, but the page claims a history it does not have.
+
 ## Risks / Trade-offs
 
 - A question the coordinator answers itself starts no run, and its row stays "run entity not yet stamped", as today.
@@ -89,20 +103,8 @@ which counts only matching facts toward the limit (`:231-250`).
 
 ## Migration Plan
 
-Loops and runs stored before this change have no reference, and storage survives a restart. Q1 decides what happens to
-them. Rollback is a revert, which brings back the match on the line; loops written by either version carry the line.
+None: stored loops and runs are not converted, by the owner's decision in D4. Rollback is a revert.
 
 ## Open Questions
 
-### Q1 (owner): do runs started before this change stay on their item?
-
-Call A a run stored earlier, known only by its line, and B a new one. The tests cover A and B on one item together.
-
-- **Option 1 (recommended): let them go.** The owner accepts that A is no longer listed, and the read of past messages is
-  removed. Lookups stay complete as the system grows. No deployment holding such runs is known.
-- **Option 2: keep the read of past messages,** with the limit raised from 50 to SemEngine's 1000. A is listed. Past 1000
-  agents, about 100 research runs, every item says incomplete again. Reads grow with the deployment.
-- **Option 3: store the reference on old loops and runs once, at startup,** then remove the read. Nothing is lost and
-  lookups stay complete, for a new step in the boot path that must finish before `/work` may say complete.
-
-The reader's tasks and the change to the `/work` Requirement are written for the answer, then the digest is taken.
+None.

@@ -6,7 +6,7 @@ Docker stacks and `task validate` wait while another session on this host runs o
 
 ## 1. Approval
 
-- [ ] 1.1 `proposal.md`, `design.md` (D1 to D3, and Q1 as the owner answers it) and the spec deltas are approved at the digest `task spec:queue` prints, and this hold is removed in the same edit. Hold: OPEN-Q proposal awaits owner approval
+- [ ] 1.1 `proposal.md`, `design.md` (D1 to D4) and the spec deltas are approved at the digest `task spec:queue` prints, and this hold is removed in the same edit. Hold: OPEN-Q proposal awaits owner approval
 
 ## 2. Runtime
 
@@ -19,10 +19,11 @@ Docker stacks and `task validate` wait while another session on this host runs o
 
 ## 3. Work page
 
-- [ ] 3.1 Failing tests first, then the lookup in `overlays.ts`: ask for the lower-case reference, and treat the read of past messages as Q1 is answered. Remove `GITHUB_RUNS_UNSUPPORTED` from `source.ts`. Premise: `overlays.ts:410-510`, `source.ts:56-57`. Acceptance: a stamped run is found for an item spelled in another case; no match is still `partial`; an item with an earlier header-only run A and a stamped run B gives the result Q1 settles; a mutation of each fails (`cp` and SHA-256 restore).
-- [ ] 3.2 Share the header cases between `workContext.test.ts` and the Go parser's tests. Premise: `workContext.svelte.ts:41-47`. Acceptance: changing the line's format in `formatWorkScopeHeader` fails a test that names the parser.
-- [ ] 3.3 Keep the header-only HTTP case of `ui/e2e/agentic/qualify-work-item-ref.spec.ts` with its unmatched step, and add one that opens the item and sends from the chat bar. Acceptance: both pass on a fresh mock-LLM stack, and the run entity carries the reference in each.
-- [ ] 3.4 Update `docs/adr/065-semengine-substrate-cutover.md:108` and `docs/migrations/semengine-qualification/README.md:14,137` with a dated note that the link is now written. The measured results stay as recorded.
+- [ ] 3.1 Failing tests first, then the lookup in `overlays.ts`: ask only for the lower-case reference, and remove the listing of `agent.loop.description`, `extractScopedWorkItemRef` and `GITHUB_RUNS_UNSUPPORTED`. Premise: `overlays.ts:312-320` and `:410-510`, `source.ts:56-57`. Acceptance: a stamped run is found for an item spelled in another case; no match is still `partial`; with a header-only run A and a stamped run B on one item, only B is listed; a mutation of each fails (`cp` and SHA-256 restore).
+- [ ] 3.2 Failing tests first, then the wording of D4-A in `WorkItemOverview.svelte` and `WORK_ITEM_REF_UNMATCHED_REASON`. Premise: `WorkItemOverview.svelte:380-383`, `overlays.ts:45-46`, `work-board.spec.ts:432`. Acceptance: the A and B case reads "1 run recorded for this item."; no match reads "no run is recorded for this item" under `unknown`; the work-board journey passes with the new text.
+- [ ] 3.3 Share the header cases between `workContext.test.ts` and the Go parser's tests. Premise: `workContext.svelte.ts:41-47`. Acceptance: changing the line's format in `formatWorkScopeHeader` fails a test that names the parser.
+- [ ] 3.4 Keep the header-only HTTP case of `ui/e2e/agentic/qualify-work-item-ref.spec.ts` with its unmatched step, and add one that opens the item and sends from the chat bar. Acceptance: both pass on a fresh mock-LLM stack, and the run entity carries the reference in each.
+- [ ] 3.5 Update `docs/adr/065-semengine-substrate-cutover.md:108` and `docs/migrations/semengine-qualification/README.md:14,137` with a dated note that the link is now written. The measured results stay as recorded.
 
 ## 4. Gates, review and archive
 
