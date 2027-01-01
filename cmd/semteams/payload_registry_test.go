@@ -8,10 +8,10 @@ import (
 
 	"github.com/c360studio/semengine/component"
 	"github.com/c360studio/semengine/message"
-	"github.com/c360studio/semteams/cmd/semteams/signin"
 	"github.com/c360studio/semteams/cmd/semteams/devviaspec"
 	"github.com/c360studio/semteams/cmd/semteams/research"
 	"github.com/c360studio/semteams/cmd/semteams/semsource"
+	"github.com/c360studio/semteams/cmd/semteams/signin"
 	"github.com/c360studio/semteams/internal/agentic"
 	"github.com/c360studio/semteams/internal/runtimecatalog"
 )
