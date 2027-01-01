@@ -206,7 +206,8 @@ describe("github source", () => {
     expect(missing.body).toMatchObject({ code: "ITEM_NOT_FOUND" });
   });
 
-  it("resolves linked runs via work-scoped prompt or run.issue.ref, and reports partial when unmatched", async () => {
+  // spec: observable-work / Linked runs are the runs recorded for the item
+  it("resolves linked runs through run.issue.ref in lower case, and reports partial when unmatched", async () => {
     await useDocument(validDocument);
     const loopId = "loop_296";
     const loopEntity = `c360.semteams.agentic-loop.agent.execution.${loopId}`;
@@ -224,14 +225,8 @@ describe("github source", () => {
       }
       return fakeBackend({
         triples: [
-          triple(
-            loopEntity,
-            "agent.loop.description",
-            "[Work item: C360Studio/semteams#296 — Item 296]\nInvestigate board",
-          ),
-          triple(loopEntity, "agent.loop.role", "coordinator"),
-          triple(loopEntity, "agent.loop.run", loopId),
-          triple(loopEntity, "agent.run.entity-id", runEntity),
+          triple(loopEntity, "run.issue.ref", "c360studio/semteams#296"),
+          triple(runEntity, "run.issue.ref", "c360studio/semteams#296"),
           triple(runEntity, "agent.run.phase", "executing"),
           triple(runEntity, "agent.run.handoff", loopId),
         ],

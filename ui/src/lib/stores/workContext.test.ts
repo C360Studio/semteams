@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { makeItem } from "../../test-utils/work";
 import type { Program } from "$lib/types/work";
+import headers from "../../../../internal/agentic/testdata/work_item_headers.json";
 import { formatWorkScopeHeader, resolveWorkScope, workContext } from "./workContext.svelte";
 
 const PROGRAMS: Program[] = [
@@ -58,6 +59,18 @@ describe("workContext store", () => {
       repository: "acme/widgets",
     });
     expect(formatWorkScopeHeader(scope)).toBe("[Work item: acme/widgets#7 — Ship the widget]");
+  });
+
+  // The same file drives the Go parser's test
+  // (internal/agentic/work_item_header_test.go): the line is the only source of
+  // a run's work item, so its format cannot change on one side alone.
+  // spec: observable-work / A run started for a work item records the item
+  it("writes the line that the Go parser of run.issue.ref reads", () => {
+    const written = headers.filter((c) => c.scope);
+    expect(written.length).toBeGreaterThan(0);
+    for (const { name, scope, header } of written) {
+      expect(formatWorkScopeHeader({ repository: "", ...scope! }), name).toBe(header);
+    }
   });
 
   it("sets and clears active scope", () => {

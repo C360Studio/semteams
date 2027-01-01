@@ -19,7 +19,7 @@ Docker stacks and `task validate` wait while another session on this host runs o
 
 ## 3. Work page
 
-- [ ] 3.1 Failing tests first, then D4-A in the lookup of `overlays.ts`: one listing for the lower-case reference, rows by identity, and a run's coordinator from the listed loop with its instance, else its handoff. Remove the listing of `agent.loop.description`, `extractScopedWorkItemRef` and `GITHUB_RUNS_UNSUPPORTED`; fixture bindings by prompt keep their path. `WORK_ITEM_REF_UNMATCHED_REASON` becomes "No matching run reference was found." Premise: `overlays.ts:45-46`, `:312-320` and `:410-512`, `source.ts:56-57`, `work-board.spec.ts:432`. Acceptance, each with a mutation that fails (`cp` and SHA-256 restore):
+- [x] 3.1 Failing tests first, then D4-A in the lookup of `overlays.ts`: one listing for the lower-case reference, rows by identity, and a run's coordinator from the listed loop with its instance, else its handoff. Remove the listing of `agent.loop.description`, `extractScopedWorkItemRef` and `GITHUB_RUNS_UNSUPPORTED`; fixture bindings by prompt keep their path. `WORK_ITEM_REF_UNMATCHED_REASON` becomes "No matching run reference was found." Premise: `overlays.ts:45-46`, `:312-320` and `:410-512`, `source.ts:56-57`, `work-board.spec.ts:432`. Acceptance, each with a mutation that fails (`cp` and SHA-256 restore):
   - one test for each of states 1 to 24 in `notes/3.1.md`, in entity-ID order, and one for a listing cut short;
   - ruling 3: a reply inside an unscoped run is one row with no run, and a reply listed first inside a run of the same item leaves that run its own coordinator; both stay so when the run's handoff names the reply as well (state 18);
   - a stamped run is found for an item spelled in another case, and no match is `partial`;
@@ -32,7 +32,7 @@ Docker stacks and `task validate` wait while another session on this host runs o
   - the complete A and B case reads "1 run recorded for this item."; a direct answer and a listing cut short keep their rows and reason and show no total;
   - two rows with no run have different names, and "at least N runs" counts neither;
   - the work-board journey passes with the new text.
-- [ ] 3.3 Share the header cases between `workContext.test.ts` and the Go parser's tests. Premise: `workContext.svelte.ts:41-47`. Acceptance: changing the line's format in `formatWorkScopeHeader` fails a test that names the parser.
+- [x] 3.3 Share the header cases between `workContext.test.ts` and the Go parser's tests. Premise: `workContext.svelte.ts:41-47`. Acceptance: changing the line's format in `formatWorkScopeHeader` fails a test that names the parser.
 - [ ] 3.4 Keep the header-only HTTP case of `ui/e2e/agentic/qualify-work-item-ref.spec.ts` with its unmatched step, and add one that opens the item and sends from the chat bar. Acceptance: both pass on a fresh mock-LLM stack, and the run entity carries the reference in each.
 - [ ] 3.5 Update `docs/adr/065-semengine-substrate-cutover.md:108` and `docs/migrations/semengine-qualification/README.md:14,137` with a dated note that the link is now written. The measured results stay as recorded.
 
