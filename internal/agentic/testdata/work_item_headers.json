@@ -1,0 +1,30 @@
+[
+  {
+    "name": "program, project and title",
+    "scope": { "itemRef": "c360studio/semteams#312", "title": "Compare MQTT vs NATS", "programName": "c360", "projectName": "SemTeams" },
+    "header": "[Work item: c360studio/semteams#312 (c360 / SemTeams) — Compare MQTT vs NATS]",
+    "ref": "c360studio/semteams#312"
+  },
+  {
+    "name": "brackets in the title",
+    "scope": { "itemRef": "c360-studio/sem-teams#312", "title": "[UI] Fix drawer", "programName": "c360", "projectName": "SemTeams" },
+    "header": "[Work item: c360-studio/sem-teams#312 (c360 / SemTeams) — [UI] Fix drawer]",
+    "ref": "c360-studio/sem-teams#312"
+  },
+  {
+    "name": "title only, in GitHub's spelling",
+    "scope": { "itemRef": "C360Studio/SemTeams#464", "title": "Stamp the run" },
+    "header": "[Work item: C360Studio/SemTeams#464 — Stamp the run]",
+    "ref": "c360studio/semteams#464"
+  },
+  { "name": "reference only", "header": "[Work item: c360studio/semteams#312]", "ref": "c360studio/semteams#312" },
+  { "name": "hyphen for the dash", "header": "[Work item: acme/widgets.io#7 - Ship it]", "ref": "acme/widgets.io#7" },
+  { "name": "leading space and small letters", "header": "  [work item: acme/widgets#7]", "ref": "acme/widgets#7" },
+  { "name": "no header", "header": "Compare MQTT vs NATS", "ref": "" },
+  { "name": "after other text", "header": "Please look at [Work item: acme/widgets#7 — Ship it]", "ref": "" },
+  { "name": "on the second line", "header": "Hello\n[Work item: acme/widgets#7 — Ship it]", "ref": "" },
+  { "name": "no owner", "header": "[Work item: widgets#7 — Ship it]", "ref": "" },
+  { "name": "issue zero", "header": "[Work item: acme/widgets#0 — Ship it]", "ref": "" },
+  { "name": "letters after the number", "header": "[Work item: acme/widgets#7abc — Ship it]", "ref": "" },
+  { "name": "never closed on its line", "header": "[Work item: acme/widgets#7 — Ship it\n]", "ref": "" }
+]

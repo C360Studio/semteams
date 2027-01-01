@@ -408,6 +408,33 @@ func TestRetry_WalksParentRunsToRootCoordinator(t *testing.T) {
 	}
 }
 
+// TestRetry_KeepsTheFailedRunsWorkItem: the retry run is started for the item
+// the failed run was started for, and for none when that run has none.
+//
+// spec: observable-work / A run started for a work item records the item
+func TestRetry_KeepsTheFailedRunsWorkItem(t *testing.T) {
+	for _, want := range []string{"acme/widgets#7", ""} {
+		hs := newHarness(t, "researcher-research-gather", "research")
+		// The failed run is itself a retry: its own reference counts, not the root's.
+		failed := map[string][]any{
+			agvocab.RunOriginEntityID:    {loopEnt(earlierLoop)},
+			"agent.run.parent-entity-id": {runEnt(coordLoop)},
+		}
+		if want != "" {
+			failed["run.issue.ref"] = []any{want}
+		}
+		hs.graph.entities[runEnt(earlierLoop)] = failed
+		hs.graph.entities[runEnt(coordLoop)]["run.issue.ref"] = []any{"acme/root#1"}
+		hs.graph.entities[loopEnt(failedLoop)][agvocab.LoopRunEntityID] = []any{runEnt(earlierLoop)}
+		if err := hs.retry(); err != nil {
+			t.Fatalf("retry: %v", err)
+		}
+		if got := hs.runs.minted[0].IssueRef; got != want {
+			t.Errorf("retry run issue ref = %q, want %q", got, want)
+		}
+	}
+}
+
 // TestRetry_InvalidInputPublishesNothing covers every refused input: each maps
 // to HTTP 400 and leaves no publish, triple or mint behind.
 //

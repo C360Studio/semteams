@@ -298,7 +298,8 @@ func (h *PublishAgentHandler) publishOnce(
 
 	if pendingMintLoopID != "" {
 		// run_scope=new commits only after the complete task validated.
-		if _, mintErr := agentrun.Mint(ctx, h.lifecycle, h.platform.Org, h.platform.Platform, pendingMintLoopID, entityID); mintErr != nil {
+		issueRef := h.firingIssueRef(ctx, ec)
+		if _, mintErr := agentrun.Mint(ctx, h.lifecycle, h.platform.Org, h.platform.Platform, pendingMintLoopID, entityID, issueRef); mintErr != nil {
 			task.RunID = ""
 			h.logger.Error("publish_agent: agentrun.Mint failed — spawning without run association",
 				slog.String("entity_id", entityID),
@@ -371,6 +372,39 @@ func (h *PublishAgentHandler) applyRunScope(task *agentic.TaskMessage, scope str
 		inherit()
 		return ""
 	}
+}
+
+// firingIssueRef is the GitHub issue a run started by this firing is for: the
+// firing loop's own reference, else that of the run the loop is in, which is
+// how a replan or an answer stays on the item. A run that cannot be read costs
+// the new run its link, not the work, as a failed Mint does.
+func (h *PublishAgentHandler) firingIssueRef(ctx context.Context, ec *rule.ExecutionContext) string {
+	if ec.Entity == nil {
+		return ""
+	}
+	if value, ok := ec.Entity.GetPropertyValue(agvocab.RunIssueRef); ok {
+		if ref, ok := value.(string); ok && ref != "" {
+			return ref
+		}
+	}
+	value, _ := ec.Entity.GetPropertyValue(agvocab.LoopRunEntityID)
+	runEntityID, ok := value.(string)
+	if !ok || runEntityID == "" {
+		return ""
+	}
+	participant, err := h.lifecycle.Get(ctx, agentrun.WorkflowName, runEntityID)
+	if err == nil {
+		if run, ok := participant.(*agentrun.AgentRun); ok {
+			return run.IssueRef
+		}
+		err = fmt.Errorf("unexpected participant type %T", participant)
+	}
+	h.logger.Error("publish_agent: the firing loop's run could not be read — the new run is not linked to a work item",
+		slog.String("entity_id", ec.EntityID),
+		slog.String("run_entity_id", runEntityID),
+		slog.String("rule_id", ec.RuleID()),
+		slog.Any("error", err))
+	return ""
 }
 
 // foreignFiringSkipReason is "" when entityID carries this deployment's

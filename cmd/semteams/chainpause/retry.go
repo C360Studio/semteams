@@ -111,6 +111,7 @@ type retryPlan struct {
 	failedRunEntityID string
 	coordinatorLoopID string
 	retryLoopID       string
+	issueRef          string // the work item the failed run was started for, or ""
 	pack              retryPack
 }
 
@@ -165,7 +166,7 @@ func (h *DecisionHandler) planRetry(ctx context.Context, failedLoopID, failedRun
 	if outcome != failedLoopOutcome && outcome != truncatedLoopOutcome {
 		return retryPlan{}, invalidf("failed loop %q has outcome %q, want failed or truncated", failedLoopID, outcome)
 	}
-	coordinatorLoopID, err := h.rootCoordinator(ctx, failedRunEntityID, pack)
+	coordinatorLoopID, issueRef, err := h.rootCoordinator(ctx, failedRunEntityID, pack)
 	if err != nil {
 		return retryPlan{}, err
 	}
@@ -173,6 +174,7 @@ func (h *DecisionHandler) planRetry(ctx context.Context, failedLoopID, failedRun
 		failedLoopID:      failedLoopID,
 		failedRunEntityID: failedRunEntityID,
 		coordinatorLoopID: coordinatorLoopID,
+		issueRef:          issueRef,
 		retryLoopID:       uuid.NewSHA1(retryNamespace, []byte(failedLoopID)).String(),
 		pack:              pack,
 	}, nil
@@ -180,27 +182,32 @@ func (h *DecisionHandler) planRetry(ctx context.Context, failedLoopID, failedRun
 
 // rootCoordinator follows agent.run.parent-entity-id from the failed run to
 // the root run, and requires the root's single origin to be a same-authority
-// coordinator loop that decided the pack's category.
-func (h *DecisionHandler) rootCoordinator(ctx context.Context, failedRunEntityID string, pack retryPack) (string, error) {
+// coordinator loop that decided the pack's category. It also returns the work
+// item the failed run itself was started for, or "".
+func (h *DecisionHandler) rootCoordinator(ctx context.Context, failedRunEntityID string, pack retryPack) (coordinatorLoopID, issueRef string, err error) {
 	runID := failedRunEntityID
 	for edges := 0; ; edges++ {
 		run, err := h.entities.ReadEntityAll(ctx, runID)
 		if err != nil {
-			return "", fmt.Errorf("read run %q: %w", runID, err)
+			return "", "", fmt.Errorf("read run %q: %w", runID, err)
 		}
 		if len(run) == 0 {
-			return "", invalidf("run %q is absent from the graph", runID)
+			return "", "", invalidf("run %q is absent from the graph", runID)
+		}
+		if edges == 0 {
+			issueRef, _ = singleString(run, agvocab.RunIssueRef)
 		}
 		parents := run[predicateRunParentEntityID]
 		if len(parents) == 0 {
-			return h.coordinatorOrigin(ctx, runID, run, pack)
+			coordinatorLoopID, err = h.coordinatorOrigin(ctx, runID, run, pack)
+			return coordinatorLoopID, issueRef, err
 		}
 		parent, ok := singleString(run, predicateRunParentEntityID)
 		if !ok {
-			return "", invalidf("run %q has %d parent links, want one", runID, len(parents))
+			return "", "", invalidf("run %q has %d parent links, want one", runID, len(parents))
 		}
 		if edges == maxParentRunHops {
-			return "", invalidf("run %q has more than %d parent runs", failedRunEntityID, maxParentRunHops)
+			return "", "", invalidf("run %q has more than %d parent runs", failedRunEntityID, maxParentRunHops)
 		}
 		runID = parent
 	}
@@ -427,7 +434,7 @@ func (h *DecisionHandler) retry(ctx context.Context, plan retryPlan, now time.Ti
 		}
 	}
 
-	run, err := agentrun.Mint(ctx, h.runs, org, platform, plan.retryLoopID, retryLoopEntityID)
+	run, err := agentrun.Mint(ctx, h.runs, org, platform, plan.retryLoopID, retryLoopEntityID, plan.issueRef)
 	if err != nil {
 		return fmt.Errorf("mint retry run %q: %w", retryRunEntityID, err)
 	}
