@@ -1,6 +1,7 @@
 # Keep one dashboard, on metrics SemTeams really exposes
 
 Approved-by:
+Judged-by: codex (gpt-6.3-astra, high) sha256:6a283b083a54
 
 Track: `quick`. The change adds no Requirement, touches no capability under `openspec/specs/`, exports nothing, and
 touches no boot path of the product, no durability behavior and no gate file. Closes #475 (PR #520).

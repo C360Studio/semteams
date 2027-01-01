@@ -5,7 +5,7 @@ Gate files this change edits (`.agents/protocol.md` § 2 *Gate files*): none.
 ## 1. Evidence and approval
 
 - [x] 1.1 Scrape a mock-LLM stack with the commands in `notes/metric-map.md` § Live scrape and update the map and `proposal.md` where the scrape disagrees. Acceptance: the notes carry the exposed family list and one result per candidate expression.
-- [ ] 1.2 Proposal approval: `Approved-by:` is filled with the digest `task spec:queue` prints and this hold is removed in the same edit. Hold: OPEN-Q proposal awaits owner approval
+- [ ] 1.2 Proposal approval: `Approved-by:` is filled with the digest `task spec:queue` prints and this hold is removed in the same edit.
 
 ## 2. Change
 
