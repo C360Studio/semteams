@@ -17,16 +17,17 @@ Approving accepts the recommended option of each decision unless you name anothe
   two values to paste into your file. Email addresses are never used to decide who someone is.
 - **Each person gets read, write or admin, for one program or for all of them.** Someone with access to one program sees only
   that program in Work. Runs, Chat and the graph need access to all programs, because a run does not yet say which program it
-  belongs to.
+  belongs to. All programs is its own setting, so no program's name can grant it by accident.
 - **Reading a program means reading everything in it,** including text from a document the person cannot open at its source.
 - **Sign-in must be set up, or switched off on purpose.** With neither, SemTeams refuses to start and says what to set. With
   it off, everyone is one local person with full access, and the screen says so. Your development commands switch it off.
-- **You stay signed in for 24 hours, or until SemTeams restarts.** The other option survives a restart, but signing out would
-  not stop a copied session, and you would have a second secret to keep.
-- **Each person on the list becomes one record in the graph,** with their name and, if you give it, their GitHub name. Agents
-  can read both. The account number and email stay out of the graph.
+- **You stay signed in for 24 hours, or until SemTeams restarts.** After you sign out, a page that is still open can receive
+  live updates for at most two more minutes. The other option survives a restart, but signing out would not stop a copied
+  session, and you would have a second secret to keep.
+- **Each person on the list becomes one record in the graph,** with their name, which agents can read. Their account number
+  stays out of it. A person has one account at a time; to change provider, replace the account and keep the person.
 - **Scripts cannot sign in yet.** With sign-in on, only a browser works; scripts and tests run with it off.
-- **We add two well-known libraries** for the sign-in protocol, and do not write the security checks ourselves.
+- **We add two well-known libraries** for the sign-in protocol, and add a few stricter checks of our own on top.
 
 Three values only you can supply are in `design.md` *Open Questions*: the address people sign in at, the Google registration,
 and who is on the list. They go in your file, not in this change, so they do not hold up the code.
@@ -53,5 +54,5 @@ Runs started under the old fake name can no longer be continued or cancelled fro
 - Permissions on single graph records, or hiding cost fields from a signed-in person.
 - NATS credentials: anyone who can publish there can still forge an approval. Its port, the metrics port and the debug port
   must stay unreachable from outside.
-- Two providers at the same time.
+- Two providers at the same time, and linking a person to their GitHub login. That waits for a second source that names people.
 - Setting up HTTPS, or the address itself.
