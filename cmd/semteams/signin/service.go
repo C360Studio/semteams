@@ -298,7 +298,7 @@ var pageTemplate = template.Must(template.New("page").Parse(`<!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><title>SemTeams sign-in</title></head>
 <body>
-<h1>You are not signed in</h1>
+<h1>Sign-in did not finish</h1>
 <p>{{.Message}}</p>
 {{if .Subject}}<dl><dt>issuer</dt><dd><code>{{.Issuer}}</code></dd><dt>subject</dt><dd><code>{{.Subject}}</code></dd></dl>
 {{end}}<p><a href="` + loginPath + `">Sign in</a></p>

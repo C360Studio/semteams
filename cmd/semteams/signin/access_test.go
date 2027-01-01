@@ -222,6 +222,20 @@ func TestAStreamEndsWithItsSession(t *testing.T) {
 	}
 }
 
+// A GET route answers HEAD as well, so a stream asked for that way ends too.
+//
+// spec: sign-in / A live stream does not outlive its session
+func TestAHeadRequestHasTheStreamLimit(t *testing.T) {
+	s, cookie := signedInAs(t, Person{ID: "ada", AllPrograms: RoleRead})
+	r := httptest.NewRequest(http.MethodHead, "/teams-dispatch/activity", nil)
+	r.AddCookie(cookie)
+	ran := false
+	s.Middleware(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+		_, ran = r.Context().Deadline()
+	})).ServeHTTP(httptest.NewRecorder(), r)
+	require.True(t, ran, "the route did not run with a limit")
+}
+
 // A change runs to its end, even when the session has a moment left.
 //
 // spec: sign-in / A live stream does not outlive its session

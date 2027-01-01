@@ -58,8 +58,8 @@ function person(roles: object, signIn = "on") {
   return Response.json({ sign_in: signIn, person: { id: "ada", name: "Ada" }, programs: {}, ...roles });
 }
 
-// spec: sign-in / Only a listed account gets a session
 describe("the page before there is a session", () => {
+  // spec: sign-in / Only a listed account gets a session
   it("shows a sign-in screen, puts focus on its button, and starts no store", async () => {
     open(signedOut());
     const signIn = await screen.findByTestId("sign-in");
@@ -72,6 +72,7 @@ describe("the page before there is a session", () => {
     expect(started).not.toHaveBeenCalled();
   });
 
+  // spec: sign-in / Only a listed account gets a session
   it("starts nothing while the answer is on its way", async () => {
     open(new Promise(() => {}));
     expect(screen.getByTestId("sign-in-screen")).toHaveAttribute("data-phase", "checking");
@@ -79,6 +80,7 @@ describe("the page before there is a session", () => {
     expect(started).not.toHaveBeenCalled();
   });
 
+  // spec: sign-in / Only a listed account gets a session
   it("offers another try when the backend does not answer", async () => {
     open(new Response("", { status: 502 }));
     const retry = await screen.findByTestId("session-retry");
@@ -89,8 +91,8 @@ describe("the page before there is a session", () => {
   });
 });
 
-// spec: sign-in / Only a listed account gets a session
 describe("the page with a session", () => {
+  // spec: sign-in / Only a listed account gets a session
   it("shows the name and a sign-out button, and signing out brings the sign-in screen back", async () => {
     open(person({ all_programs: "write" }));
     expect(await screen.findByTestId("person-name")).toHaveTextContent("Ada");
@@ -106,6 +108,7 @@ describe("the page with a session", () => {
     expect(names(stopped)).toEqual(everyStore);
   });
 
+  // spec: sign-in / Only a listed account gets a session
   it("keeps the page and says so when signing out fails", async () => {
     open(person({ all_programs: "write" }));
     await screen.findByTestId("person-name");
@@ -115,6 +118,7 @@ describe("the page with a session", () => {
     expect(screen.getByTestId("page")).toBeInTheDocument();
   });
 
+  // spec: sign-in / Only a listed account gets a session
   it("brings the sign-in screen back on a 401 while working", async () => {
     open(person({ all_programs: "read" }));
     await screen.findByTestId("page");
@@ -125,8 +129,8 @@ describe("the page with a session", () => {
   });
 });
 
-// spec: sign-in / Every backend request has a verified person and role
 describe("what each role is shown", () => {
+  // spec: sign-in / Every backend request has a verified person and role
   it("gives a reader the runs, and no chat bar or admin link", async () => {
     open(person({ all_programs: "read" }));
     expect(await screen.findByTestId("page")).toBeInTheDocument();
@@ -135,11 +139,13 @@ describe("what each role is shown", () => {
     expect(screen.queryByTestId("admin-link")).not.toBeInTheDocument();
   });
 
+  // spec: sign-in / Every backend request has a verified person and role
   it("gives an admin the admin link", async () => {
     open(person({ all_programs: "admin" }));
     expect(await screen.findByTestId("admin-link")).toBeInTheDocument();
   });
 
+  // spec: sign-in / Every backend request has a verified person and role
   it("gives someone with one program Work only, and reads no runs for them", async () => {
     const view = open(person({ programs: { one: "admin" } }));
     expect(await screen.findByTestId("needs-all-programs")).toBeInTheDocument();

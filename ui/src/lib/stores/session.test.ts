@@ -28,8 +28,8 @@ async function signIn(as: unknown = ada) {
   await session.check();
 }
 
-// spec: sign-in / Only a listed account gets a session
 describe("who is signed in", () => {
+  // spec: sign-in / Only a listed account gets a session
   it("is not known until the backend answers, and then has the answer's name and roles", async () => {
     expect(session.phase).toBe("checking");
     await signIn();
@@ -38,6 +38,7 @@ describe("who is signed in", () => {
     expect([session.allows("read"), session.allows("write"), session.allows("admin")]).toEqual([true, true, false]);
   });
 
+  // spec: sign-in / Only a listed account gets a session
   it("is nobody on 401", async () => {
     backend.mockResolvedValue(signedOut());
     await session.check();
@@ -45,12 +46,14 @@ describe("who is signed in", () => {
     expect(session.allows("read")).toBe(false);
   });
 
+  // spec: sign-in / Only a listed account gets a session
   it("gives a role on single programs nothing on all programs", async () => {
     await signIn({ ...ada, all_programs: undefined, programs: { "*": "admin", all_programs: "admin" } });
     expect(session.phase).toBe("signed-in");
     expect(session.allows("read")).toBe(false);
   });
 
+  // spec: sign-in / Only a listed account gets a session
   it.each<[string, () => Promise<Response>]>([
     ["is unreachable", () => Promise.reject(new TypeError("Failed to fetch"))],
     ["answers 502", async () => new Response("", { status: 502 })],
@@ -68,6 +71,7 @@ describe("who is signed in", () => {
     expect(session.phase).toBe("signed-in");
   });
 
+  // spec: sign-in / Only a listed account gets a session
   it("starts the page again when another person has signed in, also after this session ended", async () => {
     await signIn();
     await signIn(ada);
@@ -80,8 +84,8 @@ describe("who is signed in", () => {
   });
 });
 
-// spec: sign-in / Only a listed account gets a session
 describe("signing out", () => {
+  // spec: sign-in / Only a listed account gets a session
   it("posts to the backend and ends the session here", async () => {
     await signIn();
     backend.mockResolvedValueOnce(new Response(null, { status: 204 }));
@@ -90,6 +94,7 @@ describe("signing out", () => {
     expect(session.phase).toBe("signed-out");
   });
 
+  // spec: sign-in / Only a listed account gets a session
   it("says so when it did not work, and does not pretend", async () => {
     await signIn();
     for (const reply of [() => Promise.reject(new TypeError("down")), async () => new Response("", { status: 502 })]) {
@@ -100,6 +105,7 @@ describe("signing out", () => {
     }
   });
 
+  // spec: sign-in / Only a listed account gets a session
   it("is not undone by an older answer that arrives late", async () => {
     await signIn();
     let answerLate: (r: Response) => void = () => {};
@@ -113,8 +119,8 @@ describe("signing out", () => {
   });
 });
 
-// spec: sign-in / Every backend request has a verified person and role
 describe("a session that ends while working", () => {
+  // spec: sign-in / Every backend request has a verified person and role
   it("is noticed from any request to this site, and the caller still gets the answer", async () => {
     await signIn();
     unwatch = session.watch();
@@ -127,6 +133,7 @@ describe("a session that ends while working", () => {
     expect(session.phase).toBe("signed-out");
   });
 
+  // spec: sign-in / Every backend request has a verified person and role
   it("is not read from another site's 401", async () => {
     await signIn();
     unwatch = session.watch();
@@ -135,6 +142,7 @@ describe("a session that ends while working", () => {
     expect(session.phase).toBe("signed-in");
   });
 
+  // spec: sign-in / Every backend request has a verified person and role
   it("is asked about again when the person returns to the tab, until the watch stops", async () => {
     await signIn();
     unwatch = session.watch();

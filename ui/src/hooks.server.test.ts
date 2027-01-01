@@ -43,8 +43,8 @@ async function request(routeId: string | null, path: string, cookie?: string) {
   return { response, event };
 }
 
-// spec: sign-in / Work shows only the programs a person may read
 describe("the session check in front of /api/*", () => {
+  // spec: sign-in / Work shows only the programs a person may read
   it("runs the route as the person the backend names", async () => {
     backend.mockResolvedValue(Response.json(answer));
     const { response, event } = await request("/api/work/portfolio", "/api/work/portfolio", "semteams_session=t");
@@ -55,6 +55,7 @@ describe("the session check in front of /api/*", () => {
     expect(new Headers(init?.headers).get("cookie")).toBe("semteams_session=t");
   });
 
+  // spec: sign-in / Work shows only the programs a person may read
   it.each([
     ["/api/work/portfolio", "/api/work/portfolio"],
     ["/api/ai/chat", "/api/ai/chat"],
@@ -67,6 +68,7 @@ describe("the session check in front of /api/*", () => {
     expect(resolve).not.toHaveBeenCalled();
   });
 
+  // spec: sign-in / Work shows only the programs a person may read
   it.each<[string, () => Promise<Response>]>([
     ["cannot be reached", () => Promise.reject(new Error("connect ECONNREFUSED"))],
     ["answers 502", async () => new Response("", { status: 502 })],
@@ -83,6 +85,7 @@ describe("the session check in front of /api/*", () => {
     expect(resolve).not.toHaveBeenCalled();
   });
 
+  // spec: sign-in / Work shows only the programs a person may read
   it("leaves page shells alone, which hold no data", async () => {
     for (const [routeId, path] of [["/work", "/work"], [null, "/api/absent"]] as const) {
       await request(routeId, path);
@@ -92,7 +95,6 @@ describe("the session check in front of /api/*", () => {
   });
 });
 
-// spec: sign-in / Every backend request has a verified person and role
 describe("backend reads while a page is rendered", () => {
   const read = async (target: string, cookie?: string) => {
     const fetchInside = vi.fn(async (_request: Request) => new Response("{}"));
@@ -105,6 +107,7 @@ describe("backend reads while a page is rendered", () => {
     return { url: sent.url, cookie: sent.headers.get("cookie") };
   };
 
+  // spec: sign-in / Every backend request has a verified person and role
   it("go to the backend with the caller's cookie", async () => {
     expect(await read("https://semteams.test/components/list", "semteams_session=t")).toEqual({
       url: "http://backend:8080/components/list",
@@ -113,6 +116,7 @@ describe("backend reads while a page is rendered", () => {
     expect((await read("https://semteams.test/components/list")).cookie).toBeNull();
   });
 
+  // spec: sign-in / Every backend request has a verified person and role
   it("never send the cookie to another site, whatever its path", async () => {
     expect(await read("https://elsewhere.test/components/list", "semteams_session=t")).toEqual({
       url: "https://elsewhere.test/components/list",

@@ -139,4 +139,43 @@ func TestTheRealRoutesUseSignIn(t *testing.T) {
 		require.GreaterOrEqual(t, time.Since(opened), 1900*time.Millisecond, "%s ended before its limit", path)
 		require.Less(t, time.Since(opened), 15*time.Second, "%s outlived its limit", path)
 	}
+
+	// With sign-in on, a stranger gets 401 from the first answer on, while the
+	// services are still starting.
+	rig.stop()
+	settings = &signin.Settings{PublicURL: "https://semteams.example.net", People: []signin.Person{}}
+	var statuses chan map[int]int
+	booted := make(chan struct{})
+	ports := rig.ports
+	rig.ports = func(t *testing.T) (int, int) {
+		httpPort, metricsPort := ports(t)
+		answers := make(chan map[int]int, 1)
+		statuses = answers // a boot that lost its port is tried again on another
+		go func() {
+			seen := map[int]int{}
+			for {
+				select {
+				case <-booted:
+					answers <- seen
+					return
+				case <-time.After(5 * time.Millisecond):
+				}
+				r, err := http.NewRequestWithContext(ctx, http.MethodGet, fmt.Sprintf("http://127.0.0.1:%d/teams-dispatch/loops", httpPort), nil)
+				if err != nil {
+					continue
+				}
+				if resp, err := http.DefaultClient.Do(r); err == nil { // not listening yet is fine
+					_ = resp.Body.Close()
+					seen[resp.StatusCode]++
+				}
+			}
+		}()
+		return httpPort, metricsPort
+	}
+	rig.boot()
+	requireComposedStarted(t, rig)
+	close(booted)
+	seen := <-statuses
+	require.Positive(t, seen[http.StatusUnauthorized])
+	require.Len(t, seen, 1, "answers during startup: %v", seen)
 }

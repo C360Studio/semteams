@@ -82,6 +82,9 @@ configs/*.gen.json
 # stack:up); operator-set SEMTEAMS_TENANT_ROOT overrides.
 .tenant-workspaces/
 
+# The sign-in journey's provider certificate (ui/docker-compose.sign-in-e2e.yml).
+ui/.sign-in-e2e/
+
 # Legacy emit-tool output dirs (pre-ADR-041 default was docs/X).
 # Ignored to prevent further leaks; existing committed files are
 # being deleted alongside the default switch.

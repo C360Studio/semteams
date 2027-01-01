@@ -36,6 +36,7 @@ test.describe("Tool Approval Gate", () => {
     expect(health.ok()).toBe(true);
   });
 
+  // spec: sign-in / Every backend request has a verified person and role
   test("user creates task via chat bar, approves tool, loop completes", async ({
     page,
     request,

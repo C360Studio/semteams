@@ -82,8 +82,8 @@ describe("agentApi", () => {
   // sendMessage
   // =========================================================================
 
-  // spec: sign-in / Every backend request has a verified person and role
   describe("sendMessage", () => {
+    // spec: sign-in / Every backend request has a verified person and role
     it("should POST to /teams-dispatch/message with JSON body", async () => {
       mockFetch.mockResolvedValueOnce({
         ok: true,
@@ -100,6 +100,7 @@ describe("agentApi", () => {
       expect(result).toEqual({ content: "Hello from agent" });
     });
 
+    // spec: sign-in / Every backend request has a verified person and role
     it("should throw AgentApiError on failure", async () => {
       mockFetch.mockResolvedValueOnce({
         ok: false,
@@ -120,6 +121,7 @@ describe("agentApi", () => {
       }
     });
 
+    // spec: sign-in / Every backend request has a verified person and role
     it("should handle malformed error JSON gracefully", async () => {
       mockFetch.mockResolvedValueOnce({
         ok: false,
@@ -135,6 +137,7 @@ describe("agentApi", () => {
       );
     });
 
+    // spec: sign-in / Every backend request has a verified person and role
     it("includes run_id and in_reply_to when opts are provided", async () => {
       mockFetch.mockResolvedValueOnce({
         ok: true,
@@ -154,6 +157,7 @@ describe("agentApi", () => {
       });
     });
 
+    // spec: sign-in / Every backend request has a verified person and role
     it("omits run_id/in_reply_to when opts are absent", async () => {
       mockFetch.mockResolvedValueOnce({
         ok: true,
@@ -257,8 +261,8 @@ describe("agentApi", () => {
   // submitApproval
   // =========================================================================
 
-  // spec: sign-in / Every backend request has a verified person and role
   describe("submitApproval", () => {
+    // spec: sign-in / Every backend request has a verified person and role
     it("POSTs to /teams-dispatch/loops/{id}/approval with a JSON body that names no person", async () => {
       mockFetch.mockResolvedValueOnce({
         ok: true,
@@ -292,6 +296,7 @@ describe("agentApi", () => {
       expect(result.decision).toBe("approve");
     });
 
+    // spec: sign-in / Every backend request has a verified person and role
     it("forwards modified_arguments and reason for the modify path", async () => {
       mockFetch.mockResolvedValueOnce({
         ok: true,
@@ -321,6 +326,7 @@ describe("agentApi", () => {
       });
     });
 
+    // spec: sign-in / Every backend request has a verified person and role
     it("throws AgentApiError on 404 unknown loop", async () => {
       mockFetch.mockResolvedValueOnce({
         ok: false,
@@ -341,6 +347,7 @@ describe("agentApi", () => {
       });
     });
 
+    // spec: sign-in / Every backend request has a verified person and role
     it("throws AgentApiError on 409 stale state", async () => {
       mockFetch.mockResolvedValueOnce({
         ok: false,
@@ -360,6 +367,7 @@ describe("agentApi", () => {
       });
     });
 
+    // spec: sign-in / Every backend request has a verified person and role
     it("throws AgentApiError on 400 bad body", async () => {
       mockFetch.mockResolvedValueOnce({
         ok: false,
@@ -376,6 +384,7 @@ describe("agentApi", () => {
       ).rejects.toBeInstanceOf(AgentApiError);
     });
 
+    // spec: sign-in / Every backend request has a verified person and role
     it("tolerates a non-JSON error body without throwing in the catch", async () => {
       mockFetch.mockResolvedValueOnce({
         ok: false,

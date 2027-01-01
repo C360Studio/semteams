@@ -60,8 +60,8 @@ type SourceEntry struct {
 // Provenance carries caller-supplied attribution. SemSource v1 logs
 // only Actor at INFO; OnBehalfOf and TraceID are dropped on the floor
 // but should still be sent so future SemSource versions can persist
-// them without a wire change. Per ADR-030 (semteams) the ctx-lifted
-// X-User-Id flows into OnBehalfOf — Actor identifies the agent that
+// them without a wire change. Per ADR-030 (semteams) the caller from
+// the request context flows into OnBehalfOf — Actor identifies the agent that
 // originated the call (e.g., "semteams.researcher").
 type Provenance struct {
 	Actor      string `json:"actor,omitempty"`

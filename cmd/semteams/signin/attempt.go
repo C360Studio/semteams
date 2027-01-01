@@ -15,6 +15,10 @@ import (
 // attemptLifetime is how long a person has to finish at the provider.
 const attemptLifetime = 10 * time.Minute
 
+// maxReturnPath keeps the attempt's cookie under the 4096 bytes that browsers
+// accept: base64 adds a third to the address, and the rest needs about 400.
+const maxReturnPath = 2048
+
 // attempt is one sign-in in progress. It lives only in the browser's cookie,
 // so people who never finish use no memory here.
 type attempt struct {
@@ -71,10 +75,11 @@ func (k attemptKey) open(value string, now time.Time) (attempt, error) {
 
 // returnPath keeps a return address only when it is a path on this site.
 // Browsers read a backslash as a slash, so "/\host" would leave the site. A
-// sign-in route would send the person round again.
+// sign-in route would send the person round again, and with a very long address
+// the browser would drop the attempt's cookie, which holds it.
 func returnPath(raw string) string {
 	u, err := url.Parse(raw)
-	if err != nil || !strings.HasPrefix(raw, "/") || strings.HasPrefix(raw, "//") ||
+	if err != nil || len(raw) > maxReturnPath || !strings.HasPrefix(raw, "/") || strings.HasPrefix(raw, "//") ||
 		strings.Contains(raw, `\`) || strings.HasPrefix(u.Path, "/auth/") {
 		return "/"
 	}

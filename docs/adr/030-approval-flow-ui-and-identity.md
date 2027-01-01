@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted — 2026-04-29
+Accepted — 2026-04-29. Changed by the [addendum of 2027-01-01](#addendum-2027-01-01-the-caller-signs-in).
 
 ## Context
 
@@ -147,3 +147,21 @@ What this product shell does NOT guarantee:
   per-deployment setting once the auto-reject timer is wired in
   semstreams. Until then the timeout is operator-policy at the
   config layer.
+
+## Addendum 2027-01-01: the caller signs in
+
+#491 replaces the `X-User-Id` claim over HTTP. It is the real auth middleware that *Future work* above asks for.
+
+**Over HTTP, this replaces "Identity is forgeable on the wire":**
+
+- `cmd/semteams/signin` signs people in through OpenID Connect and is the first middleware in `productMiddleware`. Every route on
+  the main port needs a session and a role, except the health checks and the sign-in routes.
+- The middleware sets the caller from the session: the ID of the person's graph entity. It drops `X-User-Id`, and a `user_id` in
+  the body never wins over it. `xUserIDIdentityMiddleware` and the UI's `userIdentity` store are removed.
+- Approvals need the `write` role on all programs. There is no separate rule for one tool.
+- With `SEMTEAMS_SIGN_IN=off`, everyone is the built-in `local-operator`, whatever a request claims.
+
+**Over NATS, that section still holds.** Anyone who can publish there can forge an approval, so the NATS port must stay unreachable
+from outside.
+
+Setup is in [Getting started](../getting-started.md#sign-in).

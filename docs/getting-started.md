@@ -24,7 +24,7 @@ caddy version       # required only for the live local UI path
                 │  ui (Caddy + Vite, port 3001)            │
                 │  src: ui/                                │
                 └─────────────────┬────────────────────────┘
-                                  │ proxies /teams-* and /graphql
+                                  │ proxies /teams-*, /auth and /graphql
                                   ▼
 ┌──────────────────────────────────────────────────────────┐
 │  bin/semteams (the product-shell binary, port 8080)      │
@@ -60,7 +60,8 @@ plus product-shell tools, personas, and rules.
 > | **Dockerized e2e / smoke stack** | `task ui:test:e2e:agentic:*` | via Caddy proxy on **`localhost:3100`** | `localhost:3100` |
 >
 > The Debug curls in this guide use `:8080` (direct dev). On the
-> dockerized stack, swap `:8080` → `:3100`.
+> dockerized stack, swap `:8080` → `:3100`. They work with sign-in off
+> ([Sign-in](#sign-in)).
 
 ## Boot
 
@@ -131,7 +132,7 @@ that follow-up.
 ```bash
 task dev:nats:start                                 # if NATS isn't already up
 go build -o bin/semteams ./cmd/semteams
-./bin/semteams --config configs/flow-bootstrap.json
+SEMTEAMS_SIGN_IN=off ./bin/semteams --config configs/flow-bootstrap.json   # see Sign-in below
 ```
 
 The current runtime has **one** product-shell flow config:
@@ -148,6 +149,117 @@ coordinator-persona entry teaching the new `decide(action=<category>)`
 token. Use the research and autoresearch packs as working templates.
 (The dev-side packs are parked in place per ADR-058 — they are on-disk
 references but are NOT wired into the bootstrap.)
+
+### Sign-in
+
+SemTeams does not start until `SEMTEAMS_SIGN_IN` says who may use it:
+
+| Value | What happens |
+|---|---|
+| `off` | No sign-in. Everyone who can reach the page is one person, "Local operator", with full access, and the page says so. The `task dev:*` commands and the Docker stacks in `ui/` use this. |
+| a file path | People sign in with an OpenID Connect provider, such as Google. Only people listed in the file get in. |
+
+Use `off` only where nobody else can reach the ports.
+
+#### The sign-in file
+
+Keep it outside the repository. It is read at startup only, so a change needs a restart, which also signs everyone out.
+
+```json
+{
+  "public_url": "https://semteams.example.net",
+  "issuer": "https://accounts.google.com",
+  "client_id": "the client ID from the provider",
+  "people": [
+    {
+      "id": "ada",
+      "name": "Ada Example",
+      "issuer": "https://accounts.google.com",
+      "subject": "the account number from the refusal page",
+      "all_programs": "admin"
+    },
+    {
+      "id": "ben",
+      "name": "Ben Example",
+      "issuer": "https://accounts.google.com",
+      "subject": "the account number from the refusal page",
+      "programs": { "example-program": "read" }
+    }
+  ]
+}
+```
+
+- `public_url` is the address people type, with no path. It must be HTTPS, except for `http://localhost`. SemTeams does not set up
+  HTTPS: put a proxy or a private network that does in front of Caddy, and have it keep the original `Host` header.
+- `id` is lower-case words joined by hyphens. It names the person in the graph and on their runs, so never change it or give it
+  to somebody else. To move a person to another account, replace `subject`. To move to another provider, replace `issuer` in both
+  places and every `subject`.
+- `programs` uses the program IDs in the file that `SEMTEAMS_PORTFOLIO_PATH` names. An ID that is not there stops startup.
+
+The client secret goes only in the environment of the SemTeams process, as `SEMTEAMS_OIDC_CLIENT_SECRET`.
+
+```bash
+export SEMTEAMS_SIGN_IN=/path/outside/the/repository/sign-in.json
+# set SEMTEAMS_OIDC_CLIENT_SECRET the way you set other secrets on this machine
+./bin/semteams --validate --config configs/flow-bootstrap.json   # also checks the sign-in file
+```
+
+#### Registering with Google
+
+1. In the [Google Cloud console](https://console.cloud.google.com/auth/clients), create a client of type *Web application*.
+2. Add the redirect address `<public_url>/auth/callback`. Google accepts HTTPS addresses with a public domain ending, and
+   `http://localhost`. It refuses `.local` names and plain IP addresses
+   ([Google's rules](https://support.google.com/cloud/answer/15549257)).
+3. Under *Audience*, choose *External* for any Google account. The list in your file still decides who gets in. While the app is
+   in *Testing*, Google also lets in only the test users that you name there.
+4. SemTeams asks for the `openid` scope only. Add no other scope.
+
+#### Finding an account number
+
+Start with `"people": []` and sign in. The page refuses you and shows the two values, *issuer* and *subject*, to paste into the
+file. Everyone you add later does the same and sends you their two values. An email address never decides who someone is.
+
+#### Roles
+
+Each role includes the one before it.
+
+| Role on all programs | What it allows |
+|---|---|
+| `read` | See Work, runs, the graph and message logs. |
+| `write` | Also chat, start and cancel their own runs, and answer approvals. |
+| `admin` | Also everything else, such as `/admin/flows` and stored configuration. |
+
+A role in `programs` covers that program in Work and nothing more. Runs, chat and the graph do not know which program they belong
+to, so they need a role on all programs. For a person without one:
+
+- Work shows their programs only, and another program's repository answers as an unknown one.
+- The runs of a work item show as *unknown*, with the reason.
+- If the portfolio file has a mistake, they see only its code. The details go to the server log.
+- `write` and `admin` on one program do nothing more than `read` yet.
+
+Reading a program means reading everything in it, including text that SemTeams copied from a document that the person cannot open
+at its source.
+
+#### Sessions
+
+A session lasts 24 hours, or until the person signs out or SemTeams restarts. After signing out, a page that is still open
+elsewhere can receive live updates for at most two minutes more. Scripts cannot sign in: run them against a SemTeams with sign-in
+off.
+
+Runs started before SemTeams had sign-in belong to the old made-up name, so nobody can continue or cancel them from chat.
+
+#### Ports to keep closed
+
+Sign-in protects the page and port 8080. These have no sign-in, so nobody else may reach them:
+
+| Port | What it gives |
+|---|---|
+| 4222, 8222 (NATS) | Anyone who can publish there can forge an approval or start a run. |
+| 9090 (metrics) | Counts and model use. |
+| 8083 (debug, only with `--debug`) | Memory contents, secrets included. |
+
+Port 8080 is plain HTTP, so let only the proxy reach it. A proxy of your own in front of Caddy can log the address of a sign-in
+reply, which holds a short-lived code: leave the query of `/auth/callback` out of its log, as the three Caddyfiles in `ui/` do.
 
 ### Running a pack that needs a sandbox
 
@@ -351,6 +463,7 @@ step time is wedged — abort, don't wait for the natural timeout.
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
+| `SEMTEAMS_SIGN_IN is not set` | SemTeams needs to know who may use it | Set it to `off` or to a sign-in file ([Sign-in](#sign-in)) |
 | `connect to NATS: ...` | NATS not running or wrong URL | `task dev:nats:start`, or set `SEMTEAMS_NATS_URLS` |
 | `defaults.model "<x>" does not match any endpoint` | Config drift — `defaults.model` must reference an endpoint name | Match against `model_registry.endpoints` keys |
 | `"loading persona fragments" path=<empty>` | `--persona-fragments` flag unset and default path missing | Pass `--persona-fragments=configs/personas/fragments` or set `SEMTEAMS_PERSONA_FRAGMENTS_PATH` |

@@ -259,6 +259,42 @@ func TestSigningOut(t *testing.T) {
 	require.Equal(t, http.StatusNoContent, b.send(own).StatusCode)
 	b.cookies = old
 	require.False(t, b.signedIn(), "the old cookie must not work")
+
+	// A session that has already ended, here or at a restart, is no error.
+	again := httptest.NewRequest(http.MethodPost, "/auth/logout", nil)
+	require.Equal(t, http.StatusNoContent, b.send(again).StatusCode)
+	require.Empty(t, b.cookies)
+}
+
+// A refused or repeated callback leaves an open session alone.
+//
+// spec: sign-in / Only a listed account gets a session
+func TestAFailedSignInKeepsTheOpenSession(t *testing.T) {
+	p := newStandIn(t)
+	b, _, _ := start(t, p)
+	state := b.begin(p, "/").Get("state")
+	b.finish(state)
+
+	repeated := b.finish(state)
+	require.Equal(t, http.StatusBadRequest, repeated.StatusCode, "a reply counts once")
+	require.NotContains(t, bodyOf(t, repeated), "not signed in")
+	require.True(t, b.signedIn())
+
+	p.subject = "9999"
+	require.Equal(t, http.StatusForbidden, b.finish(b.begin(p, "/").Get("state")).StatusCode)
+	require.True(t, b.signedIn())
+}
+
+// The longest return address still fits in a cookie that browsers accept.
+//
+// spec: sign-in / Only a listed account gets a session
+func TestTheAttemptFitsInACookie(t *testing.T) {
+	p := newStandIn(t)
+	b, _, _ := start(t, p)
+	address := "/" + strings.Repeat("a", maxReturnPath-1)
+	resp := b.get("/auth/login?return_to=" + address)
+	require.Less(t, len(resp.Header.Get("Set-Cookie")), 4096)
+	require.Equal(t, address, returnPath(address))
 }
 
 // spec: sign-in / Only a listed account gets a session
@@ -279,6 +315,7 @@ func TestTheReturnAddressStaysOnThisSite(t *testing.T) {
 	b, _, _ := start(t, p)
 	for _, address := range []string{
 		"https://evil.example", "//evil.example", `/\evil.example`, "/\t/evil.example", "evil.example", "", "/auth/login", "javascript:alert(1)",
+		"/" + strings.Repeat("a", 4000),
 	} {
 		resp := b.finish(b.begin(p, address).Get("state"))
 		require.Equal(t, "/", resp.Header.Get("Location"), "%q", address)

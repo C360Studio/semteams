@@ -1,0 +1,31 @@
+# Adds sign-in to docker-compose.agentic-e2e.yml, for the sign-in journey only
+# (task ui:test:e2e:agentic:sign-in).
+#
+# The mock server also runs a stand-in OpenID Connect provider over HTTPS. It
+# makes its certificate at startup and writes it to the shared folder, and the
+# backend trusts that certificate alone. The browser reaches the provider's page
+# on this machine's port; the backend reaches it by container name.
+
+services:
+  mock-llm:
+    # Writes the certificate into a folder that the host user owns.
+    user: "0"
+    command:
+      - |
+        exec /app/mock-openai --port 8080 --agntcy-port 8081 --fixture=/fixtures/$$FIXTURE \
+          --oidc-host mock-llm --oidc-port 8443 --oidc-browser-url https://localhost:3143 \
+          --oidc-cert-file /certs/provider.pem
+    volumes:
+      - ./.sign-in-e2e:/certs
+    ports:
+      - "127.0.0.1:3143:8443"
+
+  backend:
+    environment:
+      - SEMTEAMS_SIGN_IN=/etc/semteams/sign-in.json
+      # Not a secret: the stand-in provider accepts any value.
+      - SEMTEAMS_OIDC_CLIENT_SECRET=stand-in
+      - SSL_CERT_FILE=/certs/provider.pem
+    volumes:
+      - ${BACKEND_CONTEXT:-..}/test/fixtures/sign-in/sign-in.json:/etc/semteams/sign-in.json:ro
+      - ./.sign-in-e2e:/certs:ro

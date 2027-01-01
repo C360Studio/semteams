@@ -219,6 +219,7 @@ describe("coordinator_prompt binding", () => {
     expect(resolution.runs[0].run_entity_id).toBe(RUN);
   });
 
+  // spec: observable-work / Explicit unknown overlays over scoped reads
   it("reports failed when the prompt lookup itself cannot be read", async () => {
     stubBackend(() => new Response("boom", { status: 500 }));
     const resolution = await resolveLinkedRuns([byPrompt], HOST, "");
@@ -421,6 +422,7 @@ describe("needs-you overlay", () => {
 });
 
 describe("failure handling", () => {
+  // spec: observable-work / Explicit unknown overlays over scoped reads
   it("degrades to failed, never none, when every read throws", async () => {
     stubBackend(() => {
       throw new Error("connect ECONNREFUSED");
@@ -450,6 +452,7 @@ describe("failure handling", () => {
     expect(resolution.runs.map((r) => r.lookup)).toEqual(["complete", "partial"]);
   });
 
+  // spec: observable-work / Explicit unknown overlays over scoped reads
   it("aborts a read after the timeout and reports it instead of hanging", async () => {
     vi.useFakeTimers();
     vi.stubGlobal(

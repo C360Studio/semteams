@@ -80,8 +80,9 @@ func (s *Service) Middleware(next http.Handler) http.Handler {
 			return
 		}
 		ctx := agenticdispatch.WithIdentity(r.Context(), s.EntityID(session.Person))
-		// Every stream is a GET. A change is never cut off part way.
-		if r.Method == http.MethodGet {
+		// Every stream is a GET, and a GET route answers HEAD too. A change is
+		// never cut off part way.
+		if r.Method == http.MethodGet || r.Method == http.MethodHead {
 			var cancel context.CancelFunc
 			ctx, cancel = context.WithTimeout(ctx, s.timeLeft(session))
 			defer cancel()

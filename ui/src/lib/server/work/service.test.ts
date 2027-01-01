@@ -83,6 +83,7 @@ async function useDocument(document: unknown): Promise<string> {
 }
 
 describe("github source", () => {
+  // spec: observable-work / Work lens over GitHub issue-backed work items
   it("serves the operator's portfolio document and names github as the source", async () => {
     await useDocument(validDocument);
     const { status, body } = await getPortfolio(operator);
@@ -90,6 +91,7 @@ describe("github source", () => {
     expect(body).toMatchObject({ source: "github", programs: [{ id: "c360" }] });
   });
 
+  // spec: observable-work / Structured builder claim, review parity, and decision/hold gate overlays
   it("enumerates GitHub issues, PR claims, and review records through /api/work/items", async () => {
     await useDocument(validDocument);
     stubBackend((url) => {
@@ -184,6 +186,7 @@ describe("github source", () => {
     });
   });
 
+  // spec: observable-work / Explicit unknown overlays over scoped reads
   it("answers failed for items when GitHub returns an error, never an empty complete list", async () => {
     await useDocument(validDocument);
     stubBackend(() => new Response(JSON.stringify({ message: "rate limit" }), { status: 403 }));
@@ -197,6 +200,7 @@ describe("github source", () => {
     });
   });
 
+  // spec: observable-work / Explicit unknown overlays over scoped reads
   it("answers failed for one item when GitHub errors, and 404 when GitHub answers 404", async () => {
     await useDocument(validDocument);
     stubBackend(() => new Response(JSON.stringify({ message: "unavailable" }), { status: 502 }));
@@ -276,6 +280,7 @@ describe("github source", () => {
     });
   });
 
+  // spec: observable-work / Work lens over GitHub issue-backed work items
   it("hydrates GitHub Projects v2 columns and pm_status through /api/work/items when project_board is configured", async () => {
     await useDocument({
       programs: [
@@ -397,6 +402,7 @@ describe("github source", () => {
     });
   });
 
+  // spec: observable-work / Work lens over GitHub issue-backed work items
   it("still scopes to configured repositories", async () => {
     await useDocument(validDocument);
     expect((await getItems(operator, "someone/else")).status).toBe(404);
@@ -405,6 +411,7 @@ describe("github source", () => {
 });
 
 describe("invalid or missing portfolio document refuses the work API", () => {
+  // spec: observable-work / Work lens over GitHub issue-backed work items
   it("answers 503 with every validation issue on all four endpoints", async () => {
     await useDocument({
       programs: [
@@ -427,6 +434,7 @@ describe("invalid or missing portfolio document refuses the work API", () => {
     }
   });
 
+  // spec: observable-work / Work lens over GitHub issue-backed work items
   it("answers 503 when SEMTEAMS_PORTFOLIO_PATH is missing in github mode", async () => {
     setEnv({ WORK_SOURCE: "github" });
     const { status, body } = await getPortfolio(operator);
@@ -434,6 +442,7 @@ describe("invalid or missing portfolio document refuses the work API", () => {
     expect(body).toMatchObject({ code: "PORTFOLIO_PATH_REQUIRED" });
   });
 
+  // spec: observable-work / Work lens over GitHub issue-backed work items
   it("answers 503 for an unreadable file and for malformed JSON", async () => {
     setEnv({ WORK_SOURCE: "github", SEMTEAMS_PORTFOLIO_PATH: join(dir, "absent.json") });
     expect(await getPortfolio(operator)).toMatchObject({ status: 503, body: { code: "PORTFOLIO_UNREADABLE" } });
@@ -441,6 +450,7 @@ describe("invalid or missing portfolio document refuses the work API", () => {
     expect(await getPortfolio(operator)).toMatchObject({ status: 503, body: { code: "PORTFOLIO_UNREADABLE" } });
   });
 
+  // spec: observable-work / Work lens over GitHub issue-backed work items
   it("logs the path and the raw read/parse error server-side and never sends them", async () => {
 
     setEnv({ WORK_SOURCE: "github", SEMTEAMS_PORTFOLIO_PATH: join(dir, "absent.json") });
@@ -462,6 +472,7 @@ describe("invalid or missing portfolio document refuses the work API", () => {
     expect(lines.some((l) => l.includes(path) && /JSON|Unexpected|position/.test(l))).toBe(true);
   });
 
+  // spec: observable-work / Work lens over GitHub issue-backed work items
   it("keeps the document path out of the invalid-document 503 while still naming every issue", async () => {
     const path = await useDocument({ programs: [{ id: "p" }] });
     const { status, body } = await getPortfolio(operator);
@@ -472,6 +483,7 @@ describe("invalid or missing portfolio document refuses the work API", () => {
     expect(logged.mock.calls.some((call) => call.join(" ").includes(path))).toBe(true);
   });
 
+  // spec: observable-work / Work lens over GitHub issue-backed work items
   it("does not echo an unrecognised WORK_SOURCE value back to the browser", async () => {
     setEnv({ WORK_SOURCE: "gitlab-secret-token" });
     const { status, body } = await getPortfolio(operator);
@@ -481,6 +493,7 @@ describe("invalid or missing portfolio document refuses the work API", () => {
     expect(logged.mock.calls.some((call) => call.join(" ").includes("gitlab-secret-token"))).toBe(true);
   });
 
+  // spec: observable-work / Work lens over GitHub issue-backed work items
   it("answers 503 FIXTURE_INVALID with the issues when a fixture's fields are mistyped", async () => {
     setEnv({ WORK_SOURCE: "fixture" });
     // A non-string pm_status used to throw at read time and surface as a 500.
@@ -501,6 +514,7 @@ describe("invalid or missing portfolio document refuses the work API", () => {
     }
   });
 
+  // spec: observable-work / Work lens over GitHub issue-backed work items
   it("does not let a stray SEMTEAMS_PORTFOLIO_PATH override a fixture set", async () => {
     setEnv({ WORK_SOURCE: "fixture", SEMTEAMS_PORTFOLIO_PATH: join(dir, "absent.json") });
     const { status, body } = await getPortfolio(operator);
@@ -510,11 +524,13 @@ describe("invalid or missing portfolio document refuses the work API", () => {
 });
 
 describe("unconfigured work source", () => {
+  // spec: observable-work / Work lens over GitHub issue-backed work items
   it("serves an empty portfolio marked unconfigured", async () => {
     setEnv({});
     expect(await getPortfolio(operator)).toEqual({ status: 200, body: { source: "unconfigured", programs: [] } });
   });
 
+  // spec: observable-work / Work lens over GitHub issue-backed work items
   it("answers 503 WORK_SOURCE_UNCONFIGURED on items, item and runs, not a 404 about a repository", async () => {
     setEnv({});
     const fetchMock = stubBackend(fakeBackend({}));
@@ -529,6 +545,7 @@ describe("unconfigured work source", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  // spec: observable-work / Work lens over GitHub issue-backed work items
   it("still answers a parameter error as 400 before looking at configuration", async () => {
     setEnv({});
     expect((await getItems(operator, null)).status).toBe(400);
@@ -552,7 +569,6 @@ const twoPrograms = {
 };
 const reader = callerWith({ programs: { one: "read" } });
 
-// spec: sign-in / Work shows only the programs a person may read
 describe("a person with a role on one program", () => {
   function githubWithEveryItem() {
     return stubBackend((url) =>
@@ -562,6 +578,7 @@ describe("a person with a role on one program", () => {
     );
   }
 
+  // spec: sign-in / Work shows only the programs a person may read
   it("sees that program only", async () => {
     await useDocument(twoPrograms);
     const { status, body } = await getPortfolio(reader);
@@ -570,6 +587,7 @@ describe("a person with a role on one program", () => {
     expect((await getPortfolio(operator)).body).toEqual({ source: "github", programs: twoPrograms.programs });
   });
 
+  // spec: sign-in / Work shows only the programs a person may read
   it("gets the answer of an unknown repository for one that only a hidden program has", async () => {
     await useDocument(twoPrograms);
     const fetchMock = githubWithEveryItem();
@@ -582,18 +600,21 @@ describe("a person with a role on one program", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  // spec: sign-in / Work shows only the programs a person may read
   it("can read a repository that a hidden program lists too", async () => {
     await useDocument(twoPrograms);
     githubWithEveryItem();
     expect((await getItem(reader, "acme", "open", "1")).status).toBe(200);
   });
 
+  // spec: sign-in / Work shows only the programs a person may read
   it("gets an empty portfolio, not an error, when its program is not in the document", async () => {
     await useDocument(twoPrograms);
     const gone = callerWith({ programs: { three: "admin" } });
     expect((await getPortfolio(gone)).body).toEqual({ source: "github", programs: [] });
   });
 
+  // spec: sign-in / Work shows only the programs a person may read
   it("gets one program for a role on an id that reads like a wildcard or an object key", async () => {
     await useDocument({
       programs: ["*", "constructor", "all_programs"].map((id) => ({ id, name: id, projects: [] })),
@@ -605,6 +626,7 @@ describe("a person with a role on one program", () => {
     expect(await ids({})).toEqual([]);
   });
 
+  // spec: sign-in / Work shows only the programs a person may read
   it("is told only the code of a mistake in a hidden program, and the log has the rest", async () => {
     await useDocument({
       programs: [twoPrograms.programs[0], { id: "two", name: "Two", projects: [{ id: "p2", name: "Secret project" }, { id: "p2", name: "Again", repositories: [] }] }],
@@ -622,6 +644,7 @@ describe("a person with a role on one program", () => {
     expect((await getPortfolio(operator)).body).toHaveProperty("issues");
   });
 
+  // spec: sign-in / Work shows only the programs a person may read
   it("gets unknown with a reason for an item's runs, never none, and the backend is not asked", async () => {
     await useDocument(twoPrograms);
     const github = githubWithEveryItem();
@@ -639,8 +662,8 @@ describe("a person with a role on one program", () => {
   });
 });
 
-// spec: sign-in / Work shows only the programs a person may read
 describe("who the work API reads as", () => {
+  // spec: sign-in / Work shows only the programs a person may read
   it("sends the caller's cookie to the backend, and never to GitHub", async () => {
     await useDocument(validDocument);
     const fetchMock = stubBackend((url) => {
@@ -665,6 +688,7 @@ describe("who the work API reads as", () => {
     expect(new Set(backend.map((c) => c.cookie))).toEqual(new Set([operator.cookie]));
   });
 
+  // spec: sign-in / Work shows only the programs a person may read
   it("answers 401 with no work data when no caller was set", async () => {
     setEnv({ WORK_SOURCE: "fixture" });
     for (const result of [
