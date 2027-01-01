@@ -3,6 +3,8 @@ package agentic
 import (
 	"encoding/json"
 	"errors"
+	"regexp"
+	"strings"
 	"time"
 	"unicode/utf8"
 
@@ -83,6 +85,37 @@ type LoopExecutionEntity struct {
 	Task     *TaskMessage `json:"task,omitempty"`
 }
 
+// workItemHeader matches the line the chat bar puts first in a message sent
+// with a Work item open (ui/src/lib/stores/workContext.svelte.ts,
+// formatWorkScopeHeader): "[Work item: owner/repo#n (Program / Project) — title]".
+// testdata/work_item_headers.json holds the cases both sides are tested on.
+//
+// It accepts what the work page's JavaScript reader of this line accepted, so
+// whitespace is JavaScript's \s, which Go's is not, with no line break allowed
+// after the number. Letters are listed in both cases because (?i) also folds
+// U+017F and U+212A into s and k.
+var workItemHeader = regexp.MustCompile(
+	`^[\r\n` + headerSpace + `]*\[[Ww][Oo][Rr][Kk] [Ii][Tt][Ee][Mm]:[\r\n` + headerSpace + `]*` +
+		`([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+#[1-9][0-9]*)` +
+		`[` + headerSpace + `]*(?:[(—–-][^\r\n]*)?\]`)
+
+// headerSpace is JavaScript's \s without CR and LF, for use inside a class.
+const headerSpace = `\t\v\f \x{a0}\x{1680}\x{2000}-\x{200a}\x{2028}\x{2029}\x{202f}\x{205f}\x{3000}\x{feff}`
+
+// issueRef returns the work item the task was sent for, in lower case, or "".
+// Only a coordinator's prompt is the sender's own message; every other role's
+// prompt is written by a rule or a model and may quote a header.
+func issueRef(task *TaskMessage) string {
+	if task.Role != "coordinator" {
+		return ""
+	}
+	match := workItemHeader.FindStringSubmatch(task.Prompt)
+	if match == nil {
+		return ""
+	}
+	return strings.ToLower(match[1])
+}
+
 // EntityID returns the canonical 6-part entity ID for this loop execution.
 func (e *LoopExecutionEntity) EntityID() string {
 	return LoopExecutionEntityID(e.Org, e.Platform, e.LoopID)
@@ -92,7 +125,8 @@ func (e *LoopExecutionEntity) EntityID() string {
 // The predicate set is identical to what buildSpawnIdentityTriples in
 // processor/agentic-loop produced: always-on (role, task), conditionally-on
 // (parent, run, run.entity_id, reply_to, workflow, workflow_step, user,
-// description) when the corresponding TaskMessage field is non-empty.
+// description) when the corresponding TaskMessage field is non-empty, and
+// run.issue.ref when a coordinator's prompt opens with the Work item header.
 //
 // All triples share a single timestamp (captured once at call time) so that
 // every triple in one batch is guaranteed to have the same wall-clock value —
@@ -118,7 +152,7 @@ func (e *LoopExecutionEntity) Triples() []message.Triple {
 		}
 	}
 
-	triples := make([]message.Triple, 0, 10)
+	triples := make([]message.Triple, 0, 11)
 
 	if e.Task.Role != "" {
 		triples = append(triples, triple(agvocab.LoopRole, e.Task.Role))
@@ -156,6 +190,9 @@ func (e *LoopExecutionEntity) Triples() []message.Triple {
 	if e.Task.Prompt != "" {
 		triples = append(triples, triple(agvocab.LoopDescription,
 			truncateLoopDescription(e.Task.Prompt, loopExecutionMaxPromptTripleBytes)))
+	}
+	if ref := issueRef(e.Task); ref != "" {
+		triples = append(triples, triple(agvocab.RunIssueRef, ref))
 	}
 
 	return triples
@@ -233,6 +270,7 @@ func LoopExecutionContract() contract.Contract {
 			agvocab.LoopWorkflowStep,
 			agvocab.LoopUser,
 			agvocab.LoopDescription,
+			agvocab.RunIssueRef,
 		},
 		Groups: []contract.PredicateGroup{{
 			Name: TodoGroupName,

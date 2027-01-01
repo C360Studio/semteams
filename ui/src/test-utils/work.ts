@@ -38,7 +38,8 @@ export function makeItem(overrides: Partial<WorkItem> = {}): WorkItem {
 
 export function makeRun(overrides: Partial<LinkedRun> = {}): LinkedRun {
   return {
-    run_entity_id: "acme.platform.chain.agent.execution.run-1",
+    // A run's instance is the ID of the loop that started it.
+    run_entity_id: "acme.platform.chain.agent.execution.loop-1",
     coordinator_loop_id: "loop-1",
     lookup: "complete",
     execution_stage: { state: "known", value: "completed" },

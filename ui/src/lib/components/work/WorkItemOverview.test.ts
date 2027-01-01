@@ -487,6 +487,7 @@ describe("WorkItemOverview linked-runs control and live region", () => {
     expect(button).toHaveAccessibleName("Try again");
   });
 
+  // spec: openspec/specs/observable-work/spec.md#Requirement: Explicit unknown overlays over scoped reads
   it("announces the result through one live region that is mounted before anything is loaded", async () => {
     const { rerender } = renderOverview();
     const region = screen.getByRole("status");
@@ -504,7 +505,7 @@ describe("WorkItemOverview linked-runs control and live region", () => {
       linkedRuns: { status: "loaded", lookup: "partial", reason: "one run unreadable", runs: [makeRun()] },
     });
     expect(screen.getAllByRole("status")).toHaveLength(1);
-    expect(region).toHaveTextContent("1 linked run read");
+    expect(region).not.toHaveTextContent(/recorded for this item/);
     expect(region).toHaveTextContent("partial result");
     expect(region).toHaveTextContent("one run unreadable");
   });
@@ -550,30 +551,98 @@ describe("WorkItemOverview visible reasons and wording", () => {
 
   // dom-accessibility-api trims the hidden span's text, so \s* stands in for the
   // single space a browser keeps between the visible and the hidden part.
+  // spec: openspec/specs/observable-work/spec.md#Requirement: Explicit unknown overlays over scoped reads
   it("names the run in each drill-in link so several links are distinguishable", () => {
     renderOverview({
       linkedRuns: {
         status: "loaded",
         lookup: "complete",
         runs: [
-          makeRun({ run_entity_id: "acme.platform.chain.agent.execution.run-1", coordinator_loop_id: "loop-1" }),
-          makeRun({ run_entity_id: "acme.platform.chain.agent.execution.run-2", coordinator_loop_id: "loop-2" }),
+          makeRun({ run_entity_id: "acme.platform.chain.agent.execution.loop-1", coordinator_loop_id: "loop-1" }),
+          makeRun({ run_entity_id: "acme.platform.chain.agent.execution.loop-2", coordinator_loop_id: "loop-2" }),
         ],
       },
     });
 
-    expect(screen.getByRole("link", { name: /^Open this run in the runs lens\s*\(run-1\)$/ })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /^Open this run in the runs lens\s*\(loop-1\)$/ })).toHaveAttribute(
       "href",
       "/?task=loop-1",
     );
-    expect(screen.getByRole("link", { name: /^Open this run in the runs lens\s*\(run-2\)$/ })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /^Open this run in the runs lens\s*\(loop-2\)$/ })).toHaveAttribute(
       "href",
       "/?task=loop-2",
     );
   });
 });
 
+/** Live state of coordinator loop-1, whose run waits for an answer. */
+function waitingTask(): TaskInfo {
+  return {
+    id: "loop-1",
+    shortRef: 1,
+    aliases: [],
+    titleEdited: false,
+    title: "Coordinator research run",
+    state: "executing",
+    column: "needs_you",
+    role: "coordinator",
+    iterations: 2,
+    maxIterations: 10,
+    childLoops: [
+      {
+        loop_id: "child-1",
+        task_id: "task-child-1",
+        state: "complete",
+        role: "researcher-research-plan",
+        iterations: 1,
+        max_iterations: 5,
+        user_id: "u1",
+        channel_type: "web",
+        parent_loop_id: "loop-1",
+        outcome: "done",
+        error: "",
+      },
+    ],
+    controls: [],
+    controlsTruncated: false,
+    childNeedsAttention: false,
+    childAttentionCount: 0,
+    primaryLoop: {
+      loop_id: "loop-1",
+      task_id: "dispatch-1",
+      state: "executing",
+      role: "coordinator",
+      iterations: 2,
+      max_iterations: 10,
+      user_id: "u1",
+      channel_type: "web",
+      parent_loop_id: "",
+      outcome: "",
+      error: "",
+      prompt: "Compare MQTT vs NATS",
+    },
+    runPause: {
+      cause: "clarification",
+      askingLoopId: "loop-1",
+      question: "Target constrained ARM Cortex-M or Cortex-A?",
+    },
+    runHealth: {
+      state: "waiting",
+      label: "Waiting on you",
+      currentGate: "clarification",
+      nextAction: "Answer the clarification question",
+      evidenceFreshness: "fresh",
+      activeLoopCount: 0,
+      detail: "Run is paused awaiting user clarification.",
+      runEntityId: "acme.platform.chain.agent.execution.loop-1",
+      signals: [],
+      metrics: undefined,
+    },
+  };
+}
+
 describe("WorkItemOverview inline run workbench", () => {
+  // spec: openspec/specs/observable-work/spec.md#Requirement: Inline agentic run workbench in the work item drawer
   it("renders inline Activity story and switches to Evidence tab when a resolved linked run is loaded", async () => {
     const user = userEvent.setup();
     renderOverview({
@@ -582,7 +651,7 @@ describe("WorkItemOverview inline run workbench", () => {
         lookup: "complete",
         runs: [
           makeRun({
-            run_entity_id: "acme.platform.chain.agent.execution.run-1",
+            run_entity_id: "acme.platform.chain.agent.execution.loop-1",
             coordinator_loop_id: "loop-1",
           }),
         ],
@@ -600,7 +669,7 @@ describe("WorkItemOverview inline run workbench", () => {
     expect(screen.getByTestId("run-evidence-panel")).toBeInTheDocument();
     await waitFor(() =>
       expect(getTriples).toHaveBeenCalledWith({
-        subject: "acme.platform.chain.agent.execution.run-1",
+        subject: "acme.platform.chain.agent.execution.loop-1",
         limit: 250,
       }),
     );
@@ -624,6 +693,7 @@ describe("WorkItemOverview inline run workbench", () => {
     expect(screen.queryByTestId("work-inline-run-workbench")).not.toBeInTheDocument();
   });
 
+  // spec: openspec/specs/observable-work/spec.md#Requirement: Inline agentic run workbench in the work item drawer
   it("lets the operator switch between multiple resolved linked runs inline", async () => {
     const user = userEvent.setup();
     renderOverview({
@@ -631,8 +701,8 @@ describe("WorkItemOverview inline run workbench", () => {
         status: "loaded",
         lookup: "complete",
         runs: [
-          makeRun({ run_entity_id: "acme.platform.chain.agent.execution.run-1", coordinator_loop_id: "loop-1" }),
-          makeRun({ run_entity_id: "acme.platform.chain.agent.execution.run-2", coordinator_loop_id: "loop-2" }),
+          makeRun({ run_entity_id: "acme.platform.chain.agent.execution.loop-1", coordinator_loop_id: "loop-1" }),
+          makeRun({ run_entity_id: "acme.platform.chain.agent.execution.loop-2", coordinator_loop_id: "loop-2" }),
         ],
       },
     });
@@ -648,72 +718,10 @@ describe("WorkItemOverview inline run workbench", () => {
     expect(agentApi.getLoopTrajectory).toHaveBeenCalledWith("loop-2");
   });
 
+  // spec: openspec/specs/observable-work/spec.md#Requirement: Inline agentic run workbench in the work item drawer
   it("surfaces live RunHealthPanel, RunWaitingSection, sub-tasks, and focus breadcrumb from taskStore", async () => {
     const user = userEvent.setup();
-    mockTaskStore.tasks = [
-      {
-        id: "loop-1",
-        shortRef: 1,
-        aliases: [],
-        titleEdited: false,
-        title: "Coordinator research run",
-        state: "executing",
-        column: "needs_you",
-        role: "coordinator",
-        iterations: 2,
-        maxIterations: 10,
-        childLoops: [
-          {
-            loop_id: "child-1",
-            task_id: "task-child-1",
-            state: "complete",
-            role: "researcher-research-plan",
-            iterations: 1,
-            max_iterations: 5,
-            user_id: "u1",
-            channel_type: "web",
-            parent_loop_id: "loop-1",
-            outcome: "done",
-            error: "",
-          },
-        ],
-        controls: [],
-        controlsTruncated: false,
-        childNeedsAttention: false,
-        childAttentionCount: 0,
-        primaryLoop: {
-          loop_id: "loop-1",
-          task_id: "dispatch-1",
-          state: "executing",
-          role: "coordinator",
-          iterations: 2,
-          max_iterations: 10,
-          user_id: "u1",
-          channel_type: "web",
-          parent_loop_id: "",
-          outcome: "",
-          error: "",
-          prompt: "Compare MQTT vs NATS",
-        },
-        runPause: {
-          cause: "clarification",
-          askingLoopId: "loop-1",
-          question: "Target constrained ARM Cortex-M or Cortex-A?",
-        },
-        runHealth: {
-          state: "waiting",
-          label: "Waiting on you",
-          currentGate: "clarification",
-          nextAction: "Answer the clarification question",
-          evidenceFreshness: "fresh",
-          activeLoopCount: 0,
-          detail: "Run is paused awaiting user clarification.",
-          runEntityId: "acme.platform.chain.agent.execution.run-1",
-          signals: [],
-          metrics: undefined,
-        },
-      },
-    ];
+    mockTaskStore.tasks = [waitingTask()];
 
     renderOverview({
       linkedRuns: {
@@ -721,7 +729,7 @@ describe("WorkItemOverview inline run workbench", () => {
         lookup: "complete",
         runs: [
           makeRun({
-            run_entity_id: "acme.platform.chain.agent.execution.run-1",
+            run_entity_id: "acme.platform.chain.agent.execution.loop-1",
             coordinator_loop_id: "loop-1",
           }),
         ],
@@ -743,3 +751,126 @@ describe("WorkItemOverview inline run workbench", () => {
   });
 });
 
+describe("WorkItemOverview rows by identity", () => {
+  const entity = (id: string) => `acme.platform.chain.agent.execution.${id}`;
+  const first = makeRun({ run_entity_id: entity("loop-1"), coordinator_loop_id: "loop-1" });
+  /** A retry shares the first run's coordinator. */
+  const retry = (id: string) => makeRun({ run_entity_id: entity(id), coordinator_loop_id: "loop-1" });
+  /** A coordinator that answered directly, or whose run was not read. */
+  const noRun = (id: string) =>
+    makeRun({ run_entity_id: null, coordinator_loop_id: id, lookup: "partial", reason: "run entity not yet stamped" });
+  const loaded = (
+    runs: ReturnType<typeof makeRun>[],
+    rest: { lookup: "complete" | "partial"; reason?: string } = { lookup: "complete" },
+  ) => ({ status: "loaded" as const, runs, ...rest });
+  const options = () => screen.getAllByTestId("work-inline-run-option");
+  const pressed = () => options().map((o) => o.getAttribute("aria-pressed"));
+  const workbenchLoop = () => screen.getByTestId("work-inline-run-workbench").getAttribute("data-loop-id");
+
+  // spec: openspec/specs/observable-work/spec.md#Requirement: Inline agentic run workbench in the work item drawer
+  it.each([
+    ["one retry", ["retry-1"]],
+    ["two retries", ["retry-1", "retry-2"]],
+  ])("gives a failed run and %s an option each, and reads the chosen run's graph facts", async (_name, retries) => {
+    const user = userEvent.setup();
+    renderOverview({ linkedRuns: loaded([first, ...retries.map(retry)]) });
+    await user.click(screen.getByTestId("work-run-tab-evidence"));
+
+    expect(options()).toHaveLength(retries.length + 1);
+    for (const [index, id] of ["loop-1", ...retries].entries()) {
+      await user.click(options()[index]);
+      expect(pressed()).toEqual(options().map((_, i) => String(i === index)));
+      await waitFor(() => expect(getTriples).toHaveBeenLastCalledWith({ subject: entity(id), limit: 250 }));
+    }
+  });
+
+  // spec: openspec/specs/observable-work/spec.md#Requirement: Inline agentic run workbench in the work item drawer
+  it("shows the first run's health, approval and waiting panels for that run only, not for its retry", async () => {
+    const user = userEvent.setup();
+    const task = waitingTask();
+    task.state = "awaiting_approval";
+    task.primaryLoop.pending_approval = {
+      execution_id: "exec-1",
+      call_id: "call-1",
+      tool_name: "bash",
+      requested_at: "2026-04-29T11:00:00Z",
+    };
+    mockTaskStore.tasks = [task];
+    renderOverview({ linkedRuns: loaded([first, retry("retry-1")]) });
+    const panels = () =>
+      ["run-health-panel", "run-waiting-section", "pending-approval-section"].map(
+        (id) => screen.queryByTestId(id) !== null,
+      );
+    expect(panels()).toEqual([true, true, true]);
+
+    await user.click(options()[1]);
+    expect(panels()).toEqual([false, false, false]);
+
+    await user.click(options()[0]);
+    expect(panels()).toEqual([true, true, true]);
+  });
+
+  // spec: openspec/specs/observable-work/spec.md#Requirement: Inline agentic run workbench in the work item drawer
+  it("opens a run and a reply to it on their own loop, trajectory and link", async () => {
+    const user = userEvent.setup();
+    renderOverview({ linkedRuns: loaded([first, noRun("reply-1")], { lookup: "partial", reason: "r" }) });
+
+    expect(screen.getAllByTestId("work-drill-in").map((a) => a.getAttribute("href"))).toEqual([
+      "/?task=loop-1",
+      "/?task=reply-1",
+    ]);
+    await user.click(options()[1]);
+    expect(workbenchLoop()).toBe("reply-1");
+    expect(agentApi.getLoopTrajectory).toHaveBeenLastCalledWith("reply-1");
+    await user.click(options()[0]);
+    expect(workbenchLoop()).toBe("loop-1");
+    expect(agentApi.getLoopTrajectory).toHaveBeenLastCalledWith("loop-1");
+  });
+
+  // spec: openspec/specs/observable-work/spec.md#Requirement: Inline agentic run workbench in the work item drawer
+  it("keeps a chosen row with no run chosen when a reload gives it one", async () => {
+    const user = userEvent.setup();
+    const { rerender } = renderOverview({
+      linkedRuns: loaded([first, noRun("loop-2")], { lookup: "partial", reason: "r" }),
+    });
+    await user.click(options()[1]);
+
+    await rerender({ linkedRuns: { status: "loading" } });
+    await rerender({
+      linkedRuns: loaded([first, makeRun({ run_entity_id: entity("loop-2"), coordinator_loop_id: "loop-2" })]),
+    });
+    expect(pressed()).toEqual(["false", "true"]);
+    expect(workbenchLoop()).toBe("loop-2");
+  });
+
+  // spec: openspec/specs/observable-work/spec.md#Requirement: Explicit unknown overlays over scoped reads
+  it("counts the runs recorded for the item only when the lookup is complete", async () => {
+    const { rerender } = renderOverview({ linkedRuns: loaded([first]) });
+    const status = screen.getByTestId("linked-runs-status");
+    expect(status).toHaveTextContent("1 run recorded for this item.");
+
+    await rerender({ linkedRuns: loaded([first, retry("retry-1")]) });
+    expect(status).toHaveTextContent("2 runs recorded for this item.");
+
+    for (const reason of ["run entity not yet stamped", "run.issue.ref lookup: read truncated at 50 triples"]) {
+      await rerender({ linkedRuns: loaded([first, noRun("loop-2")], { lookup: "partial", reason }) });
+      expect(screen.getAllByTestId("linked-run-row")).toHaveLength(2);
+      expect(status).toHaveTextContent(reason);
+      expect(status).not.toHaveTextContent(/recorded for this item|linked runs? read/);
+    }
+  });
+
+  // spec: openspec/specs/observable-work/spec.md#Requirement: Explicit unknown overlays over scoped reads
+  it("names two rows with no run apart, in the row, the option and the link", () => {
+    renderOverview({
+      linkedRuns: loaded([noRun("reply-1"), noRun("reply-2")], { lookup: "partial", reason: "r" }),
+    });
+
+    const names = ["no run read, coordinator reply-1", "no run read, coordinator reply-2"];
+    expect(options().map((o) => o.textContent?.trim())).toEqual(names);
+    for (const [index, row] of screen.getAllByTestId("linked-run-row").entries()) {
+      expect(row).toHaveTextContent(names[index]);
+      expect(within(row).getByTestId("work-drill-in")).toHaveTextContent(`(${names[index]})`);
+    }
+  });
+});

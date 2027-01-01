@@ -129,6 +129,20 @@ describe("summarizeItemOverlays", () => {
       });
     });
 
+    // spec: openspec/specs/observable-work/spec.md#Requirement: Explicit unknown overlays over scoped reads
+    it("counts runs only: a coordinator with no run is a row, not a run", () => {
+      const noRun = makeRun({ run_entity_id: null, coordinator_loop_id: "reply-1" });
+
+      expect(partial([makeRun(), noRun, { ...noRun, coordinator_loop_id: "reply-2" }]).linkedRuns).toEqual({
+        state: "unknown",
+        reason: incomplete,
+      });
+      expect(partial([noRun]).linkedRuns).toEqual({
+        state: "unknown",
+        reason: "lookup partial: one run unreadable",
+      });
+    });
+
     it.each(["failed", "unsupported"] as const)("treats a %s lookup the same way", (lookup) => {
       const summary = partial([makeRun()], { lookup, reason: undefined });
 

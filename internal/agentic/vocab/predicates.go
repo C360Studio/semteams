@@ -517,6 +517,15 @@ const (
 	// DataType: string (6-part federated entity ID)
 	RunOriginEntityID = "agent.run.origin-entity-id"
 
+	// RunIssueRef is the one GitHub issue a run was started for, as
+	// owner/repo#number in lower case. It is on the coordinator loop whose
+	// message opened with the Work item header (LoopExecutionEntity.Triples())
+	// and on every run started for the item (agentrun.Mint), each written at
+	// birth. A reader must ask in lower case: the graph filter is exact.
+	// Example: "c360studio/semteams#464"
+	// DataType: string
+	RunIssueRef = "run.issue.ref"
+
 	// LoopWorkflow is the workflow slug this loop belongs to.
 	// Example: "code-review", "feature-implementation"
 	// DataType: string

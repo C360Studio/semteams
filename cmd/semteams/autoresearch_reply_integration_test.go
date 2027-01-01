@@ -193,7 +193,7 @@ func TestAutoresearchReplyExistingRunMint(t *testing.T) {
 	replyFixtureCount++
 	root := fmt.Sprintf("%08d-0000-4000-8000-%012d", replyFixtureCount, 1)
 	rig.run(root, "completed", rig.loopID(fmt.Sprintf("%08d-0000-4000-8000-%012d", replyFixtureCount, 3)))
-	_, err := agentrun.Mint(rig.ctx, rig.lifecycle, rig.org, rig.platform, root, rig.loopID(root))
+	_, err := agentrun.Mint(rig.ctx, rig.lifecycle, rig.org, rig.platform, root, rig.loopID(root), "")
 	require.Error(t, err)
 	require.Contains(t, err.Error(), "origin")
 	require.Empty(t, rig.drainTasks(), "a direct Mint publishes nothing")

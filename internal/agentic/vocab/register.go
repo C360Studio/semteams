@@ -491,6 +491,9 @@ func registerLoopPredicates() {
 		vocabulary.WithDescription("Entity reference to the loop execution this run was minted from"),
 		vocabulary.WithDataType(vocabulary.DataTypeString))
 
+	// Described by cmd/semteams/vocab: a second, different description is refused.
+	vocabulary.Register(RunIssueRef, vocabulary.WithDataType(vocabulary.DataTypeString))
+
 	vocabulary.Register(LoopReplyTo,
 		vocabulary.WithDescription("Reply subject used to return this loop's result"),
 		vocabulary.WithDataType(vocabulary.DataTypeString))

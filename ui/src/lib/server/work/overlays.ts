@@ -5,15 +5,16 @@
 //   GET /graph/triples?...        run facts, loop identity, product run markers
 //   GET /teams-dispatch/loops/{id} coordinator loop state / pending_approval
 //
-// The loops endpoints carry no prompt, metadata or parent_loop_id on the frozen
-// runtime, so a coordinator is found through its graph facts
-// (agent.loop.description, agent.loop.role, agent.run.entity-id) instead.
+// A live item's runs are found by run.issue.ref. The loops endpoints carry no
+// prompt, so a fixture's prompt binding finds its coordinator through the loop's
+// graph facts (agent.loop.description, agent.loop.role, agent.run.entity-id)
+// instead.
 //
 // A failed read degrades that lookup to `partial` or `failed`; it is never
 // reported as `none`. The same holds for a read that cannot be trusted to be
-// whole: the frozen /graph/triples returns [] when it cannot read and stops
-// silently at `limit`, so an empty answer proves nothing and a full one may be
-// cut short. Both degrade to `partial` with a reason.
+// whole: /graph/triples stops silently at `limit`, so a full answer may be cut
+// short, and an empty answer for a declared binding is not taken as proof that
+// there is no run. Both degrade to `partial` with a reason.
 
 import type {
   LinkedRun,
@@ -40,10 +41,10 @@ const RUN_PHASES: readonly RunPhase[] = [
 const RUN_FACTS_LIMIT = 200;
 const LOOP_FACTS_LIMIT = 200;
 const PROMPT_LISTING_LIMIT = 50;
+const REF_LISTING_LIMIT = 50;
 
 export const PROMPT_BINDING_UNMATCHED_REASON = "prompt binding matched no coordinator loop";
-export const WORK_ITEM_REF_UNMATCHED_REASON =
-  "no run matched run.issue.ref or work-scoped prompt";
+export const WORK_ITEM_REF_UNMATCHED_REASON = "No matching run reference was found.";
 
 function truncation(limit: number): string {
   return `read truncated at ${limit} triples`;
@@ -51,6 +52,7 @@ function truncation(limit: number): string {
 
 export const VERIFICATION_UNKNOWN_REASON = "no verification fact for research runs";
 export const NOT_YET_STAMPED_REASON = "run entity not yet stamped";
+export const RUN_NOT_READ_REASON = "no run was read: the listing was cut short";
 
 interface Triple {
   subject: string;
@@ -207,6 +209,8 @@ interface RunTarget {
   runEntityId: string | null;
   /** Bare coordinator loop id when already known; else read from the run's handoff. */
   coordinatorLoopId: string | null;
+  /** Why there is no run entity id, when it is not that the run is unstamped. */
+  noRunReason?: string;
 }
 
 async function resolveRun(reader: Reader, target: RunTarget): Promise<LinkedRun> {
@@ -231,7 +235,7 @@ async function resolveRun(reader: Reader, target: RunTarget): Promise<LinkedRun>
 
   let facts: FactsState;
   if (target.runEntityId === null) {
-    facts = { kind: "unstamped", reason: NOT_YET_STAMPED_REASON };
+    facts = { kind: "unstamped", reason: target.noRunReason ?? NOT_YET_STAMPED_REASON };
   } else {
     const read = tally(await reader.triples({ subject: target.runEntityId, limit: String(RUN_FACTS_LIMIT) }));
     if (!read.ok) {
@@ -302,19 +306,6 @@ interface BindingResolution {
   runs: LinkedRun[];
   /** Gaps with no run to carry them: a failed or truncated listing, or a binding that matched nothing. */
   parts: Part[];
-}
-
-/**
- * Extracts `owner/repo#number` from a work-scoped prompt header produced by
- * `formatWorkScopeHeader` (`[Work item: owner/repo#number (Program / Project) — title]`,
- * `[Work item: owner/repo#number — title]`, or `[Work item: owner/repo#number]`).
- */
-export function extractScopedWorkItemRef(description: string): string | null {
-  const match =
-    /^\s*\[Work item:\s*([a-z0-9_.-]+\/[a-z0-9_.-]+#[1-9]\d*)(?=\s*(?:\(|[—–-]|\]))[^\r\n]*\]/i.exec(
-      description,
-    );
-  return match?.[1] ?? null;
 }
 
 async function resolveLoopEntities(
@@ -399,8 +390,8 @@ async function resolvePromptBinding(reader: Reader, equals: string): Promise<Bin
   parts.push(...fromLoops.parts);
 
   // A binding that was declared but resolved to nothing is not "no linked run":
-  // the frozen /graph/triples answers [] when it cannot read, so an empty
-  // listing proves nothing. Only an empty binding list is a complete "none".
+  // an empty listing is not taken as proof that there is none. Only an
+  // empty binding list is a complete "none".
   if (runs.length === 0 && parts.length === 0) {
     parts.push({ lookup: "partial", reason: PROMPT_BINDING_UNMATCHED_REASON });
   }
@@ -408,102 +399,50 @@ async function resolvePromptBinding(reader: Reader, equals: string): Promise<Bin
 }
 
 /**
- * Resolves a work item (`owner/repo#number`) through both explicit `run.issue.ref`
- * triples and work-scoped coordinator prompt headers (`[Work item: owner/repo#number ...]`)
- * on `agent.loop.description` (issue #320).
+ * The runs recorded for a work item: `run.issue.ref` is written at birth on the
+ * coordinator loop and on every run started for the item, in lower case, and the
+ * graph filter is exact. A listed run is a row. A listed loop is the coordinator
+ * of the run with its own instance, or a row with no run when that run is not
+ * listed; the run it merely belongs to says nothing about the item.
  */
-async function resolveWorkItemRefBinding(
-  reader: Reader,
-  itemRef: string,
-): Promise<BindingResolution> {
-  const trimmedRef = itemRef.trim();
-  const normalizedRef = trimmedRef.toLowerCase();
-  const [issueRefListing, promptListing] = await Promise.all([
-    reader.triples({
-      predicate: "run.issue.ref",
-      object: trimmedRef,
-      limit: String(PROMPT_LISTING_LIMIT),
-    }),
-    reader.triples({
-      predicate: "agent.loop.description",
-      limit: String(PROMPT_LISTING_LIMIT),
-    }),
-  ]);
-
-  if (!issueRefListing.ok && !promptListing.ok) {
-    return {
-      runs: [],
-      parts: [
-        {
-          lookup: "failed",
-          reason: `work-item run lookup failed: ${issueRefListing.error}; ${promptListing.error}`,
-        },
-      ],
-    };
+async function resolveWorkItemRefBinding(reader: Reader, itemRef: string): Promise<BindingResolution> {
+  const listing = await reader.triples({
+    predicate: "run.issue.ref",
+    object: itemRef.trim().toLowerCase(),
+    limit: String(REF_LISTING_LIMIT),
+  });
+  if (!listing.ok) {
+    return { runs: [], parts: [{ lookup: "failed", reason: `run.issue.ref lookup failed: ${listing.error}` }] };
   }
 
   const parts: Part[] = [];
-  const loopEntitySet = new Set<string>();
-  const directRunEntitySet = new Set<string>();
+  const truncated = listing.value.length >= REF_LISTING_LIMIT;
+  if (truncated) {
+    parts.push({ lookup: "partial", reason: `run.issue.ref lookup: ${truncation(REF_LISTING_LIMIT)}` });
+  }
 
-  if (!issueRefListing.ok) {
-    parts.push({
-      lookup: "partial",
-      reason: `run.issue.ref lookup failed: ${issueRefListing.error}`,
+  const runEntities = new Map<string, string>();
+  const loopIds = new Set<string>();
+  for (const { subject } of listing.value) {
+    const instance = subject.split(".").at(-1);
+    if (!instance) continue;
+    if (subject.includes(RUN_INFIX)) runEntities.set(instance, subject);
+    else if (subject.includes(LOOP_INFIX)) loopIds.add(instance);
+  }
+
+  const targets: RunTarget[] = [...runEntities].map(([instance, runEntityId]) => ({
+    runEntityId,
+    coordinatorLoopId: loopIds.has(instance) ? instance : null,
+  }));
+  for (const loopId of loopIds) {
+    if (runEntities.has(loopId)) continue;
+    targets.push({
+      runEntityId: null,
+      coordinatorLoopId: loopId,
+      ...(truncated && { noRunReason: RUN_NOT_READ_REASON }),
     });
-  } else {
-    if (issueRefListing.value.length >= PROMPT_LISTING_LIMIT) {
-      parts.push({
-        lookup: "partial",
-        reason: `run.issue.ref lookup: ${truncation(PROMPT_LISTING_LIMIT)}`,
-      });
-    }
-    for (const t of issueRefListing.value) {
-      if (t.subject.includes(RUN_INFIX)) {
-        directRunEntitySet.add(t.subject);
-      } else if (t.subject.includes(LOOP_INFIX) && bareLoopId(t.subject) !== "") {
-        loopEntitySet.add(t.subject);
-      }
-    }
   }
-
-  if (!promptListing.ok) {
-    parts.push({
-      lookup: "partial",
-      reason: `work-scoped prompt lookup failed: ${promptListing.error}`,
-    });
-  } else {
-    if (promptListing.value.length >= PROMPT_LISTING_LIMIT) {
-      parts.push({
-        lookup: "partial",
-        reason: `work-scoped prompt lookup: ${truncation(PROMPT_LISTING_LIMIT)}`,
-      });
-    }
-    for (const t of promptListing.value) {
-      if (!t.subject.includes(LOOP_INFIX) || bareLoopId(t.subject) === "") continue;
-      const scopedRef = extractScopedWorkItemRef(text(t.object));
-      if (scopedRef && scopedRef.toLowerCase() === normalizedRef) {
-        loopEntitySet.add(t.subject);
-      }
-    }
-  }
-
-  const fromLoops = await resolveLoopEntities(reader, [...loopEntitySet]);
-  const runs: LinkedRun[] = [...fromLoops.runs];
-  parts.push(...fromLoops.parts);
-
-  const coveredRunIds = new Set(
-    runs.map((r) => r.run_entity_id).filter((id): id is string => id !== null),
-  );
-  const directRunIds = [...directRunEntitySet].filter((id) => !coveredRunIds.has(id));
-  if (directRunIds.length > 0) {
-    const directRuns = await Promise.all(
-      directRunIds.map((runEntityId) =>
-        resolveRun(reader, { runEntityId, coordinatorLoopId: null }),
-      ),
-    );
-    runs.push(...directRuns);
-  }
+  const runs = await Promise.all(targets.map((target) => resolveRun(reader, target)));
 
   if (runs.length === 0 && parts.length === 0) {
     parts.push({ lookup: "partial", reason: WORK_ITEM_REF_UNMATCHED_REASON });

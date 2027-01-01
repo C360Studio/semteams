@@ -55,7 +55,7 @@ func fullLoopExecution() *agentic.LoopExecutionEntity {
 	return &agentic.LoopExecutionEntity{
 		Org: payloadTestOrg, Platform: payloadTestPlatform, LoopID: "loop-1",
 		Task: &agentic.TaskMessage{
-			LoopID: "loop-1", TaskID: "task-1", Role: "researcher", Model: "mock", Prompt: "do the thing",
+			LoopID: "loop-1", TaskID: "task-1", Role: "coordinator", Model: "mock", Prompt: "[Work item: acme/widgets#7 — Ship it]\ndo the thing",
 			WorkflowSlug: "wf", WorkflowStep: "design", UserID: "user-1",
 			ParentLoopID: "loop-0", RunID: "run-1", InReplyTo: "loop-9",
 		},

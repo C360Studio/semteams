@@ -2,13 +2,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { LinkedRun } from "$lib/types/work";
 import {
-  extractScopedWorkItemRef,
   NOT_YET_STAMPED_REASON,
   PROMPT_BINDING_UNMATCHED_REASON,
   READ_TIMEOUT_MS,
   resolveLinkedRuns,
+  RUN_NOT_READ_REASON,
   VERIFICATION_UNKNOWN_REASON,
-  WORK_ITEM_REF_UNMATCHED_REASON,
 } from "./overlays";
 import type { RunsResolution } from "./overlays";
 import { fakeBackend, requestedUrls, stubBackend, triple } from "./testkit";
@@ -498,106 +497,209 @@ describe("binding set", () => {
 });
 
 describe("work_item_ref binding", () => {
-  const byItemRef: LinkedRunBinding = {
-    by: "work_item_ref",
-    ref: "C360Studio/semteams#312",
-  };
+  // States 1 to 24 of openspec/changes/write-run-issue-ref/notes/3.1.md. A row
+  // is written `run/coordinator`: `-` is no run, `?` an unknown coordinator. C
+  // starts the first run; A and D are other messages or replies, E a replan, Q
+  // and S retries.
+  const ITEM = "c360studio/semteams#312";
+  const byItemRef: LinkedRunBinding = { by: "work_item_ref", ref: "C360Studio/SemTeams#312" };
+  const PREFIX = "c360.semteams-e2e";
+  const loopEntity = (id: string) => `${PREFIX}.agentic-loop.agent.execution.${id}`;
+  const runEntity = (id: string) => `${PREFIX}.chain.agent.execution.${id}`;
 
-  it("extracts work item references from work-scoped prompt headers", () => {
-    expect(
-      extractScopedWorkItemRef(
-        "[Work item: c360studio/semteams#312 (c360 / SemTeams) — Compare MQTT vs NATS]\nInvestigate latency",
-      ),
-    ).toBe("c360studio/semteams#312");
-    expect(
-      extractScopedWorkItemRef(
-        "[Work item: c360-studio/sem-teams#312 (c360 / SemTeams) — [UI] Fix drawer]\nInvestigate latency",
-      ),
-    ).toBe("c360-studio/sem-teams#312");
-    expect(
-      extractScopedWorkItemRef(
-        "[Work item: C360Studio/semteams#312 — Compare MQTT vs NATS]\nInvestigate latency",
-      ),
-    ).toBe("C360Studio/semteams#312");
-    expect(
-      extractScopedWorkItemRef("[Work item: c360studio/semteams#312]\nInvestigate latency"),
-    ).toBe("c360studio/semteams#312");
-    expect(extractScopedWorkItemRef("Unscoped prompt without header")).toBeNull();
+  /** A coordinator's graph facts; `inRun` is a run it belongs to without having started it. */
+  function loop(id: string, opts: { ref?: string; inRun?: string } = {}): FakeTriple[] {
+    return [
+      triple(loopEntity(id), "agent.loop.role", "coordinator"),
+      ...(opts.ref ? [triple(loopEntity(id), "run.issue.ref", opts.ref)] : []),
+      ...(opts.inRun
+        ? [
+            triple(loopEntity(id), "agent.loop.run", opts.inRun),
+            triple(loopEntity(id), "agent.run.entity-id", runEntity(opts.inRun)),
+          ]
+        : []),
+    ];
+  }
+
+  function run(id: string, opts: { ref?: string; handoff?: string } = {}): FakeTriple[] {
+    return [
+      triple(runEntity(id), "agent.run.phase", "completed"),
+      ...(opts.ref ? [triple(runEntity(id), "run.issue.ref", opts.ref)] : []),
+      ...(opts.handoff ? [triple(runEntity(id), "agent.run.handoff", opts.handoff)] : []),
+    ];
+  }
+
+  interface State {
+    triples: FakeTriple[][];
+    /** Subjects whose facts answer 500; "listing" is the reference read itself. */
+    unreadable?: string[];
+    /** Loops whose live state answers 503. */
+    deadLoops?: string[];
+  }
+
+  /** The graph answers in entity-ID order, so every loop sorts before every run. */
+  async function read(state: State, binding = byItemRef) {
+    const triples = state.triples.flat().sort((a, b) => (a.subject < b.subject ? -1 : a.subject > b.subject ? 1 : 0));
+    const ids = ["A", "C", "D", "E", "Q", "S", ...triples.map((t) => t.subject.split(".").at(-1)!)];
+    const loops = Object.fromEntries(
+      ids.map((id) => [id, state.deadLoops?.includes(id) ? 503 : { loop_id: id, state: "complete" }]),
+    );
+    const answer = fakeBackend({ triples, loops });
+    const fetchMock = stubBackend((url) => {
+      const subject = url.searchParams.get("subject") ?? "listing";
+      return state.unreadable?.includes(subject) && url.pathname === "/graph/triples"
+        ? new Response("query failed", { status: 500 })
+        : answer(url);
+    });
+    const resolution = await resolveLinkedRuns([binding], HOST);
+    expectNoLinkedRunOnlyForEmptyBindings(resolution, [binding]);
+    const rows = resolution.runs.map(
+      (r) => `${r.run_entity_id?.split(".").at(-1) ?? "-"}/${r.coordinator_loop_id ?? "?"}`,
+    );
+    return { resolution, rows, urls: requestedUrls(fetchMock) };
+  }
+
+  const first = [loop("C", { ref: ITEM }), run("C", { ref: ITEM, handoff: "C" })];
+
+  // spec: observable-work / Linked runs are the runs recorded for the item
+  it.each<[string, State, string, string[]]>([
+    ["1: a message starts a run", { triples: first }, "complete", ["C/C"]],
+    ["2: the same, no handoff yet", { triples: [loop("C", { ref: ITEM }), run("C", { ref: ITEM })] }, "complete", ["C/C"]],
+    ["3: a coordinator with no run", { triples: [loop("C", { ref: ITEM })] }, "partial", ["-/C"]],
+    ["4: a run, and a message answered directly", { triples: [...first, loop("D", { ref: ITEM })] }, "partial", ["C/C", "-/D"]],
+    [
+      "5: two messages, two runs",
+      { triples: [...first, loop("D", { ref: ITEM }), run("D", { ref: ITEM, handoff: "D" })] },
+      "complete",
+      ["C/C", "D/D"],
+    ],
+    [
+      "6: a reply names the item, its run does not",
+      { triples: [loop("C"), run("C", { handoff: "C" }), loop("D", { ref: ITEM, inRun: "C" })] },
+      "partial",
+      ["-/D"],
+    ],
+    [
+      "7: the same item, the reply listed first",
+      { triples: [...first, loop("A", { ref: ITEM, inRun: "C" })] },
+      "partial",
+      ["C/C", "-/A"],
+    ],
+    [
+      "8: as 6, and the reply starts a run",
+      { triples: [loop("C"), run("C", { handoff: "C" }), loop("D", { ref: ITEM, inRun: "C" }), run("D", { ref: ITEM, handoff: "D" })] },
+      "complete",
+      ["D/D"],
+    ],
+    [
+      "9: as 7, and the reply starts a run",
+      { triples: [...first, loop("A", { ref: ITEM, inRun: "C" }), run("A", { ref: ITEM, handoff: "A" })] },
+      "complete",
+      ["A/A", "C/C"],
+    ],
+    ["10: a plain reply answers directly", { triples: [...first, loop("D", { inRun: "C" })] }, "complete", ["C/C"]],
+    [
+      "11: a plain reply starts a run",
+      { triples: [...first, loop("D", { inRun: "C" }), run("D", { ref: ITEM, handoff: "D" })] },
+      "complete",
+      ["C/C", "D/D"],
+    ],
+    [
+      "12: a replan starts a run",
+      { triples: [...first, loop("E", { inRun: "C" }), run("E", { ref: ITEM, handoff: "E" })] },
+      "complete",
+      ["C/C", "E/E"],
+    ],
+    [
+      "13: the same, no handoff yet",
+      { triples: [...first, loop("E", { inRun: "C" }), run("E", { ref: ITEM })] },
+      "partial",
+      ["C/C", "E/?"],
+    ],
+    [
+      "14: a replan whose earlier run could not be read",
+      { triples: [...first, loop("E", { inRun: "C" }), run("E", { handoff: "E" })] },
+      "complete",
+      ["C/C"],
+    ],
+    [
+      "15: a failed run and its retry",
+      { triples: [...first, run("Q", { ref: ITEM, handoff: "C" })] },
+      "complete",
+      ["C/C", "Q/C"],
+    ],
+    [
+      "16: two retries",
+      { triples: [...first, run("Q", { ref: ITEM, handoff: "C" }), run("S", { ref: ITEM, handoff: "C" })] },
+      "complete",
+      ["C/C", "Q/C", "S/C"],
+    ],
+    ["17: a retry, no handoff yet", { triples: [...first, run("Q", { ref: ITEM })] }, "partial", ["C/C", "Q/?"]],
+    [
+      "18: as 7, and the run's handoff names the reply",
+      { triples: [loop("C", { ref: ITEM }), run("C", { ref: ITEM, handoff: "D" }), loop("D", { ref: ITEM, inRun: "C" })] },
+      "partial",
+      ["C/C", "-/D"],
+    ],
+    ["19: the coordinator's facts unreadable", { triples: first, unreadable: [loopEntity("C")] }, "complete", ["C/C"]],
+    ["20: the run's facts unreadable", { triples: first, unreadable: [runEntity("C")] }, "partial", ["C/C"]],
+    [
+      "21: the retry's facts unreadable",
+      { triples: [...first, run("Q", { ref: ITEM, handoff: "C" })], unreadable: [runEntity("Q")] },
+      "partial",
+      ["C/C", "Q/?"],
+    ],
+    ["22: the coordinator's live state unreadable", { triples: first, deadLoops: ["C"] }, "partial", ["C/C"]],
+    ["23: the listing unreadable", { triples: first, unreadable: ["listing"] }, "failed", []],
+    ["24: nothing matches", { triples: [loop("C"), run("C", { handoff: "C" })] }, "partial", []],
+  ])("state %s", async (_name, state, lookup, rows) => {
+    const { resolution, rows: got } = await read(state);
+    expect(got).toEqual(rows);
+    expect(resolution.lookup).toBe(lookup);
+    expect(Boolean(resolution.reason)).toBe(lookup !== "complete");
   });
 
-  it("resolves a coordinator loop whose prompt carries a matching [Work item: ...] header", async () => {
-    const scopedPrompt = `[Work item: c360studio/semteams#312 (c360 / SemTeams) — MQTT vs NATS]\n${PROMPT}`;
-    const { resolution } = await resolve([byItemRef], {
-      triples: [
-        triple(LOOP_ENTITY, "agent.loop.description", scopedPrompt),
-        triple(LOOP_ENTITY, "agent.loop.role", "coordinator"),
-        triple(LOOP_ENTITY, "agent.loop.run", LOOP_ID),
-        triple(LOOP_ENTITY, "agent.run.entity-id", RUN),
-        ...completedRun(),
-      ],
-      loops: { [LOOP_ID]: { loop_id: LOOP_ID, state: "complete" } },
-    });
-
-    expect(resolution.lookup).toBe("complete");
-    expect(resolution.runs).toEqual<LinkedRun[]>([
-      {
-        run_entity_id: RUN,
-        coordinator_loop_id: LOOP_ID,
-        lookup: "complete",
-        execution_stage: { state: "known", value: "completed" },
-        needs_you: { state: "known", value: false },
-        verification: { state: "unknown", reason: VERIFICATION_UNKNOWN_REASON },
-      },
+  // spec: observable-work / Linked runs are the runs recorded for the item
+  it("asks once, in lower case, and never lists prompts or a loop's facts", async () => {
+    const { urls } = await read({ triples: first });
+    const reads = urls.filter((u) => u.pathname === "/graph/triples");
+    expect(reads.map((u) => Object.fromEntries(u.searchParams))).toEqual([
+      { predicate: "run.issue.ref", object: ITEM, limit: "50" },
+      { subject: runEntity("C"), limit: "200" },
     ]);
   });
 
-  it("resolves a run entity carrying an explicit run.issue.ref triple", async () => {
-    const { resolution } = await resolve([byItemRef], {
-      triples: [
-        triple(RUN, "run.issue.ref", "C360Studio/semteams#312"),
-        ...completedRun(),
-      ],
-      loops: { [LOOP_ID]: { loop_id: LOOP_ID, state: "complete" } },
-    });
-
-    expect(resolution.lookup).toBe("complete");
-    expect(resolution.runs).toHaveLength(1);
-    expect(resolution.runs[0].run_entity_id).toBe(RUN);
-    expect(resolution.runs[0].coordinator_loop_id).toBe(LOOP_ID);
-  });
-
-  it("deduplicates a run matched by both run.issue.ref and a work-scoped prompt", async () => {
-    const scopedPrompt = `[Work item: C360Studio/semteams#312 — MQTT vs NATS]\n${PROMPT}`;
-    const { resolution } = await resolve([byItemRef], {
-      triples: [
-        triple(RUN, "run.issue.ref", "C360Studio/semteams#312"),
-        triple(LOOP_ENTITY, "agent.loop.description", scopedPrompt),
-        triple(LOOP_ENTITY, "agent.loop.role", "coordinator"),
-        triple(LOOP_ENTITY, "agent.loop.run", LOOP_ID),
-        triple(LOOP_ENTITY, "agent.run.entity-id", RUN),
-        ...completedRun(),
-      ],
-      loops: { [LOOP_ID]: { loop_id: LOOP_ID, state: "complete" } },
-    });
-
-    expect(resolution.lookup).toBe("complete");
-    expect(resolution.runs).toHaveLength(1);
-    expect(resolution.runs[0].run_entity_id).toBe(RUN);
-  });
-
-  it("reports partial with WORK_ITEM_REF_UNMATCHED_REASON when neither run.issue.ref nor prompt scope matches", async () => {
-    const { resolution } = await resolve([byItemRef], {
-      triples: [
-        triple(LOOP_ENTITY, "agent.loop.description", "[Work item: C360Studio/semteams#999]\nOther item"),
-        triple(LOOP_ENTITY, "agent.loop.role", "coordinator"),
-      ],
-    });
-
+  // spec: observable-work / Linked runs are the runs recorded for the item
+  it("says that nothing matched, without claiming that there is no run", async () => {
+    const { resolution } = await read({ triples: [loop("C")] });
     expect(resolution).toEqual({
       lookup: "partial",
-      reason: WORK_ITEM_REF_UNMATCHED_REASON,
+      reason: "No matching run reference was found.",
       runs: [],
     });
   });
-});
 
+  // spec: observable-work / Linked runs are the runs recorded for the item
+  it("does not list a run known only by its prompt's header next to one that stored its reference", async () => {
+    const headerOnly = triple(loopEntity("A"), "agent.loop.description", `[Work item: ${ITEM} — MQTT vs NATS]`);
+    const { resolution, rows } = await read({
+      triples: [loop("A"), [headerOnly], run("A", { handoff: "A" }), loop("D", { ref: ITEM }), run("D", { ref: ITEM, handoff: "D" })],
+    });
+    expect(rows).toEqual(["D/D"]);
+    expect(resolution.lookup).toBe("complete");
+  });
+
+  // spec: observable-work / Linked runs are the runs recorded for the item
+  it("keeps the rows of a listing cut short and says that no run was read, not that none was started", async () => {
+    const many = Array.from({ length: 30 }, (_, i) => `m${String(i).padStart(2, "0")}`);
+    const { resolution, rows } = await read({
+      triples: many.flatMap((id) => [loop(id, { ref: ITEM }), run(id, { ref: ITEM, handoff: id })]),
+    });
+    expect(resolution.lookup).toBe("partial");
+    expect(resolution.reason).toContain("run.issue.ref lookup: read truncated at 50 triples");
+    expect(rows.filter((r) => !r.startsWith("-/"))).toHaveLength(20);
+    const unread = resolution.runs.filter((r) => r.run_entity_id === null);
+    expect(unread).toHaveLength(10);
+    for (const row of unread) expect(row.execution_stage).toEqual({ state: "unknown", reason: RUN_NOT_READ_REASON });
+  });
+});
