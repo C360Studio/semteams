@@ -89,8 +89,18 @@ type LoopExecutionEntity struct {
 // with a Work item open (ui/src/lib/stores/workContext.svelte.ts,
 // formatWorkScopeHeader): "[Work item: owner/repo#n (Program / Project) — title]".
 // testdata/work_item_headers.json holds the cases both sides are tested on.
+//
+// It accepts what the work page's JavaScript reader of this line accepted, so
+// whitespace is JavaScript's \s, which Go's is not, with no line break allowed
+// after the number. Letters are listed in both cases because (?i) also folds
+// U+017F and U+212A into s and k.
 var workItemHeader = regexp.MustCompile(
-	`(?i)^\s*\[Work item:\s*([a-z0-9_.-]+/[a-z0-9_.-]+#[1-9][0-9]*)\s*(?:[(—–-][^\r\n]*)?\]`)
+	`^[\r\n` + headerSpace + `]*\[[Ww][Oo][Rr][Kk] [Ii][Tt][Ee][Mm]:[\r\n` + headerSpace + `]*` +
+		`([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+#[1-9][0-9]*)` +
+		`[` + headerSpace + `]*(?:[(—–-][^\r\n]*)?\]`)
+
+// headerSpace is JavaScript's \s without CR and LF, for use inside a class.
+const headerSpace = `\t\v\f \x{a0}\x{1680}\x{2000}-\x{200a}\x{2028}\x{2029}\x{202f}\x{205f}\x{3000}\x{feff}`
 
 // issueRef returns the work item the task was sent for, in lower case, or "".
 // Only a coordinator's prompt is the sender's own message; every other role's

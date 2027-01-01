@@ -6,15 +6,15 @@
 //   GET /teams-dispatch/loops/{id} coordinator loop state / pending_approval
 //
 // A live item's runs are found by run.issue.ref. The loops endpoints carry no
-// prompt, metadata or parent_loop_id, so a fixture's prompt binding finds its
-// coordinator through the loop's graph facts (agent.loop.description,
-// agent.loop.role, agent.run.entity-id) instead.
+// prompt, so a fixture's prompt binding finds its coordinator through the loop's
+// graph facts (agent.loop.description, agent.loop.role, agent.run.entity-id)
+// instead.
 //
 // A failed read degrades that lookup to `partial` or `failed`; it is never
 // reported as `none`. The same holds for a read that cannot be trusted to be
-// whole: the frozen /graph/triples returns [] when it cannot read and stops
-// silently at `limit`, so an empty answer proves nothing and a full one may be
-// cut short. Both degrade to `partial` with a reason.
+// whole: /graph/triples stops silently at `limit`, so a full answer may be cut
+// short, and an empty answer for a declared binding is not taken as proof that
+// there is no run. Both degrade to `partial` with a reason.
 
 import type {
   LinkedRun,
@@ -390,8 +390,8 @@ async function resolvePromptBinding(reader: Reader, equals: string): Promise<Bin
   parts.push(...fromLoops.parts);
 
   // A binding that was declared but resolved to nothing is not "no linked run":
-  // the frozen /graph/triples answers [] when it cannot read, so an empty
-  // listing proves nothing. Only an empty binding list is a complete "none".
+  // an empty listing is not taken as proof that there is none. Only an
+  // empty binding list is a complete "none".
   if (runs.length === 0 && parts.length === 0) {
     parts.push({ lookup: "partial", reason: PROMPT_BINDING_UNMATCHED_REASON });
   }

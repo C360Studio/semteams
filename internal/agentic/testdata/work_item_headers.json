@@ -26,5 +26,12 @@
   { "name": "no owner", "header": "[Work item: widgets#7 — Ship it]", "ref": "" },
   { "name": "issue zero", "header": "[Work item: acme/widgets#0 — Ship it]", "ref": "" },
   { "name": "letters after the number", "header": "[Work item: acme/widgets#7abc — Ship it]", "ref": "" },
-  { "name": "never closed on its line", "header": "[Work item: acme/widgets#7 — Ship it\n]", "ref": "" }
+  { "name": "never closed on its line", "header": "[Work item: acme/widgets#7 — Ship it\n]", "ref": "" },
+  { "name": "closed right after the number", "header": "[Work item: acme/widgets#7]", "ref": "acme/widgets#7" },
+  { "name": "line break after the number", "header": "[Work item: acme/widgets#7\n]", "ref": "" },
+  { "name": "line break before the dash", "header": "[Work item: acme/widgets#7\r\n— title]", "ref": "" },
+  { "name": "no-break space before the reference", "header": "[Work item:\u00a0acme/widgets#7]", "ref": "acme/widgets#7" },
+  { "name": "no-break space before the dash", "header": "[Work item: acme/widgets#7\u00a0— title]", "ref": "acme/widgets#7" },
+  { "name": "Kelvin sign in the repository", "header": "[Work item: acme/wor\u212a#7]", "ref": "" },
+  { "name": "Kelvin sign in the label", "header": "[Wor\u212a item: acme/widgets#7]", "ref": "" }
 ]
