@@ -7,9 +7,10 @@ Read at `70599910`, SemEngine at the pin `v0.1.0-beta.1`, and PR #527 at `9d6e73
 - **The chat bar sends the item as text.** `outboundMessage` puts `[Work item: owner/repo#n (Program / Project) — title]`
   in front of the message (`ui/src/lib/components/layout/ChatBar.svelte:103`, `workContext.svelte.ts:41-47`). A selected
   task drops it. `sendMessage` can carry only a run id and a reply id besides the text (`agentApi.ts:224-233`).
-- **Dispatch copies named fields.** `HTTPMessageRequest` to `UserMessage` (`internal/agentic/dispatch/http.go:171-182`) to
-  `TaskMessage` (`component.go:1047-1065`), for the HTTP and the channel lane alike. On redelivery each field is compared
-  with the retained task (`task_recovery.go:183-215`). Nothing copies `UserMessage.Metadata` to the task.
+- **Dispatch keeps the text whole.** The message becomes `TaskMessage.Prompt` unchanged (`component.go:1054`), and a redelivery
+  is compared with it (`task_recovery.go:204`). A message that opens with the line is not a command (`http.go:241`), so
+  `/status` after it reaches the coordinator too. An HTTP request with only the text links today
+  (`ui/e2e/agentic/qualify-work-item-ref.spec.ts`), and the spec promises it for any coordinator with the line.
 - **The loop is born with its facts.** `LoopExecutionEntity.Triples()` writes them in one create
   (`internal/agentic/loop_execution_entity.go:101-160`), and its contract lists them (`BirthPredicates`, same file).
 - **The run is created later,** when the coordinator decides on research or autoresearch: a `publish_agent` rule action
@@ -30,8 +31,11 @@ Read at `70599910`, SemEngine at the pin `v0.1.0-beta.1`, and PR #527 at `9d6e73
   the list `agentrun` declares in `init()` (`agentrun.go:95-107`), the `agentrun`, `chainpause`, `vocab` and
   `publish_agent` contract tests pass.
 
-**Framework alignment** (`cmd/semteams/tools/README.md`): no new tool, rule action, payload type, bucket or stream. Two
-payloads gain an optional field. Loops, runs and dispatch are the agent runtime, which SemTeams owns (ADR-061).
+- **Parser probe:** a Go expression without lookahead gives the same answer as the reader's JavaScript one
+  (`overlays.ts:312-320`) on 11 headers: the variants in `overlays.test.ts:506-526`, and malformed or misplaced ones.
+
+**Framework alignment** (`cmd/semteams/tools/README.md`): no new tool, rule action, payload type, payload field, bucket or
+stream. Loops and runs are the agent runtime, which SemTeams owns (ADR-061).
 
 ## Goals / Non-Goals
 
@@ -41,14 +45,14 @@ Goal: every run started for a work item names that item, from the moment the run
 
 ### D1. How the reference arrives
 
-- **A (recommended): its own field, `issue_ref`.** The chat bar sends it whenever it sends the Work item line, and the line
-  stays for the model. `UserMessage.Validate` refuses a value that is not `owner/repo#number`, which covers both lanes.
-  Cost: one optional field on two payloads and the HTTP request, and the generated API files.
-- **B: dispatch reads it out of the line.** No UI change, and a hand-typed line also counts. But the wording of a prompt
-  becomes an interface between two programs, and any later edit to it silently unlinks runs.
-- **C: the existing `metadata` map.** No new request field, but a misspelled key is dropped without an error.
-- **Adopter seam:** another client that starts work for an issue sends `issue_ref`. Do nothing and its run is unlinked. The
-  value is the caller's claim; dispatch checks its form, not that the issue exists.
+- **A (recommended): read from the Work item line when a coordinator's loop is created.** `LoopExecutionEntity.Triples()`
+  has the full prompt and the role. It accepts what the reader accepts today: only at the start of the message, with or
+  without the lineage and title. Any other text, or any other role, stores nothing. Cost: the wording of the line is an
+  interface, so the Go parser and `formatWorkScopeHeader` share test cases.
+- **B: a separate `issue_ref` field** on the request, the user message and the task. Checked by type, but requests with only
+  the line lose their link, and the field and the line could name different items. The judge refused it on 2027-01-01.
+- **Adopter seam:** another client that starts work for an issue puts the line first. Do nothing and its run is unlinked.
+  The line is the sender's claim; nothing checks that the issue exists.
 
 ### D2. Where it is stored
 
@@ -65,28 +69,40 @@ Goal: every run started for a work item names that item, from the moment the run
 - **Adopter seam:** anything new that mints a run must pass the reference; the parameter makes the compiler ask. The name
   is declared in `agentrun`'s `init()` with the other run predicates, next to its entry in the vocabulary table.
 
-### D3. What `/work` reads
+### D3. How the text is spelled
 
-- **A (recommended): the stored reference only.** The listing of past messages goes, with `extractScopedWorkItemRef`. The
-  match is exact and filtered by the server, so the limit of 50 counts one item's facts: two for a first run, one for a
-  later one, so about 25 runs per item. Cost: earlier runs and hand-typed lines are not found. No stored state is kept
-  across this milestone's upgrades, so there is nothing to convert.
-- **B: keep both.** Nothing disappears, but the unfiltered listing keeps marking every item incomplete after 50 loops,
-  even when the exact match found every run.
-- **C: read the run entity only, and ignore the loop.** Simpler, but a request the coordinator is still deciding on, or
-  answered itself, would vanish from the item. It is shown today.
-- **Adopter seam:** the match is on the exact text. Changing the spelling of a repository in the portfolio file unlinks its
-  earlier runs.
+Today's match ignores case. The stored match is an exact filter in SemEngine (`service/graph_triples_http.go:106-120`),
+which counts only matching facts toward the limit (`:231-250`).
+
+- **A (recommended): store lower case, and ask in lower case.** GitHub ignores case in owner and repository names. The limit of
+  50 then counts one item's facts: two for a first run, one for a later one, so about 25 runs per item. It replaces
+  #490's D7 seam, which kept GitHub's spelling because `/work` matched the exact text. That seam's other use, finding an
+  item through its alias, ignores case too (`work-vocabulary-pack` design, *Aliases*).
+- **B: store the line's spelling, and compare in code.** Keeps #490's spelling, but the read must list every item's
+  references, up to SemEngine's limit of 1000, so it fails for everyone once the deployment has about 500 runs.
+- **Adopter seam:** a writer or reader of `run.issue.ref` uses lower case. Do nothing and the match finds nothing.
 
 ## Risks / Trade-offs
 
 - A question the coordinator answers itself starts no run, and its row stays "run entity not yet stamped", as today.
-- The caller's claim is not verified. The chat line has the same weakness, and `/work` shows the link, not a permission.
+- The line is not verified, as today. `/work` shows a link from it, and no permission depends on it.
 
 ## Migration Plan
 
-None. Both fields are optional, so a retained task without one still decodes. Rollback is a revert.
+Loops and runs stored before this change have no reference, and storage survives a restart. Q1 decides what happens to
+them. Rollback is a revert, which brings back the match on the line; loops written by either version carry the line.
 
 ## Open Questions
 
-None.
+### Q1 (owner): do runs started before this change stay on their item?
+
+Call A a run stored earlier, known only by its line, and B a new one. The tests cover A and B on one item together.
+
+- **Option 1 (recommended): let them go.** The owner accepts that A is no longer listed, and the read of past messages is
+  removed. Lookups stay complete as the system grows. No deployment holding such runs is known.
+- **Option 2: keep the read of past messages,** with the limit raised from 50 to SemEngine's 1000. A is listed. Past 1000
+  agents, about 100 research runs, every item says incomplete again. Reads grow with the deployment.
+- **Option 3: store the reference on old loops and runs once, at startup,** then remove the read. Nothing is lost and
+  lookups stay complete, for a new step in the boot path that must finish before `/work` may say complete.
+
+The reader's tasks and the change to the `/work` Requirement are written for the answer, then the digest is taken.

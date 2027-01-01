@@ -9,16 +9,17 @@ Closes #464 (PR #529), part of #492. It changes no gate file (protocol § 2 *Gat
 
 Approving accepts the recommended option of each decision unless you name another.
 
-- When you send a message with a Work item open, the chat bar also sends the item's reference as its own field. The line
-  the agent reads stays as it is. A reference that is not written as owner, repository and number is refused with a
-  message, and no agent starts (D1).
-- The reference is stored on the run as the run is created. A run that restarts the work, because you retried a failed
-  one or because the agent planned again after a question, carries the same reference. Today those runs are missing from
-  the item (D2).
-- The Work page finds an item's runs by that stored reference only, and stops reading the text of past messages. Runs
-  started before this change, and runs started by typing the Work item line by hand, no longer appear on the item. In
-  return the answer stays complete as the system fills up; today it starts missing runs after about six research runs in
-  the whole deployment (D3).
+- When a message that opens with the Work item line starts an agent, the system stores that item on the agent's record.
+  The chat bar already sends the line, and a line you type yourself counts too. Nothing changes in how you send a
+  message (D1).
+- The item is also stored on the run as the run is created. A run that restarts the work, because you retried a failed one
+  or because the agent planned again after a question, carries the same item. Today those runs are missing from the
+  item (D2).
+- The stored reference is in lower case, so a line typed with other capitals still finds its item. This replaces the
+  spelling rule that came with #490 (D3).
+- **Waits for the owner:** whether runs started before this change stay listed on their item. The choice is in `design.md`
+  § Open Questions (Q1). Whatever the answer, the page never calls a list complete while leaving such a run out without
+  the owner having decided that.
 
 ## Why
 
@@ -31,12 +32,12 @@ report on a goal need to know which item a run belongs to.
 
 ## What changes
 
-- `internal/agentic/`: an optional issue reference on the chat request, the user message and the task, checked in one
-  place; stored on the coordinator's loop and on the run it starts; carried to runs that restart the work.
+- `internal/agentic/`: one parser for the Work item line, used when a coordinator's loop is created; the reference stored on
+  that loop and on the run it starts, and carried to runs that restart the work.
 - `cmd/semteams/chainpause/`: a retry run takes the reference of the run that failed.
-- `ui/`: the chat bar sends the reference; the run lookup uses only the stored one. The unused "no writer is wired" text
-  goes.
-- Generated API files, and two documents that say nothing writes it.
+- `ui/`: the run lookup asks for the stored reference. What happens to the read of past messages follows Q1. The unused
+  "no writer is wired" text goes.
+- The name's description, and two documents that say nothing writes it.
 - Review: a cross-agent review covering both the `go-reviewer` and `svelte-reviewer` lanes.
 
 ## Non-goals
@@ -47,7 +48,9 @@ report on a goal need to know which item a run belongs to.
 - A reference on scheduled status reports, which are about no single item.
 - Checking that the issue exists, or that its repository is in the portfolio.
 
+- A separate field for the item in the chat request. The line is the one source.
+
 ## Order
 
-PR #527 (#522) also changes `ChatBar.svelte` and `internal/agentic/dispatch/`. Implementation starts after it merges.
-The spec text it edits is not edited here.
+Implementation starts after PR #527 (#522) merges, because it settles which chat messages carry the Work item line. The
+spec text it edits is not edited here.
