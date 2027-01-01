@@ -26,14 +26,16 @@ func (c *Component) registerBuiltinCommands() {
 		Help:               "/cancel [loop_id] - Cancel current or specified loop",
 	}, c.handleCancelCommand)
 
-	// /status [loop_id] - Show loop status
-	c.registry.Register("status", CommandConfig{
-		Pattern:            `^/status\s*(\S*)$`,
+	// /loop [loop_id] - Show one loop's status
+	c.registry.Register("loop", CommandConfig{
+		// The space before the id is required, so that this never matches
+		// /loops: Match walks a map and takes the first hit.
+		Pattern:            `^/loop(?:\s+(\S*))?$`,
 		Permission:         "view",
 		RequireLoop:        false,
 		ResolvesActiveLoop: true,
-		Help:               "/status [loop_id] - Show loop status",
-	}, c.handleStatusCommand)
+		Help:               "/loop [loop_id] - Show one loop's status",
+	}, c.handleLoopCommand)
 
 	// /loops - List active loops
 	c.registry.Register("loops", CommandConfig{
@@ -224,15 +226,15 @@ func (c *Component) publishSignal(ctx context.Context, subject string, data []by
 	return c.natsClient.PublishToStream(ctx, subject, data)
 }
 
-// handleStatusCommand handles the /status command
-func (c *Component) handleStatusCommand(ctx context.Context, msg agentic.UserMessage, args []string, loopID string) (agentic.UserResponse, error) {
+// handleLoopCommand handles the /loop command
+func (c *Component) handleLoopCommand(ctx context.Context, msg agentic.UserMessage, args []string, loopID string) (agentic.UserResponse, error) {
 	// Use provided loop ID or active loop
 	targetLoopID := loopID
 	if len(args) > 0 && args[0] != "" {
 		targetLoopID = args[0]
 	}
 
-	c.logger.DebugContext(ctx, "Status command executed",
+	c.logger.DebugContext(ctx, "Loop command executed",
 		slog.String("target_loop", targetLoopID),
 		slog.String("user_id", msg.UserID))
 
@@ -252,7 +254,7 @@ func (c *Component) handleStatusCommand(ctx context.Context, msg agentic.UserMes
 	// not consulted, exactly as GET /loops/{id} is not (the ownership model's
 	// read row). The exact persisted authority determines existence.
 	facts, err := c.admitLoopRequest(ctx, loopAdmissionRequest{
-		Seam:      seamStatusCommand,
+		Seam:      seamLoopCommand,
 		Field:     "loop_id",
 		Operation: loopOpRead,
 		LoopID:    targetLoopID,

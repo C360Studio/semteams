@@ -161,13 +161,6 @@ describe("parseSlashCommand — aliases", () => {
       expectedIntent: "health",
       label: "/h alias for health",
     },
-    {
-      input: "/status",
-      page: "data-view",
-      expectedCommandName: "health",
-      expectedIntent: "health",
-      label: "/status alias for health",
-    },
   ];
 
   it.each(aliasTestCases)(
@@ -186,16 +179,17 @@ describe("parseSlashCommand — aliases", () => {
 // ---------------------------------------------------------------------------
 
 describe("parseSlashCommand — team intent shortcuts", () => {
-  it("/pulse preserves the coordinator hint and routes to the research capability", () => {
+  // spec: openspec/specs/status-report-github-read/spec.md#Requirement: Status report execution via the research pack and `/status` operator command
+  it("/status preserves the coordinator hint and routes to the research capability", () => {
     const result = parseSlashCommand(
-      "/pulse summarize activity across semteams and semengine",
+      "/status summarize activity across semteams and semengine",
       "flow-builder",
     );
     expect(result).not.toBeNull();
-    expect(result!.command.name).toBe("pulse");
+    expect(result!.command.name).toBe("status");
     expect(result!.result.intent).toBe("general");
     expect(result!.result.content).toBe(
-      "/pulse summarize activity across semteams and semengine",
+      "/status summarize activity across semteams and semengine",
     );
     expect(result!.result.params).toMatchObject({
       requestedTeam: "research",
@@ -576,9 +570,13 @@ describe("filterCommands — matching by alias prefix", () => {
     expect(filtered.some((c) => c.name === "search")).toBe(true);
   });
 
-  it("'st' matches /health via 'status' alias on data-view", () => {
-    const filtered = filterCommands("st", "data-view");
-    expect(filtered.some((c) => c.name === "health")).toBe(true);
+  // spec: openspec/specs/status-report-github-read/spec.md#Requirement: Status report execution via the research pack and `/status` operator command
+  it("offers only the report for 'status'", () => {
+    for (const page of ["flow-builder", "data-view"] as const) {
+      expect(filterCommands("status", page).map((c) => c.name)).toEqual([
+        "status",
+      ]);
+    }
   });
 
   it("'cr' matches /flow via 'create' alias on flow-builder", () => {

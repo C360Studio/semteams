@@ -14,6 +14,7 @@ const call = (query: string) =>
   route.GET({ url: new URL(`http://ui.test/api/work/items${query}`) } as unknown as Parameters<typeof route.GET>[0]);
 
 describe("GET /api/work/items", () => {
+  // spec: openspec/specs/observable-work/spec.md#Requirement: Explicit unknown overlays over scoped reads
   it("lists a board repository's items with Project columns and PM fields", async () => {
     setEnv({ WORK_SOURCE: "fixture" });
     const response = await call("?repository=c360studio/semteams");
@@ -34,7 +35,7 @@ describe("GET /api/work/items", () => {
       priority: "P1",
       state: "open",
     });
-    // No attention field exists until Program Pulse (#267); it is never simulated.
+    // No attention field exists until the status report (#267); it is never simulated.
     for (const entry of body.items) expect(entry).not.toHaveProperty("attention");
   });
 

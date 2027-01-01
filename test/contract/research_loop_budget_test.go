@@ -371,7 +371,7 @@ func TestResearchPlannerFanOutSchemasAndEnforcement(t *testing.T) {
 }
 
 // TestLiveCronRulesHaveCooldownAndLoopBudget enforces that any cron rule in
-// configs/rules/**/*.json (plus the canonical scheduled pulse cron shape from
+// configs/rules/**/*.json (plus the canonical scheduled status report cron shape from
 // ADR-060 §7 / #272) declares a positive cooldown duration and a positive
 // loop_max_iterations on every publish_agent action.
 //
@@ -409,14 +409,14 @@ func TestLiveCronRulesHaveCooldownAndLoopBudget(t *testing.T) {
 		})
 	}
 
-	// Pin the ADR-060 §7 / #272 scheduled pulse cron contract shape so the
+	// Pin the ADR-060 §7 / #272 scheduled status report cron contract shape so the
 	// validator is always exercised even while no file-backed cron rule is
 	// enabled by default in flow-bootstrap.json.
-	t.Run("canonical_scheduled_pulse_cron_shape", func(t *testing.T) {
+	t.Run("canonical_scheduled_status_report_cron_shape", func(t *testing.T) {
 		def, err := rule.DecodeDefinition([]byte(`{
-			"id": "scheduled_program_pulse",
+			"id": "scheduled_status_report",
 			"type": "cron",
-			"name": "Scheduled Program Pulse",
+			"name": "Scheduled status report",
 			"enabled": true,
 			"schedule": "0 */6 * * *",
 			"cooldown": "4h",
@@ -427,11 +427,11 @@ func TestLiveCronRulesHaveCooldownAndLoopBudget(t *testing.T) {
 				"role": "coordinator",
 				"loop_max_iterations": "8",
 				"model": "fast",
-				"prompt": "Run scheduled portfolio pulse check."
+				"prompt": "Run scheduled portfolio status report check."
 			}]
-		}`), "canonical_scheduled_pulse")
+		}`), "canonical_scheduled_status_report")
 		require.NoError(t, err)
-		validateCronDef(t, "canonical_scheduled_pulse", def)
+		validateCronDef(t, "canonical_scheduled_status_report", def)
 	})
 }
 

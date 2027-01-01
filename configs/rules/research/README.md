@@ -10,7 +10,7 @@ This pack runs through the substrate singletons configured by
 `configs/flow-bootstrap.json`. It is one of two product-facing category
 packs in the live runtime alongside `autoresearch` ([ADR-058](../../../docs/adr/058-beta159-realignment-and-demo-lane-focus.md)),
 and powers both open-ended external investigation (`/research`) and
-read-only portfolio/project **Program Pulse** synthesis (`/pulse`) by
+read-only portfolio/project **status report** synthesis (`/status`) by
 equipping `researcher-research-gather` with `github_read` alongside
 `web_search` and `bash` ([ADR-060](../../../docs/adr/060-program-manager-direction-and-research-design.md),
 [#267](https://github.com/C360Studio/semteams/issues/267)).
@@ -66,7 +66,7 @@ machinery.
 | `06-needs-clarification-replan.json` | any pack role decide(needs_clarification) | coordinator (per-entity rule max_iterations=3) |
 | `07-reviewer-approved-to-coordinator.json` | reviewer-research decide(approved) | coordinator (wake-up for respond_direct) |
 | `08-loop-failed-pause.json` | any pack role outcome=failed | chain.paused.marker triple (operator surface) |
-| `10-scheduled-program-pulse.json` | cron (`0 9 * * *`, `cooldown: 20h`, shipped `enabled: false`; live-toggled via Pattern-B `RULE_CONFIG` KV) | coordinator (`@pulse` prompt) |
+| `10-scheduled-status-report.json` | cron (`0 9 * * *`, `cooldown: 20h`, shipped `enabled: false`; live-toggled via Pattern-B `RULE_CONFIG` KV) | coordinator (`@status` prompt) |
 
 ### Loop containment and recovery limits
 
@@ -78,7 +78,7 @@ Each `publish_agent` spawn requests a role-specific iteration ceiling:
 | researcher-research-gather | 20 |
 | researcher-research-synthesize | 24 |
 | reviewer-research | 8 |
-| coordinator (clarification, approval wake-ups, and scheduled pulse) | 8 |
+| coordinator (clarification, approval wake-ups, and scheduled status report) | 8 |
 
 The loop component clamps each request to its configured ceiling. The
 framework's iteration-budget signal reports the effective budget for that

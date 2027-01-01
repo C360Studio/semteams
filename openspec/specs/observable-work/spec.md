@@ -56,7 +56,7 @@ decision/hold gate) SHALL carry an explicit `known`, `none` or `unknown` state. 
 be resolved through `run.issue.ref` graph facts and work-scoped coordinator prompt headers (`[Work item: owner/repo#number ...]`)
 on `agent.loop.description`. "No linked run", "unclaimed", "no review", or "no hold gate" SHALL be shown only after a
 complete, successful, repository-scoped lookup that inspected the underlying records; a failed, partial, or uninspected
-source SHALL render `unknown` with its reason. Attention and at-risk findings SHALL be absent until Program Pulse
+source SHALL render `unknown` with its reason. Attention and at-risk findings SHALL be absent until the status report
 supplies them and SHALL NOT be simulated.
 
 #### Scenario: Partial lookup

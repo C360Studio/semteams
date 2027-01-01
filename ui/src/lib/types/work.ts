@@ -5,7 +5,7 @@
 // linked run never moves a work item's column.
 //
 // There is deliberately no attention / at-risk field: it is absent until
-// Program Pulse (#267) and is never simulated.
+// the status report (#267) and is never simulated.
 
 /** How completely a lookup answered. `none` overlays are legal only on `complete`. */
 export type LookupStatus = "complete" | "partial" | "failed" | "unsupported";
