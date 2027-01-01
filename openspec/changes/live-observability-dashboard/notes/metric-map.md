@@ -1,7 +1,7 @@
 # Metric inventory, panel map and live scrape (#475)
 
-Read from source on 2026-12-31 at SemTeams `59f62f44` and SemEngine `v0.1.0-beta.1`. Nothing here has been checked
-against a running stack yet. SemEngine paths are relative to the module root.
+Read from source on 2026-12-31 at SemTeams `59f62f44` and SemEngine `v0.1.0-beta.1`, then checked against a running
+mock-LLM stack the same day (§ Scrape results). SemEngine paths are relative to the module root.
 
 ## What the process exposes
 
@@ -15,6 +15,7 @@ against a running stack yet. SemEngine paths are relative to the module root.
 | `semengine_startup_units` | `service/startup_metrics.go:32` | yes |
 | `semengine_rule_*` (17) | `processor/rule/metrics.go`, `fire.go` | yes |
 | `semengine_graph_ingest_*` | `processor/graph-ingest/metrics.go`, `poison_inventory.go`, `graph/readiness/gauges.go` | yes |
+| `semengine_dispatch_*` (6), `semengine_objectstore_*` | `internal/dispatch/keyed_pool.go:363-390`, `storage/objectstore/metrics.go` | yes |
 | graph-query search counters | `processor/graph-query/metrics.go:29,33` | yes |
 | `semengine_cache_*{component="entity_query_cache"}` | `internal/cache/metrics.go`, `processor/graph-ingest/component.go:640` | yes; no `cache` label |
 | `semengine_jetstream_*`, `semengine_nats_server_refusals_total`, `semengine_nats_direct_read_fallbacks_total` | `natsclient/jetstream_metrics.go` | no: `cmd/semteams/main.go:842` builds the client without `WithMetrics` |
@@ -68,6 +69,64 @@ Six of 29 have one. `messages_processed_total` and `processing_duration_seconds`
   description says so.
 - Latency buckets stop at 51.2 s (`model/metrics.go:73`), so a slower call reads as 51.2 s.
 
+## Scrape results (2026-12-31, task 1.1)
+
+One `research-mvp` journey on the mock model with no provider keys: passed, 7 loops created and completed. The commands
+below ran at `af11999d`; the stack, the profile and their volumes were removed afterwards.
+
+- **Families:** 125 exposed: 43 `semengine_`, 44 `semteams_`, 38 `go_`/`process_`, and no `semstreams_`. The families this
+  page marks "no" were all absent.
+- **Shipped panels:** 67 of 70 distinct expressions returned no series. The three others are `up` queries.
+- **Port clash:** with host port 9090 taken, the shipped profile fails: `Bind for 0.0.0.0:9090 failed: port is already
+  allocated`. With only the port changed to 9091 it starts, its `:9090` target is up and its `:9190` target is down.
+- **Self-scrape:** with no backend running, the shipped profile reports `up{job="semstreams",instance="statistical"}` = 1.
+- **Grafana:** loads all five shipped dashboards, so provisioning itself works.
+- **Max-delivery (#480):** no `semengine_nats_max_delivery_*` line; `semengine_service_status{service="max-delivery-observer"}`
+  is 2 and the backend logged `max-delivery observer started`. So the counter is registered and not yet counted.
+
+| Candidate | Result |
+| --- | --- |
+| loops created / completed | 7 / 7 |
+| loops failed, `or vector(0)` | 0 |
+| failed share | 0 |
+| p95 model latency | `NaN`: no model call happened while Prometheus was scraping. The 11 buckets exist, 10 requests each |
+| active loops / model requests in flight | 0 / 0 |
+
+No expression changed. Latency with a real number is still to be shown in task 3.1.
+
+`semengine_`:
+cache_deletes_total, cache_evictions_total, cache_hits_total, cache_misses_total, cache_sets_total, cache_size,
+dispatch_completed_total, dispatch_inflight, dispatch_processing_duration_seconds, dispatch_queue_depth,
+dispatch_queue_wait_seconds, dispatch_submitted_total, graph_ingest_batch_query_missing_total,
+graph_ingest_bootstrap_complete, graph_ingest_cas_retries_total, graph_ingest_entities_updated_total,
+graph_ingest_graph_mutation_outcomes_total, graph_ingest_guard_record_refusals_total,
+graph_ingest_ingest_lag_seconds, graph_ingest_lag, graph_ingest_late_inputs_total, graph_ingest_poisoned_entities,
+graph_ingest_processing_duration_seconds, graph_ingest_readiness, graph_ingest_readiness_state,
+graph_ingest_redeliveries_dropped_total, graph_ingest_stale_sets_total, graph_ingest_staleness_seconds,
+graph_ingest_status_publish_failures_total, graph_ingest_unguarded_inputs_total,
+graph_query_search_merge_failed_total, objectstore_operation_errors_total, objectstore_read_operations_total,
+objectstore_write_duration_seconds, objectstore_write_operations_total, rule_active_rules, rule_deadlines_total,
+rule_entity_updates_total, rule_events_published_total, rule_firings_total, rule_reloads_total, service_status,
+startup_units.
+
+`semteams_`:
+agentic_loop_active_loops, agentic_loop_context_compacted_region_tokens,
+agentic_loop_context_compaction_tokens_saved, agentic_loop_context_compactions_total,
+agentic_loop_context_utilization, agentic_loop_duration_seconds, agentic_loop_iterations_per_loop,
+agentic_loop_iterations_total, agentic_loop_loops_completed_total, agentic_loop_loops_created_total,
+agentic_loop_request_tokens_in, agentic_loop_request_tokens_out, agentic_loop_tool_calls_dispatched_total,
+agentic_loop_tool_results_received_total, agentic_loop_tool_results_truncated_total,
+agentic_loop_trajectory_steps_total, agentic_model_endpoint_health_state, agentic_model_request_duration_seconds,
+agentic_model_requests_in_flight, agentic_model_requests_total, agentic_model_stream_chunks_total,
+agentic_model_tokens_total, agentic_model_tool_calls_returned, agentic_tools_execution_duration_seconds,
+agentic_tools_executions_total, agentic_tools_outcome_collisions_total, agentic_tools_outcome_total,
+agentic_tools_registered, router_activity_view_applied_revision, router_activity_view_caught_up,
+router_activity_view_coalesced_drops_total, router_activity_view_max_pending_keys,
+router_activity_view_poisoned_total, router_activity_view_subscribers, router_activity_view_watcher_lost_total,
+router_completions_received_total, router_http_request_duration_seconds, router_http_requests_total,
+router_messages_received_total, router_routing_duration_seconds, router_sse_connections_active,
+router_sse_events_total, router_tasks_submitted_total, router_terminal_settlement_total.
+
 ## Live scrape
 
 Needs the shared Docker host alone: host ports 3100, 9090, 9091 and 3000. Mock model only; the worktree has no `.env`.
@@ -111,7 +170,7 @@ curl -s localhost:9091/api/v1/targets | jq -r '.data.activeTargets[] | "\(.label
 curl -s -u admin:admin 'localhost:3000/api/search?type=dash-db' | jq -r '.[].title'
 
 # 6. Every shipped expression (expected: 0 series for all but up), then every candidate
-q() { printf '%s series | %s\n' "$(curl -sG localhost:9091/api/v1/query --data-urlencode "query=$1" | jq -c '.data.result | length')" "$1"; }
+q() { printf '%s | %s\n' "$(curl -sG localhost:9091/api/v1/query --data-urlencode "query=$1" | jq -c '[.status, (.data.result|length), [.data.result[0:3][].value[1]]]')" "$1"; }
 jq -r '.panels[].targets[]?.expr' configs/grafana/dashboards/*.json | sort -u | while IFS= read -r e; do q "$e"; done | tee "$OUT/shipped.txt"
 F='(sum(semteams_agentic_loop_loops_failed_total{reason!="cancelled"}) or vector(0))'
 for e in semteams_agentic_loop_loops_created_total semteams_agentic_loop_loops_completed_total \
@@ -128,4 +187,4 @@ task ui:test:e2e:agentic:cleanup
 ```
 
 The journey ends before Prometheus starts, so `rate()` over latency may return `NaN` or nothing; the plain bucket query
-beside it shows the series exists. Task 3.1 sends one more prompt while Prometheus runs.
+beside it shows the series exists.

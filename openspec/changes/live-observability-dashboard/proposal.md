@@ -28,10 +28,13 @@ but none can fill its panel: two are never recorded, and the four cache ones lac
 
 Renaming alone would not fix it. Prometheus publishes host port 9090 and scrapes `host.docker.internal:9090`
 (`docker/compose/services.yml:151`, `configs/prometheus/prometheus.yml:24`), so with no backend running it reaches
-itself and "Service Status" can read Up. The evidence and the map of all 38 panels are in `notes/metric-map.md`.
+itself and "Service Status" reads Up.
 
-The map was read from source. The live scrape #475 requires (task 1.1) has not run yet; it may change an expression
-below, and this proposal is updated before it goes for approval.
+A live run on the mock model on 2026-12-31 confirmed this. 67 of the 70 panel queries returned nothing, and the other
+three only ask whether a target is up. Prometheus refused to start beside a backend on port 9090, and with no backend it
+reported itself as up. With the port changed, the new queries returned values, except model latency, which had no
+model call to measure while Prometheus ran; task 3.1 must show it. The results and the map of all 38 panels are in
+`notes/metric-map.md`.
 
 ## What changes
 
