@@ -109,7 +109,7 @@ func TestStatusCommandReachesTheReportHint(t *testing.T) {
 		"/status semteams":                 http.StatusServiceUnavailable,
 		"/status what changed\nthis week?": http.StatusServiceUnavailable,
 		"/statuses":                        http.StatusOK, // Unknown command.
-		"/loop":                            http.StatusOK, // The loop lookup.
+		"/loop semteams":                   http.StatusOK, // The loop lookup.
 	} {
 		body, err := json.Marshal(map[string]string{
 			"content": content, "user_id": "u", "channel_type": "web", "channel_id": "c",

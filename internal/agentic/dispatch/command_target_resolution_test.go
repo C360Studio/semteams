@@ -235,8 +235,8 @@ func TestCommandsThatConsumeNoTargetRunUnderRouteAmbiguity(t *testing.T) {
 		deliver(ctx, msg)
 
 		require.Len(t, published, 1)
-		assert.Contains(t, published[0].Content, truncateID(routeLoopA))
-		assert.Contains(t, published[0].Content, truncateID(routeLoopB),
+		assert.Contains(t, published[0].Content, routeLoopA)
+		assert.Contains(t, published[0].Content, routeLoopB,
 			"the listing the user needs to name a loop must show both of them")
 		assert.Equal(t, int32(1), msg.acks.Load())
 		assert.Zero(t, msg.naks.Load()+msg.terms.Load())
@@ -263,8 +263,8 @@ func TestCommandsThatConsumeNoTargetRunUnderRouteAmbiguity(t *testing.T) {
 		rec := httpCommand(t, newAmbiguousHTTPRoute(t), "/loops")
 
 		require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
-		assert.Contains(t, rec.Body.String(), truncateID(routeLoopA))
-		assert.Contains(t, rec.Body.String(), truncateID(routeLoopB))
+		assert.Contains(t, rec.Body.String(), routeLoopA)
+		assert.Contains(t, rec.Body.String(), routeLoopB)
 	})
 
 	t.Run("HTTP /help answers", func(t *testing.T) {

@@ -34,7 +34,7 @@ func (c *Component) registerBuiltinCommands() {
 		Permission:         "view",
 		RequireLoop:        false,
 		ResolvesActiveLoop: true,
-		Help:               "/loop [loop_id] - Show one loop's status",
+		Help:               "/loop [loop_id] - Show one loop's status; without an id, your most recently started active run",
 	}, c.handleLoopCommand)
 
 	// /loops - List active loops
@@ -228,10 +228,18 @@ func (c *Component) publishSignal(ctx context.Context, subject string, data []by
 
 // handleLoopCommand handles the /loop command
 func (c *Component) handleLoopCommand(ctx context.Context, msg agentic.UserMessage, args []string, loopID string) (agentic.UserResponse, error) {
-	// Use provided loop ID or active loop
+	// Use provided loop ID, the channel's active loop, or the user's latest run
 	targetLoopID := loopID
 	if len(args) > 0 && args[0] != "" {
 		targetLoopID = args[0]
+	}
+	if targetLoopID == "" {
+		// The sender's channel has no current loop. That is always so for the
+		// chat bar, which names no channel (http.go, handleHTTPMessage).
+		var err error
+		if targetLoopID, err = c.latestRunLoop(ctx, msg.UserID); err != nil {
+			return agentic.UserResponse{}, err
+		}
 	}
 
 	c.logger.DebugContext(ctx, "Loop command executed",
@@ -303,12 +311,12 @@ func (c *Component) handleLoopsCommand(ctx context.Context, msg agentic.UserMess
 	}
 
 	var lines []string
-	lines = append(lines, "LOOP         STATE       ITER  AGE")
+	lines = append(lines, fmt.Sprintf("%-36s %-11s %-5s %s", "LOOP", "STATE", "ITER", "AGE"))
 	for _, loop := range loops {
 		age := time.Since(loop.CreatedAt).Truncate(time.Second)
 		iter := fmt.Sprintf("%d/%d", loop.Iterations, loop.MaxIterations)
-		lines = append(lines, fmt.Sprintf("%-12s %-11s %-5s %s",
-			truncateID(loop.LoopID),
+		lines = append(lines, fmt.Sprintf("%-36s %-11s %-5s %s",
+			loop.LoopID,
 			loop.State,
 			iter,
 			formatAge(age)))
@@ -358,13 +366,6 @@ func (c *Component) handleHelpCommand(ctx context.Context, msg agentic.UserMessa
 }
 
 // Helper functions
-
-func truncateID(id string) string {
-	if len(id) > 12 {
-		return id[:12]
-	}
-	return id
-}
 
 func formatAge(d time.Duration) string {
 	if d < time.Minute {

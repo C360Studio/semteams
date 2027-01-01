@@ -1,6 +1,7 @@
 package agenticdispatch
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -357,6 +358,56 @@ func (c *Component) activeLoop(ctx context.Context, msg agentic.UserMessage) (st
 		selected = entity.ID
 	}
 	return selected, nil
+}
+
+// latestRunLoop returns the unfinished loop that started last in the user's most
+// recently started run, or "" when none of their runs has one.
+//
+// A loop that a rule starts carries no user (rulefamily/publish_agent.go), so a
+// run's owner and start are read from its first loop, the one its RunID names.
+// That first loop has usually finished by then; the view still holds it. When it
+// does not, the loop's own user and start stand in. A run waiting for the user's
+// answer to a question has no unfinished loop and is not found.
+func (c *Component) latestRunLoop(ctx context.Context, userID string) (string, error) {
+	if userID == "" {
+		return "", nil
+	}
+	snapshot, err := c.currentLoopSnapshot(ctx)
+	if err != nil {
+		return "", err
+	}
+	var latestRun, latest *LoopInfo
+	for _, entry := range snapshot.Entries {
+		entity := entry.Value.entity
+		if entity == nil || entity.State.IsTerminal() {
+			continue
+		}
+		loop := loopInfoFromEntity(entity, entry.Value.createdAt)
+		run := loop
+		if first, ok := snapshot.Entries[entity.RunID]; ok && first.Value.entity != nil {
+			run = loopInfoFromEntity(first.Value.entity, first.Value.createdAt)
+		}
+		if run.UserID != userID {
+			continue
+		}
+		order := 1
+		if latest != nil {
+			order = cmp.Or(compareLoopStart(run, latestRun), compareLoopStart(loop, latest))
+		}
+		if order > 0 {
+			latestRun, latest = run, loop
+		}
+	}
+	if latest == nil {
+		return "", nil
+	}
+	return latest.LoopID, nil
+}
+
+// compareLoopStart orders loops by start time, then by id so that equal times
+// give a stable answer.
+func compareLoopStart(a, b *LoopInfo) int {
+	return cmp.Or(a.CreatedAt.Compare(b.CreatedAt), strings.Compare(a.LoopID, b.LoopID))
 }
 
 // currentLoopInfos preserves the response DTO without treating completion or
