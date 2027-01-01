@@ -582,7 +582,7 @@ func loadPersonaFragments(ctx context.Context, natsClient *natsclient.Client, ro
 		slog.Debug("persona fragments path empty, skipping load")
 		return nil
 	}
-	mgr, err := persona.NewManager(natsClient)
+	mgr, err := persona.NewManager(ctx, natsClient)
 	if err != nil {
 		slog.Warn("persona manager init failed; persona CRUD tools and fragment loading disabled",
 			"error", err)
@@ -1063,7 +1063,7 @@ func runWithSignalHandling(
 	signalCtx, signalCancel := signal.NotifyContext(ctx, syscall.SIGINT, syscall.SIGTERM)
 	defer signalCancel()
 
-	return runUntilShutdown(ctx, manager, rules, signalCtx.Done(), shutdownTimeout)
+	return runUntilShutdown(signalCtx, manager, rules, shutdownTimeout)
 }
 
 type serviceLifecycle interface {
@@ -1076,15 +1076,16 @@ type ruleLifecycle interface {
 	Stop(context.Context) error
 }
 
-// A stop signal requests controlled shutdown; it must not cancel Start authority
-// before StopAll has joined the services (frozen lifecycle ownership contract).
+// runUntilShutdown starts the services and stops them once ctx, the stop signal's
+// context, ends. ctx bounds StartAll only (SemEngine service/service_manager.go:355
+// at v0.1.0-beta.1): a signal during boot ends StartAll with an error, and a
+// signal after it stops nothing by itself; shutdown does, on fresh contexts.
 // A failed StartAll still stops the rule manager and the services: SemEngine's
 // StopAll reruns a rollback that itself failed (docs/boot.md, step 10).
 func runUntilShutdown(
 	ctx context.Context,
 	manager serviceLifecycle,
 	rules ruleLifecycle,
-	stopped <-chan struct{},
 	shutdownTimeout time.Duration,
 ) error {
 	slog.Info("Starting all services")
@@ -1093,7 +1094,7 @@ func runUntilShutdown(
 	}
 	slog.Info("All services started successfully")
 
-	<-stopped
+	<-ctx.Done()
 	slog.Info("Received shutdown signal")
 
 	if err := shutdown(manager, rules, shutdownTimeout); err != nil {

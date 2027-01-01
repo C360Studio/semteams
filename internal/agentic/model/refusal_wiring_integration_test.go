@@ -46,7 +46,7 @@ func TestIntegrationLatchedLaneDeclaresRefusal(t *testing.T) {
 		laneHandle jetstream.ConsumeContext
 	)
 	c.consumeStream = func(
-		ctx context.Context,
+		ctx, _ context.Context,
 		owner natsclient.PortConsumerContext,
 		cfg natsclient.StreamConsumerConfig,
 		callback func(context.Context, jetstream.Msg),

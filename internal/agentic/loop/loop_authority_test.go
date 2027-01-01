@@ -122,7 +122,7 @@ func TestLoopAuthorityStartRefusalPrecedesDependents(t *testing.T) {
 	c.waitForStreamInput = func(context.Context, string) error { t.Error("stream allocation preceded authority"); return nil }
 	require.ErrorIs(t, c.Start(t.Context()), cause)
 	require.NotNil(t, operation)
-	require.ErrorIs(t, operation.Err(), context.Canceled)
+	require.NoError(t, operation.Err(), "bucket setup runs under the caller's context, which rollback does not end")
 	require.Nil(t, c.loopsBucket)
 	require.Nil(t, c.trajectorySub)
 	require.Nil(t, c.inflightSub)

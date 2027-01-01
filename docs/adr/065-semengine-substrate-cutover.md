@@ -94,6 +94,10 @@ Changed:
   That improvement is #467. The guarantee is SemEngine's; SemTeams's absorbed components still derive continuing work
   from the start context (for example [loop/component.go:602](../../internal/agentic/loop/component.go)), so #467 must
   change that before it adds a deadline.
+  *Update, 2026-12-31 (#467):* `StartAll` now gets the stop signal's context, so SIGINT or SIGTERM ends a boot in
+  progress and the process exits 1. The four absorbed components and the agent-run milestone subscriber do their setup
+  under the start context and run continuing work under their own, which only `Stop` or a failed start's rollback ends.
+  No deadline was added: a start that hangs unattended stays hung until it is stopped.
 - **A failed `Start` attempts to release what it acquired** through `lifecyclecleanup`; when that cleanup fails, the
   errors are joined and the handles are kept for a later `Stop` (#287, proven by PR #456).
 - **A failed `publish_agent` is not retried**; the owner waived that gap pending
@@ -110,7 +114,8 @@ nor fixed it.
 - Every existing deployment starts over on empty storage. There are no external users, so the cost is local dev and
   E2E volumes, which `stack:up` already recreates.
 - Docs that still teach SemStreams as the runtime are swept by #410; this record does not edit them.
-- Bounded boot (#467) and SemEngine #24's durability contracts remain open work, not cutover conditions.
+- Bounded boot (#467, since done; see the update in §4) and SemEngine #24's durability contracts were open work at the
+  cutover, not cutover conditions.
 
 ## Alternatives considered
 

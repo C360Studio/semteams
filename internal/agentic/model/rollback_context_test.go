@@ -55,7 +55,7 @@ func TestLifecycleFailedStartRollbackRunsUnderStartContextAndClears(t *testing.T
 	handle := &closingHandle{closed: make(chan struct{})}
 	acquireErr := errors.New("later acquisition")
 	var calls atomic.Int32
-	c.consumeStream = func(context.Context, natsclient.PortConsumerContext, natsclient.StreamConsumerConfig, func(context.Context, jetstream.Msg)) (jetstream.ConsumeContext, error) {
+	c.consumeStream = func(context.Context, context.Context, natsclient.PortConsumerContext, natsclient.StreamConsumerConfig, func(context.Context, jetstream.Msg)) (jetstream.ConsumeContext, error) {
 		if calls.Add(1) == 1 {
 			return handle, nil
 		}

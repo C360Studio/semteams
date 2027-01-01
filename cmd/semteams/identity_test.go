@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"io"
 	"log/slog"
@@ -134,8 +135,10 @@ func TestRunUntilShutdownLogsSemTeamsShutdownComplete(t *testing.T) {
 		slog.SetDefault(origDefault)
 	})
 
-	p := &lifecycleProbe{signal: make(chan struct{})}
-	if err := runUntilShutdown(t.Context(), p, nil, p.signal, time.Second); err != nil {
+	ctx, signal := context.WithCancel(t.Context())
+	defer signal()
+	p := &lifecycleProbe{signal: signal}
+	if err := runUntilShutdown(ctx, p, nil, time.Second); err != nil {
 		t.Fatal(err)
 	}
 

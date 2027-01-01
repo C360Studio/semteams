@@ -75,14 +75,14 @@ func newInstalledCommandLane(t *testing.T, capture *[]agentic.UserResponse) (
 	}
 	callbacks := make(map[string]func(context.Context, jetstream.Msg))
 	handles := make(map[string]*causalConsumeHandle)
-	c.consumeStream = func(_ context.Context, owner natsclient.PortConsumerContext, _ natsclient.StreamConsumerConfig, callback func(context.Context, jetstream.Msg)) (jetstream.ConsumeContext, error) {
+	c.consumeStream = func(_, _ context.Context, owner natsclient.PortConsumerContext, _ natsclient.StreamConsumerConfig, callback func(context.Context, jetstream.Msg)) (jetstream.ConsumeContext, error) {
 		handle := &causalConsumeHandle{closed: make(chan struct{}), closedCalls: make(chan struct{}, 1)}
 		callbacks[owner.Port] = callback
 		handles[owner.Port] = handle
 		return handle, nil
 	}
 	ctx, cancel := context.WithCancel(t.Context())
-	require.NoError(t, c.setupSubscriptions(ctx))
+	require.NoError(t, c.setupSubscriptions(ctx, ctx))
 	t.Cleanup(func() {
 		cancel()
 		for _, binding := range c.consumers {

@@ -39,12 +39,9 @@ type milestoneStarter interface {
 // the subscriber (gh#246) — it returns a no-op stop with no error — so resourceless
 // deploys (no agentic components) still boot.
 //
-// Shutdown semantics: Start receives the ServiceManager's lifecycle ctx (the
-// SIGTERM-derived signal context), which the subscriber binds its consumers to.
-// The old inline wiring passed an uncancellable context, so in-flight HandleEvent
-// calls ran to completion at shutdown; now reads and handlers observe cancellation.
-// Stop() additionally cancels consumption via the
-// captured stop func, so delivery halts regardless of ctx.
+// Shutdown semantics: the context given to Start bounds Start only, as SemEngine
+// ADR-113 asks. The subscriber's consumers and in-flight HandleEvent calls run
+// until Stop, which drains the consumers and then cancels what still runs.
 type Service struct {
 	*service.BaseService
 	logger         *slog.Logger

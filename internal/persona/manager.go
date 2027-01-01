@@ -23,14 +23,14 @@ type Manager struct {
 	kvStore *natsclient.KVStore
 }
 
-// NewManager opens (or creates) the PERSONAS bucket and returns a
-// Manager for it. Returning an error on bucket-open failure lets main
+// NewManager opens (or creates) the PERSONAS bucket under ctx and returns a
+// Manager for it; the Manager keeps no context. Returning an error on bucket-open failure lets main
 // decide whether to skip registration or fail fast.
-func NewManager(natsClient *natsclient.Client) (*Manager, error) {
+func NewManager(ctx context.Context, natsClient *natsclient.Client) (*Manager, error) {
 	if natsClient == nil {
 		return nil, errs.WrapInvalid(errs.ErrInvalidConfig, "persona", "NewManager", "nats client cannot be nil")
 	}
-	bucket, err := natsClient.CreateKeyValueBucket(context.Background(), jetstream.KeyValueConfig{
+	bucket, err := natsClient.CreateKeyValueBucket(ctx, jetstream.KeyValueConfig{
 		Bucket:      bucketName,
 		Description: "Agent-role prompt-fragment definitions",
 		History:     5,
