@@ -33,5 +33,5 @@ Docker stacks, integration tests and `task validate` wait until the coordinator 
 
 - [x] 5.1 Once the host is free, run `task ui:test:e2e:agentic:action-chips` and both `qualify-*-pulse` specs on fresh stacks. Acceptance: all pass, with the results in the pull request.
 - [x] 5.2 `task validate` passes on a clean tree.
-- [ ] 5.3 The `go-reviewer` and `svelte-reviewer` lanes of a cross-agent review record `Verdict: APPROVE`.
-- [ ] 5.4 In one documents-only commit, run `openspec archive rename-pulse-to-status` with every task ticked. Acceptance: `task spec:check` and `task test:spec` pass.
+- [x] 5.3 The `go-reviewer` and `svelte-reviewer` lanes of a cross-agent review record `Verdict: APPROVE`.
+- [x] 5.4 In one documents-only commit, run `openspec archive rename-pulse-to-status` with every task ticked. Acceptance: `task spec:check` and `task test:spec` pass.
