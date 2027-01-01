@@ -117,7 +117,7 @@ export async function expectFinishedStatusReport(
     (JSON.parse(emitted?.content ?? "{}") as { actors_count?: number })
       .actors_count ?? 0,
     "the report has at least one cited actor",
-  ).toBeGreaterThan(99);
+  ).toBeGreaterThan(0);
 
   const paths = await triples(request, "research.artifact.path");
   expect(

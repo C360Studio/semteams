@@ -21,6 +21,6 @@ Docker stacks, `task validate` and integration tests wait until the coordinator 
 ## 3. Evidence, gates and archive
 
 - [ ] 3.1 Record the job's first hosted runs. Acceptance: the pull request gives the run id and time of `Journeys` and of Go at the head sent to review, and says which was longer.
-- [ ] 3.2 Show the failure path on a hosted runner: push a commit that breaks one journey, then revert it. Acceptance: the pull request links a run where `Journeys` is red, `Required` is green, and the uploaded files hold a trace and the backend log.
+- [x] 3.2 Show the failure path on a hosted runner: push a commit that breaks one journey, then revert it. Acceptance: the pull request links a run where `Journeys` is red, `Required` is green, and the uploaded files hold a trace and the backend log.
 - [ ] 3.3 Run `task validate` on a clean tree. Acceptance: it passes, and the result is in the pull request.
 - [ ] 3.4 After the approving review record, archive this change in one documents-only commit that ticks every task. Acceptance: `task spec:check` passes.
