@@ -148,7 +148,7 @@ services:
     image: prom/prometheus:latest
     container_name: semstreams-prometheus
     ports:
-      - "9090:9090"
+      - "9091:9090" # the SemTeams backend serves /metrics on host port 9090
     volumes:
       - ../../configs/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus-data:/prometheus
@@ -184,7 +184,7 @@ services:
           memory: 512M
 
   # Grafana Visualization
-  # Required by: SemStreams observability and monitoring
+  # Required by: SemTeams observability and monitoring
   # Provides: Pre-configured dashboards and visualization
   grafana:
     profiles: ["observability", "all"]
@@ -201,7 +201,7 @@ services:
       - GF_USERS_ALLOW_SIGN_UP=false
       - GF_SERVER_ROOT_URL=http://localhost:3000
       - GF_AUTH_ANONYMOUS_ENABLED=false
-      - GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH=/var/lib/grafana/dashboards/semstreams-overview.json
+      - GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH=/var/lib/grafana/dashboards/semteams-overview.json
     healthcheck:
       test:
         [

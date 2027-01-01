@@ -23,9 +23,9 @@ tasks:
       - echo "[SERVICES] Starting observability stack..."
       - docker compose -f docker/compose/services.yml --profile observability up -d
       - echo "[OK] Observability stack started"
-      - 'echo "     Prometheus: http://localhost:9090"'
+      - 'echo "     Prometheus: http://localhost:9091"'
       - 'echo "     Grafana:    http://localhost:3000 (admin/admin)"'
-      - 'echo "     Dashboards: SemStreams Overview, Cache Performance, IndexManager, Graph Processor"'
+      - 'echo "     Dashboard:  SemTeams Overview"'
 
   start:all:
     desc: Start all optional services

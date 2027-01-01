@@ -6,9 +6,9 @@
 apiVersion: 1
 
 providers:
-  - name: 'SemStreams'
+  - name: 'SemTeams'
     orgId: 1
-    folder: 'SemStreams'
+    folder: 'SemTeams'
     type: file
     disableDeletion: false
     editable: true
