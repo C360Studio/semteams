@@ -9,7 +9,7 @@
   import { taskStore } from "$lib/stores/taskStore.svelte";
   import { controlOutcome } from "$lib/types/control";
   import type { LinkedRun, WorkItem } from "$lib/types/work";
-  import { guardNone } from "$lib/utils/workView";
+  import { guardNone, rowId } from "$lib/utils/workView";
   import type { LinkedRunsState } from "$lib/utils/workView";
   import LookupNotice from "./LookupNotice.svelte";
   import OverlayBadge from "./OverlayBadge.svelte";
@@ -32,7 +32,7 @@
   let itemRef = $derived(item.ref);
   $effect(() => {
     void itemRef;
-    selectedRunLoopId = null;
+    selectedRowId = null;
     activeTab = "activity";
     manualFocusId = null;
     heading?.focus();
@@ -64,8 +64,8 @@
     if (!loading) onloadruns();
   }
 
-  function runLabel(entityId: string | null): string {
-    return entityId ? (entityId.split(".").at(-1) ?? entityId) : "run entity not resolvable";
+  function runLabel(run: LinkedRun): string {
+    return run.run_entity_id ? rowId(run) : `no run read, coordinator ${run.coordinator_loop_id ?? "unknown"}`;
   }
 
   // The runs lens is the existing `/?task=<coordinator loop id>` selection.
@@ -80,7 +80,7 @@
     { id: "evidence", label: "Evidence" },
   ];
 
-  let selectedRunLoopId = $state<string | null>(null);
+  let selectedRowId = $state<string | null>(null);
   let activeTab = $state<InlineRunTab>("activity");
   let manualFocusId = $state<string | null>(null);
   let backBtnRef = $state<HTMLButtonElement | null>(null);
@@ -96,8 +96,8 @@
 
   let activeRun = $derived.by(() => {
     if (resolvedRuns.length === 0) return null;
-    if (selectedRunLoopId) {
-      const match = resolvedRuns.find((r) => r.coordinator_loop_id === selectedRunLoopId);
+    if (selectedRowId) {
+      const match = resolvedRuns.find((r) => rowId(r) === selectedRowId);
       if (match) return match;
     }
     return resolvedRuns[0];
@@ -107,6 +107,12 @@
     activeRun
       ? (taskStore.tasks.find((t) => t.id === activeRun.coordinator_loop_id) ?? null)
       : null,
+  );
+
+  // taskStore holds the state of the coordinator's own run. A retry shares the
+  // coordinator but not that state, so its health and questions are not the retry's.
+  let ownTask = $derived(
+    activeRun && rowId(activeRun) === activeRun.coordinator_loop_id ? liveTask : null,
   );
 
   let focusableLoops = $derived(
@@ -130,8 +136,8 @@
       : (focusableLoops.find((c) => c.loop_id === focusedLoopId) ?? null),
   );
 
-  function selectInlineRun(loopId: string): void {
-    selectedRunLoopId = loopId;
+  function selectInlineRun(id: string): void {
+    selectedRowId = id;
     manualFocusId = null;
   }
 
@@ -377,9 +383,9 @@
               unknown &mdash; the lookup did not complete, so this item is not reported as having no linked run.
             </p>
           {/if}
-        {:else}
+        {:else if linkedRuns.lookup === "complete"}
           <p data-testid="linked-runs-summary">
-            {linkedRuns.runs.length} linked {linkedRuns.runs.length === 1 ? "run" : "runs"} read.
+            {linkedRuns.runs.length} {linkedRuns.runs.length === 1 ? "run" : "runs"} recorded for this item.
           </p>
         {/if}
       {/if}
@@ -393,7 +399,7 @@
       <ul class="run-list">
         {#each linkedRuns.runs as run, index (run.run_entity_id ?? `${run.coordinator_loop_id}-${index}`)}
           <li class="run-row" data-testid="linked-run-row" data-run={run.run_entity_id ?? undefined}>
-            <span class="run-id" title={run.run_entity_id ?? undefined}>{runLabel(run.run_entity_id)}</span>
+            <span class="run-id" title={run.run_entity_id ?? undefined}>{runLabel(run)}</span>
             <span class="run-facts">
               <span class="run-fact">
                 <OverlayBadge
@@ -429,7 +435,7 @@
               <!-- The href starts from resolve("/"); the rule cannot see through the query string. -->
               <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
               <a class="drill-in" href={drillInHref(run.coordinator_loop_id)} data-testid="work-drill-in">
-                Open this run in the runs lens <span class="sr-only">({runLabel(run.run_entity_id)})</span>
+                Open this run in the runs lens <span class="sr-only">({runLabel(run)})</span>
               </a>
             {:else}
               <span class="drill-in-unavailable" data-testid="work-drill-in-unavailable">
@@ -453,35 +459,35 @@
               aria-label="Inspect linked run"
               data-testid="work-inline-run-selector"
             >
-              {#each resolvedRuns as run (run.coordinator_loop_id)}
+              {#each resolvedRuns as run (rowId(run))}
                 <button
                   type="button"
                   class="run-selector-btn"
-                  class:active={activeRun.coordinator_loop_id === run.coordinator_loop_id}
+                  class:active={rowId(activeRun) === rowId(run)}
                   data-testid="work-inline-run-option"
                   data-loop-id={run.coordinator_loop_id}
-                  aria-pressed={activeRun.coordinator_loop_id === run.coordinator_loop_id}
-                  onclick={() => selectInlineRun(run.coordinator_loop_id)}
+                  aria-pressed={rowId(activeRun) === rowId(run)}
+                  onclick={() => selectInlineRun(rowId(run))}
                 >
-                  {runLabel(run.run_entity_id)}
+                  {runLabel(run)}
                 </button>
               {/each}
             </div>
           {/if}
 
-          {#if liveTask?.state === "awaiting_approval" && liveTask.primaryLoop.pending_approval}
+          {#if ownTask?.state === "awaiting_approval" && ownTask.primaryLoop.pending_approval}
             <PendingApprovalSection
-              loopId={liveTask.id}
-              pendingApproval={liveTask.primaryLoop.pending_approval}
+              loopId={ownTask.id}
+              pendingApproval={ownTask.primaryLoop.pending_approval}
             />
           {/if}
 
-          {#if liveTask?.runPause}
-            <RunWaitingSection runId={liveTask.id} pause={liveTask.runPause} />
+          {#if ownTask?.runPause}
+            <RunWaitingSection runId={ownTask.id} pause={ownTask.runPause} />
           {/if}
 
-          {#if liveTask?.runHealth}
-            <RunHealthPanel health={liveTask.runHealth} />
+          {#if ownTask?.runHealth}
+            <RunHealthPanel health={ownTask.runHealth} />
           {/if}
 
           <div
@@ -589,7 +595,7 @@
                       onclick={focusPrimary}
                       data-testid="work-inline-focus-back"
                     >
-                      &larr; Back to {liveTask?.title ?? runLabel(activeRun.run_entity_id)}
+                      &larr; Back to {liveTask?.title ?? runLabel(activeRun)}
                     </button>
                     <span class="focus-current">
                       Viewing <span class="focus-current-role">{focusedChild.role}</span>

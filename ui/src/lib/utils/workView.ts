@@ -111,11 +111,13 @@ export function summarizeItemOverlays(state: LinkedRunsState | undefined): ItemO
   // Everything a missing run could change is unknown: "no" needs-you, the run
   // count and the stage/verification join. Only a known `true` survives, because
   // one run waiting on the operator is true whatever else is missing.
-  const count = state.runs.length;
+  // A coordinator listed without a run is a row, not a run.
+  const count = state.runs.filter((run) => run.run_entity_id !== null).length;
   const unknown = {
     state: "unknown" as const,
     reason:
-      `at least ${count} ${count === 1 ? "run" : "runs"}; lookup ${state.lookup}` +
+      (count > 0 ? `at least ${count} ${count === 1 ? "run" : "runs"}; ` : "") +
+      `lookup ${state.lookup}` +
       (state.reason ? `: ${state.reason}` : ""),
   };
   return {
@@ -124,6 +126,15 @@ export function summarizeItemOverlays(state: LinkedRunsState | undefined): ItemO
     verification: unknown,
     linkedRuns: unknown,
   };
+}
+
+/**
+ * The one ID of a linked-run row: its run's instance, which is also the ID of the
+ * loop that started the run, or its coordinator's ID when it has no run. Runs can
+ * share a coordinator (a run and its retries), so the coordinator names no row.
+ */
+export function rowId(run: LinkedRun): string {
+  return run.run_entity_id?.split(".").at(-1) ?? run.coordinator_loop_id ?? "";
 }
 
 /**

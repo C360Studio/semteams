@@ -226,6 +226,7 @@ describe("/work page", () => {
   });
 
   describe("focus", () => {
+    // spec: openspec/specs/observable-work/spec.md#Requirement: Explicit unknown overlays over scoped reads
     it("keeps the focused runs button in place while its read is in flight and announces the result", async () => {
       const user = userEvent.setup();
       const runs = holdOpen("/api/work/items/acme/widgets/1/runs");
@@ -246,7 +247,7 @@ describe("/work page", () => {
       runs.settle(json(makeRunsResponse([makeRun({ coordinator_loop_id: "loop-9" })])));
 
       await waitFor(() =>
-        expect(screen.getByTestId("linked-runs-status")).toHaveTextContent("1 linked run read."),
+        expect(screen.getByTestId("linked-runs-status")).toHaveTextContent("1 run recorded for this item."),
       );
       expect(screen.getByTestId("load-linked-runs")).toBe(button);
       expect(button).toHaveFocus();

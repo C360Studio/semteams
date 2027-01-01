@@ -227,6 +227,7 @@ test.describe("Work board: fixtures + live ops control", () => {
     expect(health.ok(), "Backend not healthy — stack not running?").toBe(true);
   });
 
+  // spec: openspec/specs/observable-work/spec.md#Requirement: Explicit unknown overlays over scoped reads
   test("board renders, linkage cases are honest, the bound run drills into its explained control", async ({
     page,
     request,
@@ -415,8 +416,8 @@ test.describe("Work board: fixtures + live ops control", () => {
 
     // -----------------------------------------------------------------
     // Step 5b — #314 binds by work_item_ref (c360studio/semteams#314).
-    // No run in this journey carries run.issue.ref or a work-scoped prompt
-    // for #314, so the lookup degrades to partial with zero rows and
+    // No run in this journey is started for #314, and the lookup matches
+    // run.issue.ref only: it degrades to partial with zero rows and
     // renders linked-runs-unknown (never no-linked-run).
     // -----------------------------------------------------------------
     await openItem(page, WORK_REF_ITEM);
@@ -429,7 +430,7 @@ test.describe("Work board: fixtures + live ops control", () => {
     await expect(page.getByTestId("linked-run-row")).toHaveCount(0);
     await expect(page.getByTestId("linked-runs-unknown")).toBeVisible();
     await expect(page.getByTestId("work-linked-runs-lookup")).toContainText(
-      "no run matched run.issue.ref or work-scoped prompt",
+      "No matching run reference was found.",
     );
     await expect(
       card(page, WORK_REF_ITEM).getByTestId("overlay-execution-stage"),

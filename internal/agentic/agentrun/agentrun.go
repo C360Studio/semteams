@@ -90,6 +90,12 @@ const (
 	// same reason its siblings are — this package's init() is what declares the
 	// run family to the predicate vocabulary.
 	predicateOriginEntityID = agvocab.RunOriginEntityID
+
+	// predicateIssueRef carries the GitHub issue the run was started for.
+	// cmd/semteams/vocab describes it; it is listed here too because the
+	// lifecycle manager refuses a field whose predicate is undeclared, and
+	// this package is used without that one.
+	predicateIssueRef = agvocab.RunIssueRef
 )
 
 func init() {
@@ -101,6 +107,7 @@ func init() {
 		predicateAuditNote,
 		predicateParentRunEntityID,
 		predicateOriginEntityID,
+		predicateIssueRef,
 	} {
 		vocabulary.Register(predicate)
 	}
@@ -123,6 +130,7 @@ const EntityIDPattern = "*.*.chain.agent.execution.*"
 //   - lifecycle:"phase,predicate=agent.run.phase"            — current phase triple
 //   - lifecycle:"predicate=agent.run.parent-entity-id"       — parent RUN entity ID triple
 //   - lifecycle:"predicate=agent.run.origin-entity-id"       — originating LOOP entity ID triple
+//   - lifecycle:"predicate=run.issue.ref"                    — GitHub issue triple
 //
 // D1 CRITICAL: EntityIDField MUST hold the FULL 6-part chain.execution entity ID
 // because the projection layer populates it from the entity-state KEY (not a
@@ -152,6 +160,10 @@ type AgentRun struct {
 	// giving it one home for local and imported origins alike keeps the walk
 	// identical in both cases.
 	OriginEntityID string `json:"origin_entity_id,omitempty" lifecycle:"predicate=agent.run.origin-entity-id"`
+
+	// IssueRef is the GitHub issue the run was started for, as
+	// owner/repo#number in lower case, or empty. Set at birth by Mint.
+	IssueRef string `json:"issue_ref,omitempty" lifecycle:"predicate=run.issue.ref"`
 }
 
 // EntityID returns the full 6-part federated entity ID.
@@ -276,6 +288,10 @@ var (
 // it from the full origin is #1168 — it converts a silent alias into a loud
 // refusal, using state this function already fetches.
 //
+// issueRef is the GitHub issue the run is started for (owner/repo#number in
+// lower case), or "" when there is none. It is stored at birth only: a repeated
+// mint returns the run with the reference it was born with.
+//
 // LEGACY-EMPTY-RECORD POLICY: a stored run whose OriginEntityID is empty is
 // REFUSED, not adopted. An empty stored origin cannot establish that the stored
 // run is this caller's run, and a zero value is never an answer to an identity
@@ -299,7 +315,7 @@ var (
 func Mint(
 	ctx context.Context,
 	mgr MintableManager,
-	org, platform, rootLoopID, originEntityID string,
+	org, platform, rootLoopID, originEntityID, issueRef string,
 ) (*AgentRun, error) {
 	if originEntityID == "" {
 		return nil, semerrs.WrapInvalid(errOriginEntityIDRequired,
@@ -319,6 +335,7 @@ func Mint(
 		EntityIDField:  entityID,
 		PhaseField:     "dispatched",
 		OriginEntityID: originEntityID,
+		IssueRef:       issueRef,
 	}
 	if err := mgr.Create(ctx, initial); err != nil {
 		if errors.Is(err, lifecycle.ErrAlreadyExists) {

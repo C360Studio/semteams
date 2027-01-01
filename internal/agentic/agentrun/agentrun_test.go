@@ -255,7 +255,7 @@ func TestMint_Idempotent_ErrAlreadyExistsFallsBackToGet(t *testing.T) {
 
 	// Mint with the same ID — Create returns ErrAlreadyExists.
 	// Mint must fall back to Get and return the existing run.
-	result, err := agentrun.Mint(ctx, mock, "acme", "ops", alreadyMintedInstance, originEntityID)
+	result, err := agentrun.Mint(ctx, mock, "acme", "ops", alreadyMintedInstance, originEntityID, "")
 	require.NoError(t, err, "Mint must not error on ErrAlreadyExists — idempotent path")
 	require.NotNil(t, result)
 	assert.Equal(t, runEntityID, result.EntityID(),
@@ -292,11 +292,11 @@ func TestMint_TwoOriginsAtOneInstanceAreRefusedNotAliased(t *testing.T) {
 	firstOrigin := "peerone.dep1.agentic-loop.agent.execution." + sharedInstance
 	secondOrigin := "peertwo.dep9.agentic-loop.agent.execution." + sharedInstance
 
-	first, err := agentrun.Mint(ctx, mock, "acme", "ops", sharedInstance, firstOrigin)
+	first, err := agentrun.Mint(ctx, mock, "acme", "ops", sharedInstance, firstOrigin, "")
 	require.NoError(t, err)
 	require.Equal(t, "acme.ops.chain.agent.execution."+sharedInstance, first.EntityID())
 
-	second, err := agentrun.Mint(ctx, mock, "acme", "ops", sharedInstance, secondOrigin)
+	second, err := agentrun.Mint(ctx, mock, "acme", "ops", sharedInstance, secondOrigin, "")
 	require.Error(t, err,
 		"a second origin at the same instance must be REFUSED, never silently served the first origin's run")
 	assert.Nil(t, second)
@@ -322,7 +322,7 @@ func TestMint_RefusesEmptyOrigin(t *testing.T) {
 	ctx := context.Background()
 
 	mock := newMockLifecycleManager()
-	run, err := agentrun.Mint(ctx, mock, "acme", "ops", noOriginInstance, "")
+	run, err := agentrun.Mint(ctx, mock, "acme", "ops", noOriginInstance, "", "")
 	require.Error(t, err)
 	assert.Nil(t, run)
 	assert.True(t, errs.IsInvalid(err))
@@ -330,6 +330,29 @@ func TestMint_RefusesEmptyOrigin(t *testing.T) {
 	_, getErr := mock.Get(ctx, agentrun.WorkflowName, "acme.ops.chain.agent.execution."+noOriginInstance)
 	assert.ErrorIs(t, getErr, lifecycle.ErrEntityNotFound,
 		"a refused mint must not have created anything")
+}
+
+// TestMint_StoresIssueRef: the work item reference is stored at birth, absent
+// when the caller has none, and a repeated mint keeps what the run was born with.
+//
+// spec: observable-work / A run started for a work item records the item
+func TestMint_StoresIssueRef(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	origin := "acme.ops.agentic-loop.agent.execution." + noOriginInstance
+
+	mock := newMockLifecycleManager()
+	_, err := agentrun.Mint(ctx, mock, "acme", "ops", noOriginInstance, origin, "acme/widgets#7")
+	require.NoError(t, err)
+	repeated, err := agentrun.Mint(ctx, mock, "acme", "ops", noOriginInstance, origin, "acme/other#8")
+	require.NoError(t, err)
+	assert.Equal(t, "acme/widgets#7", repeated.IssueRef)
+	assert.Equal(t, "acme/widgets#7", mock.runs[repeated.EntityID()].IssueRef)
+
+	unlinked := newMockLifecycleManager()
+	run, err := agentrun.Mint(ctx, unlinked, "acme", "ops", noOriginInstance, origin, "")
+	require.NoError(t, err)
+	assert.Empty(t, run.IssueRef)
 }
 
 // TestMint_LegacyOriginlessStoredRunIsRefused pins the legacy-empty-record
@@ -352,7 +375,7 @@ func TestMint_LegacyOriginlessStoredRunIsRefused(t *testing.T) {
 	})
 
 	run, err := agentrun.Mint(ctx, mock, "acme", "ops", originlessInstance,
-		"acme.ops.agentic-loop.agent.execution."+originlessInstance)
+		"acme.ops.agentic-loop.agent.execution."+originlessInstance, "")
 	require.Error(t, err, "an origin-less stored run is refused, not adopted")
 	assert.Nil(t, run)
 	assert.True(t, errs.IsInvalid(err))
@@ -385,7 +408,7 @@ func TestMint_NonUUIDRootLoopIDIsRefused(t *testing.T) {
 			mock := newMockLifecycleManager()
 
 			run, err := agentrun.Mint(ctx, mock, "acme", "ops", token,
-				"acme.ops.agentic-loop.agent.execution."+token)
+				"acme.ops.agentic-loop.agent.execution."+token, "")
 
 			require.Error(t, err, "Mint(%q) must refuse a non-canonical firing-loop instance", token)
 			assert.Nil(t, run)

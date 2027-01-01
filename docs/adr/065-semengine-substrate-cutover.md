@@ -106,7 +106,7 @@ Changed:
 - **Lost delivery ownership reports `degraded`** (swap design, D2).
 
 The `run.issue.ref` link is unwired on both runtimes (qualification record §4.3, #464); the cutover neither caused
-nor fixed it.
+nor fixed it. Since 2027-01-01 (#464) SemTeams writes it, on SemEngine only.
 
 ## Consequences
 

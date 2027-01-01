@@ -261,10 +261,10 @@ var predicates = []predicateSpec{
 		dataType:    vocabulary.DataTypeString,
 	},
 
-	// --- run to work item (#490 declares it, #464 adds the writer) ---
+	// --- run to work item (#490 declares it, #464 writes it: agentrun.Mint and LoopExecutionEntity.Triples) ---
 	{
 		name:        "run.issue.ref",
-		description: "GitHub issue a run was started for, as owner/repo#number in GitHub's own spelling (/work matches the exact text); nothing writes it yet (#464)",
+		description: "GitHub issue a run was started for, as owner/repo#number in lower case (/work matches the exact text); written at birth on the run and on the coordinator loop it came from",
 		dataType:    vocabulary.DataTypeString,
 	},
 }

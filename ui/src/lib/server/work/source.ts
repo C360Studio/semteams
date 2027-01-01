@@ -17,7 +17,7 @@ export interface ItemRef {
  * How a work item names its runs:
  * - `run_entity_id` / `coordinator_prompt`: explicit fixture bindings (design D5)
  * - `work_item_ref`: live/fixture work-item reference (`owner/repo#number`) resolved
- *   through `run.issue.ref` triples and `[Work item: owner/repo#number ...]` prompt scope (#320)
+ *   through `run.issue.ref` triples, asked for in lower case (#464)
  */
 export type LinkedRunBinding =
   | { by: "run_entity_id"; value: string }
@@ -53,8 +53,6 @@ export interface WorkSource {
 }
 
 export const GITHUB_ITEMS_UNSUPPORTED = "github source arrives with #273";
-export const GITHUB_RUNS_UNSUPPORTED =
-  "no run.issue.ref writer is wired on this runtime";
 
 export { createGithubSource } from "./githubSource";
 export type { GithubSourceOptions } from "./githubSource";
