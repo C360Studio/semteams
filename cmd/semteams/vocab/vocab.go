@@ -17,9 +17,10 @@
 // vocabulary registry" (vocabulary/predicates.go) — this package implements
 // that contract; it is not a product-local workaround.
 //
-// Scope: KEPT lanes only (research, autoresearch, coordinator, agent-run
-// markers, chain pause/decision). Parked-pack predicates (ADR-058) are
-// re-declared here as part of each pack's restore checklist.
+// Scope: KEPT lanes (research, autoresearch, coordinator, agent-run markers,
+// chain pause/decision) and the work vocabulary (work.go). Parked-pack
+// predicates (ADR-058) are re-declared here as part of each pack's restore
+// checklist.
 package vocab
 
 import "github.com/c360studio/semengine/vocabulary"
@@ -41,6 +42,7 @@ func Register() {
 			vocabulary.WithDataType(p.dataType),
 		)
 	}
+	registerWork()
 }
 
 var predicates = []predicateSpec{
@@ -256,6 +258,13 @@ var predicates = []predicateSpec{
 	{
 		name:        "chain.evidence.summary-ready",
 		description: "Evidence summary for a completed chain is available for ops consumption",
+		dataType:    vocabulary.DataTypeString,
+	},
+
+	// --- run to work item (#490 declares it, #464 adds the writer) ---
+	{
+		name:        "run.issue.ref",
+		description: "GitHub issue a run was started for, as owner/repo#number in GitHub's own spelling (/work matches the exact text); nothing writes it yet (#464)",
 		dataType:    vocabulary.DataTypeString,
 	},
 }
