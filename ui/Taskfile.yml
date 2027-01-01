@@ -1299,7 +1299,13 @@ tasks:
       # var for other flows. Empty = skip the chain-shape check.
       WEDGE_EXPECTED_TERMINAL_ROLE: '{{.WEDGE_EXPECTED_TERMINAL_ROLE | default "coordinator"}}'
     cmds:
-      - mkdir -p {{.OUT_DIR}}
+      # Owner-only (#523): the evidence holds full logs and message payloads.
+      # chmod also covers a folder left by an earlier run; the defer covers
+      # the watcher logs moved in below, which were created under the caller's
+      # umask. Old inspect snapshots go first, because a run that finds no
+      # container writes none, and captures before #523 saved the API keys.
+      - mkdir -p "{{.OUT_DIR}}" && chmod 700 "{{.OUT_DIR}}" && rm -f "{{.OUT_DIR}}"/*.inspect.json
+      - defer: chmod -R go-rwx "{{.OUT_DIR}}"
       - |
         PORT="{{.PORT}}"
         OUT_DIR="{{.OUT_DIR}}"
@@ -1328,10 +1334,14 @@ tasks:
             SHORT=$(echo "$CONTAINER" | sed 's/^semteams-ui-agentic-//')
             docker logs "$CONTAINER" > "${OUT_DIR}/${SHORT}.log" 2>&1 \
               || echo "warn: docker logs failed for ${CONTAINER}" >&2
-            # inspect JSON includes OOMKilled, ExitCode, RestartCount,
-            # State.Status (running/exited/dead) — answers the "did the
-            # container die" question without retained logs.
-            docker inspect "$CONTAINER" > "${OUT_DIR}/${SHORT}.inspect.json" 2>&1 \
+            # OOMKilled, ExitCode, RestartCount and State.Status
+            # (running/exited/dead) answer the "did the container die"
+            # question without retained logs. Never save the full inspect
+            # output: Config.Env holds the provider API keys (#523). -e
+            # makes an empty inspect result reach the warning.
+            docker inspect "$CONTAINER" \
+              | jq -e '.[] | {RestartCount, State: (.State | {Status, OOMKilled, ExitCode})}' \
+              > "${OUT_DIR}/${SHORT}.inspect.json" \
               || echo "warn: docker inspect failed for ${CONTAINER}" >&2
           else
             echo "(container ${CONTAINER} absent at capture time)" \
