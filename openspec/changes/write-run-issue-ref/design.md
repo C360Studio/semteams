@@ -2,10 +2,10 @@
 
 ## Context
 
-Read at `70599910`, SemEngine at the pin `v0.1.0-beta.1`, and PR #527 at `9d6e7304`.
+Read at `b0e3e44d`, which includes #522 (PR #527), with SemEngine at the pin `v0.1.0-beta.1`.
 
 - **The chat bar sends the item as text.** `outboundMessage` puts `[Work item: owner/repo#n (Program / Project) — title]`
-  in front of the message (`ui/src/lib/components/layout/ChatBar.svelte:103`, `workContext.svelte.ts:41-47`). A selected
+  in front of the message (`ui/src/lib/components/layout/ChatBar.svelte:111`, `workContext.svelte.ts:41-47`). A selected
   task drops it. `sendMessage` can carry only a run id and a reply id besides the text (`agentApi.ts:224-233`).
 - **Dispatch keeps the text whole.** The message becomes `TaskMessage.Prompt` unchanged (`component.go:1054`), and a redelivery
   is compared with it (`task_recovery.go:204`). A message that opens with the line is not a command (`http.go:241`), so

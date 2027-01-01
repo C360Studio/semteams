@@ -52,5 +52,5 @@ report on a goal need to know which item a run belongs to.
 
 ## Order
 
-Implementation starts after PR #527 (#522) merges, because it settles which chat messages carry the Work item line. The
-spec text it edits is not edited here.
+Nothing is waited for but approval. PR #527 (#522) merged as `b0e3e44d`. It keeps the Work item line on `/status`,
+`/research` and `/optimize`, and off `/loop`, `/loops` and `/help`, which start no agent.
