@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/c360studio/semengine/message"
+	"github.com/c360studio/semengine/vocabulary"
 	"github.com/c360studio/semteams/internal/agentic"
 	agvocab "github.com/c360studio/semteams/internal/agentic/vocab"
 )
@@ -54,6 +55,22 @@ func TestLoopExecutionEntity_WorkItemHeaderPastTheDescriptionLimit(t *testing.T)
 	prompt := "[Work item: acme/widgets#7 — " + strings.Repeat("long title ", 1000) + "]\nInvestigate"
 	task := &agentic.TaskMessage{TaskID: "t", Role: "coordinator", Prompt: prompt}
 	assertIssueRef(t, triples("acme", "ops", "loop-1", task), "acme/widgets#7")
+}
+
+// TestLoopExecutionContractNeedsOnlyTheRuntimeVocabulary: a user of the loop's
+// contract without the product vocabulary (cmd/semteams/vocab) is not refused
+// for an undeclared birth predicate.
+//
+// spec: work-vocabulary / The run-to-issue reference is declared
+func TestLoopExecutionContractNeedsOnlyTheRuntimeVocabulary(t *testing.T) {
+	t.Cleanup(vocabulary.SnapshotRegistry())
+	vocabulary.ClearRegistry()
+	agvocab.Register()
+	for _, predicate := range agentic.LoopExecutionContract().BirthPredicates {
+		if err := vocabulary.RequireDeclaredPredicate(predicate); err != nil {
+			t.Error(err)
+		}
+	}
 }
 
 // assertIssueRef checks that ts holds run.issue.ref exactly once with want, or
