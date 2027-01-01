@@ -34,7 +34,7 @@ func (c *Component) registerBuiltinCommands() {
 		Permission:         "view",
 		RequireLoop:        false,
 		ResolvesActiveLoop: true,
-		Help:               "/loop [loop_id] - Show one loop's status; without an id, your most recently started active run",
+		Help:               "/loop [loop_id] - Show one loop's status; without an id, the channel's active loop, else the loop at work in your most recently started active run",
 	}, c.handleLoopCommand)
 
 	// /loops - List active loops
@@ -52,6 +52,14 @@ func (c *Component) registerBuiltinCommands() {
 		RequireLoop: false,
 		Help:        "/help - Show available commands",
 	}, c.handleHelpCommand)
+}
+
+// resolvesChannelLoop reports whether a command that names no loop takes the
+// one on the sender's channel. auto_continue governs commands that act on a
+// loop; /loop only reads one, so it always looks at the channel first and its
+// own fallback (latestRunLoop) never hides an ambiguous channel.
+func (c *Component) resolvesChannelLoop(name string, config CommandConfig) bool {
+	return config.ResolvesActiveLoop && (c.config.AutoContinue || name == "loop")
 }
 
 // commandRefusalResponse turns a gate refusal into the chat lane's answer. The

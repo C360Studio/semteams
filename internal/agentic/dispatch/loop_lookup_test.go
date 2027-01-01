@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/c360studio/semengine/types"
 	"github.com/c360studio/semteams/internal/agentic"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -22,6 +23,8 @@ const (
 	newerRunPlan  = "44444444-4444-4444-8444-444444444444"
 	newerRunWork  = "55555555-5555-4555-8555-555555555555"
 	strayLoop     = "66666666-6666-4666-8666-666666666666"
+	retryRoot     = "77777777-7777-4777-8777-777777777777"
+	retryChild    = "88888888-8888-4888-8888-888888888888"
 )
 
 // lookupRecord is a loop that started the given number of minutes after noon.
@@ -34,6 +37,23 @@ func lookupRecord(id, userID, runID string, state agentic.LoopState, minute int)
 	if userID != "" {
 		record.ChannelType, record.ChannelID = "http", "http-"+id
 	}
+	return record
+}
+
+// descendedRecord is an /optimize step started from the run's graph entity
+// (configs/rules/autoresearch/05-iteration-dispatch.json). Its run is named only
+// in the lineage metadata, by the run's entity id.
+func descendedRecord(id, runEntityID string, minute int) *agentic.LoopEntity {
+	record := lookupRecord(id, "", "", agentic.LoopStateExecuting, minute)
+	record.Metadata = map[string]any{"agent.related_loops": map[string]any{"run-loop-entity-id": runEntityID}}
+	return record
+}
+
+// retryRecord is the first loop of a linked retry (cmd/semteams/chainpause/retry.go):
+// its own run, no user, and the operator's original coordinator as its parent.
+func retryRecord(state agentic.LoopState, minute int) *agentic.LoopEntity {
+	record := lookupRecord(retryRoot, "", retryRoot, state, minute)
+	record.ParentLoopID = olderRunRoot
 	return record
 }
 
@@ -54,6 +74,7 @@ func newLookupComponent(t *testing.T, records ...*agentic.LoopEntity) *Component
 	t.Helper()
 	c, _, _ := newSeamTestComponent(t)
 	c.config.AutoContinue = true
+	c.deps.Platform = types.PlatformMeta{Org: "c360", Platform: "semteams"}
 	seedCurrentLoops(t, c, records...)
 	persisted := make(map[string]*agentic.LoopEntity, len(records))
 	for _, record := range records {
@@ -117,6 +138,76 @@ func TestBareLoopShowsTheLatestActiveRun(t *testing.T) {
 			},
 			want: newerRunWork,
 		},
+		"an /optimize step that names its run only by lineage": {
+			records: []*agentic.LoopEntity{
+				lookupRecord(newerRunRoot, "user-1", "", complete, 1),
+				lookupRecord(newerRunPlan, "", newerRunRoot, complete, 2),
+				descendedRecord(newerRunWork, "c360.semteams.chain.agent.execution."+newerRunRoot, 3),
+			},
+			want: newerRunWork,
+		},
+		"a run started after an /optimize run whose step is newer": {
+			records: []*agentic.LoopEntity{
+				lookupRecord(olderRunRoot, "user-1", "", complete, 1),
+				lookupRecord(newerRunRoot, "user-1", "", executing, 2),
+				descendedRecord(olderRunChild, "c360.semteams.chain.agent.execution."+olderRunRoot, 3),
+			},
+			want: newerRunRoot,
+		},
+		"a linked retry, started after a run that began between it and its original": {
+			records: []*agentic.LoopEntity{
+				lookupRecord(olderRunRoot, "user-1", "", complete, 1),
+				lookupRecord(newerRunRoot, "user-1", "", executing, 2),
+				retryRecord(executing, 3),
+			},
+			want: retryRoot,
+		},
+		"a run started after a linked retry": {
+			records: []*agentic.LoopEntity{
+				lookupRecord(olderRunRoot, "user-1", "", complete, 1),
+				retryRecord(executing, 2),
+				lookupRecord(newerRunRoot, "user-1", "", executing, 3),
+			},
+			want: newerRunRoot,
+		},
+		"a research step inside a linked retry": {
+			records: []*agentic.LoopEntity{
+				lookupRecord(olderRunRoot, "user-1", "", complete, 1),
+				lookupRecord(newerRunRoot, "user-1", "", executing, 2),
+				retryRecord(complete, 3),
+				lookupRecord(retryChild, "", retryRoot, executing, 4),
+			},
+			want: retryChild,
+		},
+		"an /optimize step inside a linked retry": {
+			records: []*agentic.LoopEntity{
+				lookupRecord(olderRunRoot, "user-1", "", complete, 1),
+				lookupRecord(newerRunRoot, "user-1", "", executing, 2),
+				retryRecord(complete, 3),
+				descendedRecord(retryChild, "c360.semteams.chain.agent.execution."+retryRoot, 4),
+			},
+			want: retryChild,
+		},
+		"never another user's retry or /optimize step": {
+			records: []*agentic.LoopEntity{
+				lookupRecord(olderRunRoot, "user-2", "", complete, 1),
+				retryRecord(executing, 2),
+				descendedRecord(olderRunChild, "c360.semteams.chain.agent.execution."+olderRunRoot, 3),
+			},
+		},
+		"never a step whose lineage names a run of another deployment": {
+			records: []*agentic.LoopEntity{
+				lookupRecord(olderRunRoot, "user-1", "", complete, 1),
+				descendedRecord(olderRunChild, "other.platform.chain.agent.execution."+olderRunRoot, 2),
+			},
+		},
+		"never a loop whose parents form a cycle": {
+			records: []*agentic.LoopEntity{func() *agentic.LoopEntity {
+				record := lookupRecord(strayLoop, "", "", executing, 1)
+				record.ParentLoopID = strayLoop
+				return record
+			}()},
+		},
 		"never another user's run, a finished run or a loop outside any run": {
 			records: []*agentic.LoopEntity{
 				lookupRecord(olderRunRoot, "user-1", "", complete, 1),
@@ -145,19 +236,58 @@ func TestBareLoopShowsTheLatestActiveRun(t *testing.T) {
 func TestLatestRunFallbackLeavesTheChannelRuleAndCancelAlone(t *testing.T) {
 	elsewhere := lookupRecord(newerRunRoot, "user-1", "", agentic.LoopStateExecuting, 30)
 
-	t.Run("one loop on the channel wins over a newer run elsewhere", func(t *testing.T) {
-		rec := httpCommand(t, newLookupComponent(t, routeLoop(routeLoopA), elsewhere), "/loop")
+	// auto_continue decides whether a new message joins a loop. It must not
+	// decide which loop a lookup shows.
+	for _, autoContinue := range []bool{true, false} {
+		lookup := func(t *testing.T, records ...*agentic.LoopEntity) *Component {
+			c := newLookupComponent(t, records...)
+			c.config.AutoContinue = autoContinue
+			return c
+		}
+		t.Run(fmt.Sprintf("auto_continue=%t", autoContinue), func(t *testing.T) {
+			t.Run("one loop on the channel wins over a newer run elsewhere", func(t *testing.T) {
+				rec := httpCommand(t, lookup(t, routeLoop(routeLoopA), elsewhere), "/loop")
+				require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+				assert.Contains(t, rec.Body.String(), "Loop: "+routeLoopA)
+			})
+			t.Run("several loops on the channel are refused over HTTP", func(t *testing.T) {
+				rec := httpCommand(t, lookup(t, routeLoop(routeLoopA), routeLoop(routeLoopB), elsewhere), "/loop")
+				require.Equal(t, http.StatusConflict, rec.Code, rec.Body.String())
+			})
+			t.Run("several loops on the channel are refused over the bus", func(t *testing.T) {
+				published := make([]agentic.UserResponse, 0, 1)
+				c, deliver, handles, ctx := newInstalledCommandLane(t, &published)
+				c.config.AutoContinue = autoContinue
+				seedCurrentLoops(t, c, routeLoop(routeLoopA), routeLoop(routeLoopB), elsewhere)
+				withPersistedLoops(c, nil)
+
+				msg := commandDelivery(t, "message-ambiguous-loop", "/loop")
+				deliver(ctx, msg)
+
+				require.Len(t, published, 1)
+				assert.Contains(t, published[0].Content, "multiple current loops match the user/channel route")
+				assert.Equal(t, int32(1), msg.acks.Load())
+				requireLaneIntact(t, c, handles)
+			})
+			t.Run("a named loop is shown on an ambiguous channel", func(t *testing.T) {
+				rec := httpCommand(t, lookup(t, routeLoop(routeLoopA), routeLoop(routeLoopB), elsewhere), "/loop "+routeLoopB)
+				require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+				assert.Contains(t, rec.Body.String(), "Loop: "+routeLoopB)
+			})
+			t.Run("a bare /cancel does not take the run elsewhere", func(t *testing.T) {
+				code, answer := postFromChatBar(t, lookup(t, elsewhere), "/cancel")
+				require.Equal(t, http.StatusOK, code)
+				assert.Contains(t, answer, "No loop to cancel")
+			})
+		})
+	}
+
+	t.Run("a bare /cancel still ignores the channel when auto_continue is off", func(t *testing.T) {
+		c := newLookupComponent(t, routeLoop(routeLoopA))
+		c.config.AutoContinue = false
+		rec := httpCommand(t, c, "/cancel")
 		require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
-		assert.Contains(t, rec.Body.String(), "Loop: "+routeLoopA)
-	})
-	t.Run("several loops on the channel are still refused", func(t *testing.T) {
-		rec := httpCommand(t, newLookupComponent(t, routeLoop(routeLoopA), routeLoop(routeLoopB), elsewhere), "/loop")
-		require.Equal(t, http.StatusConflict, rec.Code, rec.Body.String())
-	})
-	t.Run("a bare /cancel cancels nothing", func(t *testing.T) {
-		code, answer := postFromChatBar(t, newLookupComponent(t, elsewhere), "/cancel")
-		require.Equal(t, http.StatusOK, code)
-		assert.Contains(t, answer, "No loop to cancel")
+		assert.Contains(t, rec.Body.String(), "No loop to cancel")
 	})
 }
 
