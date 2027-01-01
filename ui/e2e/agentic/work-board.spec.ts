@@ -732,7 +732,7 @@ test.describe("Work board: in-page URL state", () => {
 
   // The seam #522 broke: dispatch runs a command only when the message starts
   // with "/", which a unit test with a mocked API cannot show.
-  // spec: openspec/changes/run-chat-lookup-commands/specs/observable-work/spec.md#Requirement: Work-scoped prompt and context chip in ChatBar
+  // spec: openspec/specs/observable-work/spec.md#Requirement: Work-scoped prompt and context chip in ChatBar
   test("lookup commands are answered and start no loop with a work item open", async ({
     page,
     request,

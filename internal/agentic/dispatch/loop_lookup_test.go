@@ -84,7 +84,7 @@ func newLookupComponent(t *testing.T, records ...*agentic.LoopEntity) *Component
 	return c
 }
 
-// spec: openspec/changes/run-chat-lookup-commands/specs/status-report-github-read/spec.md#Requirement: Status report execution via the research pack and `/status` operator command
+// spec: openspec/specs/status-report-github-read/spec.md#Requirement: Status report execution via the research pack and `/status` operator command
 func TestBareLoopShowsTheLatestActiveRun(t *testing.T) {
 	const (
 		executing = agentic.LoopStateExecuting
@@ -232,7 +232,7 @@ func TestBareLoopShowsTheLatestActiveRun(t *testing.T) {
 // The sender's own channel is read first, and a bare /cancel never takes the
 // run a bare /loop would show.
 //
-// spec: openspec/changes/run-chat-lookup-commands/specs/status-report-github-read/spec.md#Requirement: Status report execution via the research pack and `/status` operator command
+// spec: openspec/specs/status-report-github-read/spec.md#Requirement: Status report execution via the research pack and `/status` operator command
 func TestLatestRunFallbackLeavesTheChannelRuleAndCancelAlone(t *testing.T) {
 	elsewhere := lookupRecord(newerRunRoot, "user-1", "", agentic.LoopStateExecuting, 30)
 
@@ -293,7 +293,7 @@ func TestLatestRunFallbackLeavesTheChannelRuleAndCancelAlone(t *testing.T) {
 
 // An id is useful only if the command that takes one accepts it.
 //
-// spec: openspec/changes/run-chat-lookup-commands/specs/status-report-github-read/spec.md#Requirement: Status report execution via the research pack and `/status` operator command
+// spec: openspec/specs/status-report-github-read/spec.md#Requirement: Status report execution via the research pack and `/status` operator command
 func TestAnIDFromLoopsWorksInLoop(t *testing.T) {
 	c := newLookupComponent(t, lookupRecord(newerRunRoot, "user-1", "", agentic.LoopStateExecuting, 1))
 

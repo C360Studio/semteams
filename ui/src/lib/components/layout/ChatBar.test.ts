@@ -717,14 +717,14 @@ describe("ChatBar — lookup commands (/loop, /loops, /help)", () => {
     workContext.clear();
   });
 
-  // spec: openspec/changes/run-chat-lookup-commands/specs/observable-work/spec.md#Requirement: Work-scoped prompt and context chip in ChatBar
+  // spec: openspec/specs/observable-work/spec.md#Requirement: Work-scoped prompt and context chip in ChatBar
   describe.each([
     { state: "a work item open", workItem: true, artifact: false },
     { state: "an artifact attached", workItem: false, artifact: true },
     { state: "both", workItem: true, artifact: true },
     { state: "neither", workItem: false, artifact: false },
   ])("with $state", ({ workItem, artifact }) => {
-    // spec: openspec/changes/run-chat-lookup-commands/specs/observable-work/spec.md#Requirement: Work-scoped prompt and context chip in ChatBar
+    // spec: openspec/specs/observable-work/spec.md#Requirement: Work-scoped prompt and context chip in ChatBar
     it.each(LOOKUPS)("%s is sent alone and its answer is shown", async (command) => {
       if (workItem) await openWorkItem();
       if (artifact) attachArtifact();
@@ -743,14 +743,14 @@ describe("ChatBar — lookup commands (/loop, /loops, /help)", () => {
     });
   });
 
-  // spec: openspec/changes/run-chat-lookup-commands/specs/observable-work/spec.md#Requirement: Work-scoped prompt and context chip in ChatBar
+  // spec: openspec/specs/observable-work/spec.md#Requirement: Work-scoped prompt and context chip in ChatBar
   it("sends a capitalized command in the form dispatch matches", async () => {
     render(ChatBar);
     await send("/Loops");
     expect(agentApi.sendMessage).toHaveBeenCalledWith("/loops");
   });
 
-  // spec: openspec/changes/run-chat-lookup-commands/specs/observable-work/spec.md#Requirement: Work-scoped prompt and context chip in ChatBar
+  // spec: openspec/specs/observable-work/spec.md#Requirement: Work-scoped prompt and context chip in ChatBar
   it("closing the answer removes it and returns focus to the input", async () => {
     vi.mocked(agentApi.sendMessage).mockResolvedValueOnce({ content: ANSWER });
     render(ChatBar);
@@ -762,7 +762,7 @@ describe("ChatBar — lookup commands (/loop, /loops, /help)", () => {
     expect(screen.getByTestId("chat-input")).toHaveFocus();
   });
 
-  // spec: openspec/changes/run-chat-lookup-commands/specs/observable-work/spec.md#Requirement: Work-scoped prompt and context chip in ChatBar
+  // spec: openspec/specs/observable-work/spec.md#Requirement: Work-scoped prompt and context chip in ChatBar
   it("the next message removes the answer and shows none of its own", async () => {
     vi.mocked(agentApi.sendMessage).mockResolvedValueOnce({ content: ANSWER });
     render(ChatBar);
@@ -774,7 +774,7 @@ describe("ChatBar — lookup commands (/loop, /loops, /help)", () => {
     expect(screen.queryByTestId("chat-answer-text")).not.toBeInTheDocument();
   });
 
-  // spec: openspec/changes/run-chat-lookup-commands/specs/observable-work/spec.md#Requirement: Work-scoped prompt and context chip in ChatBar
+  // spec: openspec/specs/observable-work/spec.md#Requirement: Work-scoped prompt and context chip in ChatBar
   it("a refused lookup shows on the error line, not as an answer", async () => {
     vi.mocked(agentApi.sendMessage).mockRejectedValueOnce(
       new Error("loop_id is not a loop ID"),
@@ -789,7 +789,7 @@ describe("ChatBar — lookup commands (/loop, /loops, /help)", () => {
     expect(screen.queryByTestId("chat-answer-text")).not.toBeInTheDocument();
   });
 
-  // spec: openspec/changes/run-chat-lookup-commands/specs/observable-work/spec.md#Requirement: Work-scoped prompt and context chip in ChatBar
+  // spec: openspec/specs/observable-work/spec.md#Requirement: Work-scoped prompt and context chip in ChatBar
   it.each(["/status", "/research compare", "/optimize latency"])(
     "%s keeps the work item line",
     async (command) => {
