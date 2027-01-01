@@ -25,6 +25,7 @@ import (
 	"github.com/c360studio/semteams/cmd/semteams/sandboxmanager"
 	"github.com/c360studio/semteams/cmd/semteams/sandboxruntime"
 	"github.com/c360studio/semteams/cmd/semteams/semsource"
+	"github.com/c360studio/semteams/cmd/semteams/signin"
 	"github.com/c360studio/semteams/cmd/semteams/tools/addsource"
 	"github.com/c360studio/semteams/cmd/semteams/tools/analyzeproof"
 	"github.com/c360studio/semteams/cmd/semteams/tools/chainbash"
@@ -157,6 +158,7 @@ const (
 // ADR-038 PR C Phase C2: devviaspec.Plan — planner output emitted by
 // emit_plan during the research arc (the wider dev-via-spec arc retired
 // in the ADR-042 MVP-7 follow-up sweep; only Plan survives).
+// #491: signin.PersonEntity — a person who may sign in, written at startup.
 // Add new product-local payload registrations here; keep the ADR reference
 // in the comment so future readers know which slice introduced each type.
 func registerProductPayloads(reg *payloadregistry.Registry) error {
@@ -165,6 +167,9 @@ func registerProductPayloads(reg *payloadregistry.Registry) error {
 	}
 	if err := devviaspec.RegisterPayloads(reg); err != nil {
 		return fmt.Errorf("dev-via-spec payloads: %w", err)
+	}
+	if err := signin.RegisterPayloads(reg); err != nil {
+		return fmt.Errorf("sign-in payloads: %w", err)
 	}
 	// Parked semsource payload compatibility (#282/#285): registers
 	// semsource.{entity,status,manifest,predicates}.v1 so the product

@@ -115,7 +115,7 @@ func (b *browser) send(r *http.Request) *http.Response {
 		r.AddCookie(&http.Cookie{Name: name, Value: value})
 	}
 	rec := httptest.NewRecorder()
-	b.svc.Handler().ServeHTTP(rec, r)
+	b.svc.Middleware(http.NotFoundHandler()).ServeHTTP(rec, r)
 	resp := rec.Result()
 	for _, c := range resp.Cookies() {
 		if b.cookies[c.Name] = c.Value; c.MaxAge < 0 {
@@ -162,7 +162,7 @@ func start(t *testing.T, p *standIn) (*browser, *time.Time, *bytes.Buffer) {
 	}
 	log := &bytes.Buffer{}
 	now := time.Now()
-	svc := New(settings, slog.New(slog.NewTextHandler(log, nil)))
+	svc := New(settings, "acme", "dep1", slog.New(slog.NewTextHandler(log, nil)))
 	svc.client = httpsOnly(p.Client())
 	svc.now = func() time.Time { return now }
 	t.Cleanup(func() { require.NotContains(t, log.String(), testSecret) })
@@ -197,6 +197,7 @@ func TestAListedPersonSignsIn(t *testing.T) {
 	require.Equal(t, map[string]any{"id": "ada", "name": "Ada"}, answer["person"])
 	require.Equal(t, map[string]any{"alpha": "read"}, answer["programs"])
 	require.NotContains(t, answer, "all_programs")
+	require.Equal(t, "on", answer["sign_in"])
 
 	*now = now.Add(24*time.Hour - time.Second)
 	require.True(t, b.signedIn())

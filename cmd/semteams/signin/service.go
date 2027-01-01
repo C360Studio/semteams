@@ -23,7 +23,7 @@ const (
 	sessionLifetime = 24 * time.Hour
 )
 
-// Session is one signed-in browser.
+// Session is one signed-in browser. Expires is zero when sign-in is off.
 type Session struct {
 	Person  Person
 	Expires time.Time
@@ -35,7 +35,15 @@ type Session struct {
 // shortcut: one process, upgrade to a shared session store if SemTeams ever
 // runs as more than one backend process.
 type Service struct {
+	// StreamLimit is the longest a read may run. New sets it to 120 seconds;
+	// a test shortens it before the first request.
+	StreamLimit time.Duration
+
 	settings *Settings
+	org      string
+	platform string
+	routes   *http.ServeMux
+	roles    *http.ServeMux
 	logger   *slog.Logger
 	client   *http.Client
 	now      func() time.Time
@@ -50,32 +58,39 @@ type Service struct {
 	sessions map[string]Session
 }
 
-// New returns the service for checked settings with sign-in on. It contacts
-// nobody: the provider's metadata is read at the first sign-in, so SemTeams
-// starts without internet.
-func New(settings *Settings, logger *slog.Logger) *Service {
-	return &Service{
-		settings: settings,
-		logger:   logger,
-		client:   httpsOnly(http.DefaultClient),
-		now:      time.Now,
-		key:      attemptKey(randomToken()),
-		sessions: make(map[string]Session),
+// New returns the service for checked settings. org and platform are the
+// effective ones, which name each person's entity. It contacts nobody: the
+// provider's metadata is read at the first sign-in, so SemTeams starts without
+// internet.
+func New(settings *Settings, org, platform string, logger *slog.Logger) *Service {
+	s := &Service{
+		StreamLimit: streamLimit,
+		settings:    settings,
+		org:         org,
+		platform:    platform,
+		routes:      http.NewServeMux(),
+		roles:       roleMux(),
+		logger:      logger,
+		client:      httpsOnly(http.DefaultClient),
+		now:         time.Now,
+		key:         attemptKey(randomToken()),
+		sessions:    make(map[string]Session),
 	}
+	s.routes.HandleFunc("GET "+sessionPath, s.handleSession)
+	if !settings.Off {
+		s.routes.HandleFunc("GET "+loginPath, s.handleLogin)
+		s.routes.HandleFunc("GET "+callbackPath, s.handleCallback)
+		s.routes.HandleFunc("POST "+logoutPath, s.handleLogout)
+	}
+	return s
 }
 
-// Handler serves the sign-in routes. A change sent from another site is refused.
-func (s *Service) Handler() http.Handler {
-	mux := http.NewServeMux()
-	mux.HandleFunc("GET "+loginPath, s.handleLogin)
-	mux.HandleFunc("GET "+callbackPath, s.handleCallback)
-	mux.HandleFunc("POST "+logoutPath, s.handleLogout)
-	mux.HandleFunc("GET "+sessionPath, s.handleSession)
-	return http.NewCrossOriginProtection().Handler(mux)
-}
-
-// Session returns the caller's session, if it has one that is still valid.
+// Session returns the caller's session, if it has one that is still valid. When
+// sign-in is off, every caller is the built-in local operator.
 func (s *Service) Session(r *http.Request) (Session, bool) {
+	if s.settings.Off {
+		return Session{Person: s.settings.People[0]}, true
+	}
 	cookie, err := r.Cookie(s.cookieName("session"))
 	if err != nil {
 		return Session{}, false
@@ -199,10 +214,11 @@ func (s *Service) handleLogout(w http.ResponseWriter, r *http.Request) {
 
 // sessionAnswer is the body of GET /auth/session.
 type sessionAnswer struct {
+	SignIn      string          `json:"sign_in"` // "on" or "off"
 	Person      sessionPerson   `json:"person"`
 	AllPrograms Role            `json:"all_programs,omitempty"`
 	Programs    map[string]Role `json:"programs"`
-	Expires     time.Time       `json:"expires"`
+	Expires     time.Time       `json:"expires,omitzero"`
 }
 
 type sessionPerson struct {
@@ -211,15 +227,13 @@ type sessionPerson struct {
 }
 
 func (s *Service) handleSession(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "application/json")
-	w.Header().Set("Cache-Control", "no-store")
 	session, ok := s.Session(r)
 	if !ok {
-		w.WriteHeader(http.StatusUnauthorized)
-		_, _ = w.Write([]byte(`{"code":"NOT_SIGNED_IN","error":"not signed in"}` + "\n"))
+		writeRefusal(w, http.StatusUnauthorized, "NOT_SIGNED_IN", "not signed in")
 		return
 	}
 	answer := sessionAnswer{
+		SignIn:      "on",
 		Person:      sessionPerson{ID: session.Person.ID, Name: session.Person.Name},
 		AllPrograms: session.Person.AllPrograms,
 		Programs:    session.Person.Programs,
@@ -228,6 +242,11 @@ func (s *Service) handleSession(w http.ResponseWriter, r *http.Request) {
 	if answer.Programs == nil {
 		answer.Programs = map[string]Role{}
 	}
+	if s.settings.Off {
+		answer.SignIn = Off
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Cache-Control", "no-store")
 	_ = json.NewEncoder(w).Encode(answer)
 }
 

@@ -8,6 +8,7 @@ import (
 
 	"github.com/c360studio/semengine/component"
 	"github.com/c360studio/semengine/message"
+	"github.com/c360studio/semteams/cmd/semteams/signin"
 	"github.com/c360studio/semteams/cmd/semteams/devviaspec"
 	"github.com/c360studio/semteams/cmd/semteams/research"
 	"github.com/c360studio/semteams/cmd/semteams/semsource"
@@ -76,6 +77,8 @@ func TestProductionPayloadRegistryDecodesTypedUserResponse(t *testing.T) {
 
 // Exercise the actual bootstrap overlay, including decoding compatibility for
 // parked product families; registration alone does not activate their packs.
+//
+// spec: openspec/specs/runtime-composition/spec.md#Requirement: Product-owned registration boundary
 func TestProductionPayloadRegistryDecodesProductPayloads(t *testing.T) {
 	reg, err := buildPayloadRegistry()
 	if err != nil {
@@ -83,6 +86,7 @@ func TestProductionPayloadRegistryDecodesProductPayloads(t *testing.T) {
 	}
 	at := time.Date(2026, 10, 3, 12, 0, 0, 0, time.UTC)
 	payloads := []message.Payload{
+		&signin.PersonEntity{ID: "c360.semteams.semteams.work.person.catalog", Name: "Catalog", WrittenAt: at},
 		&research.Artifact{LoopID: "research-1", Revision: 1, TestHarness: "catalog-test", ProducedAt: at},
 		&devviaspec.Plan{LoopID: "research-1", Revision: 1, Goal: "catalog parity", Context: "frozen baseline", Epics: []string{"registration"}, ProducedAt: at},
 		&semsource.EntityPayload{ID: "c360.semteams.source.repo.file.catalog", UpdatedAt: at},

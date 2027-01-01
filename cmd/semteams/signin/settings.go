@@ -45,9 +45,12 @@ const (
 	RoleAdmin Role = "admin"
 )
 
-func (r Role) valid() bool {
-	return r == RoleRead || r == RoleWrite || r == RoleAdmin
-}
+var roleRank = map[Role]int{RoleRead: 1, RoleWrite: 2, RoleAdmin: 3}
+
+func (r Role) valid() bool { return roleRank[r] > 0 }
+
+// includes reports whether r is need or a higher role. No role includes none.
+func (r Role) includes(need Role) bool { return r.valid() && roleRank[r] >= roleRank[need] }
 
 // Person is one listed person. ID is chosen by the operator and stays the same
 // when the person's account or provider changes.
@@ -64,7 +67,8 @@ type Person struct {
 
 // Settings is a checked sign-in configuration.
 type Settings struct {
-	// Off is true when the operator switched sign-in off. Nothing else is set.
+	// Off is true when the operator switched sign-in off. People then holds only
+	// the built-in local operator, and nothing else is set.
 	Off bool `json:"-"`
 
 	PublicURL string   `json:"public_url"`
@@ -86,7 +90,9 @@ func Load(value, clientSecret, portfolioPath string) (*Settings, error) {
 	case "":
 		return nil, fmt.Errorf("%s is not set: set it to the path of a sign-in file, or to %q to run without sign-in", EnvSignIn, Off)
 	case Off:
-		return &Settings{Off: true}, nil
+		return &Settings{Off: true, People: []Person{
+			{ID: LocalOperatorID, Name: "Local operator", AllPrograms: RoleAdmin},
+		}}, nil
 	}
 	data, err := os.ReadFile(value)
 	if err != nil {

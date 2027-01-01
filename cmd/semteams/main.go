@@ -128,7 +128,8 @@ func run() error {
 	}
 
 	// Sign-in is checked before anything is contacted (#491).
-	if err := checkSignIn(cliCfg.Validate); err != nil {
+	signInSettings, err := checkSignIn(cliCfg.Validate)
+	if err != nil {
 		return err
 	}
 
@@ -172,37 +173,54 @@ func run() error {
 
 	// 12. Register product HTTP middleware. Per beta.23: must run before
 	// StartAll, since the framework reads the chain at server boot. The
-	// chain lifts X-User-Id headers into agentic-dispatch's identity ctx
-	// so beta.22's POST /teams-dispatch/loops/{id}/approval handler (and
-	// any other identity-aware handler) sees the caller without a body
-	// claim. See cmd/semteams/middleware.go for the chain definition.
+	// chain checks who is calling and what they may do. See
+	// cmd/semteams/middleware.go for the chain definition.
 	//
-	// Placement: any step after configureAndCreateServices and before
-	// runWithSignalHandling works. Moving it after StartAll silently
-	// drops the chain — the framework logs a warning, but the binary
-	// boots green and X-User-Id is ignored.
-	manager.UseHTTPMiddleware(productMiddleware(chainPauseHTTP, slog.Default())...)
+	// Placement: after composeRuntime, whose effective platform names each
+	// person, and before runWithSignalHandling. Moving it after StartAll
+	// drops the chain, which would serve every route without sign-in.
+	signIn := signin.New(signInSettings, rt.platform.Org, rt.platform.Platform, slog.Default())
+	manager.UseHTTPMiddleware(productMiddleware(signIn, chainPauseHTTP, slog.Default())...)
 
 	// 13. Run application with signal handling
-	return runWithSignalHandling(ctx, manager, rt.rules, cliCfg.ShutdownTimeout)
+	services := servicesWithPeople{serviceLifecycle: manager, writePeople: func(ctx context.Context) error {
+		return signIn.WritePeople(ctx, rt.mutation)
+	}}
+	return runWithSignalHandling(ctx, services, rt.rules, cliCfg.ShutdownTimeout)
+}
+
+// servicesWithPeople writes the people who may sign in to the graph once the
+// services run, because graph-ingest is one of them. A failed write fails the
+// start, so runUntilShutdown stops everything again.
+type servicesWithPeople struct {
+	serviceLifecycle
+	writePeople func(context.Context) error
+}
+
+// StartAll starts the services and then writes the people.
+func (s servicesWithPeople) StartAll(ctx context.Context) error {
+	if err := s.serviceLifecycle.StartAll(ctx); err != nil {
+		return err
+	}
+	return s.writePeople(ctx)
 }
 
 // checkSignIn refuses to start unless sign-in is set up or switched off. With
 // validateOnly, an unset variable is accepted: --validate checks a config file,
-// and nothing is served.
-func checkSignIn(validateOnly bool) error {
+// and nothing is served. It then returns no settings.
+func checkSignIn(validateOnly bool) (*signin.Settings, error) {
 	value := os.Getenv(signin.EnvSignIn)
 	if validateOnly && value == "" {
-		return nil
+		return nil, nil
 	}
 	settings, err := signin.Load(value, os.Getenv(signin.EnvClientSecret), os.Getenv(envPortfolioPath))
 	if err != nil {
-		return fmt.Errorf("sign-in: %w", err)
+		return nil, fmt.Errorf("sign-in: %w", err)
 	}
 	if settings.Off {
 		slog.Warn("sign-in is off: anyone who can reach SemTeams has full access", "variable", signin.EnvSignIn)
 	}
-	return nil
+	return settings, nil
 }
 
 // stopConfigManager stops the configuration manager under a fresh bounded
@@ -223,6 +241,7 @@ type composedRuntime struct {
 	manager        *service.Manager
 	rules          *rulepkg.ConfigManager
 	chainPauseHTTP *chainpause.HTTPHandler
+	mutation       *projection.MutationClient
 	effective      *config.Config
 	platform       types.PlatformMeta
 	wiring         effectiveWiring
@@ -381,6 +400,7 @@ func composeRuntime(
 		manager:        manager,
 		rules:          ruleManager,
 		chainPauseHTTP: chainPauseHTTP,
+		mutation:       substrate.mutation,
 		effective:      effective,
 		platform:       platform,
 		wiring:         wiring,
@@ -1053,9 +1073,10 @@ type agentRunSubstrate struct {
 }
 
 // builtinProjectionContracts uses the public framework contracts so domain/system
-// ordering and typed birth schemas cannot drift in a product-shell copy.
+// ordering and typed birth schemas cannot drift in a product-shell copy, and
+// adds SemTeams' own contract for the people who may sign in.
 func builtinProjectionContracts() []projection.Contract {
-	return []projection.Contract{agentic.LoopExecutionContract(), agentic.LessonContract()}
+	return []projection.Contract{agentic.LoopExecutionContract(), agentic.LessonContract(), signin.PersonContract()}
 }
 
 // configureAndCreateServices configures the manager and creates all services
@@ -1079,7 +1100,7 @@ func configureAndCreateServices(
 // runWithSignalHandling starts services and handles shutdown signals
 func runWithSignalHandling(
 	ctx context.Context,
-	manager *service.Manager,
+	manager serviceLifecycle,
 	rules ruleLifecycle,
 	shutdownTimeout time.Duration,
 ) error {
