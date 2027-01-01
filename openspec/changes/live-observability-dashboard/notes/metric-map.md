@@ -30,7 +30,7 @@ From source, `semengine_nats_max_delivery_exhaustions_total{domain,stream,consum
 
 - `ConfigureFromServices` resolves the defaults (`service/service_manager.go:155`), which add `max-delivery-observer`
   unless it is set to false (`service/service_configs.go:93`). No SemTeams config names it.
-- The observer registers its counters on `deps.MetricsRegistry` when it is built (`service/max_delivery_observer.go:62`),
+- The observer registers its counters on `deps.MetricsRegistry` when it is built (`service/max_delivery_observer.go:58`),
   the registry SemTeams passes at `cmd/semteams/main.go:936`. The NATS client's missing `WithMetrics` does not matter.
 - It is a labelled counter with no preset labels, so `/metrics` prints neither its series nor its `# TYPE` line until the
   first parked message. The scrape alone cannot tell that from "not registered".
