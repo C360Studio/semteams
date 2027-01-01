@@ -70,8 +70,7 @@ stamped cost, and no journey asserts on that. The other journeys would repeat §
 IDs are only in `flow-bootstrap.json`, which the second row covers. How the real models behave was checked by #513's
 live check and is what §§ 3 and 4 test.
 
-`test_spend_guard.py` checks the guard on its own (8 tests, not part of CI): the limit, waiting calls, thinking, cached
-input, unknown models, provider errors, and the call and time limits. Breaking the thinking count, the hold or the cached price makes it fail.
+The last two rows used the spending guard described in § 5. Its own 8 tests passed at `78c18033`.
 
 One false alarm: `wedge-report.txt` said `WEDGE` on the completed rehearsal. It takes the last entry of `loops.json` as
 the final loop, but that list is not in time order (`ui/Taskfile.yml`, `smoke7:wedge-report`). Judge the run by its loop states.
@@ -120,7 +119,7 @@ prompt, before `github_read` existed (#327). Its "$0.30" was a rough figure, so 
   called), the artifact, and a completed run. The mock journeys cover these on beta.1, but not with real models.
 - This run did not meet #494's "one real-LLM `/pulse` run completes"; § 4 did. The cause was the limit, not beta.1.
 
-**What § 5 said to watch:** the longest call took 8.9 s, no loop reached 300 s, no context summary ran, and no answer
+**Timeouts and cut answers:** the longest call took 8.9 s, no loop reached 300 s, no context summary ran, and no answer
 was cut off.
 
 **Evidence:** [`evidence/pulse-beta1/`](evidence/pulse-beta1/): each model call (`spend.jsonl`), each tool result's size
@@ -130,7 +129,7 @@ trajectories and the plan. The full message log and backend log are local only.
 ## 4. Second real-LLM `/pulse` run: completed
 
 The owner approved one more run, with smaller reads and a $2.00 limit. It ran on 2026-12-31 at `78c18033`, from 23:50:25
-to 23:54:02 UTC, and made 37 model calls:
+to 23:54:02 UTC, and made 37 model calls. The command was (its script is no longer in the tree, § 5):
 
 ```bash
 LIMIT_USD=2.00 PROMPT='/pulse Summarize the latest changes in semteams and semengine. Skip releases, and read at most 5 items of each kind per repository.' ENV_FILE=/Users/coby/Code/semteams/.env docs/migrations/semengine-beta1-qualification/run-pulse.sh pulse-beta1-b
@@ -167,6 +166,9 @@ final coordinator answered from it.
   4 open semteams issues, and 6 semengine items all match, as does the 160.9 s to 0.9 s claim (#509 says 0.85 s). The
   other claims in the artifact were not checked.
 - `wedge-report.txt` said `WEDGE` again, wrongly (§ 2.1).
+- The exit code proves nothing: `smoke6:run` exits 0 once every loop has ended, failed loops included
+  (`ui/scripts/agentic-chain-watcher.sh:110`), as it did in § 3. Success was read from the loops' outcomes in
+  `loops.json` and the run's `agent.run.phase` in `cost-facts.json`. Anyone repeating this must check those too.
 
 **What it adds to § 3:** joining the gatherers' results, synthesize, reviewer, the final coordinator on `gemini-4-neon`,
 the artifact and a completed run, all with real models. **Not shown with real models:** a rejected artifact and its
@@ -182,52 +184,39 @@ shows costs more. The scheduled Pulse and `/optimize` pass on mock-LLM (§ 2).
 **Evidence:** [`evidence/pulse-beta1-b/`](evidence/pulse-beta1-b/), the same files as in § 3 plus the artifact. The full
 message log and backend log are local only.
 
-## 5. How the run is limited
+## 5. How the paid runs were made
 
-[`run-pulse.sh`](run-pulse.sh) runs `task ui:test:e2e:agentic:smoke6:run` and sends `github_read` to the real GitHub API. All model
-calls go through [`spend-guard.py`](spend-guard.py), a proxy on this machine that enforces the limit below.
+Both runs used two scripts written for them, a launcher (`run-pulse.sh`) and a local proxy that limited spending
+(`spend-guard.py`). They were for these runs only and are not in the tree. The exact versions:
+
+| Run | Commit | Difference |
+| --- | --- | --- |
+| First (§ 3) | [`b671b1a3`](https://github.com/C360Studio/semteams/tree/b671b1a347b494d31025c4132b5373db8dfd60b4/docs/migrations/semengine-beta1-qualification) | charged cached input at the full price |
+| Second (§ 4) | [`78c18033`](https://github.com/C360Studio/semteams/tree/78c1803391e8f2b649da0fe32839a8f9839a5579/docs/migrations/semengine-beta1-qualification) | charged cached input at the cached price |
+
+If the branch is gone, `git fetch origin pull/511/head` still gets both. **Do not reuse the launcher as it is:** it saves
+Docker inspect output, which contains the provider keys, under `/tmp` with default permissions, so other accounts on the
+machine could read it. The directories of both paid runs were made owner-only afterwards. None of those inspect files
+was committed.
 
 **Models and prices** (`configs/flow-bootstrap.json`, per 1M tokens; output includes thinking):
 
-| Model | Used by | Input | Output | Output cap in this run |
+| Model | Used by | Input | Output | Output cap in these runs |
 | --- | --- | --- | --- | --- |
 | `gemini-helium` | first coordinator, plan, gather, synthesize, reviewer, ops observer, context summaries | $1.50 | $7.50 | 32,768 tokens |
 | `gemini-4-neon` | final coordinator | $3.00 | $15.00 | 16,384 tokens |
 
-**Differences from the shipped config:** the endpoint URL, these two output caps (Google's default is 65,536 tokens),
-and no fallback to `claude-haiku`, so that no paid model call passes outside the guard. If Gemini fails, the run fails.
+**Differences from the shipped config:** the endpoint URL (the proxy), these two output caps (Google's default is 65,536
+tokens), and no fallback to `claude-haiku`, so that no paid model call passed outside the proxy. `github_read` used the
+real GitHub API without a token.
 
-**Limit:** `LIMIT_USD`, $2.00 by default. The guard does not use the stamped cost:
+**How the limit worked, and how far to trust it:**
 
-- It reads the usage in each response and counts output as `total_tokens - prompt_tokens`, which includes thinking if
-  Google reports it there. It did on all 65 calls of both runs. Input reported as cached is charged at the cached price.
-- Before each call it adds up the money spent, the highest possible cost of the calls still running, and the highest
-  possible cost of this call. If that is over the limit the call waits for a running one to finish. If none is running it
-  is refused, and so is every later call. The backend does not retry a refusal, so the run fails instead of spending more.
-- It also stops at 60 calls, at 20 minutes, and after 3 calls if none of them reports any thinking, because then the
-  count cannot be trusted.
-- A call with no usable answer is charged at its highest possible cost. A 4xx or 5xx is charged nothing, as
-  [Google's billing page](https://aistudio.google.com/docs/billing) says.
-
-How sure: very, but not certain; it held in §§ 3 and 4. The limit holds as long as Google's usage numbers match its bill, its output cap
-includes thinking ([its documentation](https://aistudio.google.com/docs/thinking) says so), and three bytes of request
-make at least one token. The guard
-can end a run before it finishes: the final coordinator needs about $0.25 to $0.35 free.
-
-To stop by hand, press Ctrl-C or run `pkill -f spend-guard.py`; without the guard no model call can leave.
-
-**What to watch**, all in `/tmp/<run-id>/spend.jsonl`, one line per call:
-
-| Risk | Sign |
-| --- | --- |
-| 180 s request timeout (Google advises at least 15 minutes for Neon) | `seconds` above 180 and `delivered: false` |
-| 300 s loop timeout | a loop in `loops.json` that failed at about 300 s; `waited_s` shows whether the guard's queue caused it |
-| Summary cut at 2,048 tokens | `max_tokens: 2048` with `finish: ["length"]` |
-| Our output cap was too low | `max_tokens: 32768` or `16384` with `finish: ["length"]` |
-
-**Keys:** `GEMINI_API_KEY` and `BRAVE_SEARCH_API_KEY`, both present in that `.env`.
-
-**GitHub:** anonymous, 60 requests an hour. A default `github_read` call makes 5 requests per repository, so a run can
-reach the limit; the tool then reports those reads as failures and the artifact should list them as gaps.
-
-The `*.inspect.json` files hold the API keys and are never committed; the script lists every captured file that contains one.
+- After each call the proxy added its cost from the usage in the response. It counted output as
+  `total_tokens - prompt_tokens`, which includes thinking; all 65 calls of both runs reported some.
+- Before each call it estimated the call's cost as request bytes / 3 input tokens plus the full output cap, and refused
+  the call if that could pass the limit. **This is an estimate, not a guaranteed maximum:** it is high enough only if
+  Google bills at most one input token per three bytes of request, which was not proven. A call that breaks this could
+  have taken the total over the limit. Neither run passed it: they ended at $1.71 and $0.80 counted, of $2.00.
+- It covered Gemini only. Brave searches are billed separately and were not limited; neither run made one.
+- Its totals rest on Google's reported usage and were not compared with Google's bill.
