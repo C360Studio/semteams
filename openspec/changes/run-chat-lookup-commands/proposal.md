@@ -1,6 +1,7 @@
 # The chat bar runs /loop, /loops and /help as commands and shows the answer
 
 Approved-by:
+Judged-by: codex (gpt-6.3-astra, high) sha256:06da8d0af514
 
 Track: `design`. The change edits Requirements in two capabilities (`observable-work` and `status-report-github-read`).
 It adds no Requirement, exports nothing and touches no boot path, durability behavior or gate file. Closes #522 (PR
