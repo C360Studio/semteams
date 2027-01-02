@@ -16,8 +16,12 @@ No task touches a gate file.
 
 - [x] 3.1 `docs/getting-started.md`, *Roles*: what the message log holds, that it needs the read role on all programs, and that with sign-in off anyone who can open the page can read it.
 
-## 4. Verify, review, archive
+## 4. Review round 1
 
-- [ ] 4.1 `task validate` passes on a clean tree.
-- [ ] 4.2 A `svelte-reviewer` lane cross-agent review records `Verdict: APPROVE`.
-- [ ] 4.3 `openspec archive route-browser-paths-in-caddy` with the spec sync, in one documents-only commit.
+- [x] 4.1 The check asks each Caddyfile for the address as the caller sends it: a path as written, and a base constant with what each template adds to it. Acceptance: paired cases for a bare path against a child-only route and for an extended path against a base-only route; on the real files, `/graph/triples/*`, `/trajectory-gateway/trajectories` and `/health/*` in place of the right route each fail and name the caller, the path and the Caddyfile.
+
+## 5. Verify, review, archive
+
+- [ ] 5.1 `task validate` passes on a clean tree.
+- [ ] 5.2 A `svelte-reviewer` lane cross-agent review records `Verdict: APPROVE`.
+- [ ] 5.3 `openspec archive route-browser-paths-in-caddy` with the spec sync, in one documents-only commit.

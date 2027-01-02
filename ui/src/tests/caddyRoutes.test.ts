@@ -22,7 +22,7 @@ const notBackend = new Set([
   "/cancel", // a chat command
   "/ai/generate-flow", // nothing imports aiApi.ts, and no backend serves it
   "/ai/stream-generate-flow", // the same
-  "/flows/", // messagesApi.ts, used only by RuntimePanel, which nothing imports
+  "/flows/x/runtime/messages", // messagesApi.ts, used only by RuntimePanel, which nothing imports
 ]);
 
 type Route = { path: string; body: string };
@@ -36,19 +36,29 @@ function backendRoutes(caddyfile: string): Route[] {
 
 /** Caddy's path match: exact, or a prefix when it ends in `*`. */
 function routed(address: string, routes: Route[]): boolean {
-  const matches = (asked: string) =>
-    routes.some(({ path }) => (path.endsWith("*") ? asked.startsWith(path.slice(0, -1)) : asked === path));
-  // "/teams-dispatch" is a base that the code adds a path to.
-  return matches(address) || matches(`${address}/x`);
+  return routes.some(({ path }) => (path.endsWith("*") ? address.startsWith(path.slice(0, -1)) : address === path));
 }
 
-/** Backend addresses in one browser file, each cut at its first `${` or `?`. */
+/**
+ * The addresses that one browser file asks for, as the proxy sees them: no
+ * query, and "x" for each value filled in at run time. A constant counts as the
+ * templates that extend it, and as itself when it is used alone or not at all.
+ */
 function addresses(source: string): string[] {
   const makesRequests = /\b(fetch|EventSource)\b/.test(source);
-  return [...source.matchAll(/["'`](\/[A-Za-z][^"'`\s]*)/g)]
-    .map(([, literal]) => literal)
-    .filter((literal) => makesRequests || /^\/[^/]+\/./.test(literal))
-    .map((literal) => literal.split(/\$\{|\?/, 1)[0])
+  const constant = /\bconst (\w+) = (["'`])(\/[A-Za-z][^"'`\s]*)\2/g;
+  const constants = [...source.matchAll(constant)].map(([, name, , value]) => ({ name, value }));
+  const rest = source.replace(constant, "");
+
+  const literals = [...rest.matchAll(/["'`](\/[A-Za-z][^"'`\s]*)/g)].map(([, literal]) => literal);
+  for (const { name, value } of constants) {
+    const extended = [...rest.matchAll(new RegExp(`\\$\\{${name}\\}([^\`\\s]*)`, "g"))].map(([, suffix]) => value + suffix);
+    const alone = new RegExp(`\\b${name}\\b`).test(rest.replaceAll(`\${${name}}`, ""));
+    literals.push(...extended, ...(alone || extended.length === 0 ? [value] : []));
+  }
+  return literals
+    .map((literal) => literal.replace(/\$\{[^}]*(\}|$)/g, "x").split("?", 1)[0])
+    .filter((address) => makesRequests || /^\/[^/]+\/./.test(address))
     .filter((address) => !servedByUI.test(address) && !notBackend.has(address));
 }
 
@@ -75,9 +85,10 @@ describe.each(caddyfiles)("%s", (name) => {
   });
 
   // spec: runtime-composition / The proxy files route every backend path the browser calls
-  it("sends GraphQL to the path the backend serves it on", () => {
-    const graphql = backendRoutes(caddyfile).find(({ path }) => path === "/graphql");
-    expect(graphql?.body).toMatch(/^\t\trewrite \* \/graph-gateway\/graphql$/m);
+  it("changes the path of GraphQL only, to the one the backend serves it on", () => {
+    const changed = backendRoutes(caddyfile).filter(({ body }) => /^\t+(rewrite|uri|method)\b/m.test(body));
+    expect(changed.map(({ path }) => path)).toEqual(["/graphql"]);
+    expect(changed[0].body).toMatch(/^\t\trewrite \* \/graph-gateway\/graphql$/m);
   });
 });
 
@@ -88,22 +99,34 @@ it.each(["Caddyfile", "Caddyfile.dev"])("%s opens only the message list of the m
 });
 
 describe("the check itself", () => {
-  const block = (path: string, to: string) => `\thandle ${path} {\n\t\treverse_proxy ${to}\n\t}\n`;
-  const caddyfile = block("/loops/*", "{$BACKEND_HOST:backend:8080}") + block("/graph/triples", "backend:8080");
+  const block = (path: string, to = "{$BACKEND_HOST:backend:8080}") => `\thandle ${path} {\n\t\treverse_proxy ${to}\n\t}\n`;
 
   // spec: runtime-composition / The proxy files route every backend path the browser calls
   it.each([
-    ['fetch("/new/path")', ["/new/path"]],
-    ['fetch("/new")', ["/new"]],
-    ["request(`/new/${id}/x?limit=5`)", ["/new/"]],
-    ['const BASE = "/new"; fetch(`${BASE}/x`)', ["/new"]],
-    ['fetch("/graph")', ["/graph"]],
-    ['fetch("/graph/triples?limit=5")', []],
-    ['const BASE = "/loops"; fetch(`${BASE}/${id}`)', []],
-    ['fetch("/api/work/items")', []],
-    ['const command = "/research";', []],
-  ])("reads %s", (source, expected) => {
-    expect(unrouted(source, caddyfile)).toEqual(expected);
+    // An address nobody routed.
+    ['fetch("/new/path")', "/loops/*", ["/new/path"]],
+    ['fetch("/new")', "/loops/*", ["/new"]],
+    ["request(`/new/${id}/y?limit=5`)", "/loops/*", ["/new/x/y"]],
+    ['fetch("/graph")', "/graph/triples", ["/graph"]],
+    // A bare path and a route for its children only.
+    ['fetch("/facts/all?limit=5")', "/facts/all/*", ["/facts/all"]],
+    ['fetch("/facts/all?limit=5")', "/facts/all", []],
+    ['const URL = "/facts/all"; fetch(q ? `${URL}?${q}` : URL)', "/facts/all/*", ["/facts/all"]],
+    ['const URL = "/facts/all"; fetch(q ? `${URL}?${q}` : URL)', "/facts/all", []],
+    // A path with something added and a route for its base only.
+    ["fetch(`/pages/${id}?limit=5`)", "/pages/", ["/pages/x"]],
+    ["fetch(`/pages/${id}?limit=5`)", "/pages/*", []],
+    ['const BASE = "/old/pages"; fetch(`${BASE}/${encodeURIComponent(id)}?${q}`)', "/old/pages", ["/old/pages/x"]],
+    ['const BASE = "/old/pages"; fetch(`${BASE}/${encodeURIComponent(id)}?${q}`)', "/old/pages/*", []],
+    // A base used both ways needs both.
+    ['const BASE = "/flow/all"; fetch(BASE); fetch(`${BASE}/${id}`)', "/flow/all", ["/flow/all/x"]],
+    ['const BASE = "/flow/all"; fetch(BASE); fetch(`${BASE}/${id}`)', "/flow/all/*", ["/flow/all"]],
+    ['export const BASE = "/flow/all";', "/flow/all/*", ["/flow/all"]],
+    // Not a backend address.
+    ['fetch("/api/work/items")', "/loops/*", []],
+    ['const command = "/research";', "/loops/*", []],
+  ])("reads %s against %s", (source, path, expected) => {
+    expect(unrouted(source, block(path)).sort()).toEqual(expected);
   });
 
   // spec: runtime-composition / The proxy files route every backend path the browser calls
