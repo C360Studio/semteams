@@ -265,6 +265,10 @@ Sign-in protects the page and port 8080. These have no sign-in, so nobody else m
 Port 8080 is plain HTTP, so let only the proxy reach it. A proxy of your own in front of Caddy can log the address of a sign-in
 reply, which holds a short-lived code: leave the query of `/auth/callback` out of its log, as the three Caddyfiles in `ui/` do.
 
+### Backups
+
+SemTeams keeps its work in NATS only. [Back up, restore and export](backup.md) says how to copy it and bring it back.
+
 ### Work items in the graph
 
 SemTeams can keep a copy of your programs, projects and GitHub issues in its graph, so that other things can be linked to them. It
@@ -306,7 +310,7 @@ curl -s -X DELETE localhost:8080/work-graph/links -d '{"from":"<item>","relation
 
 Both can be sent again without harm. You can remove only your own links, and a link from GitHub only on GitHub. With sign-in on, `curl`
 cannot sign in: sign in to the page with the `write` role on all programs, and send the same requests from the browser's console with
-`fetch`. A lost graph loses people's links, because there is no backup yet; the copy itself comes back with the same IDs.
+`fetch`. A lost graph loses people's links unless you have a [backup](backup.md); the copy itself comes back with the same IDs.
 
 **Reading parents and blockers:**
 
