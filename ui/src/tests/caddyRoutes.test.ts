@@ -98,6 +98,15 @@ it.each(["Caddyfile", "Caddyfile.dev"])("%s opens only the message list of the m
   expect(open.map(({ path }) => path)).toEqual(["/message-logger/entries"]);
 });
 
+// Operators call these, and no browser code does, so the first check misses them.
+//
+// spec: work-entities / A person can link two work entities
+it.each(caddyfiles)("%s routes the work graph", (name) => {
+  const routes = backendRoutes(readFileSync(name, "utf8"));
+  const addresses = ["/work-graph/links", "/work-graph/observation"];
+  expect(addresses.filter((address) => !routed(address, routes))).toEqual([]);
+});
+
 describe("the check itself", () => {
   const block = (path: string, to = "{$BACKEND_HOST:backend:8080}") => `\thandle ${path} {\n\t\treverse_proxy ${to}\n\t}\n`;
 

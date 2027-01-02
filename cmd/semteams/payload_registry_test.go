@@ -12,6 +12,7 @@ import (
 	"github.com/c360studio/semteams/cmd/semteams/research"
 	"github.com/c360studio/semteams/cmd/semteams/semsource"
 	"github.com/c360studio/semteams/cmd/semteams/signin"
+	"github.com/c360studio/semteams/cmd/semteams/workgraph"
 	"github.com/c360studio/semteams/internal/agentic"
 	"github.com/c360studio/semteams/internal/runtimecatalog"
 )
@@ -87,6 +88,12 @@ func TestProductionPayloadRegistryDecodesProductPayloads(t *testing.T) {
 	at := time.Date(2026, 10, 3, 12, 0, 0, 0, time.UTC)
 	payloads := []message.Payload{
 		&signin.PersonEntity{ID: "c360.semteams.semteams.work.person.catalog", Name: "Catalog", WrittenAt: at},
+		&workgraph.Entity{ID: "c360.semteams.portfolio.work.program.catalog", Type: "program", Kind: "portfolio", Title: "Catalog", Key: "program:catalog", WroteAt: at},
+		&workgraph.Entity{ID: "c360.semteams.portfolio.work.project.catalog", Type: "project", Kind: "portfolio", Title: "Catalog", Key: "project:catalog",
+			PartOf: []string{"c360.semteams.portfolio.work.program.catalog"}, WroteAt: at},
+		&workgraph.Entity{ID: "c360.semteams.github.work.item.github-com-1", Type: "item", Kind: "github", Title: "Catalog", Key: "a/b#1",
+			URL: "https://github.com/a/b/issues/1", State: "open", PartOf: []string{"c360.semteams.portfolio.work.project.catalog"},
+			Parent: "c360.semteams.github.work.item.github-com-2", BlockedBy: []string{"c360.semteams.github.work.item.github-com-3"}, WroteAt: at},
 		&research.Artifact{LoopID: "research-1", Revision: 1, TestHarness: "catalog-test", ProducedAt: at},
 		&devviaspec.Plan{LoopID: "research-1", Revision: 1, Goal: "catalog parity", Context: "frozen baseline", Epics: []string{"registration"}, ProducedAt: at},
 		&semsource.EntityPayload{ID: "c360.semteams.source.repo.file.catalog", UpdatedAt: at},
