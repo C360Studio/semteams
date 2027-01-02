@@ -16,8 +16,8 @@ Approving accepts the recommended option of each decision unless you name anothe
 - **An answer that arrives after the loop's time limit is counted.** It is paid for, and today it is dropped from the cost (D4).
 - **If one call in a loop has no known price, the loop shows no cost,** not a sum that is too low (D3).
 - **Costs already stored stay wrong.** They are not recalculated (D5).
-- **Agents can still read what a run cost, as today.** I read your #492 ruling as covering the costs of work items, such as a parts
-  purchase. This change stores none of those, and agents cannot read any (D6).
+- **Agents no longer see what a run cost, or the model prices,** when they look something up in the graph. That follows your ruling on #492.
+  Operators still see them, and agents still see token counts (D6).
 - **No paid run is needed to approve or merge this.** The two paid runs of 2026-12-31 recorded Google's own counts for all 65 calls,
   and the tests use those.
 - **From 2027-01-12 the cost will read too low again, by up to about 16% on those two runs.** Google then charges 1.25 times the input
@@ -38,7 +38,7 @@ $0.80. An operator cannot judge spending from that, and every total, estimate or
 
 ## What changes
 
-- `internal/agentic/`: the usage read from a response, the cost of each call, and one new fact, `agent.loop.tokens-cached-in`.
+- `internal/agentic/`: the usage read from a response, the cost of each call, one new fact, and what the graph tools return to agents.
 - `configs/`: cached prices for the two Gemini models and the mock ones. `schemas/` and `specs/` are regenerated.
 - `test/e2e/mock/`: the mock model reports cached input, so the journeys use this path.
 - Review: a cross-agent review in the `go-reviewer` lane. No UI code changes.

@@ -27,8 +27,8 @@ which a call was answered by an endpoint without an input or output price SHALL 
 ### Requirement: Cached input is counted and priced apart
 
 Input that the provider reports as read from its cache SHALL be charged at the endpoint's configured cached price, and at its
-input price when none is configured. The loop SHALL record the count in `agent.loop.tokens-cached-in`, as a part of
-`agent.loop.tokens-in`, and SHALL record no such fact when no cached input was reported.
+input price when none is configured. When any of its calls reported a cached count, zero included, the loop SHALL record their
+sum in `agent.loop.tokens-cached-in`, as a part of `agent.loop.tokens-in`. When none did, it SHALL record no such fact.
 
 #### Scenario: Cached input was reported
 
@@ -36,7 +36,13 @@ input price when none is configured. The loop SHALL record the count in `agent.l
 - **WHEN** it completes on `gemini-flash` with the shipped configuration
 - **THEN** it SHALL record 200,000 tokens in, 150,000 cached tokens in, and 0.83625 USD
 
-#### Scenario: No cached input was reported
+#### Scenario: A reported zero
+
+- **GIVEN** a loop with one response that reports a cached count of 0 and one that carries no cached count
+- **WHEN** it completes
+- **THEN** all input SHALL be charged at the input price, and `agent.loop.tokens-cached-in` SHALL be 0
+
+#### Scenario: No cached count was reported
 
 - **GIVEN** a loop whose responses carry no cached count
 - **WHEN** it completes
@@ -82,12 +88,21 @@ loop's tokens and cost.
 - **WHEN** it is delivered again
 - **THEN** the loop's tokens and cost SHALL stay as they were
 
-### Requirement: Run cost is kept apart from work item cost
+### Requirement: Agents do not see run cost by default
 
-Loop cost SHALL be recorded only under `agent.loop.`. The agent runtime SHALL write no `work.cost.` predicate.
+`agent.loop.cost-usd` SHALL stay in the graph for operators. Entity records that the graph tools return to a model SHALL omit
+it, `agent.model.input-price` and `agent.model.output-price`, and SHALL keep every other statement, token counts included. The
+agent runtime SHALL write no `work.cost.` predicate.
 
-#### Scenario: The facts of an ended loop
+#### Scenario: One priced loop, read by an operator and by an agent
 
-- **GIVEN** a loop that completed with a cost
-- **WHEN** its stored entity is read
-- **THEN** it SHALL have `agent.loop.cost-usd` and no predicate that starts with `work.cost.`
+- **GIVEN** a loop that completed on real NATS with a cost
+- **WHEN** its entity is read from storage, and through `query_entity`, `query_entities` and, as a neighbor, `query_neighbors`
+- **THEN** the stored entity SHALL have `agent.loop.cost-usd` and no predicate that starts with `work.cost.`
+- **AND** none of the three tool results SHALL contain the cost's name or value, and each SHALL contain the loop's token counts
+
+#### Scenario: A model's prices
+
+- **GIVEN** a stored model endpoint entity with its two prices
+- **WHEN** an agent reads it with `query_entity`
+- **THEN** the result SHALL have its provider and model name, and neither price

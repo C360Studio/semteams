@@ -31,6 +31,10 @@ Twelve of the 65 responses have no `prompt_tokens_details`; the other 53 have `c
 - [Anthropic's OpenAI-compatible endpoint](https://platform.claude.com/docs/en/api/openai-sdk), which our Claude entries use: no prompt caching, and both detail objects are
   always empty. The full input price is therefore right there, and no write price is needed.
 
+- **Agents:** `query_entity`, `query_entities` and `query_neighbors` return stored records whole (`tools/executors/graph_query.go:251-267`, `:327-344`, `:856-864`), and the
+  coordinator has the first by default (`configs/flow-bootstrap.json:627-633`). `query_relationships` and `query_by_type` return no property values, and
+  `read_loop_result` returns no tokens or cost from the terminal event (`tools/loop_result.go:132-160`).
+
 **Framework alignment:** the agent runtime owns loop cost (ADR-061). No new tool, bucket, stream or component; one predicate and one configuration field.
 
 ## Goals / Non-Goals
@@ -57,8 +61,9 @@ The recorded cost equals list price times what the provider reported, call by ca
   cached count, and the writer stamps them. One call without a price leaves the loop without a cost. An endpoint is unnamed only in a response produced before the
   upgrade; the preferred endpoint is used then, as today. `agent.loop.model-used` still names the preferred one.
 - **B: keep one sum at the preferred endpoint.** Fewer fields, but a coordinator loop that moved from `gemini-pro` to `gemini-flash` is charged twice the price.
-- **Cached count:** `agent.loop.tokens-cached-in` is part of `tokens-in`, and is written only when above 0. Without it, a reader knows that no cached input was
-  *reported*, which a UI must show as unknown, not as 0%. The ratio is not stored, because it is one division. **Adopter seam:** do not add the two counts.
+- **Cached count:** sum the reported cached counts. Stamp the sum as `agent.loop.tokens-cached-in`, zero included, if any count was reported. Omit the fact when none was
+  reported. So 0 is a measured zero, and a missing fact is unknown. A call's count is therefore optional in the response and on the terminal event, not a plain number. The ratio
+  is not stored, because it is one division. **Adopter seam:** the count is part of `tokens-in`; do not add the two.
 
 ### D4. The last call
 - **A (recommended): add the call to the totals before the two checks.** The loop still ends in the same way. **B: leave it.** The most expensive call is often the last.
@@ -68,8 +73,14 @@ The recorded cost equals list price times what the provider reported, call by ca
   while the file's `version` is unchanged (`SE/config/manager.go:503`). **B: delete old cost facts.** It removes history for no reader.
 
 ### D6. What agents can read
-- **A (recommended): run cost stays readable, and no `work.cost.` name is written.** `query_entity` returns whole loop entities today. The ruling on #492 is under work
-  item costs and pricing documents. **B: hide `agent.loop.cost-usd` too.** It needs the filter that the first writer of `work.cost.` has to build; say so if you meant it.
+- **A (recommended): keep `agent.loop.cost-usd` in the graph for operators, and omit it from model-facing entity results by default.** The rulings on
+  [#492](https://github.com/C360Studio/semteams/issues/492#issuecomment-8281964804) and [#490](https://github.com/C360Studio/semteams/issues/490#issuecomment-8281965114) keep cost
+  fields out of model requests, and are not limited to `work.cost.` names. One function in the graph tools removes the statements from a record before `query_entity`,
+  `query_entities` and `query_neighbors` return it. Token counts stay. It also removes `agent.model.input-price` and `agent.model.output-price`, because a model could
+  multiply them with the token counts. Cost: an agent cannot report what a run cost. No setting and no permission system.
+- **B: leave cost readable.** That needs an exception from the owner, who has made none.
+- **Adopter seam:** a new cost fact is not hidden until its name is in that function. The first writer of a `work.cost.` value adds those there, and the documents that they
+  link to, which this change does not handle. This change writes no `work.cost.` name.
 
 ### D7. Cache writes from 2027-01-12
 - **A (recommended): say it, and add it once a real response shows the field.** All uncached input written would add $0.078 (16%) and $0.084 (11%) to the two runs.
@@ -84,10 +95,12 @@ The recorded cost equals list price times what the provider reported, call by ca
 - **Gaps that stay, for slice 3a:** a cancelled loop records no tokens or cost; after a restart a loop counts only its later calls; context summaries are not counted (none ran in
   the two paid runs); a response without `usage` counts as 0.
 
+- **Only the graph tools are filtered.** Whether `bash` or `http_request` can reach the backend's own HTTP routes was not examined here.
+
 ## Migration Plan
 
 No data change. A deployment with an existing store needs a fresh one, or a higher `version` in its file, to get the cached prices. Rollback is a revert.
 
 ## Open Questions
 
-None that block. D6 and D7 name what the owner may want to change.
+None that block. The paid check in D7 is the owner's to allow, and is not part of this change.
