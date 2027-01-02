@@ -44,30 +44,33 @@ Goals: one entity for one thing, links that survive a refresh, and a reader that
   A pass writes programs, then projects, then each repository's issues, following GitHub's next-page link on the same host only. It reads
   everything each time, so it repairs itself and keeps no cursor. Cost: about 34 requests a pass for C360, 200 an hour of a token's 5,000.
   It needs a token, because 60 an hour without one would also starve `/work` and `github_read`. GitHub being down never stops the boot.
-- **B: read only what changed since the last pass.** About three requests a pass, but a missed change stays missed until restart. It can
-  replace A later.
+- **B: read only what changed since the last pass.** About three requests a pass, but a missed change stays missed until restart.
 - **C: the UI server writes what `/work` reads.** No second read, but nothing is stored until someone opens the page, and the write path
   would leave the backend.
 - **Adopter seam:** set the portfolio path and a token. Do nothing and no issue is stored; `GET /work-graph/observation` says why.
 
 ### D2. One thing, one entity
 
-- **A (recommended): the ID is computed from the source key.** `<org>.<platform>.<source>.work.<type>.<name>-<hash>`: source `github` or
-  `portfolio`, a readable part of at most 80 characters, and 16 hex digits of the key's SHA-256. Keys are `owner/repo#number` in lower
-  case (the text of `run.issue.ref`), `project:<id>` and `program:<id>`. Two sightings compute one ID, and a run's reference gives its
-  item's ID with no lookup. Cost: a renamed repository gets new entities. An issue whose address names another repository than the one
-  configured fails that repository's read, so an old and a new name never both store it.
-- **B: an ID from GitHub's internal issue ID.** It survives a rename, but a reference cannot be turned into an ID without the alias index.
-- **C: look the key up as an alias first,** as #490 suggested. It needs a component that is not running, and its index lags the write, so
-  two quick sightings could still make two entities.
-- **Adopter seam:** call the one function that computes IDs. The key is still stored, so an alias index can be added later.
+- **A (recommended): an item's ID comes from GitHub's own ID of the issue,** the `id` field, which is not the number people see:
+  `<org>.<platform>.github.work.item.<host>-<id>`, for example `github-com-7449809489`. The host keeps two GitHub servers apart.
+  `work.source.key` is the current `owner/repo#number` in lower case, the text of `run.issue.ref`, and `work.source.url` the current
+  address; neither is the identity. After a rename is corrected in the portfolio, the same items get the new key and address and keep
+  their links. Another issue at the old address is another entity.
+- **B: an ID computed from `owner/repo#number`.** A run's reference would give the ID at once, but a renamed repository gets second
+  entities without their links, and a new issue at the old address inherits links that are not its own.
+- **C: look the key up as an alias first,** as #490 suggested. That component is not running, and its index lags the write.
+- **Programs and projects** have no ID but the operator's: `<org>.<platform>.portfolio.work.<type>.<name>-<hash>`, a readable part of at
+  most 80 characters and 16 hex digits of the SHA-256 of `program:<id>` or `project:<id>`.
+- **A repository listed under its old name:** GitHub redirects the read, and the addresses name the new one. The read then ends as
+  `failed` with both names and changes nothing, so two entries for one repository cannot overwrite each other's projects.
+- **Adopter seam:** to find an item, ask `GET /graph/triples` for `work.source.key` with the key as object; the subject is the ID. An item
+  that is no longer observed keeps its last key, so the answer can hold two. Never build an item's ID from a reference.
 
 ### D3. What a failed read and a vanished item do
 
 - **A (recommended): never remove.** The refresh only creates and updates. The portfolio document and each repository have a state in
   memory: `pending` before its first pass since the start, `complete`, `partial` (some pages or items were stored) or `failed`, with a
-  reason and the time of the last complete pass. A reader says "none" only on `complete`. Cost: deleted issues and dropped repositories
-  stay, still part of their last project.
+  reason and the last complete time. A reader says "none" only on `complete`. Cost: deleted issues and dropped repositories stay.
 - **B: remove after a complete pass that lacks the item.** It deletes people's links, and one wrong "complete" is not undone.
 - **Adopter seam:** a total over a project's items checks that the repository is still in the portfolio.
 
@@ -82,16 +85,13 @@ Goals: one entity for one thing, links that survive a refresh, and a reader that
 
 ### D5. Links people make
 
-- **A (recommended): the person's own statement on the first entity,** with source `operator:<person id>` and the time. `POST` and `DELETE
-  /work-graph/links` take `from`, `relation` and `to`, each end as a key or an entity ID. Both ends must be stored. Allowed: item
-  `part-of` project, item `parent` or `blocked-by` item, item, project or program `serves` goal, item `about` or `evidenced-by` document.
-  An entity cannot link to itself. Goals and documents are accepted once something stores them. `assigned-to` is refused: GitHub holds
-  that for an observed item. Repeating a request changes nothing, so it is safe after an unclear failure. A write that meets another one
-  reads again and retries.
-- **B: also a form on the Work page.** It covers item links only, and #488 would rebuild it for goals.
-- **C: an entity for each link.** Every reader takes two steps (rejected in #490, D5).
-- **Roles:** write on all programs to link, read for the state. Roles on one program are #533's. Only the maker can remove a link, so one
-  made by someone who left stays.
+- **A (recommended): the person's own statement on the first item,** with source `operator:<person id>` and the time. `POST` and `DELETE
+  /work-graph/links` take `from`, `relation` and `to`; both ends are IDs of stored entities. Allowed: item `part-of` project, item
+  `parent` item, item `blocked-by` item, never to itself. Only items get a contract for links; links to goals and documents come with
+  their writers. Adding or removing one keeps the person's others. Repeating a request changes nothing, so it is safe after an unclear
+  failure. A write that meets another one reads again and retries. Linking takes the write role on all programs. Only the maker can remove a
+  link, so one made by someone who left stays.
+- **B: also a form on the Work page.** #488 would rebuild it for goals. **C: an entity for each link.** Every reader takes two steps.
 - **Adopter seam:** two sources may state one link, so count distinct targets. Parents can form a circle: a walk remembers where it was.
 
 ### D6. The address of a program or project
@@ -108,8 +108,8 @@ Goals: one entity for one thing, links that survive a refresh, and a reader that
 
 ## Risks / Trade-offs
 
-- **Declared cost:** every stored issue slows each graph read. By the probe's numbers one open Runs page keeps up with its poll to
-  roughly 10,000 entities; past that it needs an indexed read from SemEngine.
+- **Declared cost:** every stored issue slows each graph read. By the probe's numbers one open Runs page keeps up with its poll to roughly
+  10,000 entities; past that it needs an indexed read from SemEngine.
 
 ## Migration Plan
 

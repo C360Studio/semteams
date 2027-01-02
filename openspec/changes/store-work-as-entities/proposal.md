@@ -14,16 +14,18 @@ Approving accepts the recommended option of each decision unless you name anothe
   the Runs page read more slowly: measured as fine for your 1,634, and expected to fall behind near 10,000 (D1).
 - **This needs a GitHub token on the server.** Without one, programs and projects are stored and issues are not, and the
   status answer says why. GitHub's limit for reads without a token is too low for this (D1).
-- **Renaming a repository gives its issues new entities.** Links made on the old ones stay there and do not follow. The refresh
-  stops for that repository and says so, until you put the new name in the portfolio document (D2).
+- **A renamed repository keeps its issues and their links.** Until you put the new name in the portfolio document, the refresh stops
+  for that repository and says so. Then the same entries get the new name. Changing the ID of a program or project in that document
+  makes a new entry (D2).
 - **Nothing is ever removed from the copy.** An issue deleted on GitHub, or a repository you take out of the portfolio, stays as
   it was last seen (D3).
 - **The copy holds the title, the address, open or closed, and the projects.** Board status, priority, assignee, parent and
   blockers on GitHub are not copied yet. The Work page still reads those from GitHub, as today (D4).
-- **People with the write role on all programs can link two entries,** for example "blocked by" across repositories. The link
-  keeps the person and the time. Only that person can take it back (D5).
-- **There is no screen for links yet.** They are made through an address on the backend, also open through the proxy. The first
-  screen comes with goals (#488). Until #532, links are lost if the graph is lost; the copied issues come back by themselves (D5).
+- **People with the write role on all programs can add three links to an issue:** it also belongs to another project, it is part of
+  a larger issue, or another issue blocks it, across repositories too. The link keeps the person and the time. Only that person can
+  take it back. Links to goals and documents come with the steps that store those (D5).
+- **There is no screen for links yet.** They are made through an address on the backend, also open through the proxy, with IDs looked
+  up first. Until #532, links are lost if the graph is lost; the copied issues come back by themselves with the same IDs (D5).
 - **Programs and projects have no web address,** because they come from a file on the server. The rule from #490 that every
   copied entry has one is relaxed for them (D6).
 - **Agents can read the copied titles and addresses,** as they can already read whole issues. The graph page shows

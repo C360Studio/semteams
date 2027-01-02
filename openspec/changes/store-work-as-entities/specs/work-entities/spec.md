@@ -3,8 +3,8 @@
 ### Requirement: Observed work has one entity for each thing
 
 With a portfolio document, SemTeams SHALL store one `work.program` and one `work.project` entity for each entry in it, and with a
-GitHub token also one `work.item` entity for every issue, open or closed, of each configured repository. The entity ID SHALL be
-computed from the source key alone. SemTeams SHALL NOT write to GitHub.
+GitHub token also one `work.item` entity for every issue, open or closed, of each configured repository. An item's ID SHALL
+come from GitHub's stable ID of the issue and its host, and the other two from their portfolio ID. SemTeams SHALL NOT write to GitHub.
 
 #### Scenario: What is stored
 
@@ -28,17 +28,30 @@ computed from the source key alone. SemTeams SHALL NOT write to GitHub.
 - **WHEN** its issue gets a new title and is closed, and the repository is observed again
 - **THEN** the entity has the new title and the state `closed`, and not the old values
 
-#### Scenario: Keys that look alike
+#### Scenario: Portfolio IDs that look alike
 
-- **GIVEN** the repositories `a-b/c` and `a/b-c`, and project IDs with spaces, punctuation or no ASCII letters
+- **GIVEN** project IDs that differ only in punctuation or capitals, or that have no ASCII letters
 - **WHEN** they are observed
-- **THEN** each thing has its own valid entity ID
+- **THEN** each project has its own valid entity ID
 
 #### Scenario: A repository that was renamed
 
 - **GIVEN** a portfolio that lists a repository under its old name
 - **WHEN** GitHub answers with issues whose address names another repository
-- **THEN** none of them is stored under either name, and the repository's state is `failed` with both names in the reason
+- **THEN** no entity is added or changed, and the repository's state is `failed` with both names in the reason
+
+#### Scenario: The portfolio gets the new name
+
+- **GIVEN** an observed item that a person linked to a blocker, and its repository renamed since
+- **WHEN** the portfolio lists the new name, SemTeams restarts, and the repository is observed
+- **THEN** the item is the same entity, with the new key and address and no old ones
+- **AND** the link is still there with that person and the original time
+
+#### Scenario: Another issue at an old address
+
+- **GIVEN** a linked item whose repository was renamed, and a new repository under the old name
+- **WHEN** an issue with the same number in the new repository is observed
+- **THEN** it is another entity, and it has none of the first item's links
 
 #### Scenario: An empty graph
 
@@ -106,14 +119,26 @@ observation of other repositories.
 ### Requirement: A person can link two work entities
 
 `POST /work-graph/links` SHALL store a link between two stored work entities as that person's statement on the first, with source
-`operator:<person>` and the time. `DELETE` on the same path SHALL remove only the caller's own. An end SHALL be a source key or an
-entity ID. Only the links in the scenario below SHALL be accepted.
+`operator:<person>` and the time. `DELETE` on the same path SHALL remove only the caller's own. Each end SHALL be the ID of a
+stored entity. Only the links in the scenario below SHALL be accepted.
 
 #### Scenario: The links that are accepted
 
-- **GIVEN** stored entities of every work type
+- **GIVEN** stored items, projects, programs and people
 - **WHEN** a person sends each relation between each pair of types
-- **THEN** exactly these are stored: item `part-of` project; item `parent` item; item `blocked-by` item; item, project or program `serves` goal; item `about` document; item `evidenced-by` document
+- **THEN** exactly these are stored: item `part-of` project, item `parent` item, and item `blocked-by` item
+
+#### Scenario: Finding the ID of an end
+
+- **GIVEN** an observed item
+- **WHEN** a person with the read role on all programs asks `GET /graph/triples` for `work.source.key` with `owner/repo#number` in lower case
+- **THEN** the subject of the answer is the ID that the link takes
+
+#### Scenario: One link among several
+
+- **GIVEN** an item that one person marked as blocked by two others
+- **WHEN** that person adds a third blocker and removes the first
+- **THEN** the second keeps its person and original time, and the third is stored
 
 #### Scenario: A link outlives the next observation
 
@@ -136,7 +161,7 @@ entity ID. Only the links in the scenario below SHALL be accepted.
 
 #### Scenario: A link that is refused
 
-- **GIVEN** a link with an end that is not stored, with both ends the same, with `assigned-to`, a `work.cost.` name or an unknown relation, or with a wrong type at either end
+- **GIVEN** a link with an end that is not stored or is a source key, with both ends the same, with `assigned-to`, a `work.cost.` name or an unknown relation, or with a wrong type at either end
 - **WHEN** it is sent
 - **THEN** it is refused with a reason that names the problem, and nothing is stored
 
