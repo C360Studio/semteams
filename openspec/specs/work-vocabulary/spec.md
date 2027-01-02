@@ -27,7 +27,7 @@ checked. A refused declaration SHALL stop startup.
 ### Requirement: Work entities name their source of authority
 
 A work entity SHALL carry one `work.source.authority`, `observed` or `native`, and a `work.source.kind`. An observed entity
-SHALL also carry `work.source.key` and `work.source.url`. The same thing in a second source SHALL be a
+SHALL also carry `work.source.key`, and `work.source.url` when its source gives the record a web address. The same thing in a second source SHALL be a
 `core.identity.alias` on the one entity, not a second entity.
 
 #### Scenario: A key resolves to its entity
@@ -41,6 +41,12 @@ SHALL also carry `work.source.key` and `work.source.url`. The same thing in a se
 - **GIVEN** a fixture program with an item read from GitHub and an item created in SemTeams
 - **WHEN** its statements are checked
 - **THEN** the first has authority `observed` with a key and a URL, and the second has authority `native`
+
+#### Scenario: A project from the portfolio document
+
+- **GIVEN** a project read from the portfolio document, which is a file on the server
+- **WHEN** its statements are checked
+- **THEN** it has authority `observed`, kind `portfolio` and a key, and no URL
 
 ### Requirement: One vocabulary expresses both reference programs
 

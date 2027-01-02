@@ -28,6 +28,15 @@ Each task writes its failing tests first, and `task mutate:check` reports `detec
 
 - [x] 4.1 Run the `work-board` and `research-mvp` journeys on a fresh mock-LLM stack, which has a portfolio and no token. Acceptance: both pass, and the state names the missing token.
 - [x] 4.2 Run one pass against the real C360 repositories, reading only. Acceptance: the number of stored items equals GitHub's count of issues for each repository, and the pull request records the counts, the time and the requests used. One pass over a public repository with real parents and blockers stores the relations that GitHub shows for it.
-- [ ] 4.3 Run `task validate` on a clean tree. Acceptance: it passes, with the result in the pull request.
-- [ ] 4.4 The `go-reviewer` and `svelte-reviewer` lanes of a cross-agent review record `Verdict: APPROVE`.
-- [ ] 4.5 In one documents-only commit, archive this change with every task ticked. Acceptance: `task spec:check` and `task test:spec` pass.
+- [x] 4.3 Run `task validate` on a clean tree. Acceptance: it passes, with the result in the pull request.
+- [x] 4.4 The `go-reviewer` and `svelte-reviewer` lanes of a cross-agent review record `Verdict: APPROVE`.
+- [x] 4.5 In one documents-only commit, archive this change with every task ticked. Acceptance: `task spec:check` and `task test:spec` pass.
+
+## 5. Fixes from review round 1
+
+The three findings of the [record at `560e06e6`](https://github.com/C360Studio/semteams/pull/537#issuecomment-8311511189), fixed in `c7e6eec0` and [approved there](https://github.com/C360Studio/semteams/pull/537#issuecomment-8312079563). The design and the spec deltas did not change.
+
+- [x] 5.1 Two GitHub hosts whose names differ only in a hyphen and a dot give two item IDs, for an item and for its parent and blockers; a host name with an underscore is refused (`workgraph/entity.go`, D2-A). Acceptance: after a change of server over one graph, the second item has none of the first one's links.
+- [x] 5.2 An answer that lacks the issue list, the page flag or a relation field is not used, and a blocker list shorter than its count keeps the observed parent as well as the observed blockers (`githubread/all_issues.go`, `workgraph/store.go`, D8-A). Acceptance: the last complete time stays, and the next whole answer removes what is gone.
+- [x] 5.3 `DELETE /work-graph/links` refuses a link whose end is not a stored work entity, as `POST` does (`workgraph/links.go`, D5-A). Acceptance: a missing end and a container are refused in both directions with both methods, and removing a stored link twice succeeds.
+- [x] 5.4 Compare each stored relation with GitHub's for two public repositories, as the note on 4.2 asks. Acceptance: the same 652 parents and 16 blockers by target, recorded in the pull request.
