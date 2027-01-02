@@ -28,7 +28,6 @@ SemTeams read at `f0dc6500`, #531 at `c5caa24b`, #532 at `753d816a`, SemEngine a
 with no new tool, bucket or stream. History describes one entity and drives nothing, so it does not compete with SemEngine #24.
 
 ## Goals / Non-Goals
-
 Daily use without a second tool, and a stored form that later steps add to. Non-goals are in the proposal.
 
 ## Decisions
