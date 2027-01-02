@@ -420,13 +420,29 @@ func TestParentsAndBlockersAreObserved(t *testing.T) {
 	require.Equal(t, "failed", state.State)
 	require.Contains(t, state.Reason, "Something went wrong")
 
-	// A short list adds and keeps; the rest of the issue is updated.
+	// Nor is an answer that lacks a relation field, though it has no error in it.
+	completed := states(t, observer)["org/chassis"].LastCompleteAt
+	require.NotNil(t, completed)
+	for _, field := range []string{"parent", "blockedBy"} {
+		gh.change(func() {
+			clear(gh.errors)
+			relate(frame, nil)
+			delete(frame, field)
+		})
+		observer.Pass(rig.ctx)
+		require.Equal(t, all, observed(1), field)
+		state = states(t, observer)["org/chassis"]
+		require.Equal(t, "failed", state.State, field)
+		require.Equal(t, completed, state.LastCompleteAt, field)
+	}
+
+	// A short list adds and keeps, the parent too; the rest of the issue is updated.
 	gh.change(func() {
-		clear(gh.errors)
-		relate(frame, ghRef(21, "org/parts", 1), ghRef(3, "org/chassis", 3))
+		relate(frame, nil, ghRef(3, "org/chassis", 3))
 		frame["blockedBy"].(map[string]any)["totalCount"] = 3
 	})
 	observer.Pass(rig.ctx)
+	require.Equal(t, completed, states(t, observer)["org/chassis"].LastCompleteAt)
 	require.Equal(t, []string{"blocked-by " + item(2), "blocked-by " + item(22), "blocked-by " + item(3), "parent " + item(21)}, observed(1))
 	require.Equal(t, []string{"Frame v2"}, rig.values(item(1), "dc.terms.title"))
 	state = states(t, observer)["org/chassis"]
@@ -515,14 +531,17 @@ func TestPeopleLinkWorkItems(t *testing.T) {
 		from, to string
 		status   int
 	}{
-		"to is not stored":   {motor, absent, http.StatusNotFound},
-		"from is not stored": {absent, motor, http.StatusNotFound},
-		"to is a container":  {motor, container, http.StatusNotFound},
-		"a key":              {motor, "org/parts#1", http.StatusBadRequest},
+		"to is not stored":    {motor, absent, http.StatusNotFound},
+		"from is not stored":  {absent, motor, http.StatusNotFound},
+		"to is a container":   {motor, container, http.StatusNotFound},
+		"a key":               {motor, "org/parts#1", http.StatusBadRequest},
+		"from is a container": {container, motor, http.StatusNotFound},
 	} {
-		status, answer := sendLink(rig, observer, http.MethodPost, "ada", tc.from, "blocked-by", tc.to)
-		require.Equal(t, tc.status, status, name)
-		require.NotEmpty(t, answer["error"], name)
+		for _, method := range []string{http.MethodPost, http.MethodDelete} {
+			status, answer := sendLink(rig, observer, method, "ada", tc.from, "blocked-by", tc.to)
+			require.Equal(t, tc.status, status, "%s %s", method, name)
+			require.NotEmpty(t, answer["error"], "%s %s", method, name)
+		}
 	}
 	require.Empty(t, links(rig, motor))
 	status, _ := sendLink(rig, observer, http.MethodPost, "", motor, "blocked-by", buy)
@@ -591,9 +610,11 @@ func TestPeopleLinkWorkItems(t *testing.T) {
 	// The graph does not answer: not "an end is missing".
 	deaf, err := newWorkObserver(types.PlatformMeta{Org: rig.org, Platform: rig.platform}, deafGraph{}, quietLogger())
 	require.NoError(t, err)
-	status, answer = sendLink(rig, deaf, http.MethodPost, "ada", motor, "blocked-by", buy)
-	require.Equal(t, http.StatusServiceUnavailable, status)
-	require.Contains(t, answer["error"], "send the same request again")
+	for _, method := range []string{http.MethodPost, http.MethodDelete} {
+		status, answer = sendLink(rig, deaf, method, "ada", motor, "blocked-by", buy)
+		require.Equal(t, http.StatusServiceUnavailable, status, method)
+		require.Contains(t, answer["error"], "send the same request again", method)
+	}
 
 	// The repository is renamed. Under the old name nothing changes.
 	gh.change(func() {
@@ -629,6 +650,27 @@ func TestPeopleLinkWorkItems(t *testing.T) {
 	require.NotEqual(t, motor, stranger)
 	require.Empty(t, links(rig, stranger))
 	require.Equal(t, want, links(rig, motor))
+
+	// The portfolio moves to another server, whose name looks like the first one's
+	// when dots and hyphens are not told apart, and whose issue has the same ID.
+	onServer := func(host, title string) string {
+		t.Helper()
+		gh.change(func() {
+			moved := ghIssue(42, "org/old", 9, title)
+			moved["url"] = "https://" + host + "/org/old/issues/9"
+			gh.issues["org/old"] = []map[string]any{moved}
+		})
+		require.Equal(t, "complete", states(t, observe(t, rig, rig.rt.mutation))["org/old"].State)
+		ids := workIDs(t, rig, "org/old#9")
+		return ids[slices.IndexFunc(ids, func(id string) bool { return rig.values(id, "dc.terms.title")[0] == title })]
+	}
+	first := onServer("git.lab.example.com", "On the first server")
+	status, _ = sendLink(rig, observer, http.MethodPost, "ada", first, "parent", buy)
+	require.Equal(t, http.StatusOK, status)
+	second := onServer("git-lab.example.com", "On the second server")
+	require.NotEqual(t, first, second)
+	require.Empty(t, links(rig, second))
+	require.Equal(t, []string{"On the first server"}, rig.values(first, "dc.terms.title"))
 
 	// Through the product's middleware the caller is who sign-in says.
 	off, err := signin.Load("off", "", "")

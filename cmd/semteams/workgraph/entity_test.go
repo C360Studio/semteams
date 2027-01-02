@@ -75,6 +75,29 @@ func TestAnItemWithoutARequiredFieldIsRefused(t *testing.T) {
 	require.ErrorContains(t, acme.portfolioEntity(typeProject, "alpha", "Alpha").Validate(), "part of nothing")
 }
 
+// Two servers whose names differ only in a hyphen and a dot stay apart, as
+// subjects and as targets, and a name that could not be told apart is refused.
+//
+// spec: work-entities / Observed work has one entity for each thing
+func TestHostsThatLookAlikeStayApart(t *testing.T) {
+	seen := map[string]string{}
+	for _, host := range []string{"git.lab.example.com", "git-lab.example.com", "git.lab-example.com", "git--lab.example.com"} {
+		i := issue(42, "org/repo", 7)
+		i.URL = "https://" + host + "/org/repo/issues/7"
+		i.Parent = &githubread.IssueRef{ID: 42, URL: i.URL}
+		i.Blocked = []githubread.IssueRef{*i.Parent}
+		e, err := acme.item(i, []string{"acme.dep1.portfolio.work.project.control"})
+		require.NoError(t, err, host)
+		require.NoError(t, semtypes.ValidateEntityID(e.ID))
+		require.Empty(t, seen[e.ID], "%s and %s", host, seen[e.ID])
+		seen[e.ID] = host
+		require.Equal(t, e.ID, e.Parent)
+		require.Equal(t, []string{e.ID}, e.BlockedBy)
+	}
+	_, _, err := acme.itemID(42, "https://git_lab.example.com/org/repo/issues/7")
+	require.ErrorContains(t, err, "DNS name")
+}
+
 // The ID of a target comes from the target's own address, not the item's.
 //
 // spec: work-entities / An item has the parent and blockers that GitHub reports

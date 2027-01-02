@@ -59,9 +59,9 @@ type Entity struct {
 	BlockedBy []string  `json:"blocked_by,omitempty"`
 	WroteAt   time.Time `json:"wrote_at"`
 
-	// blockersMissing keeps the observed blockers that are stored, because
-	// GitHub did not list all that it has.
-	blockersMissing bool
+	// relationsMissing keeps the observed parent and blockers that are stored,
+	// because GitHub did not list all that it has.
+	relationsMissing bool
 }
 
 func messageType(entityType string) message.Type {
@@ -225,7 +225,7 @@ func (a authority) item(issue githubread.RepositoryIssue, projects []string) (*E
 	}
 	e := &Entity{
 		ID: id, Type: typeItem, Kind: kindGitHub, Title: issue.Title, Key: address.repository + "#" + address.number,
-		URL: issue.URL, State: issue.State, PartOf: projects, blockersMissing: issue.BlockersMissing,
+		URL: issue.URL, State: issue.State, PartOf: projects, relationsMissing: issue.RelationsMissing,
 	}
 	if issue.Parent != nil {
 		if e.Parent, _, err = a.itemID(issue.Parent.ID, issue.Parent.URL); err != nil {
@@ -247,6 +247,13 @@ type issueAddress struct{ host, repository, number string }
 
 var issuePath = regexp.MustCompile(`^/([^/]+/[^/]+)/issues/([0-9]+)$`)
 
+// dnsName has no underscore, which hostInID uses for a hyphen: a dot and a
+// hyphen that became one character would give two servers one ID.
+var (
+	dnsName  = regexp.MustCompile(`^[A-Za-z0-9.-]+$`)
+	hostInID = strings.NewReplacer("-", "_", ".", "-")
+)
+
 // itemID returns the entity ID of the issue with GitHub's ID id at address.
 func (a authority) itemID(id int64, address string) (string, issueAddress, error) {
 	if id <= 0 {
@@ -260,7 +267,10 @@ func (a authority) itemID(id int64, address string) (string, issueAddress, error
 	if parsed.Hostname() == "" || match == nil {
 		return "", issueAddress{}, fmt.Errorf("%q is not the address of an issue", address)
 	}
+	if !dnsName.MatchString(parsed.Hostname()) {
+		return "", issueAddress{}, fmt.Errorf("%q does not name a host by its DNS name", address)
+	}
 	at := issueAddress{strings.ToLower(parsed.Hostname()), strings.ToLower(match[1]), match[2]}
 	return a.org + "." + a.platform + "." + kindGitHub + ".work." + typeItem + "." +
-		strings.ReplaceAll(at.host, ".", "-") + "-" + strconv.FormatInt(id, 10), at, nil
+		hostInID.Replace(at.host) + "-" + strconv.FormatInt(id, 10), at, nil
 }

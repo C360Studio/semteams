@@ -3,7 +3,6 @@ package workgraph
 import (
 	"context"
 	"errors"
-	"fmt"
 	"slices"
 
 	"github.com/c360studio/semengine/graph"
@@ -36,7 +35,10 @@ func put(ctx context.Context, g Graph, e *Entity) error {
 		err = restate(ctx, g, observedContract(e.Type), observedGroup, e.ID, e.source(), func(stored []message.Triple) []message.Triple {
 			want := e.Triples()
 			for _, s := range stored {
-				if e.blockersMissing && s.Predicate == vocab.WorkRelationBlockedBy && !slices.Contains(e.BlockedBy, fmt.Sprint(s.Object)) {
+				relation := s.Predicate == vocab.WorkRelationParent || s.Predicate == vocab.WorkRelationBlockedBy
+				if e.relationsMissing && relation && !slices.ContainsFunc(want, func(w message.Triple) bool {
+					return w.Predicate == s.Predicate && w.Object == s.Object
+				}) {
 					want = append(want, s)
 				}
 			}

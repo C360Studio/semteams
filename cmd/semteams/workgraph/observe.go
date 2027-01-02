@@ -211,7 +211,7 @@ func (o *Observer) observeRepository(ctx context.Context, r repository) outcome 
 			e, err := o.ids.item(issue, r.projects)
 			name := fmt.Sprintf("%s#%d", configured, issue.Number)
 			o.store(ctx, &done, name, e, err)
-			if issue.BlockersMissing {
+			if issue.RelationsMissing {
 				done.problems = append(done.problems, fmt.Errorf("%s: GitHub did not list all its blockers", name))
 			}
 		}

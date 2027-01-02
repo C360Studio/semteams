@@ -86,21 +86,30 @@ type linker struct{ graph Graph }
 
 func linkSource(person string) string { return "operator:" + person }
 
-// add stores the link and returns when this person first made it.
-func (l linker) add(ctx context.Context, person string, link Link) (time.Time, error) {
+// checkStored refuses a link that could not be right, or that has an end that is
+// not a stored work entity of its type.
+func (l linker) checkStored(ctx context.Context, link Link) error {
 	if err := link.check(); err != nil {
-		return time.Time{}, err
+		return err
 	}
 	// The ID alone does not show that an entity is a work entity: SemEngine
 	// keeps containers under IDs of the same shape.
 	for _, end := range []struct{ id, want string }{{link.From, typeItem}, {link.To, relations[link.Relation].target}} {
 		exact, err := l.graph.ReadAuthoritative(ctx, end.id)
 		if failedAs(err, projection.MutationNotFound) || (err == nil && exact.Entity.MessageType != messageType(end.want)) {
-			return time.Time{}, notStored(end.id)
+			return notStored(end.id)
 		}
 		if err != nil {
-			return time.Time{}, err
+			return err
 		}
+	}
+	return nil
+}
+
+// add stores the link and returns when this person first made it.
+func (l linker) add(ctx context.Context, person string, link Link) (time.Time, error) {
+	if err := l.checkStored(ctx, link); err != nil {
+		return time.Time{}, err
 	}
 	made := time.Now().UTC()
 	err := l.change(ctx, person, link, func(stored []message.Triple, is func(message.Triple) bool) []message.Triple {
@@ -118,7 +127,7 @@ func (l linker) add(ctx context.Context, person string, link Link) (time.Time, e
 
 // remove takes back this person's own statement of the link, if there is one.
 func (l linker) remove(ctx context.Context, person string, link Link) error {
-	if err := link.check(); err != nil {
+	if err := l.checkStored(ctx, link); err != nil {
 		return err
 	}
 	return l.change(ctx, person, link, slices.DeleteFunc[[]message.Triple])

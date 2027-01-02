@@ -26,8 +26,9 @@ type RepositoryIssue struct {
 	State   string // open or closed
 	Parent  *IssueRef
 	Blocked []IssueRef // the issues that block this one
-	// BlockersMissing says that GitHub counts more blockers than it listed.
-	BlockersMissing bool
+	// RelationsMissing says that GitHub counts more blockers than it listed, so
+	// that Parent and Blocked may not be all that the issue has.
+	RelationsMissing bool
 }
 
 // IssueRef names an issue, which may be in another repository.
@@ -56,17 +57,19 @@ type issuePage struct {
 			NameWithOwner string `json:"nameWithOwner"`
 			Issues        struct {
 				PageInfo struct {
-					HasNextPage bool   `json:"hasNextPage"`
+					HasNextPage *bool  `json:"hasNextPage"`
 					EndCursor   string `json:"endCursor"`
 				} `json:"pageInfo"`
 				Nodes []*struct {
 					IssueRef
-					Number    int       `json:"number"`
-					Title     string    `json:"title"`
-					State     string    `json:"state"`
-					Parent    *IssueRef `json:"parent"`
+					Number int    `json:"number"`
+					Title  string `json:"title"`
+					State  string `json:"state"`
+					// Parent is raw to tell an issue without a parent, which is null,
+					// from an answer without the field.
+					Parent    json.RawMessage `json:"parent"`
 					BlockedBy struct {
-						TotalCount int         `json:"totalCount"`
+						TotalCount *int        `json:"totalCount"`
 						Nodes      []*IssueRef `json:"nodes"`
 					} `json:"blockedBy"`
 				} `json:"nodes"`
@@ -81,8 +84,8 @@ type issuePage struct {
 // EachIssuePage reads every issue of a repository, open and closed, oldest
 // first, and hands each page to visit with the repository's name as GitHub
 // spells it now. It ends at the first error, visit's included, and only a nil
-// error means that every page was read. An answer that holds an error is not
-// handed over, whatever else it holds.
+// error means that every page was read. An answer that holds an error, or lacks
+// a field that a whole answer has, is not handed over, whatever else it holds.
 func (c *HTTPClient) EachIssuePage(
 	ctx context.Context, owner, name string, visit func(repository string, page []RepositoryIssue) error,
 ) error {
@@ -94,26 +97,33 @@ func (c *HTTPClient) EachIssuePage(
 			return fmt.Errorf("issues of %s/%s, page %d: %w", owner, name, len(cursors)+1, err)
 		}
 		repository := answer.Data.Repository
+		if repository.Issues.Nodes == nil || repository.Issues.PageInfo.HasNextPage == nil {
+			return fmt.Errorf("issues of %s/%s, page %d: GitHub left out the list of issues", owner, name, len(cursors)+1)
+		}
 		page := make([]RepositoryIssue, 0, len(repository.Issues.Nodes))
 		for _, node := range repository.Issues.Nodes {
 			if node == nil {
 				return fmt.Errorf("issues of %s/%s, page %d: GitHub left out an issue", owner, name, len(cursors)+1)
 			}
-			issue := RepositoryIssue{
-				ID: node.ID, Number: node.Number, Title: node.Title, URL: node.URL, State: strings.ToLower(node.State), Parent: node.Parent,
+			if node.Parent == nil || node.BlockedBy.TotalCount == nil || node.BlockedBy.Nodes == nil {
+				return fmt.Errorf("issues of %s/%s, page %d: GitHub left out the relations of issue %d", owner, name, len(cursors)+1, node.Number)
+			}
+			issue := RepositoryIssue{ID: node.ID, Number: node.Number, Title: node.Title, URL: node.URL, State: strings.ToLower(node.State)}
+			if err := json.Unmarshal(node.Parent, &issue.Parent); err != nil {
+				return fmt.Errorf("issues of %s/%s, page %d: parent of issue %d: %w", owner, name, len(cursors)+1, node.Number, err)
 			}
 			for _, blocker := range node.BlockedBy.Nodes {
 				if blocker != nil {
 					issue.Blocked = append(issue.Blocked, *blocker)
 				}
 			}
-			issue.BlockersMissing = len(issue.Blocked) < node.BlockedBy.TotalCount
+			issue.RelationsMissing = len(issue.Blocked) < *node.BlockedBy.TotalCount
 			page = append(page, issue)
 		}
 		if err := visit(repository.NameWithOwner, page); err != nil {
 			return err
 		}
-		if !repository.Issues.PageInfo.HasNextPage {
+		if !*repository.Issues.PageInfo.HasNextPage {
 			return nil
 		}
 		next := repository.Issues.PageInfo.EndCursor
