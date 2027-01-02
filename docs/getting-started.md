@@ -227,8 +227,11 @@ Each role includes the one before it.
 | Role on all programs | What it allows |
 |---|---|
 | `read` | See Work, runs, the graph and message logs. |
-| `write` | Also chat, start and cancel their own runs, and answer approvals. |
+| `write` | Also chat, start and cancel their own runs, answer approvals, and link work items. |
 | `admin` | Also everything else, such as `/admin/flows` and stored configuration. |
+
+Message logs, which the trace of a run shows, hold the text of prompts, answers and tool results from every run. With sign-in off,
+anyone who can open the page can read them.
 
 A role in `programs` covers that program in Work and nothing more. Runs, chat and the graph do not know which program they belong
 to, so they need a role on all programs. For a person without one:
@@ -265,6 +268,56 @@ reply, which holds a short-lived code: leave the query of `/auth/callback` out o
 ### Backups
 
 SemTeams keeps its work in NATS only. [Back up, restore and export](backup.md) says how to copy it and bring it back.
+
+### Work items in the graph
+
+SemTeams can keep a copy of your programs, projects and GitHub issues in its graph, so that other things can be linked to them. It
+never writes to GitHub. Two settings on the backend turn it on:
+
+- `SEMTEAMS_PORTFOLIO_PATH`: your [portfolio document](../configs/portfolio/README.md).
+- `SEMTEAMS_GITHUB_TOKEN`, or `GITHUB_TOKEN`: a token that can read the issues of every repository in the document. Without it, only
+  programs and projects are copied.
+
+The first copy starts when SemTeams has started, and the next one ten minutes after each has ended. It holds every issue, open or
+closed, with its title, address, state, projects, and the parent and blockers set on GitHub. Pull requests, assignee, board status and
+priority are not in it. Nothing is ever deleted from the copy: an issue that is gone from GitHub stays as it was last seen.
+
+**Is it up to date?**
+
+```bash
+curl -s localhost:8080/work-graph/observation | jq
+```
+
+Each repository is `pending`, `complete`, `partial` or `failed`, with a reason. Only after `complete` does a missing issue mean that
+there is none.
+
+**Find an item.** Its ID comes from an internal ID that GitHub gives the issue, so look it up by its key, `owner/repo#number` in lower case:
+
+```bash
+curl -sG localhost:8080/graph/triples -d predicate=work.source.key --data-urlencode 'object=acme/control#7' | jq -r '.[].subject'
+```
+
+An issue that is no longer copied keeps its last key, so after a rename two items can have one key. Their `work.source.url` and
+`dc.terms.title` tell them apart.
+
+**Link two items.** `from` and `to` are IDs found as above. `relation` is `blocked-by` or `parent`, both to another item, or `part-of`,
+to a project, whose key is `project:<id>`. The link keeps your name and the time.
+
+```bash
+curl -s localhost:8080/work-graph/links -d '{"from":"<item>","relation":"blocked-by","to":"<item>"}' | jq
+curl -s -X DELETE localhost:8080/work-graph/links -d '{"from":"<item>","relation":"blocked-by","to":"<item>"}'
+```
+
+Both can be sent again without harm. You can remove only your own links, and a link from GitHub only on GitHub. With sign-in on, `curl`
+cannot sign in: sign in to the page with the `write` role on all programs, and send the same requests from the browser's console with
+`fetch`. A lost graph loses people's links unless you have a [backup](backup.md); the copy itself comes back with the same IDs.
+
+**Reading parents and blockers:**
+
+- A target whose ID no item has is an issue outside your portfolio, or one that is not copied yet. It still blocks.
+- GitHub may leave out a parent or blocker that the token cannot read, without saying so. SemTeams then takes it for removed. Give the
+  token read access to every repository that your issues point at.
+- GitHub and a person can both state one link, so count different targets, not statements.
 
 ### Running a pack that needs a sandbox
 

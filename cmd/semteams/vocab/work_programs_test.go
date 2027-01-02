@@ -56,7 +56,9 @@ func (p *program) observed(source, kind, instance, title, key, url string) strin
 	p.say(id, "work.source.authority", "observed")
 	p.say(id, "work.source.kind", source)
 	p.say(id, "work.source.key", key)
-	p.say(id, "work.source.url", url)
+	if url != "" {
+		p.say(id, "work.source.url", url)
+	}
 	return id
 }
 
@@ -137,6 +139,9 @@ func (p *program) checkSource(id string) []string {
 		return nil
 	case slices.Equal(authority, []string{"observed"}) && located:
 		return nil
+	case slices.Equal(authority, []string{"observed"}) && len(p.objects(id, "work.source.key")) == 1 &&
+		slices.Equal(p.objects(id, "work.source.kind"), []string{"portfolio"}):
+		return nil // the portfolio document is a file on the server
 	default:
 		return []string{fmt.Sprintf("%s: authority %v with key and URL %t", id, authority, located)}
 	}
@@ -211,19 +216,18 @@ func softwareProgram(t *testing.T) (*program, []answer) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	const file = "https://github.com/C360Studio/semteams/blob/main/configs/portfolio-c360.json"
 	const issues = "https://github.com/C360Studio/semteams/issues/"
 	p := &program{}
 	for _, prog := range doc.Programs {
-		programID := p.observed("portfolio", "program", prog.ID, prog.Name, "program:"+prog.ID, file)
+		programID := p.observed("portfolio", "program", prog.ID, prog.Name, "program:"+prog.ID, "")
 		for _, project := range prog.Projects {
-			id := p.observed("portfolio", "project", project.ID, project.Name, "project:"+project.ID, file)
+			id := p.observed("portfolio", "project", project.ID, project.Name, "project:"+project.ID, "")
 			p.say(id, "work.relation.part-of", programID)
 		}
 	}
-	epic := p.observed("github", "item", "semteams-492", "Work system", "C360Studio/semteams#492", issues+"492")
-	pack := p.observed("github", "item", "semteams-490", "Work vocabulary", "C360Studio/semteams#490", issues+"490")
-	writer := p.observed("github", "item", "semteams-464", "Run reference writer", "C360Studio/semteams#464", issues+"464")
+	epic := p.observed("github", "item", "semteams-492", "Work system", "c360studio/semteams#492", issues+"492")
+	pack := p.observed("github", "item", "semteams-490", "Work vocabulary", "c360studio/semteams#490", issues+"490")
+	writer := p.observed("github", "item", "semteams-464", "Run reference writer", "c360studio/semteams#464", issues+"464")
 	person := p.observed("github", "person", "octocat", "Octo Cat", "github:octocat", "https://github.com/octocat")
 	goal := p.native("goal", "one-work-system", "One system for all work")
 	semteams := "acme.dep1.portfolio.work.project.semteams"
@@ -249,7 +253,7 @@ func softwareProgram(t *testing.T) (*program, []answer) {
 		back("work.relation.parent", epic, "acme.dep1.github.work.item.semteams-490"),
 		forward(writer, "work.relation.blocked-by", "acme.dep1.github.work.item.semteams-490"),
 		back("work.relation.serves", goal, "acme.dep1.github.work.item.semteams-492"),
-		back("work.source.key", "C360Studio/semteams#490", "acme.dep1.github.work.item.semteams-490"),
+		back("work.source.key", "c360studio/semteams#490", "acme.dep1.github.work.item.semteams-490"),
 	}
 }
 
@@ -371,6 +375,7 @@ func TestProgramCheckFindsABrokenProgram(t *testing.T) {
 		{"undeclared predicate", func(p *program) { p.say(motors, "work.item.colour", "red") }, "not declared"},
 		{"missing authority", func(p *program) { drop(p, motors, "work.source.authority") }, "authority []"},
 		{"observed without a key", func(p *program) { drop(p, firmware, "work.source.key") }, "key and URL false"},
+		{"GitHub item without an address", func(p *program) { drop(p, firmware, "work.source.url") }, "key and URL false"},
 		{"fraction of a cent", func(p *program) { p.say(motors, "work.cost.actual-minor", 1319.5) }, "not a whole number"},
 		{"second currency", func(p *program) {
 			p.say(entityID("semteams", "item", "deck"), "work.cost.currency", "EUR")

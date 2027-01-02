@@ -68,6 +68,11 @@
 		reverse_proxy backend:8080
 	}
 
+	# The state of the work observation, and links between work items (#531)
+	handle /work-graph/* {
+		reverse_proxy backend:8080
+	}
+
 	# Harness catalog read API (R3.7.1.f, ADR-033). Operator/UI-facing
 	# read-only — the chain consults the catalog via persona-fragment
 	# auto-render, not via this endpoint.

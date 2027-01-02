@@ -22,7 +22,7 @@ func TestProductMiddlewareChecksTheCallerFirst(t *testing.T) {
 		var handler http.Handler = http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
 			caller = agenticdispatch.IdentityFromRequest(r, "body-claim")
 		})
-		chain := productMiddleware(signin.New(settings, "acme", "dep1", slog.Default()), nil, slog.Default())
+		chain := productMiddleware(signin.New(settings, "acme", "dep1", slog.Default()), nil, nil, slog.Default())
 		service.NewServiceManager(service.NewServiceRegistry()).UseHTTPMiddleware(chain...) // the types must fit
 		for i := len(chain) - 1; i >= 0; i-- {
 			handler = chain[i](handler)
