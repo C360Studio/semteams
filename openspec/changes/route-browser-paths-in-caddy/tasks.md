@@ -1,0 +1,23 @@
+# Tasks: route every backend path the browser calls (#534)
+
+No task touches a gate file.
+
+## 1. Approval
+
+- [ ] 1.1 Approve `proposal.md`, `design.md` (D1-D3) and the spec delta at the digest `task spec:queue` prints. Hold: OPEN-Q proposal awaits owner approval
+
+## 2. Routes and the check
+
+- [ ] 2.1 Failing test first: `ui/src/tests/caddyRoutes.test.ts` (D2-A, D3-A), one case per Caddyfile, plus a case that `/graphql` is rewritten to `/graph-gateway/graphql` in each. Acceptance: on today's files it fails for `ui/Caddyfile` naming the four paths, fails for `ui/Caddyfile.dev` naming `/message-logger/entries`, and passes for `ui/Caddyfile.e2e`.
+- [ ] 2.2 Add the routes to `ui/Caddyfile` before `:60` and to `ui/Caddyfile.dev` before `:94`, each message-log route with a comment that says who may read it (D1-A). `ui/Caddyfile` sends GraphQL to `BACKEND_HOST`, the only variable its compose file sets. Acceptance: 2.1 passes; removing any one route, and adding a call to an unrouted path in a browser file, each make it fail (`cp` and `shasum -a 256` around each change).
+- [ ] 2.3 Run both files on a real Caddy with stand-in servers. Acceptance: the four paths reach the backend with the cookie, `/graphql` as `/graph-gateway/graphql`; `/graph`, `/work` and `/message-logger/kv/AGENT_LOOPS` reach the UI server. Put the output on the pull request.
+
+## 3. Documents
+
+- [ ] 3.1 `docs/getting-started.md`, *Roles*: what the message log holds, that it needs the read role on all programs, and that with sign-in off anyone who can open the page can read it.
+
+## 4. Verify, review, archive
+
+- [ ] 4.1 `task validate` passes on a clean tree.
+- [ ] 4.2 A `svelte-reviewer` lane cross-agent review records `Verdict: APPROVE`.
+- [ ] 4.3 `openspec archive route-browser-paths-in-caddy` with the spec sync, in one documents-only commit.
