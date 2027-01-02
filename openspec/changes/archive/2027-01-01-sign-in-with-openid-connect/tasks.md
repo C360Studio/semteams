@@ -28,5 +28,12 @@ Gate files this change edits (`.agents/protocol.md` § 2 *Gate files*): none.
 ## 5. Verify, review, archive
 
 - [x] 5.1 Run `task validate` on a clean tree, once no other run is using the host. Acceptance: it passes, with the result in the pull request.
-- [ ] 5.2 The `go-reviewer` and `svelte-reviewer` lanes of a cross-agent review record `Verdict: APPROVE`.
-- [ ] 5.3 In one documents-only commit, archive this change with every task ticked and the spec synced. Acceptance: `task spec:check` and `task test:spec` pass.
+- [x] 5.2 The `go-reviewer` and `svelte-reviewer` lanes of a cross-agent review record `Verdict: APPROVE`.
+  Corrections from the review, all done:
+  - Round 1: a read's limit bounds its writes too, and the activity stream stops inside a replay or a batch.
+  - Round 1: the UI's server reaches the backend's session check from every development launch path.
+  - Round 1: a null authorized party is refused, the return address is limited by the sealed cookie's size, the Google text on test users
+    is right, and a test moves a person to another account and provider (`notes/5.2-round-1.md`).
+  - Round 2: Vite prints no code or state of a sign-in reply (`notes/5.2-round-2.md`).
+  - Round 3: approved at `30cfed89`. The note on `NODE_DEBUG=http` is corrected.
+- [x] 5.3 In one documents-only commit, archive this change with every task ticked and the spec synced. Acceptance: `task spec:check` and `task test:spec` pass.
