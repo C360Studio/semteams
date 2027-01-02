@@ -2,6 +2,7 @@
 package executors
 
 import (
+	"bytes"
 	"context"
 	"encoding/base64"
 	"encoding/json"
@@ -15,6 +16,7 @@ import (
 	semtypes "github.com/c360studio/semengine/pkg/types"
 	"github.com/c360studio/semengine/vocabulary"
 	"github.com/c360studio/semteams/internal/agentic"
+	agvocab "github.com/c360studio/semteams/internal/agentic/vocab"
 )
 
 // KVGetter defines the minimal interface needed to query entities from a KV store.
@@ -248,21 +250,19 @@ func (e *GraphQueryExecutor) queryEntity(ctx context.Context, call agentic.ToolC
 		return graphStateToolFailure(call.ID, err)
 	}
 
-	// Return the entity data as content
-	// The value is stored as JSON, so we can return it directly
-	content := string(entry.Value())
-
-	// Optionally pretty-print if it's valid JSON
-	var jsonData any
-	if err := json.Unmarshal(entry.Value(), &jsonData); err == nil {
-		if prettyJSON, err := json.MarshalIndent(jsonData, "", "  "); err == nil {
-			content = string(prettyJSON)
-		}
+	record, err := withoutRunCost(entry.Value())
+	if err != nil {
+		return graphStateToolFailure(call.ID, err)
+	}
+	// Indent the bytes instead of decoding them, which would round large numbers.
+	var content bytes.Buffer
+	if err := json.Indent(&content, record, "", "  "); err != nil {
+		return graphStateToolFailure(call.ID, err)
 	}
 
 	return agentic.ToolResult{
 		CallID:  call.ID,
-		Content: content,
+		Content: content.String(),
 		Metadata: map[string]any{
 			"entity_id": entityID,
 			"revision":  entry.Revision(),
@@ -329,7 +329,11 @@ func (e *GraphQueryExecutor) queryEntities(ctx context.Context, call agentic.Too
 		if validateErr := validateAuthoritativeEntity(entityID, entry.Value()); validateErr != nil {
 			return graphStateToolFailure(call.ID, validateErr)
 		}
-		results[entityID] = json.RawMessage(entry.Value())
+		record, recordErr := withoutRunCost(entry.Value())
+		if recordErr != nil {
+			return graphStateToolFailure(call.ID, recordErr)
+		}
+		results[entityID] = record
 	}
 
 	// Build response
@@ -959,7 +963,12 @@ func (e *GraphQueryExecutor) readNeighborRecord(
 		result, stateErr := graphStateToolFailure(call.ID, err)
 		return nil, nil, &entityReadFailure{result: result, err: stateErr}
 	}
-	return &entity, raw, nil
+	record, err := withoutRunCost(raw)
+	if err != nil {
+		result, stateErr := graphStateToolFailure(call.ID, err)
+		return nil, nil, &entityReadFailure{result: result, err: stateErr}
+	}
+	return &entity, record, nil
 }
 
 // matchesFilter applies filter_type to one neighbor identity through the same
@@ -970,6 +979,54 @@ func (w *neighborWalk) matchesFilter(id string) (bool, error) {
 		return true, nil
 	}
 	return semtypes.MatchEntityIDPattern(w.pattern, id)
+}
+
+// hiddenFromModels names the statements that operators can read in the graph
+// and a model does not get by default: what a run cost, and the two prices that
+// give it when multiplied with the token counts, which stay visible (owner
+// rulings on #492 and #490). A new cost statement is not hidden until it is
+// named here; the first writer of a work.cost. value adds those, and handles
+// the documents that they link to.
+var hiddenFromModels = map[string]bool{
+	agvocab.LoopCostUSD:      true,
+	agvocab.ModelInputPrice:  true,
+	agvocab.ModelOutputPrice: true,
+}
+
+// withoutRunCost returns a stored entity record without the statements in
+// hiddenFromModels. Every record that a graph tool returns goes through it. All
+// other bytes of a statement stay as stored, and a record without a hidden
+// statement is returned unchanged.
+func withoutRunCost(raw []byte) (json.RawMessage, error) {
+	var record map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &record); err != nil {
+		return nil, fmt.Errorf("decode entity record: %w", err)
+	}
+	var statements []json.RawMessage
+	if err := json.Unmarshal(record["triples"], &statements); record["triples"] != nil && err != nil {
+		return nil, fmt.Errorf("decode entity statements: %w", err)
+	}
+	kept := make([]json.RawMessage, 0, len(statements))
+	for _, statement := range statements {
+		var named struct {
+			Predicate string `json:"predicate"`
+		}
+		if err := json.Unmarshal(statement, &named); err != nil {
+			return nil, fmt.Errorf("decode entity statement: %w", err)
+		}
+		if !hiddenFromModels[named.Predicate] {
+			kept = append(kept, statement)
+		}
+	}
+	if len(kept) == len(statements) {
+		return raw, nil
+	}
+	triples, err := json.Marshal(kept)
+	if err != nil {
+		return nil, fmt.Errorf("encode entity statements: %w", err)
+	}
+	record["triples"] = triples
+	return json.Marshal(record)
 }
 
 func validateAuthoritativeEntity(key string, data []byte) error {

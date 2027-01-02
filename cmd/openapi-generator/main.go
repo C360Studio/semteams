@@ -114,16 +114,17 @@ type ComponentMetadata struct {
 
 // PropertySchema represents a JSON Schema property definition
 type PropertySchema struct {
-	Type        string                    `json:"type"`
-	Description string                    `json:"description,omitempty"`
-	Default     any                       `json:"default,omitempty"`
-	Enum        []string                  `json:"enum,omitempty"`
-	Minimum     *int                      `json:"minimum,omitempty"`
-	Maximum     *int                      `json:"maximum,omitempty"`
-	Items       *PropertySchema           `json:"items,omitempty"`      // For array types
-	Category    string                    `json:"category,omitempty"`   // UI organization: "basic" or "advanced"
-	Properties  map[string]PropertySchema `json:"properties,omitempty"` // Nested properties for object types
-	Required    []string                  `json:"required,omitempty"`   // Required nested fields for object types
+	Type                 string                    `json:"type"`
+	Description          string                    `json:"description,omitempty"`
+	Default              any                       `json:"default,omitempty"`
+	Enum                 []string                  `json:"enum,omitempty"`
+	Minimum              *int                      `json:"minimum,omitempty"`
+	Maximum              *int                      `json:"maximum,omitempty"`
+	Items                *PropertySchema           `json:"items,omitempty"`                // For array types
+	Category             string                    `json:"category,omitempty"`             // UI organization: "basic" or "advanced"
+	Properties           map[string]PropertySchema `json:"properties,omitempty"`           // Nested properties for object types
+	Required             []string                  `json:"required,omitempty"`             // Required nested fields for object types
+	AdditionalProperties *PropertySchema           `json:"additionalProperties,omitempty"` // For maps: the schema of each value
 }
 
 // extractSchema converts a component registration to a JSON Schema
@@ -176,6 +177,11 @@ func convertProperties(props map[string]component.PropertySchema) map[string]Pro
 			} else {
 				jsonSchemaProp.Items = &PropertySchema{Type: "string"}
 			}
+		}
+
+		// An object property with Items is a map of such values
+		if propSchema.Type == "object" && propSchema.Items != nil {
+			jsonSchemaProp.AdditionalProperties = convertPropertySchemaPtr(propSchema.Items)
 		}
 
 		// Handle nested object types - recursively convert properties

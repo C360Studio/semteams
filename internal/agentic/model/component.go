@@ -46,7 +46,8 @@ type Component struct {
 	outputPorts  []component.Port
 
 	// Dynamic client cache — clients are created on-demand from registry endpoints
-	clientCache map[string]*Client // cache key -> client
+	clientCache map[string]*Client           // cache key -> client
+	throttles   map[string]*EndpointThrottle // URL and model -> throttle; guarded by clientMu
 	clientMu    sync.Mutex
 
 	// Parsed timeout for message processing
@@ -186,6 +187,7 @@ func newComponent(config Config, deps component.Dependencies, messageTimeout tim
 		healthPolicy:   model.NewRollingWindowBreaker(model.BreakerConfig{}),
 		decoder:        message.NewDecoder(deps.PayloadRegistry),
 		clientCache:    make(map[string]*Client),
+		throttles:      make(map[string]*EndpointThrottle),
 		natsClient:     deps.NATSClient,
 		logger:         deps.GetLogger(),
 		inputPorts:     inputPorts,
@@ -704,6 +706,7 @@ func (c *Component) handleRequest(ctx context.Context, data []byte) (natsclient.
 	}
 
 	resp, err := c.executeRequest(ctx, client, req, endpoint, capability)
+	resp.Endpoint = endpointName
 	duration := time.Since(startTime).Seconds()
 	latency := time.Since(startTime)
 
@@ -821,7 +824,7 @@ func (c *Component) handleModelError(ctx context.Context, req agentic.AgentReque
 
 	errorCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 	defer cancel()
-	publishErr := c.publishErrorResponseWithTokens(errorCtx, req.RequestID, errorMsg, resp.TokenUsage)
+	publishErr := c.publishErrorResponseWithTokens(errorCtx, req.RequestID, errorMsg, resp.Endpoint, resp.TokenUsage)
 	c.incrementErrors()
 	return publishErr
 }
@@ -957,8 +960,10 @@ func (c *Component) getClientForRequest(req agentic.AgentRequest) (*Client, *mod
 		)
 	}
 
-	// Cache key: URL + model name
-	cacheKey := ep.URL + "|" + ep.Model
+	// The provider is part of the key because it picks the client's adapter,
+	// and with it how usage is billed (billedUsage).
+	target := ep.URL + "|" + ep.Model
+	cacheKey := target + "|" + ep.Provider
 
 	c.clientMu.Lock()
 	defer c.clientMu.Unlock()
@@ -995,7 +1000,12 @@ func (c *Component) getClientForRequest(req agentic.AgentRequest) (*Client, *mod
 
 	// Attach rate/concurrency throttle when the endpoint declares limits.
 	if ep.RequestsPerMinute > 0 || ep.MaxConcurrent > 0 {
-		client.SetThrottle(NewEndpointThrottle(ep.RequestsPerMinute, ep.MaxConcurrent))
+		// The server sees one caller, so clients of the same URL and model share
+		// one throttle whatever their provider.
+		if c.throttles[target] == nil {
+			c.throttles[target] = NewEndpointThrottle(ep.RequestsPerMinute, ep.MaxConcurrent)
+		}
+		client.SetThrottle(c.throttles[target])
 	}
 
 	c.clientCache[cacheKey] = client
@@ -1156,16 +1166,18 @@ func (c *Component) outputPortDefs() []component.PortDefinition {
 // publishErrorResponse publishes an error response with zero token usage.
 // Used for errors where no model call occurred (e.g., endpoint not found).
 func (c *Component) publishErrorResponse(ctx context.Context, requestID string, errMsg string) error {
-	return c.publishErrorResponseWithTokens(ctx, requestID, errMsg, agentic.TokenUsage{})
+	return c.publishErrorResponseWithTokens(ctx, requestID, errMsg, "", agentic.TokenUsage{})
 }
 
-// publishErrorResponseWithTokens publishes an error response preserving partial token usage.
-func (c *Component) publishErrorResponseWithTokens(ctx context.Context, requestID string, errMsg string, tokens agentic.TokenUsage) error {
+// publishErrorResponseWithTokens publishes an error response preserving partial
+// token usage and the endpoint that reported it.
+func (c *Component) publishErrorResponseWithTokens(ctx context.Context, requestID, errMsg, endpoint string, tokens agentic.TokenUsage) error {
 	resp := agentic.AgentResponse{
 		RequestID:  requestID,
 		Status:     "error",
 		Error:      errMsg,
 		TokenUsage: tokens,
+		Endpoint:   endpoint,
 	}
 
 	if err := c.publishResponse(ctx, resp); err != nil {

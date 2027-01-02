@@ -1499,6 +1499,10 @@ export interface components {
              * @default 12h
              */
             approval_timeout: string;
+            /** @description USD per 1M input tokens that the provider served from its cache by model registry endpoint name. Cached input of an endpoint without an entry is charged at its full input price */
+            cached_input_price_per_1m_tokens?: {
+                [key: string]: number;
+            };
             /** @description JetStream consumer tuning for long-running ports (agent.task/agent.response/tool.result) */
             consumer?: {
                 /**

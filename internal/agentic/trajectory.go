@@ -7,13 +7,21 @@ import (
 
 // TrajectoryStep represents a single step in an agentic trajectory
 type TrajectoryStep struct {
-	Timestamp     time.Time      `json:"timestamp"`
-	StepType      string         `json:"step_type"`
-	RequestID     string         `json:"request_id,omitempty"`
-	Prompt        string         `json:"prompt,omitempty"`
-	Response      string         `json:"response,omitempty"`
-	TokensIn      int            `json:"tokens_in,omitempty"`
-	TokensOut     int            `json:"tokens_out,omitempty"`
+	Timestamp time.Time `json:"timestamp"`
+	StepType  string    `json:"step_type"`
+	RequestID string    `json:"request_id,omitempty"`
+	// RequestOnly marks a model_call step that records a request being sent. Its
+	// answer is a step of its own, and only that one counts toward the totals.
+	RequestOnly bool   `json:"request_only,omitempty"`
+	Prompt      string `json:"prompt,omitempty"`
+	Response    string `json:"response,omitempty"`
+	TokensIn    int    `json:"tokens_in,omitempty"`
+	TokensOut   int    `json:"tokens_out,omitempty"`
+	// TokensCachedIn is the part of TokensIn read from the provider's cache;
+	// nil when the provider reported no count.
+	TokensCachedIn *int `json:"tokens_cached_in,omitempty"`
+	// CostUSD is the list price of a model_call; nil when it is not known.
+	CostUSD       *float64       `json:"cost_usd,omitempty"`
 	ToolName      string         `json:"tool_name,omitempty"`
 	ToolArguments map[string]any `json:"tool_arguments,omitempty"`
 	ToolResult    string         `json:"tool_result,omitempty"`
@@ -58,20 +66,51 @@ type Trajectory struct {
 	Outcome        string           `json:"outcome,omitempty"`
 	TotalTokensIn  int              `json:"total_tokens_in"`
 	TotalTokensOut int              `json:"total_tokens_out"`
-	Duration       int64            `json:"duration"` // milliseconds
+	// TotalTokensCachedIn sums the reported cached counts; nil when no call
+	// reported one.
+	TotalTokensCachedIn *int `json:"total_tokens_cached_in,omitempty"`
+	// TotalCostUSD sums the known costs. Read it through Cost, which knows
+	// whether a call without a known cost makes the sum too low.
+	TotalCostUSD float64 `json:"total_cost_usd,omitempty"`
+	CostUnknown  bool    `json:"cost_unknown,omitempty"`
+	Duration     int64   `json:"duration"` // milliseconds
 }
 
 // AddStep adds a step to the trajectory and updates totals.
-// Compaction steps are excluded from token totals because their TokensIn/Out
-// represent evicted/summarized tokens, not new LLM API consumption. Including
-// them would double-count tokens already tallied by prior model_call steps.
+// Only model_call steps add to the token and cost totals. The TokensIn/Out of
+// both kinds of compaction step represent evicted/summarized tokens, not new
+// LLM API consumption, and were already tallied by prior model_call steps.
 func (t *Trajectory) AddStep(step TrajectoryStep) {
 	t.Steps = append(t.Steps, step)
-	if step.StepType != "context_compaction" {
-		t.TotalTokensIn += step.TokensIn
-		t.TotalTokensOut += step.TokensOut
-	}
 	t.Duration += step.Duration
+	// An answer counts even with no tokens: a missing price still makes the cost
+	// unknown, and a reported cached count of 0 is still a count.
+	if step.StepType != "model_call" || step.RequestOnly {
+		return
+	}
+	t.TotalTokensIn += step.TokensIn
+	t.TotalTokensOut += step.TokensOut
+	if step.TokensCachedIn != nil {
+		total := *step.TokensCachedIn
+		if t.TotalTokensCachedIn != nil {
+			total += *t.TotalTokensCachedIn
+		}
+		t.TotalTokensCachedIn = &total
+	}
+	if step.CostUSD == nil {
+		t.CostUnknown = true
+		return
+	}
+	t.TotalCostUSD += *step.CostUSD
+}
+
+// Cost is the loop's cost in USD, or 0 when a call's cost is not known: a sum
+// without that call would be too low and would not show it.
+func (t Trajectory) Cost() float64 {
+	if t.CostUnknown {
+		return 0
+	}
+	return t.TotalCostUSD
 }
 
 // NewTrajectory creates a new Trajectory with initialized values

@@ -271,6 +271,10 @@ func (c *Client) convertWireResponse(resp *wire.ChatCompletionResponse, requestI
 	c.getAdapter().NormalizeResponse(resp)
 
 	response := agentic.AgentResponse{RequestID: requestID}
+	// Before the early returns: an answer without a choice is billed too.
+	if resp != nil && resp.Usage != nil {
+		response.TokenUsage = wireUsage(c.getAdapter(), resp.Usage)
+	}
 	if resp == nil || len(resp.Choices) == 0 {
 		response.Status = "error"
 		response.Error = "no choices in response"
@@ -350,13 +354,6 @@ func (c *Client) convertWireResponse(resp *wire.ChatCompletionResponse, requestI
 			}
 		}
 		response.Message.ToolCalls = toolCalls
-	}
-
-	if resp.Usage != nil {
-		response.TokenUsage = agentic.TokenUsage{
-			PromptTokens:     resp.Usage.PromptTokens,
-			CompletionTokens: resp.Usage.CompletionTokens,
-		}
 	}
 
 	stripC360KeysFromResponse(resp)

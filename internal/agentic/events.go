@@ -58,16 +58,21 @@ func (e *LoopCreatedEvent) UnmarshalJSON(data []byte) error {
 
 // LoopCompletedEvent is published when a loop completes successfully.
 type LoopCompletedEvent struct {
-	LoopID       string    `json:"loop_id"`
-	TaskID       string    `json:"task_id"`
-	Outcome      string    `json:"outcome"` // OutcomeSuccess
-	Role         string    `json:"role"`
-	Result       string    `json:"result"`
-	Prompt       string    `json:"prompt,omitempty"` // Original user task prompt; enables NL/BM25 search
-	Model        string    `json:"model"`
-	Iterations   int       `json:"iterations"`
-	TokensIn     int       `json:"tokens_in"`
-	TokensOut    int       `json:"tokens_out"`
+	LoopID     string `json:"loop_id"`
+	TaskID     string `json:"task_id"`
+	Outcome    string `json:"outcome"` // OutcomeSuccess
+	Role       string `json:"role"`
+	Result     string `json:"result"`
+	Prompt     string `json:"prompt,omitempty"` // Original user task prompt; enables NL/BM25 search
+	Model      string `json:"model"`
+	Iterations int    `json:"iterations"`
+	TokensIn   int    `json:"tokens_in"`
+	TokensOut  int    `json:"tokens_out"`
+	// TokensCachedIn is the part of TokensIn read from the provider's cache;
+	// nil when no call reported a count.
+	TokensCachedIn *int `json:"tokens_cached_in,omitempty"`
+	// CostUSD is the list price of the loop's model calls; 0 when not known.
+	CostUSD      float64   `json:"cost_usd,omitempty"`
 	ParentLoopID string    `json:"parent_loop,omitempty"`
 	WorkflowSlug string    `json:"workflow_slug,omitempty"`
 	WorkflowStep string    `json:"workflow_step,omitempty"`
@@ -145,6 +150,11 @@ type LoopFailedEvent struct {
 	Iterations int    `json:"iterations"`
 	TokensIn   int    `json:"tokens_in"`
 	TokensOut  int    `json:"tokens_out"`
+	// TokensCachedIn is the part of TokensIn read from the provider's cache;
+	// nil when no call reported a count.
+	TokensCachedIn *int `json:"tokens_cached_in,omitempty"`
+	// CostUSD is the list price of the loop's model calls; 0 when not known.
+	CostUSD float64 `json:"cost_usd,omitempty"`
 	// ParentLoopID enables ancestry walks from failed loops — required by
 	// chain-aware failure handlers (e.g. semteams chainpause writing
 	// chain.paused.* triples to the canonical chain entity per ADR-038).

@@ -172,7 +172,7 @@ func TestBuildLoopCompletionTriples_RequiredFields(t *testing.T) {
 		CompletedAt: time.Now(),
 	}
 
-	triples := buildLoopCompletionTriples(loopEntityID, event, modelEntityID, 0, false)
+	triples := buildLoopCompletionTriples(loopEntityID, event, modelEntityID, false)
 
 	for _, tr := range triples {
 		if tr.Subject != loopEntityID {
@@ -244,9 +244,8 @@ func TestBuildLoopCompletionTriples_CostCalculation(t *testing.T) {
 		CompletedAt: time.Now(),
 	}
 
-	// (1000 * 3.0 + 500 * 15.0) / 1_000_000 = 0.0105
-	cost := float64(event.TokensIn)*3.0/1_000_000 + float64(event.TokensOut)*15.0/1_000_000
-	triples := buildLoopCompletionTriples(loopEntityID, event, modelEntityID, cost, false)
+	event.CostUSD = 0.0105
+	triples := buildLoopCompletionTriples(loopEntityID, event, modelEntityID, false)
 
 	facts := predicateSet(triples)
 	if !facts[agvocab.LoopCostUSD] {
@@ -280,7 +279,7 @@ func TestBuildLoopCompletionTriples_ZeroCostOmitted(t *testing.T) {
 		CompletedAt: time.Now(),
 	}
 
-	triples := buildLoopCompletionTriples(loopEntityID, event, modelEntityID, 0, false)
+	triples := buildLoopCompletionTriples(loopEntityID, event, modelEntityID, false)
 	facts := predicateSet(triples)
 
 	if facts[agvocab.LoopCostUSD] {
@@ -305,7 +304,7 @@ func TestBuildLoopCompletionTriples_OptionalFieldsOmittedWhenEmpty(t *testing.T)
 		// ParentLoopID, WorkflowSlug, WorkflowStep, UserID all empty
 	}
 
-	triples := buildLoopCompletionTriples(loopEntityID, event, modelEntityID, 0, false)
+	triples := buildLoopCompletionTriples(loopEntityID, event, modelEntityID, false)
 	facts := predicateSet(triples)
 
 	optional := []string{
@@ -343,7 +342,7 @@ func TestBuildLoopCompletionTriples_DescriptionNotInCompletion(t *testing.T) {
 		CompletedAt: time.Now(),
 	}
 
-	triples := buildLoopCompletionTriples(loopEntityID, event, modelEntityID, 0, false)
+	triples := buildLoopCompletionTriples(loopEntityID, event, modelEntityID, false)
 
 	if predicateSet(triples)[agvocab.LoopDescription] {
 		t.Errorf("%s leaked into completion stamp; should be spawn-only", agvocab.LoopDescription)
@@ -369,7 +368,7 @@ func TestBuildLoopFailureTriples_DescriptionNotInFailure(t *testing.T) {
 		FailedAt:   time.Now(),
 	}
 
-	triples := buildLoopFailureTriples(loopEntityID, event, modelEntityID, 0, false)
+	triples := buildLoopFailureTriples(loopEntityID, event, modelEntityID, false)
 
 	if predicateSet(triples)[agvocab.LoopDescription] {
 		t.Errorf("%s leaked into failure stamp; should be spawn-only", agvocab.LoopDescription)
@@ -447,7 +446,7 @@ func TestBuildLoopCompletionTriples_SpawnFieldsNotInCompletion(t *testing.T) {
 		CompletedAt:  time.Now(),
 	}
 
-	triples := buildLoopCompletionTriples(loopEntityID, event, modelEntityID, 0, false)
+	triples := buildLoopCompletionTriples(loopEntityID, event, modelEntityID, false)
 	facts := predicateSet(triples)
 
 	spawnOnly := []string{
@@ -485,7 +484,7 @@ func TestBuildLoopFailureTriples_RequiredFields(t *testing.T) {
 		FailedAt:   time.Now(),
 	}
 
-	triples := buildLoopFailureTriples(loopEntityID, event, modelEntityID, 0, false)
+	triples := buildLoopFailureTriples(loopEntityID, event, modelEntityID, false)
 	facts := predicateSet(triples)
 
 	required := []string{
@@ -535,7 +534,7 @@ func TestBuildLoopFailureTriples_OptionalFieldsOmittedWhenEmpty(t *testing.T) {
 		FailedAt:   time.Now(),
 	}
 
-	triples := buildLoopFailureTriples(loopEntityID, event, modelEntityID, 0, false)
+	triples := buildLoopFailureTriples(loopEntityID, event, modelEntityID, false)
 	facts := predicateSet(triples)
 
 	// ParentLoopID belongs to the optional set — when empty (failure on a
@@ -575,7 +574,7 @@ func TestBuildLoopFailureTriples_ParentNotInFailure(t *testing.T) {
 		FailedAt:     time.Now(),
 	}
 
-	triples := buildLoopFailureTriples(loopEntityID, event, modelEntityID, 0, false)
+	triples := buildLoopFailureTriples(loopEntityID, event, modelEntityID, false)
 	if predicateSet(triples)[agvocab.LoopParent] {
 		t.Errorf("%s leaked into failure stamp; should be spawn-only", agvocab.LoopParent)
 	}
@@ -606,8 +605,8 @@ func TestBuildLoopFailureTriples_SpawnFieldsNotInFailure(t *testing.T) {
 		FailedAt:     time.Now(),
 	}
 
-	cost := 0.005
-	triples := buildLoopFailureTriples(loopEntityID, event, modelEntityID, cost, false)
+	event.CostUSD = 0.005
+	triples := buildLoopFailureTriples(loopEntityID, event, modelEntityID, false)
 	facts := predicateSet(triples)
 
 	spawnOnly := []string{
@@ -649,7 +648,7 @@ func TestBuildLoopFailureTriples_EmptyModelOmitsModelUsed(t *testing.T) {
 		FailedAt:   time.Now(),
 	}
 
-	triples := buildLoopFailureTriples(loopEntityID, event, "", 0, false)
+	triples := buildLoopFailureTriples(loopEntityID, event, "", false)
 	facts := predicateSet(triples)
 
 	if facts[agvocab.LoopModelUsed] {
@@ -671,7 +670,7 @@ func TestBuildLoopCompletionTriples_EmptyModelOmitsModelUsed(t *testing.T) {
 		CompletedAt: time.Now(),
 	}
 
-	triples := buildLoopCompletionTriples(loopEntityID, event, "", 0, false)
+	triples := buildLoopCompletionTriples(loopEntityID, event, "", false)
 	facts := predicateSet(triples)
 
 	if facts[agvocab.LoopModelUsed] {
@@ -746,190 +745,25 @@ func TestBuildLoopCancellationTriples_SpawnFieldsNotInCancellation(t *testing.T)
 	}
 }
 
-// carried from SemStreams 8b99efe9 (inherited coverage)
-// spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
-func TestComputeCost(t *testing.T) {
-	tests := []struct {
-		name      string
-		reg       model.RegistryReader
-		endpoint  string
-		tokensIn  int
-		tokensOut int
-		want      float64
-	}{
-		{
-			name:     "nil registry returns zero",
-			reg:      nil,
-			endpoint: "claude",
-			want:     0,
-		},
-		{
-			name: "unknown endpoint returns zero",
-			reg: &model.Registry{
-				Endpoints: map[string]*model.EndpointConfig{},
-				Defaults:  model.DefaultsConfig{Model: "default"},
-			},
-			endpoint: "nonexistent",
-			want:     0,
-		},
-		{
-			name: "zero token counts produce zero cost",
-			reg: &model.Registry{
-				Endpoints: map[string]*model.EndpointConfig{
-					"claude": {
-						Model:                  "claude-opus-4-5",
-						InputPricePer1MTokens:  3.0,
-						OutputPricePer1MTokens: 15.0,
-					},
-				},
-			},
-			endpoint:  "claude",
-			tokensIn:  0,
-			tokensOut: 0,
-			want:      0,
-		},
-		{
-			name: "standard cost calculation",
-			reg: &model.Registry{
-				Endpoints: map[string]*model.EndpointConfig{
-					"claude": {
-						Model:                  "claude-opus-4-5",
-						InputPricePer1MTokens:  3.0,
-						OutputPricePer1MTokens: 15.0,
-					},
-				},
-			},
-			endpoint:  "claude",
-			tokensIn:  1000,
-			tokensOut: 500,
-			// (1000 * 3.0 + 500 * 15.0) / 1_000_000 = 0.0105
-			want: 0.0105,
-		},
-		{
-			name: "unprice endpoint returns zero cost",
-			reg: &model.Registry{
-				Endpoints: map[string]*model.EndpointConfig{
-					"local": {
-						Model: "llama3.2",
-						// No pricing configured
-					},
-				},
-			},
-			endpoint:  "local",
-			tokensIn:  5000,
-			tokensOut: 1000,
-			want:      0,
-		},
-	}
-
-	for _, tc := range tests {
-		t.Run(tc.name, func(t *testing.T) {
-			got := computeCost(tc.reg, tc.endpoint, tc.tokensIn, tc.tokensOut)
-			if math.Abs(got-tc.want) > 1e-9 {
-				t.Errorf("got %.10f, want %.10f", got, tc.want)
-			}
-		})
-	}
-}
-
-// --- resolveModelAccounting (#584: cost-usd + model-used provenance) ---
-
-// TestResolveModelAccounting proves the completion/failure handler resolution
-// seam: a loop's model name — a CAPABILITY for spawned loops — is resolved to
-// its endpoint ONCE, and BOTH the cost and the model-used entity ID are keyed on
-// that resolved endpoint. Pre-fix, a capability name missed GetEndpoint so cost
-// was 0 (agent.loop.cost-usd omitted by the >0 gate) and the model-used triple
-// pointed at the capability, not the real endpoint.
+// TestModelUsedEntityID proves that a loop's model name — a CAPABILITY for
+// spawned loops — is resolved to its endpoint for agent.loop.model-used (#584).
 //
 // carried from SemStreams 8b99efe9 (inherited coverage)
 // spec: openspec/specs/framework-adoption/spec.md#Requirement: Frozen framework adoption preserves qualified product behavior
-func TestResolveModelAccounting(t *testing.T) {
-	const org, platform = "acme", "ops"
-
-	// developer -> claude (priced); local is unpriced.
+func TestModelUsedEntityID(t *testing.T) {
 	reg := &model.Registry{
-		Capabilities: map[string]*model.CapabilityConfig{
-			"developer": {Preferred: []string{"claude"}},
-			"cheap":     {Preferred: []string{"local"}},
-		},
-		Endpoints: map[string]*model.EndpointConfig{
-			"claude": {
-				Model:                  "claude-opus-4-5",
-				InputPricePer1MTokens:  3.0,
-				OutputPricePer1MTokens: 15.0,
-			},
-			"local": {Model: "llama3.2"}, // no pricing
-		},
-		Defaults: model.DefaultsConfig{Model: "claude"},
+		Capabilities: map[string]*model.CapabilityConfig{"developer": {Preferred: []string{"claude"}}},
+		Endpoints:    map[string]*model.EndpointConfig{"claude": {Model: "claude-opus-4-5"}},
 	}
-
-	tests := []struct {
-		name          string
-		modelName     string
-		tokensIn      int
-		tokensOut     int
-		wantEntity    string
-		wantEntityFor string // endpoint name the entity ID must be keyed on
-		wantCost      float64
-	}{
-		{
-			name:          "capability resolves to priced endpoint (spawned loop)",
-			modelName:     "developer",
-			tokensIn:      1000,
-			tokensOut:     500,
-			wantEntityFor: "claude",
-			// (1000*3.0 + 500*15.0)/1e6 = 0.0105
-			wantCost: 0.0105,
-		},
-		{
-			name:          "direct endpoint name unchanged (direct-model loop)",
-			modelName:     "claude",
-			tokensIn:      1000,
-			tokensOut:     500,
-			wantEntityFor: "claude",
-			wantCost:      0.0105,
-		},
-		{
-			name:          "capability to unpriced endpoint -> zero cost",
-			modelName:     "cheap",
-			tokensIn:      5000,
-			tokensOut:     1000,
-			wantEntityFor: "local",
-			wantCost:      0,
-		},
-		{
-			name:          "unknown name unchanged, unpriced -> entity for raw name, zero cost",
-			modelName:     "mystery-model",
-			tokensIn:      1000,
-			tokensOut:     500,
-			wantEntityFor: "mystery-model",
-			wantCost:      0,
-		},
-		{
-			name:       "empty model omits entity and zeroes cost",
-			modelName:  "",
-			tokensIn:   1000,
-			tokensOut:  500,
-			wantEntity: "",
-			wantCost:   0,
-		},
-	}
-
-	for _, tc := range tests {
-		t.Run(tc.name, func(t *testing.T) {
-			gotEntity, gotCost := resolveModelAccounting(reg, org, platform, tc.modelName, tc.tokensIn, tc.tokensOut)
-
-			wantEntity := tc.wantEntity
-			if tc.wantEntityFor != "" {
-				wantEntity = agentic.ModelEndpointEntityID(org, platform, tc.wantEntityFor)
-			}
-			if gotEntity != wantEntity {
-				t.Errorf("modelEntityID = %q, want %q", gotEntity, wantEntity)
-			}
-			if math.Abs(gotCost-tc.wantCost) > 1e-9 {
-				t.Errorf("cost = %.10f, want %.10f", gotCost, tc.wantCost)
-			}
-		})
+	for name, want := range map[string]string{
+		"developer":     agentic.ModelEndpointEntityID("acme", "ops", "claude"),
+		"claude":        agentic.ModelEndpointEntityID("acme", "ops", "claude"),
+		"mystery-model": agentic.ModelEndpointEntityID("acme", "ops", "mystery-model"),
+		"":              "",
+	} {
+		if got := modelUsedEntityID(reg, "acme", "ops", name); got != want {
+			t.Errorf("modelUsedEntityID(%q) = %q, want %q", name, got, want)
+		}
 	}
 }
 
@@ -1102,7 +936,7 @@ func TestBuildLoopFailureTriples_TerminalReasonDistinguishesFailureClasses(t *te
 			Outcome:  "failed",
 			Reason:   reason,
 			FailedAt: time.Now(),
-		}, "", 0, false)
+		}, "", false)
 	}
 
 	exhausted := failedWith("max_iterations")
@@ -1144,12 +978,12 @@ func terminalTripleBuilders(loopEntityID string) map[string]func(evidenceIncompl
 		"completion": func(evidenceIncomplete bool) []message.Triple {
 			return buildLoopCompletionTriples(loopEntityID, &agentic.LoopCompletedEvent{
 				LoopID: "loop123", Outcome: "success", Iterations: 2, CompletedAt: now,
-			}, "", 0, evidenceIncomplete)
+			}, "", evidenceIncomplete)
 		},
 		"failure": func(evidenceIncomplete bool) []message.Triple {
 			return buildLoopFailureTriples(loopEntityID, &agentic.LoopFailedEvent{
 				LoopID: "loop123", Outcome: "failed", Reason: "model_error", FailedAt: now,
-			}, "", 0, evidenceIncomplete)
+			}, "", evidenceIncomplete)
 		},
 		"cancellation": func(evidenceIncomplete bool) []message.Triple {
 			return buildLoopCancellationTriples(loopEntityID, &agentic.LoopCancelledEvent{

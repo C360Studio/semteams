@@ -81,6 +81,14 @@ type Usage struct {
 	PromptTokens     int `json:"prompt_tokens"`
 	CompletionTokens int `json:"completion_tokens"`
 	TotalTokens      int `json:"total_tokens"`
+	// PromptTokensDetails reports part of the prompt as cached, so that the
+	// journeys exercise the cached price.
+	PromptTokensDetails promptTokensDetails `json:"prompt_tokens_details"`
+}
+
+// promptTokensDetails is the cache part of Usage.
+type promptTokensDetails struct {
+	CachedTokens int `json:"cached_tokens"`
 }
 
 // streamChunkResponse matches OpenAI streaming chunk format.
@@ -567,9 +575,10 @@ func (s *OpenAIServer) buildToolCallResponse(tool Tool, model string) ChatComple
 			FinishReason: "tool_calls",
 		}},
 		Usage: Usage{
-			PromptTokens:     100,
-			CompletionTokens: 50,
-			TotalTokens:      150,
+			PromptTokens:        100,
+			CompletionTokens:    50,
+			TotalTokens:         150,
+			PromptTokensDetails: promptTokensDetails{CachedTokens: 40},
 		},
 	}
 }
@@ -639,9 +648,10 @@ func (s *OpenAIServer) buildFixtureResponse(reqNum int, model, sysPrompt string)
 		Created: time.Now().Unix(),
 		Model:   model,
 		Usage: Usage{
-			PromptTokens:     100,
-			CompletionTokens: 50,
-			TotalTokens:      150,
+			PromptTokens:        100,
+			CompletionTokens:    50,
+			TotalTokens:         150,
+			PromptTokensDetails: promptTokensDetails{CachedTokens: 40},
 		},
 	}
 
@@ -709,9 +719,10 @@ func (s *OpenAIServer) buildCompletionResponse(model string) ChatCompletionRespo
 			FinishReason: "stop",
 		}},
 		Usage: Usage{
-			PromptTokens:     150,
-			CompletionTokens: 75,
-			TotalTokens:      225,
+			PromptTokens:        150,
+			CompletionTokens:    75,
+			TotalTokens:         225,
+			PromptTokensDetails: promptTokensDetails{CachedTokens: 60},
 		},
 	}
 }

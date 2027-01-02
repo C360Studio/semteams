@@ -1,7 +1,10 @@
 package agenticloop
 
 import (
+	"encoding/json"
 	"fmt"
+	"maps"
+	"slices"
 	"strings"
 	"time"
 
@@ -66,8 +69,32 @@ type Config struct {
 	// on the loop entity so existing recovery rules match. Default false
 	// for back-compat — new deployments targeting cheap-model substrates
 	// should opt in.
-	SynthesizeTerminalOnCompletion bool                  `json:"synthesize_terminal_on_completion,omitempty" schema:"type:bool,description:Synthesize decide(needs_clarification) when a loop completes without a terminal tool call (#133). Belt-and-suspenders recovery for cheap-model substrates where models occasionally return text-only at completion despite persona prose,default:false,category:advanced"`
-	Ports                          *component.PortConfig `json:"ports,omitempty" schema:"type:ports,description:Port configuration for inputs and outputs,category:basic"`
+	SynthesizeTerminalOnCompletion bool `json:"synthesize_terminal_on_completion,omitempty" schema:"type:bool,description:Synthesize decide(needs_clarification) when a loop completes without a terminal tool call (#133). Belt-and-suspenders recovery for cheap-model substrates where models occasionally return text-only at completion despite persona prose,default:false,category:advanced"`
+	// CachedInputPricePer1MTokens holds what SemEngine's endpoint entry has no
+	// field for. Its names are checked against the model registry when the
+	// component is created (validateCachedPrices).
+	CachedInputPricePer1MTokens cachedPrices          `json:"cached_input_price_per_1m_tokens,omitempty" schema:"type:object,description:USD per 1M input tokens that the provider served from its cache by model registry endpoint name. Cached input of an endpoint without an entry is charged at its full input price,category:advanced"`
+	Ports                       *component.PortConfig `json:"ports,omitempty" schema:"type:ports,description:Port configuration for inputs and outputs,category:basic"`
+}
+
+// cachedPrices maps an endpoint name to the USD price of 1M cached input tokens.
+type cachedPrices map[string]float64
+
+// UnmarshalJSON refuses a null price, which would otherwise read as 0 and make
+// cached input free.
+func (p *cachedPrices) UnmarshalJSON(data []byte) error {
+	var prices map[string]*float64
+	if err := json.Unmarshal(data, &prices); err != nil {
+		return err
+	}
+	*p = make(cachedPrices, len(prices))
+	for _, name := range slices.Sorted(maps.Keys(prices)) {
+		if prices[name] == nil {
+			return fmt.Errorf("cached_input_price_per_1m_tokens: endpoint %q has the price null; give a number or leave the endpoint out", name)
+		}
+		(*p)[name] = *prices[name]
+	}
+	return nil
 }
 
 // ToolCallGovernanceConfig configures subject-mode tool-call governance

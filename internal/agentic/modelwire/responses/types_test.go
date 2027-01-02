@@ -154,7 +154,7 @@ func TestResponse_JSONRoundTrip(t *testing.T) {
 		Truncation:  "disabled",
 		Usage: &responses.Usage{
 			InputTokens:         512,
-			InputTokensDetails:  &responses.InputTokensDetails{CachedTokens: 0},
+			InputTokensDetails:  &responses.InputTokensDetails{CachedTokens: new(int)},
 			OutputTokens:        128,
 			OutputTokensDetails: &responses.OutputTokensDetails{ReasoningTokens: 96},
 			TotalTokens:         640,

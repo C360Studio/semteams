@@ -95,9 +95,10 @@ type Usage struct {
 	TotalTokens int `json:"total_tokens"`
 }
 
-// InputTokensDetails breaks down prompt-side token attribution.
+// InputTokensDetails breaks down prompt-side token attribution. CachedTokens
+// is a pointer so that a reported zero stays apart from an absent count.
 type InputTokensDetails struct {
-	CachedTokens int `json:"cached_tokens,omitempty"`
+	CachedTokens *int `json:"cached_tokens,omitempty"`
 }
 
 // OutputTokensDetails breaks down completion-side token attribution.

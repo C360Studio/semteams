@@ -174,6 +174,11 @@ type AgentResponse struct {
 	Error        string      `json:"error,omitempty"`
 	TokenUsage   TokenUsage  `json:"token_usage,omitempty"`
 	RetryCount   int         `json:"retry_count,omitempty"`
+	// Endpoint names the registry endpoint that answered. It differs from the
+	// preferred endpoint of the requested model when the client fell back to
+	// another, and it is what the call is priced by. Empty when no endpoint was
+	// called.
+	Endpoint string `json:"endpoint,omitempty"`
 }
 
 // Validate checks if the AgentResponse is valid
@@ -267,10 +272,15 @@ func (c ModelConfig) WithDefaults() ModelConfig {
 	return result
 }
 
-// TokenUsage tracks token consumption for a request
+// TokenUsage tracks token consumption for a request, as the provider bills it:
+// CompletionTokens includes thinking, also where a provider reports thinking
+// only in its total.
 type TokenUsage struct {
 	PromptTokens     int `json:"prompt_tokens"`
 	CompletionTokens int `json:"completion_tokens"`
+	// CachedTokens is the part of PromptTokens that the provider read from its
+	// cache. Nil means that the provider reported no count, which is not zero.
+	CachedTokens *int `json:"cached_tokens,omitempty"`
 }
 
 // Total returns the total number of tokens used

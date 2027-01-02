@@ -376,6 +376,52 @@ API keys come from `.env` (loaded by Taskfile dotenv directive and
 Docker Compose). Add new ones to `.env`, reference them via
 `api_key_env: "MY_KEY"` in the endpoint definition.
 
+### What a run cost
+
+When a loop completes or fails, its entity gets `agent.loop.cost-usd`: what its
+model calls cost in US dollars at the list prices in the configuration. Each
+call is priced at the endpoint that answered it, which can be a fallback:
+
+- input tokens at `input_price_per_1m_tokens` of the endpoint
+- the input tokens that the provider read from its cache, at the cached price
+- output tokens at `output_price_per_1m_tokens`; for Gemini these include the
+  thinking tokens, which Google bills as output
+
+`agent.loop.tokens-cached-in` is the cached part of `agent.loop.tokens-in`, so
+do not add the two. It is 0 when the provider reported 0, and missing when the
+provider reported no count.
+
+To add an endpoint that caches, put its price in the `teams-loop` component,
+under the endpoint's name:
+
+```json
+"cached_input_price_per_1m_tokens": { "gemini-flash": 0.075 }
+```
+
+Without that entry its cached input is charged at the full input price, so the
+cost reads too high. The backend does not start when the name is not an
+endpoint, or when the price is negative or above the input price. An existing
+store keeps its old configuration; see
+[KV cache trap](#kv-cache-trap-read-this-once).
+
+Agents do not see cost. `query_entity`, `query_entities` and `query_neighbors`
+leave out `agent.loop.cost-usd` and the two model prices, and keep the token
+counts. Only these tools are filtered.
+
+What the number does not include:
+
+- A loop with a call at an endpoint without both prices has no cost.
+- A cancelled loop has no tokens and no cost.
+- After a backend restart, a loop counts only its later calls.
+- The calls that summarize a long context are not counted.
+- A response without `usage` counts as 0.
+- From 2027-01-12 Google charges cache writes on Gemini 4 at 1.25 times the
+  input price. They are still charged here at the input price.
+- Costs recorded before this change stay as they were.
+
+The cost follows the provider's token counts. It has not been compared with a
+provider's bill.
+
 ### Editing a persona, rule, or tool
 
 | Want to change… | Edit | Reload |

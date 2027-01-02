@@ -18,6 +18,9 @@ type expectedPrice struct {
 	model string
 	in    float64
 	out   float64
+	// cached is the teams-loop price of cached input; 0 means that none may be
+	// configured, because the provider's endpoint does no prompt caching.
+	cached float64
 }
 
 // TestBootstrapEndpointsDeclarePricing locks in #248 / #301 Slice 1:
@@ -40,15 +43,15 @@ func TestBootstrapEndpointsDeclarePricing(t *testing.T) {
 			prices: map[string]expectedPrice{
 				"claude-haiku":  {model: "claude-haiku-4-5-20251001", in: 1.0, out: 5.0},
 				"claude-sonnet": {model: "claude-sonnet-4-6", in: 3.0, out: 15.0},
-				"gemini-flash":  {model: "gemini-helium", in: 1.5, out: 7.5},
-				"gemini-pro":    {model: "gemini-4-neon", in: 3.0, out: 15.0},
+				"gemini-flash":  {model: "gemini-helium", in: 1.5, out: 7.5, cached: 0.075},
+				"gemini-pro":    {model: "gemini-4-neon", in: 3.0, out: 15.0, cached: 0.15},
 			},
 		},
 		{
 			path: "../../configs/e2e-flow-bootstrap.json",
 			prices: map[string]expectedPrice{
-				"general": {model: "mock-model", in: 1.5, out: 7.5},
-				"fast":    {model: "mock-model", in: 1.5, out: 7.5},
+				"general": {model: "mock-model", in: 1.5, out: 7.5, cached: 0.075},
+				"fast":    {model: "mock-model", in: 1.5, out: 7.5, cached: 0.075},
 			},
 		},
 	}
@@ -79,8 +82,8 @@ func TestBootstrapEndpointsDeclarePricingSensitivity(t *testing.T) {
 	wantPrices := map[string]expectedPrice{
 		"claude-haiku":  {model: "claude-haiku-4-5-20251001", in: 1.0, out: 5.0},
 		"claude-sonnet": {model: "claude-sonnet-4-6", in: 3.0, out: 15.0},
-		"gemini-flash":  {model: "gemini-helium", in: 1.5, out: 7.5},
-		"gemini-pro":    {model: "gemini-4-neon", in: 3.0, out: 15.0},
+		"gemini-flash":  {model: "gemini-helium", in: 1.5, out: 7.5, cached: 0.075},
+		"gemini-pro":    {model: "gemini-4-neon", in: 3.0, out: 15.0, cached: 0.15},
 	}
 
 	mutateEndpoint := func(t *testing.T, endpoint string, fn func(ep map[string]any)) []byte {
@@ -149,6 +152,37 @@ func TestBootstrapEndpointsDeclarePricingSensitivity(t *testing.T) {
 		errs := validateBootstrapEndpointPricing(mutated, wantPrices)
 		if !containsSubstring(errs, `endpoint "claude-sonnet": product.model_registry_notes must include a YYYY-MM-DD verification date`) {
 			t.Fatalf("expected undated note error, got: %v", errs)
+		}
+	})
+
+	mutateCached := func(t *testing.T, fn func(prices map[string]any)) []byte {
+		t.Helper()
+		var root map[string]any
+		if err := json.Unmarshal(baseData, &root); err != nil {
+			t.Fatalf("unmarshal base config: %v", err)
+		}
+		loop := root["components"].(map[string]any)["teams-loop"].(map[string]any)["config"].(map[string]any)
+		fn(loop["cached_input_price_per_1m_tokens"].(map[string]any))
+		out, err := json.Marshal(root)
+		if err != nil {
+			t.Fatalf("marshal mutated config: %v", err)
+		}
+		return out
+	}
+
+	t.Run("missing cached price fails", func(t *testing.T) {
+		mutated := mutateCached(t, func(prices map[string]any) { delete(prices, "gemini-pro") })
+		errs := validateBootstrapEndpointPricing(mutated, wantPrices)
+		if !containsSubstring(errs, `endpoint "gemini-pro": teams-loop cached_input_price_per_1m_tokens = 0, want 0.15`) {
+			t.Fatalf("expected missing cached price error, got: %v", errs)
+		}
+	})
+
+	t.Run("cached price for an endpoint without prompt caching fails", func(t *testing.T) {
+		mutated := mutateCached(t, func(prices map[string]any) { prices["claude-haiku"] = 0.1 })
+		errs := validateBootstrapEndpointPricing(mutated, wantPrices)
+		if !containsSubstring(errs, `endpoint "claude-haiku": teams-loop cached_input_price_per_1m_tokens = 0.1, want 0`) {
+			t.Fatalf("expected unexpected cached price error, got: %v", errs)
 		}
 	})
 
@@ -226,6 +260,18 @@ func validateBootstrapEndpointPricing(data []byte, wantPrices map[string]expecte
 			}
 		} else {
 			errs = append(errs, fmt.Sprintf("unexpected endpoint %q not in expected pricing table", name))
+		}
+	}
+
+	var loop struct {
+		Cached map[string]float64 `json:"cached_input_price_per_1m_tokens"`
+	}
+	if err := json.Unmarshal(cfg.Components["teams-loop"].Config, &loop); err != nil {
+		return append(errs, fmt.Sprintf("unmarshal teams-loop config: %v", err))
+	}
+	for name, want := range wantPrices {
+		if loop.Cached[name] != want.cached {
+			errs = append(errs, fmt.Sprintf("endpoint %q: teams-loop cached_input_price_per_1m_tokens = %v, want %v", name, loop.Cached[name], want.cached))
 		}
 	}
 

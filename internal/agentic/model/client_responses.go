@@ -92,6 +92,15 @@ func (c *Client) convertResponsesResponse(resp *responses.Response, requestID st
 	}
 
 	response.FinishReason = resp.Status
+	// Before the early return: a failed or cancelled answer is billed too.
+	if resp.Usage != nil {
+		var cached *int
+		if resp.Usage.InputTokensDetails != nil {
+			cached = resp.Usage.InputTokensDetails.CachedTokens
+		}
+		response.TokenUsage = billedUsage(c.getAdapter(),
+			resp.Usage.InputTokens, resp.Usage.OutputTokens, resp.Usage.TotalTokens, cached)
+	}
 
 	switch resp.Status {
 	case "failed", "cancelled":
@@ -145,12 +154,6 @@ func (c *Client) convertResponsesResponse(resp *responses.Response, requestID st
 	response.Message = msg
 	if len(toolCalls) > 0 && response.Status == agentic.StatusComplete {
 		response.Status = agentic.StatusToolCall
-	}
-	if resp.Usage != nil {
-		response.TokenUsage = agentic.TokenUsage{
-			PromptTokens:     resp.Usage.InputTokens,
-			CompletionTokens: resp.Usage.OutputTokens,
-		}
 	}
 	return response
 }

@@ -6,7 +6,9 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"maps"
 	"reflect"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -32,7 +34,17 @@ import (
 )
 
 // schema is the configuration schema for agentic-loop, generated from Config struct tags
-var schema = component.GenerateConfigSchema(reflect.TypeOf(Config{}))
+var schema = configSchema()
+
+// configSchema adds what a struct tag cannot say: the cached prices are numbers.
+// Items on an object property describes the values of a map.
+func configSchema() component.ConfigSchema {
+	generated := component.GenerateConfigSchema(reflect.TypeOf(Config{}))
+	prices := generated.Properties["cached_input_price_per_1m_tokens"]
+	prices.Items = &component.PropertySchema{Type: "float"}
+	generated.Properties["cached_input_price_per_1m_tokens"] = prices
+	return generated
+}
 
 const (
 	taskIntakeRejectionLane   = "decoded-task"
@@ -355,6 +367,27 @@ func resolveConfig(rawConfig json.RawMessage) (Config, []component.Port, []compo
 	return config, inputPorts, outputPorts, nil
 }
 
+// validateCachedPrices refuses a cached price that would silently price
+// nothing (an unknown endpoint) or price wrongly (negative, or above the price
+// of uncached input).
+func validateCachedPrices(prices map[string]float64, reg model.RegistryReader) error {
+	for _, name := range slices.Sorted(maps.Keys(prices)) {
+		var ep *model.EndpointConfig
+		if reg != nil {
+			ep = reg.GetEndpoint(name) // modelresolveaudit:allow endpoint-only (a cached price belongs to an endpoint, never to a capability)
+		}
+		switch price := prices[name]; {
+		case ep == nil:
+			return fmt.Errorf("%q is not an endpoint of the model registry", name)
+		case price < 0:
+			return fmt.Errorf("endpoint %q: cached price %v is negative", name, price)
+		case price > ep.InputPricePer1MTokens:
+			return fmt.Errorf("endpoint %q: cached price %v is above its input price %v", name, price, ep.InputPricePer1MTokens)
+		}
+	}
+	return nil
+}
+
 func loopBucketName(outputs []component.Port) (string, error) {
 	for _, port := range outputs {
 		if port.Name != "loops" {
@@ -394,6 +427,10 @@ func NewComponentWithToolRegistry(
 	messageTimeout, err := time.ParseDuration(config.Timeout)
 	if err != nil {
 		return nil, errs.WrapInvalid(err, "agentic-loop", "NewComponent", "parse timeout format")
+	}
+
+	if err := validateCachedPrices(config.CachedInputPricePer1MTokens, deps.ModelRegistry); err != nil {
+		return nil, errs.WrapInvalid(err, "agentic-loop", "NewComponent", "validate cached_input_price_per_1m_tokens")
 	}
 
 	// Create handler with model registry if available

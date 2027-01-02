@@ -90,7 +90,7 @@ func TestTrajectoryAuditFailureMultipleStagesMarkOnce(t *testing.T) {
 	triples := buildLoopCompletionTriples(
 		"acme.ops.agentic-loop.agent.execution.loop-multi",
 		&agentic.LoopCompletedEvent{LoopID: "loop-multi", Outcome: "success", CompletedAt: time.Now()},
-		"", 0, c.trajectoryAuditLoss.observed("loop-multi"))
+		"", c.trajectoryAuditLoss.observed("loop-multi"))
 
 	var conditions int
 	for _, tr := range triples {

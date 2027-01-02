@@ -372,6 +372,10 @@
         "max_iterations": 8,
         "timeout": "60s",
         "stream_name": "AGENT",
+        "cached_input_price_per_1m_tokens": {
+          "general": 0.075,
+          "fast": 0.075
+        },
         "consumer": {
           "ack_wait": "60s",
           "heartbeat_interval": "10s",

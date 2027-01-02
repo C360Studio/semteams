@@ -409,6 +409,11 @@ func extractSchemaFromRegistration(name string, reg *component.Registration) map
 			}
 		}
 
+		// An object property with Items is a map of such values
+		if propSchema.Type == "object" && propSchema.Items != nil {
+			prop["additionalProperties"] = convertPropertySchemaToMap(propSchema.Items)
+		}
+
 		// Handle nested object types - add properties
 		if propSchema.Type == "object" && len(propSchema.Properties) > 0 {
 			prop["properties"] = convertPropertiesToMap(propSchema.Properties)
