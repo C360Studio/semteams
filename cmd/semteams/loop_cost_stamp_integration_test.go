@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -192,8 +193,9 @@ func TestLoopCostStampingAcrossBootstraps(t *testing.T) {
 			require.NoError(t, err)
 
 			tools := agentictools.NewExecutorRegistry()
+			allButGraphTools := slices.DeleteFunc(slices.Clone(executors.BuiltinGroupKeys), func(key string) bool { return key == "graph_query" })
 			require.NoError(t, executors.RegisterBuiltins(ctx, tools, executors.ToolDependencies{
-				NATSClient: testNATS.Client, Platform: platform, Logger: logger, SkipBuiltins: []string{"bash", "decide"},
+				NATSClient: testNATS.Client, Platform: platform, Logger: logger, SkipBuiltins: allButGraphTools,
 			}))
 
 			publish := func(t *testing.T, subject string, payload message.Payload) {
