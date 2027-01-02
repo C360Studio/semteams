@@ -7,7 +7,7 @@ Docker stacks and `task validate` wait while another session on this host runs o
 ## 1. Approval
 
 - [ ] 1.1 `proposal.md`, `design.md` (D1 to D9) and the five spec deltas are approved at the digest `task spec:queue` prints, and this hold is removed in the same edit. Hold: OPEN-Q proposal awaits owner approval
-- [ ] 1.2 Merge `main` once #537 and #538 are in it. Acceptance: read #531's final design for parent and blocked-by; the two deltas that build on #531 (`sign-in`, `work-entities`) still match the living specs word for word outside this change's edits. Hold: BLOCKED #537 and #538 are not merged
+- [ ] 1.2 Merge `main` once #537 and #538 are in it. Acceptance: #531's design as merged still fits D1 and D9, which were checked at `c5caa24b`; the two deltas that build on #531 (`sign-in`, `work-entities`) still match the living specs word for word outside this change's edits. Hold: BLOCKED #537 and #538 are not merged
 
 ## 2. Backend
 
@@ -18,7 +18,7 @@ Each task writes its failing tests first, and `task mutate:check` reports `detec
 - [ ] 2.3 `signin`: the task routes need a session, and the handler gets the person's roles (D6-A). Premise: `signin/access.go:22-41`, `:84-87`; an unlisted route needs admin and must keep doing so. Acceptance: the scenario *The task routes*; a new unlisted path under `/work-graph/` still needs admin. Mutant: the fallback to admin.
 - [ ] 2.4 `workgraph` routes: list, read, create and change, with the roles by program, hidden links, `owner/repo#number`, and tasks outside the portfolio (D1-A, D6-A). Premise: the prefix read `graph.ingest.query.prefix` pages through stored entities, and a page is short when NATS's message limit is reached. Acceptance: every scenario of the fourth Requirement except the page; a list over several pages is complete, and a failed page fails the list. Mutants: the role before the change, the role after it, the read role on a link's end.
 - [ ] 2.5 #531's link route refuses a link that starts at a task. Acceptance: the scenario *A link that starts at a task*.
-- [ ] 2.6 GitHub handles: their contract on `work.person` with its own source, the routes, and the assignees in #531's refresh (D9-A). Premise: `signin/person.go:91-102` names three predicates and one source, so a start leaves others alone. Acceptance, on real NATS with a stand-in GitHub: every scenario of the last Requirement of `native-tasks` except the page. Mutants: the comparison without capitals, the match of two people, whose handle is changed, the raw names of unmatched assignees.
+- [ ] 2.6 GitHub handles: their contract on `work.person` with its own source, the routes, and the assignees in #531's GraphQL read and refresh (D9-A). Premise: #531 already treats a short list of blockers as `partial`; `signin/person.go:91-102` names three predicates and one source, so a start leaves others alone. Acceptance, on real NATS with a stand-in GitHub: every scenario of the last Requirement of `native-tasks` except the page. Mutants: the comparison without capitals, the match of two people, whose handle is changed, the raw names of unmatched assignees, the kept assignees of a short list.
 - [ ] 2.7 #532's restore and export tests include tasks with history. Acceptance: the scenario *Backup, restore and export*.
 
 ## 3. Work page

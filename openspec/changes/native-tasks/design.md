@@ -2,14 +2,14 @@
 
 ## Context
 
-SemTeams read at `f0dc6500`, #531 at `ea01da6a`, #532 at `753d816a`, SemEngine at the pin `v0.1.0-beta.1` (`SE/`).
+SemTeams read at `f0dc6500`, #531 at `c5caa24b`, #532 at `753d816a`, SemEngine at the pin `v0.1.0-beta.1` (`SE/`).
 
 - **Names that exist:** `cmd/semteams/vocab/work.go:41-63` has state, status, priority, both dates, money, parent, blocked-by and assigned-to. It has no name for a
   description, a change, a comment or a handle. An undeclared name is refused.
 - **One version, one revision:** SemEngine keeps no past version (`SE/graph/kvcatalog/kvcatalog.go`, `entityStates.History = 1`). A reconcile replaces one source's
   statements of a named group, and is refused when the entity has changed since (`canonical_mutations.go`, `handleCanonicalReconcile`).
-- **#531:** a link is its maker's own statement, which only the maker can remove (its D5), and its route accepts any item. Its refresh reads whole issues every ten
-  minutes and replaces only its own statements. It stores no assignee.
+- **#531:** a link is its maker's own statement, which only the maker can remove (its D5), and its route accepts any item. Its refresh asks GitHub's GraphQL for every
+  issue each ten minutes, with parent and blockers, and replaces only its own statements. It leaves assignees to #533.
 - **People:** each start writes title, authority and kind under the source `semteams-sign-in` (`signin/person.go:22-27`, `:128-154`). The sign-in file gives roles on
   all programs or a named one (`signin/settings.go:69-72`). Every backend route needs one on all programs (`signin/access.go:84-87`); the UI server hides the rest.
 - **Work page:** one table or board for each repository inside its project (`PortfolioSections.svelte`), read live from GitHub. A project may have no repositories.
@@ -68,8 +68,8 @@ Daily use without a second tool, and a stored form that later steps add to. Non-
   writes every statement, so it holds them.
 
 ### D4. Status and priority
-- **A (recommended): the fixed words of the proposal, stored as text,** with `work.item.state` set by the server: `closed` for Done and Cancelled, else `open`. The first three are the
-  board's words today (`ui/src/lib/server/work/columns.ts:6`). Cancelled keeps dropped work out of "done". Renaming a word later rewrites tasks.
+- **A (recommended): the fixed words of the proposal, stored as text,** with `work.item.state` set by the server: `closed` for Done and Cancelled, else `open`. The
+  first three are the board's words today (`ui/src/lib/server/work/columns.ts:6`). Cancelled keeps dropped work out of "done". Renaming a word later rewrites tasks.
 - **B: words set by the operator.** That is a custom field, which #492 leaves out. **Adopter seam:** count open work by `state`, never by status.
 
 ### D5. Two people at once
@@ -99,12 +99,13 @@ Daily use without a second tool, and a stored form that later steps add to. Non-
 
 ### D9. Who a GitHub assignee is
 - **A (recommended): the handle is the person's own statement, compared without capitals.** `work.person.github-handle` has its own source and contract, so a start
-  keeps it. A person sets or clears their own; an admin on all programs, anyone's. Each refresh stores every GitHub login as given in `work.item.assignee`, and adds
-  `assigned-to` for each that matches one stored person. So a handle added later matches at the next refresh, and a cleared or renamed one stops matching. The page
-  applies the same rule to what it reads live. A handle that someone else has is refused; if two are stored anyway, it matches nobody.
-- **B: look up GitHub's numeric account ID when a handle is saved.** It survives a rename, but needs GitHub to answer and the ID of each assignee. It can be added
-  beside A later. **C: handles in the sign-in file.** The owner asked for a field that people fill in. **Adopter seam:** a typed handle is a claim. Never use it to sign
-  in, to give a role, or as `core.identity.alias`. An item with only `work.item.assignee` is assigned to someone outside SemTeams, not unassigned.
+  keeps it. A person sets or clears their own; an admin on all programs, anyone's. #531's query also asks for `assignees`, which lists GitHub's agents too (read on a
+  public issue). Each refresh stores every login as given in `work.item.assignee`, and adds `assigned-to` for each that matches one stored person. So a handle added
+  later matches at the next refresh, and a cleared or renamed one stops matching. The page applies the same rule to what it reads live. A handle that someone else has
+  is refused; if two are stored anyway, it matches nobody.
+- **B: look up GitHub's numeric account ID when a handle is saved.** It survives a rename, but needs GitHub to answer. It can be added beside A later. **C: handles in
+  the sign-in file.** The owner asked for a field that people fill in. **Adopter seam:** a typed handle is a claim. Never use it to sign in, to give a role, or as
+  `core.identity.alias`. An item with only `work.item.assignee` is assigned to someone outside SemTeams, not unassigned.
 
 ## Risks / Trade-offs
 

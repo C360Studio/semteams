@@ -216,3 +216,9 @@ SHALL NOT affect sign-in or any role.
 - **GIVEN** an issue that GitHub gives no assignee, and one whose repository could not be read
 - **WHEN** Work is shown
 - **THEN** only the first is shown as unassigned
+
+#### Scenario: A list of assignees that is not whole
+
+- **GIVEN** an item with a stored assignee, and an answer that counts more assignees than it lists and does not list the stored one
+- **WHEN** it is observed
+- **THEN** the stored one stays, the listed ones are added, and the repository's state is `partial` and names the issue
