@@ -7,6 +7,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/c360studio/semteams/cmd/semteams/backup"
 )
 
 // retiredEnvSuffixes are the runtime keys SemTeams read under the SEMSTREAMS_
@@ -169,9 +171,12 @@ func printDetailedHelp() {
 	_, _ = fmt.Fprintf(os.Stderr, `%s - Always-on program manager for a configurable portfolio
 
 Usage: %s [options]
+       %s backup|restore <dir>
+       %s export <file>
 
+%s
 Options:
-`, appName, os.Args[0])
+`, appName, os.Args[0], os.Args[0], os.Args[0], backup.Usage)
 	flag.PrintDefaults()
 	_, _ = fmt.Fprintf(os.Stderr, `
 Examples:

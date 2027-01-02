@@ -27,6 +27,7 @@ import (
 	"github.com/c360studio/semengine/service"
 	"github.com/c360studio/semengine/types"
 	"github.com/c360studio/semteams/cmd/semteams/approvalpause"
+	"github.com/c360studio/semteams/cmd/semteams/backup"
 	"github.com/c360studio/semteams/cmd/semteams/chain"
 	"github.com/c360studio/semteams/cmd/semteams/chainpause"
 	"github.com/c360studio/semteams/cmd/semteams/portresolver"
@@ -87,6 +88,12 @@ func run() error {
 	// SemTeams-local vocabulary (cmd/semteams/vocab).
 	agvocab.Register()
 	vocab.Register()
+
+	// 0b. The operator commands backup, restore and export work on a deployment
+	// that is not running, and start nothing (#532).
+	if len(os.Args) > 1 && backup.IsCommand(os.Args[1]) {
+		return runOperatorCommand(os.Args[1:])
+	}
 
 	// 1. Print banner
 	printBanner()
@@ -187,6 +194,13 @@ func run() error {
 		return signIn.WritePeople(ctx, rt.mutation)
 	}}
 	return runWithSignalHandling(ctx, services, rt.rules, cliCfg.ShutdownTimeout)
+}
+
+// runOperatorCommand runs a command until it ends or a stop signal interrupts it.
+func runOperatorCommand(args []string) error {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	return backup.Run(ctx, args, version, os.Stdout)
 }
 
 // servicesWithPeople writes the people who may sign in to the graph once the
