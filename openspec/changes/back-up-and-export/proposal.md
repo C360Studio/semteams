@@ -11,12 +11,15 @@ Approving accepts the recommended option of each decision unless you name anothe
 
 - **A backup holds everything SemTeams stores, except logs and health readings.** You get chats, runs, approvals and agent
   results as well as work. The other option is a hand-picked list, which would silently miss whatever the next feature stores.
-- **You can take a backup while SemTeams runs.** It checks that nothing changed during the copy and tries again if something did.
-  After three tries it fails and asks you to stop SemTeams first. The other option is that you always stop it.
+- **You stop SemTeams before a backup and start it again afterwards.** NATS keeps running. The command makes one copy, and fails if
+  it sees that anything changed meanwhile. It cannot prove that SemTeams is stopped, so that step is yours. The other option, a
+  backup while SemTeams runs, cannot promise copies that belong together.
 - **A backup that is damaged or not finished is refused,** before anything is restored from it. A failed or interrupted backup
   ends with an error.
-- **Restore works only on empty storage,** and never mixes with or overwrites what is there. Work that was running when you
-  took the backup continues after the restore, and that can cost model calls a second time.
+- **Restore works only on empty storage,** and never mixes with or overwrites what is there.
+- **Work, links, settings and finished runs come back. Some running work may not.** Chat messages waiting to be handled are kept for one hour and the
+  live state of a run for one day, in a backup as in normal use. After a later restore they are gone. A run that was interrupted can
+  do its work again, model calls included, or need you to start it again. The command says so each time.
 - **The commands are part of the SemTeams program,** so the published image is all you need. This adds NATS's own management
   library as a dependency and makes the program about 3 MB larger. The other option is a script around NATS's separate tool.
 - **The export is one JSON file with standard web addresses for its terms.** Programs and scripts can read it; a spreadsheet
@@ -37,7 +40,7 @@ people make and costs will exist only in SemTeams, so #492 puts this before the 
 - **Three commands:** `semteams backup <dir>`, `semteams restore <dir>` and `semteams export <file>`.
 - **A guide page,** `docs/backup.md`: how to run them, what is left out, how to keep a backup, and how to restore.
 - **A new spec capability,** `backup-and-export`.
-- **Tests** that back up a running stack, restore it into an empty one and compare every stored record.
+- **Tests** that back up a stopped stack and restore it into an empty one, at once and after short-lived data has expired.
 
 ## Non-goals
 
