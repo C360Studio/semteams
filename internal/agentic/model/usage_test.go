@@ -139,3 +139,52 @@ func TestCachedInputCountOnEveryPath(t *testing.T) {
 		}
 	}
 }
+
+// Two registry entries can name one URL and model with different providers. The
+// first one used must not decide how the other is billed.
+//
+// spec: model-cost / Thinking tokens count as output
+func TestProviderOfTheEndpointDecidesItsOutput(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		fmt.Fprint(w, `{"id":"c","choices":[{"index":0,"message":{"role":"assistant","content":"hi"},"finish_reason":"stop"}],`+
+			`"usage":{"prompt_tokens":8021,"completion_tokens":68,"total_tokens":8597}}`)
+	}))
+	t.Cleanup(srv.Close)
+	want := map[string]int{"openai": 68, "gemini": 576}
+
+	for _, order := range [][]string{{"openai", "gemini"}, {"gemini", "openai"}} {
+		t.Run(strings.Join(order, " first, then "), func(t *testing.T) {
+			c := healthChainTestComponent(t, model.NewRollingWindowBreaker(model.BreakerConfig{}))
+			registry := healthChainTestRegistry()
+			for provider := range want {
+				registry.Endpoints[provider] = &model.EndpointConfig{
+					Provider: provider, URL: srv.URL, Model: "m", MaxTokens: 1000, WireBackend: "wire", MaxConcurrent: 2,
+				}
+			}
+			c.modelRegistry = registry
+			clients := map[string]*Client{}
+			for _, name := range order {
+				req := agentic.AgentRequest{
+					RequestID: "r", LoopID: "l", Role: "general", Model: name,
+					Messages: []agentic.ChatMessage{{Role: "user", Content: "q"}},
+				}
+				client, _, _, endpoint, err := c.getClientForRequest(req)
+				if err != nil {
+					t.Fatalf("getClientForRequest(%s): %v", name, err)
+				}
+				resp, err := client.ChatCompletion(context.Background(), req)
+				if err != nil {
+					t.Fatalf("ChatCompletion(%s): %v", name, err)
+				}
+				if endpoint != name || resp.TokenUsage.CompletionTokens != want[name] {
+					t.Errorf("%s: endpoint %q, output %d, want %d", name, endpoint, resp.TokenUsage.CompletionTokens, want[name])
+				}
+				clients[name] = client
+			}
+			if clients["openai"].throttle != clients["gemini"].throttle {
+				t.Error("two clients of one URL and model must share its limits")
+			}
+		})
+	}
+}

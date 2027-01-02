@@ -34,7 +34,17 @@ import (
 )
 
 // schema is the configuration schema for agentic-loop, generated from Config struct tags
-var schema = component.GenerateConfigSchema(reflect.TypeOf(Config{}))
+var schema = configSchema()
+
+// configSchema adds what a struct tag cannot say: the cached prices are numbers.
+// Items on an object property describes the values of a map.
+func configSchema() component.ConfigSchema {
+	generated := component.GenerateConfigSchema(reflect.TypeOf(Config{}))
+	prices := generated.Properties["cached_input_price_per_1m_tokens"]
+	prices.Items = &component.PropertySchema{Type: "float"}
+	generated.Properties["cached_input_price_per_1m_tokens"] = prices
+	return generated
+}
 
 const (
 	taskIntakeRejectionLane   = "decoded-task"

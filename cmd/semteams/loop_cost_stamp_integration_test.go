@@ -295,7 +295,32 @@ func TestLoopCostStampingAcrossBootstraps(t *testing.T) {
 					for _, stored := range exact.Entity.Triples {
 						require.False(t, strings.HasPrefix(stored.Predicate, "work.cost."), stored.Predicate)
 					}
-					requireAgentsSeeNoCost(opCtx, t, tools, entityID, lc.tokensIn, costVal)
+
+					// A second loop that names this one as its parent, for query_neighbors.
+					publish(t, "agent.task."+lc.role, &agentic.TaskMessage{
+						TaskID: fmt.Sprintf("cost-child-%d", idx), Role: lc.role, Model: lc.modelOrCap,
+						Prompt: "Link to the priced loop.", Tools: []agentic.ToolDefinition{}, ParentLoopID: request.LoopID,
+					})
+					childMsg, err := requests.Next(jetstream.FetchContext(opCtx))
+					require.NoError(t, err)
+					childEnv, err := decoder.Decode(childMsg.Data())
+					require.NoError(t, err)
+					require.NoError(t, childMsg.DoubleAck(opCtx))
+					childID := agentic.LoopExecutionEntityID(platform.Org, platform.Platform, childEnv.Payload().(*agentic.AgentRequest).LoopID)
+					require.Eventually(t, func() bool {
+						child, err := reader.ReadExactEntity(opCtx, childID)
+						if err != nil || child.Entity == nil {
+							return false
+						}
+						parent, _ := child.Entity.GetPropertyValue(agvocab.LoopParent)
+						return parent == entityID
+					}, 5*time.Second, 20*time.Millisecond, "the child loop must link to the priced loop")
+
+					requireAgentsSeeNoCost(opCtx, t, tools, entityID, childID, lc.tokensIn, lc.tokensOut, costVal)
+					after, err := reader.ReadExactEntity(opCtx, entityID)
+					require.NoError(t, err)
+					stillStored, _ := after.Entity.GetPropertyValue(agvocab.LoopCostUSD)
+					require.Equal(t, costVal, stillStored, "operators keep the cost")
 				})
 			}
 		})
@@ -304,16 +329,16 @@ func TestLoopCostStampingAcrossBootstraps(t *testing.T) {
 
 func intPointer(n int) *int { return &n }
 
-// requireAgentsSeeNoCost reads a stored loop through the two graph tools that
-// return an entity by its ID. query_neighbors needs a second, linked entity;
-// TestGraphToolsOmitRunCostAndModelPrices covers it with the same filter.
+// requireAgentsSeeNoCost reads a stored loop through the three graph tools that
+// return entity records; childID links to the loop, for query_neighbors.
 func requireAgentsSeeNoCost(
-	ctx context.Context, t *testing.T, tools *agentictools.ExecutorRegistry, entityID string, tokensIn int, cost any,
+	ctx context.Context, t *testing.T, tools *agentictools.ExecutorRegistry, entityID, childID string, tokensIn, tokensOut int, cost any,
 ) {
 	t.Helper()
 	for tool, arguments := range map[string]map[string]any{
-		"query_entity":   {"entity_id": entityID},
-		"query_entities": {"entity_ids": []any{entityID}},
+		"query_entity":    {"entity_id": entityID},
+		"query_entities":  {"entity_ids": []any{entityID}},
+		"query_neighbors": {"entity_id": childID},
 	} {
 		result, err := tools.Execute(ctx, agentic.ToolCall{ID: "read-" + tool, Name: tool, Arguments: arguments})
 		require.NoError(t, err)
@@ -322,5 +347,7 @@ func requireAgentsSeeNoCost(
 		require.NotContains(t, result.Content, fmt.Sprint(cost), tool)
 		require.Contains(t, result.Content, agvocab.LoopTokensIn, tool)
 		require.Contains(t, result.Content, fmt.Sprint(tokensIn), tool)
+		require.Contains(t, result.Content, agvocab.LoopTokensOut, tool)
+		require.Contains(t, result.Content, fmt.Sprint(tokensOut), tool)
 	}
 }

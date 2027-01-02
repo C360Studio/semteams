@@ -10,10 +10,13 @@ type TrajectoryStep struct {
 	Timestamp time.Time `json:"timestamp"`
 	StepType  string    `json:"step_type"`
 	RequestID string    `json:"request_id,omitempty"`
-	Prompt    string    `json:"prompt,omitempty"`
-	Response  string    `json:"response,omitempty"`
-	TokensIn  int       `json:"tokens_in,omitempty"`
-	TokensOut int       `json:"tokens_out,omitempty"`
+	// RequestOnly marks a model_call step that records a request being sent. Its
+	// answer is a step of its own, and only that one counts toward the totals.
+	RequestOnly bool   `json:"request_only,omitempty"`
+	Prompt      string `json:"prompt,omitempty"`
+	Response    string `json:"response,omitempty"`
+	TokensIn    int    `json:"tokens_in,omitempty"`
+	TokensOut   int    `json:"tokens_out,omitempty"`
 	// TokensCachedIn is the part of TokensIn read from the provider's cache;
 	// nil when the provider reported no count.
 	TokensCachedIn *int `json:"tokens_cached_in,omitempty"`
@@ -80,8 +83,9 @@ type Trajectory struct {
 func (t *Trajectory) AddStep(step TrajectoryStep) {
 	t.Steps = append(t.Steps, step)
 	t.Duration += step.Duration
-	// The step that records a request has no tokens: nothing was billed yet.
-	if step.StepType != "model_call" || step.TokensIn+step.TokensOut == 0 {
+	// An answer counts even with no tokens: a missing price still makes the cost
+	// unknown, and a reported cached count of 0 is still a count.
+	if step.StepType != "model_call" || step.RequestOnly {
 		return
 	}
 	t.TotalTokensIn += step.TokensIn

@@ -83,11 +83,11 @@ type Usage struct {
 	TotalTokens      int `json:"total_tokens"`
 	// PromptTokensDetails reports part of the prompt as cached, so that the
 	// journeys exercise the cached price.
-	PromptTokensDetails PromptTokensDetails `json:"prompt_tokens_details"`
+	PromptTokensDetails promptTokensDetails `json:"prompt_tokens_details"`
 }
 
-// PromptTokensDetails is the cache part of Usage.
-type PromptTokensDetails struct {
+// promptTokensDetails is the cache part of Usage.
+type promptTokensDetails struct {
 	CachedTokens int `json:"cached_tokens"`
 }
 
@@ -578,7 +578,7 @@ func (s *OpenAIServer) buildToolCallResponse(tool Tool, model string) ChatComple
 			PromptTokens:        100,
 			CompletionTokens:    50,
 			TotalTokens:         150,
-			PromptTokensDetails: PromptTokensDetails{CachedTokens: 40},
+			PromptTokensDetails: promptTokensDetails{CachedTokens: 40},
 		},
 	}
 }
@@ -651,7 +651,7 @@ func (s *OpenAIServer) buildFixtureResponse(reqNum int, model, sysPrompt string)
 			PromptTokens:        100,
 			CompletionTokens:    50,
 			TotalTokens:         150,
-			PromptTokensDetails: PromptTokensDetails{CachedTokens: 40},
+			PromptTokensDetails: promptTokensDetails{CachedTokens: 40},
 		},
 	}
 
@@ -722,7 +722,7 @@ func (s *OpenAIServer) buildCompletionResponse(model string) ChatCompletionRespo
 			PromptTokens:        150,
 			CompletionTokens:    75,
 			TotalTokens:         225,
-			PromptTokensDetails: PromptTokensDetails{CachedTokens: 60},
+			PromptTokensDetails: promptTokensDetails{CachedTokens: 60},
 		},
 	}
 }

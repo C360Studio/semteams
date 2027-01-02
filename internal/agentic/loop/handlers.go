@@ -625,10 +625,11 @@ func (h *MessageHandler) computeToolDuration(executionID string) int64 {
 // buildTaskTrajectoryStep creates the trajectory step for a HandleTask invocation.
 func (h *MessageHandler) buildTaskTrajectoryStep(requestID string, task TaskMessage) agentic.TrajectoryStep {
 	return agentic.TrajectoryStep{
-		Timestamp: time.Now(),
-		StepType:  "model_call",
-		RequestID: requestID,
-		Prompt:    task.Prompt,
+		Timestamp:   time.Now(),
+		StepType:    "model_call",
+		RequestID:   requestID,
+		RequestOnly: true,
+		Prompt:      task.Prompt,
 	}
 }
 

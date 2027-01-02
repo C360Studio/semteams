@@ -139,6 +139,60 @@ func TestLoopCostSumsEachCallAtTheEndpointThatAnswered(t *testing.T) {
 	}
 }
 
+// An answer without tokens still counts as a call: here the unpriced endpoint
+// answered, so the sum of the priced calls is not the loop's cost.
+//
+// spec: model-cost / A loop's cost follows the provider's reported usage
+func TestAnUnpricedAnswerWithoutUsageLeavesNoCost(t *testing.T) {
+	event, facts := runCostLoop(t,
+		agentic.AgentResponse{Endpoint: "big", TokenUsage: usageOf(10_000, 1_000, nil)},
+		agentic.AgentResponse{Endpoint: "local"})
+	require.Zero(t, event.CostUSD)
+	require.NotContains(t, facts, agvocab.LoopCostUSD)
+	require.Equal(t, 10_000, facts[agvocab.LoopTokensIn])
+}
+
+// A failed call is an answer too.
+//
+// spec: model-cost / A loop's cost follows the provider's reported usage
+func TestAnUnpricedErrorWithoutUsageLeavesNoCost(t *testing.T) {
+	c, bucket, loopID, _ := timedOutLoopWithASupersededRequest(t)
+	require.NoError(t, c.handler.loopManager.SetTimeout(loopID, time.Hour))
+	c.handler.modelRegistry = costRegistry()
+	_, err := c.handler.trajectoryManager.startTrajectory(loopID)
+	require.NoError(t, err)
+	cost := 0.045
+	_, err = c.handler.trajectoryManager.addStep(loopID, agentic.TrajectoryStep{
+		Timestamp: time.Now(), StepType: "model_call", TokensIn: 10_000, TokensOut: 1_000, CostUSD: &cost,
+	})
+	require.NoError(t, err)
+
+	payload := &agentic.AgentResponse{
+		RequestID: c.handler.loopManager.OutstandingRequest(loopID), Status: agentic.StatusError,
+		Endpoint: "local", Error: "no model loaded",
+	}
+	data, err := json.Marshal(message.NewBaseMessage(payload.Schema(), payload, "test"))
+	require.NoError(t, err)
+	c.handleResponseMessage(t.Context(), data)
+
+	failure := markerFailure(t, bucket, loopID)
+	require.Equal(t, 10_000, failure.TokensIn)
+	require.Zero(t, failure.CostUSD)
+	for _, tr := range buildLoopFailureTriples("acme.ops.agentic-loop.agent.execution."+loopID, &failure, "", false) {
+		require.NotEqual(t, agvocab.LoopCostUSD, tr.Predicate)
+	}
+}
+
+// spec: model-cost / Cached input is counted and priced apart
+func TestAReportedZeroOfAnAnswerWithoutTokensIsKept(t *testing.T) {
+	event, facts := runCostLoop(t,
+		agentic.AgentResponse{Endpoint: "big", TokenUsage: usageOf(10_000, 1_000, nil)},
+		agentic.AgentResponse{Endpoint: "big", TokenUsage: usageOf(0, 0, cached(0))})
+	require.Equal(t, cached(0), event.TokensCachedIn)
+	require.Equal(t, 0, facts[agvocab.LoopTokensCachedIn])
+	require.InDelta(t, 0.045, facts[agvocab.LoopCostUSD], 1e-9)
+}
+
 // spec: model-cost / Cached input is counted and priced apart
 func TestReportedCachedCountsAreSummed(t *testing.T) {
 	tests := []struct {
@@ -279,6 +333,27 @@ func TestNewComponentRefusesAWrongCachedPrice(t *testing.T) {
 			}
 		})
 	}
+}
+
+// Three spellings of a price, in the shipped configuration: left out means the
+// input price, 0 means free, and null is refused instead of read as free.
+//
+// spec: model-cost / Cached input is counted and priced apart
+func TestOmittedZeroAndNullCachedPrice(t *testing.T) {
+	usage := usageOf(200_000, 100_000, cached(150_000))
+	registry := costRegistry()
+	for raw, want := range map[string]float64{
+		`{"cached_input_price_per_1m_tokens":{}}`:        2.1,  // 200k * 3 + 100k * 15
+		`{"cached_input_price_per_1m_tokens":{"big":0}}`: 1.65, // 50k * 3 + 100k * 15
+	} {
+		built, err := NewComponent([]byte(raw), component.Dependencies{ModelRegistry: registry})
+		require.NoError(t, err, raw)
+		got := callCost(registry, built.(*Component).config.CachedInputPricePer1MTokens, "big", usage)
+		require.NotNil(t, got, raw)
+		require.InDelta(t, want, *got, 1e-9, raw)
+	}
+	_, err := NewComponent([]byte(`{"cached_input_price_per_1m_tokens":{"big":null}}`), component.Dependencies{ModelRegistry: registry})
+	require.ErrorContains(t, err, `endpoint "big" has the price null`)
 }
 
 // The expected sums were computed from the same records by a separate script

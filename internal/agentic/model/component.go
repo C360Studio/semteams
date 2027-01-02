@@ -46,7 +46,8 @@ type Component struct {
 	outputPorts  []component.Port
 
 	// Dynamic client cache — clients are created on-demand from registry endpoints
-	clientCache map[string]*Client // cache key -> client
+	clientCache map[string]*Client           // cache key -> client
+	throttles   map[string]*EndpointThrottle // URL and model -> throttle; guarded by clientMu
 	clientMu    sync.Mutex
 
 	// Parsed timeout for message processing
@@ -186,6 +187,7 @@ func newComponent(config Config, deps component.Dependencies, messageTimeout tim
 		healthPolicy:   model.NewRollingWindowBreaker(model.BreakerConfig{}),
 		decoder:        message.NewDecoder(deps.PayloadRegistry),
 		clientCache:    make(map[string]*Client),
+		throttles:      make(map[string]*EndpointThrottle),
 		natsClient:     deps.NATSClient,
 		logger:         deps.GetLogger(),
 		inputPorts:     inputPorts,
@@ -958,8 +960,10 @@ func (c *Component) getClientForRequest(req agentic.AgentRequest) (*Client, *mod
 		)
 	}
 
-	// Cache key: URL + model name
-	cacheKey := ep.URL + "|" + ep.Model
+	// The provider is part of the key because it picks the client's adapter,
+	// and with it how usage is billed (billedUsage).
+	target := ep.URL + "|" + ep.Model
+	cacheKey := target + "|" + ep.Provider
 
 	c.clientMu.Lock()
 	defer c.clientMu.Unlock()
@@ -996,7 +1000,12 @@ func (c *Component) getClientForRequest(req agentic.AgentRequest) (*Client, *mod
 
 	// Attach rate/concurrency throttle when the endpoint declares limits.
 	if ep.RequestsPerMinute > 0 || ep.MaxConcurrent > 0 {
-		client.SetThrottle(NewEndpointThrottle(ep.RequestsPerMinute, ep.MaxConcurrent))
+		// The server sees one caller, so clients of the same URL and model share
+		// one throttle whatever their provider.
+		if c.throttles[target] == nil {
+			c.throttles[target] = NewEndpointThrottle(ep.RequestsPerMinute, ep.MaxConcurrent)
+		}
+		client.SetThrottle(c.throttles[target])
 	}
 
 	c.clientCache[cacheKey] = client
