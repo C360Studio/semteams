@@ -32,10 +32,13 @@ var routeRoles = map[string]Role{
 	"GET /components/types":                        RoleRead,
 	"GET /components/types/{id...}":                RoleRead,
 	"GET /message-logger/entries":                  RoleRead,
+	"GET /work-graph/observation":                  RoleRead,
 
 	"POST /teams-dispatch/message":             RoleWrite,
 	"POST /teams-dispatch/loops/{id}/approval": RoleWrite,
 	"POST /teams-loop/chain-pause/decide":      RoleWrite,
+	"POST /work-graph/links":                   RoleWrite,
+	"DELETE /work-graph/links":                 RoleWrite,
 }
 
 // roleMux matches a request against routeRoles the way the backend's own mux

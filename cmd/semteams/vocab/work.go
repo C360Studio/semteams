@@ -131,9 +131,9 @@ var workPack = vocabulary.PackSpec{
 		},
 		{
 			Name: WorkSourceKey,
-			Description: "The record's own key in its source, required when observed: owner/repo#number for a GitHub item, otherwise " +
-				"prefixed (project:semteams, github:login). Resolves to the entity; look it up before creating one, and put a " +
-				"second source's key in core.identity.alias",
+			Description: "The record's own key in its source now, required when observed: owner/repo#number in lower case for a GitHub " +
+				"item, otherwise prefixed (project:semteams, github:login). It finds the entity and is not its identity: after a " +
+				"rename an entity that is no longer observed keeps its last key. Put a second source's key in core.identity.alias",
 			DataType:      vocabulary.DataTypeString,
 			IRI:           vocabulary.DcIdentifier,
 			IsAlias:       true,
@@ -142,7 +142,7 @@ var workPack = vocabulary.PackSpec{
 		},
 		{
 			Name:        WorkSourceURL,
-			Description: "Address that opens the record in its source, required when observed",
+			Description: "Address that opens the record in its source, required when observed in a source that gives records a web address",
 			DataType:    vocabulary.DataTypeString,
 			IRI:         WorkNamespace + "source-url",
 		},

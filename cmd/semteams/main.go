@@ -29,9 +29,12 @@ import (
 	"github.com/c360studio/semteams/cmd/semteams/approvalpause"
 	"github.com/c360studio/semteams/cmd/semteams/chain"
 	"github.com/c360studio/semteams/cmd/semteams/chainpause"
+	"github.com/c360studio/semteams/cmd/semteams/portfolio"
 	"github.com/c360studio/semteams/cmd/semteams/portresolver"
 	"github.com/c360studio/semteams/cmd/semteams/signin"
+	"github.com/c360studio/semteams/cmd/semteams/tools/githubread"
 	"github.com/c360studio/semteams/cmd/semteams/vocab"
+	"github.com/c360studio/semteams/cmd/semteams/workgraph"
 	"github.com/c360studio/semteams/internal/agentic"
 	"github.com/c360studio/semteams/internal/agentic/agentrun"
 	"github.com/c360studio/semteams/internal/agentic/milestone"
@@ -180,11 +183,16 @@ func run() error {
 	// person, and before runWithSignalHandling. Moving it after StartAll
 	// drops the chain, which would serve every route without sign-in.
 	signIn := signin.New(signInSettings, rt.platform.Org, rt.platform.Platform, slog.Default())
-	manager.UseHTTPMiddleware(productMiddleware(signIn, chainPauseHTTP, slog.Default())...)
+	observer, err := newWorkObserver(rt.platform, rt.mutation, slog.Default())
+	if err != nil {
+		return err
+	}
+	manager.UseHTTPMiddleware(productMiddleware(signIn, chainPauseHTTP, observer.Routes(), slog.Default())...)
 
 	// 13. Run application with signal handling
-	services := servicesWithPeople{serviceLifecycle: manager, writePeople: func(ctx context.Context) error {
-		return signIn.WritePeople(ctx, rt.mutation)
+	services := servicesWithObserver{observer: observer, interval: workgraph.Interval, serviceLifecycle: servicesWithPeople{
+		serviceLifecycle: manager,
+		writePeople:      func(ctx context.Context) error { return signIn.WritePeople(ctx, rt.mutation) },
 	}}
 	return runWithSignalHandling(ctx, services, rt.rules, cliCfg.ShutdownTimeout)
 }
@@ -203,6 +211,53 @@ func (s servicesWithPeople) StartAll(ctx context.Context) error {
 		return err
 	}
 	return s.writePeople(ctx)
+}
+
+// servicesWithObserver runs the work observation (#531) while the services run.
+// Starting it contacts nothing by itself, so GitHub cannot fail the start.
+type servicesWithObserver struct {
+	serviceLifecycle
+	observer *workgraph.Observer
+	interval time.Duration
+}
+
+// StartAll starts the services and then the observation, which also ends with
+// ctx, the stop signal's context.
+func (s servicesWithObserver) StartAll(ctx context.Context) error {
+	if err := s.serviceLifecycle.StartAll(ctx); err != nil {
+		return err
+	}
+	s.observer.Start(ctx, s.interval)
+	return nil
+}
+
+// StopAll ends the observation before the graph it writes to. The services are
+// stopped even when it does not end in time.
+func (s servicesWithObserver) StopAll(ctx context.Context) error {
+	observed := s.observer.Stop(ctx)
+	return errors.Join(observed, s.serviceLifecycle.StopAll(ctx))
+}
+
+// newWorkObserver composes the observation from the portfolio document and the
+// GitHub settings that github_read uses. It needs a token, because GitHub's
+// limit without one would leave nothing for github_read and the Work page.
+func newWorkObserver(platform types.PlatformMeta, graph workgraph.Graph, logger *slog.Logger) (*workgraph.Observer, error) {
+	cfg := workgraph.Config{
+		Org: platform.Org, Platform: platform.Platform, Graph: graph, Logger: logger,
+		OffReason:      envPortfolioPath + " is not set",
+		NoIssuesReason: "no GitHub token: set " + envGitHubToken + " or " + envGitHubTokenFallback,
+	}
+	if path := strings.TrimSpace(os.Getenv(envPortfolioPath)); path != "" {
+		document, err := portfolio.LoadFile(path)
+		if err != nil {
+			return nil, fmt.Errorf("load %s for the work observation: %w", envPortfolioPath, err)
+		}
+		cfg.Portfolio = document
+	}
+	if token := gitHubToken(); token != "" {
+		cfg.Issues = githubread.NewHTTPClient(token, os.Getenv(envGitHubAPIURL), 0)
+	}
+	return workgraph.NewObserver(cfg), nil
 }
 
 // checkSignIn refuses to start unless sign-in is set up or switched off. With
@@ -1074,9 +1129,9 @@ type agentRunSubstrate struct {
 
 // builtinProjectionContracts uses the public framework contracts so domain/system
 // ordering and typed birth schemas cannot drift in a product-shell copy, and
-// adds SemTeams' own contract for the people who may sign in.
+// adds SemTeams' own contracts for the people who may sign in and for work.
 func builtinProjectionContracts() []projection.Contract {
-	return []projection.Contract{agentic.LoopExecutionContract(), agentic.LessonContract(), signin.PersonContract()}
+	return append(workgraph.Contracts(), agentic.LoopExecutionContract(), agentic.LessonContract(), signin.PersonContract())
 }
 
 // configureAndCreateServices configures the manager and creates all services

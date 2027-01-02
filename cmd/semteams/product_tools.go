@@ -43,6 +43,7 @@ import (
 	"github.com/c360studio/semteams/cmd/semteams/tools/renderopenspec"
 	"github.com/c360studio/semteams/cmd/semteams/tools/requestsandbox"
 	"github.com/c360studio/semteams/cmd/semteams/tools/researchdecide"
+	"github.com/c360studio/semteams/cmd/semteams/workgraph"
 )
 
 // Environment variables that configure product-shell-local tools.
@@ -159,6 +160,7 @@ const (
 // emit_plan during the research arc (the wider dev-via-spec arc retired
 // in the ADR-042 MVP-7 follow-up sweep; only Plan survives).
 // #491: signin.PersonEntity — a person who may sign in, written at startup.
+// #531: workgraph.Entity — an observed item, project or program.
 // Add new product-local payload registrations here; keep the ADR reference
 // in the comment so future readers know which slice introduced each type.
 func registerProductPayloads(reg *payloadregistry.Registry) error {
@@ -170,6 +172,9 @@ func registerProductPayloads(reg *payloadregistry.Registry) error {
 	}
 	if err := signin.RegisterPayloads(reg); err != nil {
 		return fmt.Errorf("sign-in payloads: %w", err)
+	}
+	if err := workgraph.RegisterPayloads(reg); err != nil {
+		return fmt.Errorf("work payloads: %w", err)
 	}
 	// Parked semsource payload compatibility (#282/#285): registers
 	// semsource.{entity,status,manifest,predicates}.v1 so the product
@@ -826,6 +831,14 @@ func registerAddSource(reg *agentictools.ExecutorRegistry, natsClient *natsclien
 	return nil
 }
 
+// gitHubToken is the server's GitHub token, or "".
+func gitHubToken() string {
+	if token := strings.TrimSpace(os.Getenv(envGitHubToken)); token != "" {
+		return token
+	}
+	return strings.TrimSpace(os.Getenv(envGitHubTokenFallback))
+}
+
 // registerGitHubRead wires the #273 github_read executor (ADR-060 §5 +
 // addendum 2026-10-14). Skipped when SEMTEAMS_PORTFOLIO_PATH is unset so
 // deployments without a configured portfolio do not advertise a disabled tool
@@ -854,10 +867,7 @@ func registerGitHubRead(reg *agentictools.ExecutorRegistry, logger *slog.Logger)
 		cursors = store
 	}
 
-	token := strings.TrimSpace(os.Getenv(envGitHubToken))
-	if token == "" {
-		token = strings.TrimSpace(os.Getenv(envGitHubTokenFallback))
-	}
+	token := gitHubToken()
 
 	executor := githubread.NewExecutor(githubread.Config{
 		Portfolio: p,
