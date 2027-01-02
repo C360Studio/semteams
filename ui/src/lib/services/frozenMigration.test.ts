@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { agentApi } from "./agentApi";
-import { userIdentity } from "$lib/stores/userIdentity.svelte";
 
 const fetchMock = vi.fn();
 beforeEach(() => {
@@ -9,7 +8,8 @@ beforeEach(() => {
 });
 
 describe("frozen SemStreams dispatch boundary", () => {
-  it("cancels through the command ingress with the requesting identity", async () => {
+  // spec: sign-in / Every backend request has a verified person and role
+  it("cancels through the command ingress and names no person", async () => {
     fetchMock.mockResolvedValue({
       ok: true,
       json: async () => ({ status: "accepted" }),
@@ -17,10 +17,7 @@ describe("frozen SemStreams dispatch boundary", () => {
     await agentApi.cancelLoop("loop-current");
     const [url, options] = fetchMock.mock.calls[0];
     expect(url).toBe("/teams-dispatch/message");
-    expect(JSON.parse(options.body)).toMatchObject({
-      content: "/cancel loop-current",
-      user_id: userIdentity.value,
-    });
+    expect(JSON.parse(options.body)).toEqual({ content: "/cancel loop-current" });
   });
 
   it("surfaces typed command refusal even when HTTP transport succeeded", async () => {

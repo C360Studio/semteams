@@ -153,12 +153,8 @@ func (c *Component) handleHTTPMessage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Resolve identity through the IdentityFromRequest helper so a
-	// future HTTP middleware contract (ADR-030) can populate
-	// authenticated identity via ctx and we'll pick it up here
-	// without rewriting the handler. Today, no middleware sets ctx,
-	// so this resolves to req.UserID || "http-user" — behavior-
-	// equivalent to the prior inline default.
+	// The caller that the product's middleware set wins over the body's
+	// user_id, which wins over "http-user" (ADR-030).
 	req.UserID = IdentityFromRequest(r, req.UserID)
 	if req.ChannelType == "" {
 		req.ChannelType = "http"
@@ -1235,7 +1231,7 @@ func agenticDispatchOpenAPISpec() *service.OpenAPISpec {
 			"/loops/{id}/approval": {
 				POST: &service.OperationSpec{
 					Summary:     "Submit human approval response for a gated tool call",
-					Description: "Drives the beta.19 approval flow over HTTP. The loop must be awaiting approval (see config.approval_required). Decision is one of approve, reject, modify; modified_arguments substitutes for the original tool call arguments when decision=modify. Identity comes from X-User-Id-aware middleware via ctx (preferred) or the body user_id field (fallback), defaulting to http-user.",
+					Description: "Drives the beta.19 approval flow over HTTP. The loop must be awaiting approval (see config.approval_required). Decision is one of approve, reject, modify; modified_arguments substitutes for the original tool call arguments when decision=modify. The approval is recorded against the signed-in person; a user_id in the body does not change that.",
 					Tags:        []string{"AgenticDispatch"},
 					RequestBody: &service.RequestBodySpec{
 						Description: "Approval decision and optional modifications",

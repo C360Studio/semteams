@@ -1,7 +1,6 @@
 // Agent API client
 // Handles communication with teams-dispatch and teams-loop backend services
 
-import { userIdentity } from "$lib/stores/userIdentity.svelte";
 import type {
   AgentLoop,
   ApprovalAcceptResponse,
@@ -225,17 +224,13 @@ export const agentApi = {
     content: string,
     opts?: { runId?: string; inReplyTo?: string },
   ): Promise<{ content: string }> {
-    const body: Record<string, string> = {
-      content,
-      user_id: userIdentity.value,
-    };
+    const body: Record<string, string> = { content };
     if (opts?.runId) body.run_id = opts.runId;
     if (opts?.inReplyTo) body.in_reply_to = opts.inReplyTo;
     const response = await fetch(`${DISPATCH_BASE}/message`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "X-User-Id": userIdentity.value,
       },
       body: JSON.stringify(body),
     });
@@ -287,12 +282,7 @@ export const agentApi = {
    * waiting for this call. The backend publishes an ApprovalResponse
    * on `agent.approval_response.<loop_id>` and the loop resumes.
    *
-   * Sets the X-User-Id header from the userIdentity store so the
-   * product middleware (cmd/semteams/middleware.go) lifts the value
-   * into agentic-dispatch's identity ctx before resolution. The
-   * backend's resolution order — ctx > body.user_id > "http-user" —
-   * means a deployment without the middleware still resolves the
-   * caller via the body fallback.
+   * The backend records it against the signed-in person.
    *
    * Throws AgentApiError on non-2xx responses. Notable status codes:
    *   - 400: malformed body or unknown decision value
@@ -311,27 +301,12 @@ export const agentApi = {
         409,
       );
     }
-    const identity = userIdentity.value;
-    // Treat an explicitly-empty user_id the same as absent: fall back
-    // to the store value. Upstream IdentityFromRequest treats empty
-    // body fields as "no claim" too, so an empty body would resolve
-    // via ctx-or-default — but sending the empty string makes the
-    // body and header disagree, which is noise.
-    const callerUserID = request.user_id?.trim();
-    const body: ApprovalRequest = {
-      ...request,
-      // Body fallback so the request resolves even if the middleware
-      // is not deployed. Middleware-injected ctx still wins per
-      // upstream IdentityFromRequest precedence.
-      user_id: callerUserID && callerUserID !== "" ? callerUserID : identity,
-    };
     const response = await fetch(`${DISPATCH_BASE}/loops/${id}/approval`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "X-User-Id": identity,
       },
-      body: JSON.stringify(body),
+      body: JSON.stringify(request),
     });
     if (!response.ok) {
       const error = await response.json().catch(() => ({}));

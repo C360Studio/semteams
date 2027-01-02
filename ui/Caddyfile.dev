@@ -12,13 +12,33 @@
 #
 # Environment variables:
 #   BACKEND_HOST  - SemStreams backend host:port (default: backend:8080)
-#   GRAPHQL_HOST  - GraphQL gateway host:port (default: same as BACKEND_HOST)
+#   GRAPHQL_HOST  - GraphQL gateway host:port (default: backend:8080; Caddy cannot
+#                   nest defaults, so whoever sets BACKEND_HOST sets this too)
 #   UI_HOST       - Vite dev server host:port (default: host.docker.internal:5173)
 #   LISTEN_PORT   - Port Caddy listens on (default: 3000)
 
 {
 	auto_https off
 	admin off
+
+	# One filter for the access log and for everything else Caddy prints, a failed
+	# request to the backend included. A sign-in reply carries its code and state
+	# in the address, and the login redirect carries the state.
+	log {
+		output stdout
+		format filter {
+			wrap console
+			fields {
+				request>uri query {
+					delete code
+					delete state
+				}
+				request>headers>Referer delete
+				resp_headers>Location delete
+				headers>Location delete
+			}
+		}
+	}
 }
 
 :{$LISTEN_PORT:3000} {
@@ -32,6 +52,11 @@
 	}
 
 	handle /health {
+		reverse_proxy {$BACKEND_HOST:backend:8080}
+	}
+
+	# Sign-in, sign-out and who is signed in
+	handle /auth/* {
 		reverse_proxy {$BACKEND_HOST:backend:8080}
 	}
 
@@ -58,7 +83,12 @@
 	# so /graphql rewrites to /graph-gateway/graphql.
 	handle /graphql {
 		rewrite * /graph-gateway/graphql
-		reverse_proxy {$GRAPHQL_HOST:{$BACKEND_HOST:backend:8080}}
+		reverse_proxy {$GRAPHQL_HOST:backend:8080}
+	}
+
+	# Graph facts, which Work reads to find the runs of an item
+	handle /graph/triples {
+		reverse_proxy {$BACKEND_HOST:backend:8080}
 	}
 
 	# Vite dev server
@@ -66,8 +96,6 @@
 		reverse_proxy {$UI_HOST:host.docker.internal:5173}
 	}
 
-	log {
-		output stdout
-		format console
-	}
+	# Requests go to the filtered log in the global options
+	log
 }

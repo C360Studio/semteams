@@ -79,6 +79,7 @@ test.describe("ADR-042 MVP-5 — Research category mock-LLM journey", () => {
   // to absorb cold-start latency on slower CI.
   test.setTimeout(180_000);
 
+  // spec: sign-in / Every backend request has a verified person and role
   test("user prompt → full research-category arc → coordinator delivers reply", async ({
     page,
     request,
@@ -362,7 +363,7 @@ test.describe("ADR-042 MVP-5 — Research category mock-LLM journey", () => {
     expect(rootTask.loop_id).toBe(rootCoordinator.loop_id);
     expect(rootTask.channel_type).toBe("http");
     expect(rootTask.channel_id).toBeTruthy();
-    expect(rootTask.user_id).toBe("ui-anonymous");
+    expect(rootTask.user_id).toMatch(/\.semteams\.work\.person\.local-operator$/);
     expect(terminalTask.run_id).toBe(rootCoordinator.loop_id);
     expect(terminalTask.parent_loop_id).toBe(reviewerLoop!.loop_id);
     expect(terminalTask.metadata?.["agent.decide.action_allowlist"]).toEqual([

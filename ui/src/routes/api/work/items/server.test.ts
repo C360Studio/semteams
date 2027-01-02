@@ -6,12 +6,12 @@ vi.mock("$env/dynamic/private", async () => ({
 }));
 
 import * as route from "./+server";
-import { setEnv } from "$lib/server/work/testkit";
+import { operator, setEnv } from "$lib/server/work/testkit";
 
 afterEach(() => setEnv({}));
 
 const call = (query: string) =>
-  route.GET({ url: new URL(`http://ui.test/api/work/items${query}`) } as unknown as Parameters<typeof route.GET>[0]);
+  route.GET({ locals: { caller: operator }, url: new URL(`http://ui.test/api/work/items${query}`) } as unknown as Parameters<typeof route.GET>[0]);
 
 describe("GET /api/work/items", () => {
   // spec: openspec/specs/observable-work/spec.md#Requirement: Explicit unknown overlays over scoped reads

@@ -109,7 +109,6 @@ export async function postRetry(
 ): Promise<void> {
   const decided = await request.post("/teams-loop/chain-pause/decide", {
     data: { failed_loop_id: failedLoopId, verb: "retry", reason: "retry probe" },
-    headers: { "X-User-Id": "retry-probe" },
   });
   const body = await decided.text();
   expect(decided.status(), `chain-pause decide: ${body}`).toBe(200);

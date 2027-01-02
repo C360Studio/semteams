@@ -1,7 +1,7 @@
 # Development Backend Infrastructure for SemTeams UI
 #
 # Starts NATS + the semteams backend + Caddy reverse proxy for local development.
-# Use with native `npm run dev` for the frontend (see `task dev:full`).
+# Use with native `BACKEND_HOST=localhost:${DEV_UI_PORT:-3001} npm run dev` for the frontend (see `task dev:full`).
 #
 # Access the app at: http://localhost:${DEV_UI_PORT:-3001}
 #
@@ -58,6 +58,8 @@ services:
     environment:
       - SEMTEAMS_NATS_URLS=nats://nats:4222
       - SEMTEAMS_LOG_LEVEL=${LOG_LEVEL:-debug}
+      # SemTeams does not start without this choice (docs/getting-started.md).
+      - SEMTEAMS_SIGN_IN=off
     volumes:
       - ${BACKEND_CONTEXT:-..}/configs/${BACKEND_CONFIG:-flow-bootstrap.json}:/etc/semteams/config.json:ro
     # NO ports exposed - internal Docker network only
@@ -80,8 +82,9 @@ services:
     ports:
       - "${DEV_UI_PORT:-3001}:3000"
     environment:
-      - BACKEND_HOST=${BACKEND_HOST:-backend:8080}
-      - GRAPHQL_HOST=${GRAPHQL_HOST:-backend:8080}
+      # Fixed: a BACKEND_HOST in ui/.env is for the UI's server on the host.
+      - BACKEND_HOST=backend:8080
+      - GRAPHQL_HOST=backend:8080
       - UI_HOST=host.docker.internal:${DEV_VITE_PORT:-5173}
     extra_hosts:
       - "host.docker.internal:host-gateway"

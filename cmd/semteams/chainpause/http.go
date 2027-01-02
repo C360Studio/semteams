@@ -47,8 +47,8 @@ func (h *HTTPHandler) Register(prefix string, mux *http.ServeMux) {
 }
 
 // handleDecide handles POST /teams-loop/chain-pause/decide.
-// Identity resolves via X-User-Id header (ADR-030 xUserIDIdentityMiddleware),
-// with body user_id as fallback, then "http-user" as default.
+// The caller is the signed-in person, whom the sign-in middleware sets before
+// this handler runs. The body's user_id counts only when nothing set one.
 func (h *HTTPHandler) handleDecide(w http.ResponseWriter, r *http.Request) {
 	var req DecisionRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
@@ -71,7 +71,7 @@ func (h *HTTPHandler) handleDecide(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Resolve identity: ctx (set by xUserIDIdentityMiddleware) > body > default.
+	// The caller: sign-in's, then the body's, then the default.
 	actor := resolveActor(r, req.UserID)
 
 	if err := h.decisions.HandleDecision(r.Context(), req, actor); err != nil {
@@ -120,11 +120,8 @@ func decisionErrorStatus(err error) int {
 	}
 }
 
-// resolveActor reads the identity from the request context via
-// agenticdispatch.IdentityFromRequest (ADR-030). The xUserIDIdentityMiddleware
-// that runs before this handler has already lifted X-User-Id into the context
-// via agenticdispatch.WithIdentity, so IdentityFromRequest reads from ctx
-// first, then falls back to bodyUserID, then to "http-user" (N4 fix).
+// resolveActor returns the caller that the sign-in middleware put in the request
+// context (ADR-030), then bodyUserID, then "http-user".
 func resolveActor(r *http.Request, bodyUserID string) string {
 	return agenticdispatch.IdentityFromRequest(r, bodyUserID)
 }

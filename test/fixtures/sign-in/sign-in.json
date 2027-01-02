@@ -1,0 +1,21 @@
+{
+  "public_url": "http://localhost:3100",
+  "issuer": "https://mock-llm:8443",
+  "client_id": "semteams-e2e",
+  "people": [
+    {
+      "id": "ada",
+      "name": "Ada Example",
+      "issuer": "https://mock-llm:8443",
+      "subject": "1001",
+      "all_programs": "write"
+    },
+    {
+      "id": "ben",
+      "name": "Ben Example",
+      "issuer": "https://mock-llm:8443",
+      "subject": "1002",
+      "programs": { "c360": "read" }
+    }
+  ]
+}

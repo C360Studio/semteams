@@ -56,7 +56,7 @@ function expectNoLinkedRunOnlyForEmptyBindings(resolution: RunsResolution, bindi
 
 async function resolve(bindings: LinkedRunBinding[], world: FakeWorld) {
   const fetchMock = stubBackend(fakeBackend(world));
-  const resolution = await resolveLinkedRuns(bindings, HOST);
+  const resolution = await resolveLinkedRuns(bindings, HOST, "");
   expectNoLinkedRunOnlyForEmptyBindings(resolution, bindings);
   return { resolution, fetchMock };
 }
@@ -219,9 +219,10 @@ describe("coordinator_prompt binding", () => {
     expect(resolution.runs[0].run_entity_id).toBe(RUN);
   });
 
+  // spec: observable-work / Explicit unknown overlays over scoped reads
   it("reports failed when the prompt lookup itself cannot be read", async () => {
     stubBackend(() => new Response("boom", { status: 500 }));
-    const resolution = await resolveLinkedRuns([byPrompt], HOST);
+    const resolution = await resolveLinkedRuns([byPrompt], HOST, "");
     expectNoLinkedRunOnlyForEmptyBindings(resolution, [byPrompt]);
     expect(resolution.lookup).toBe("failed");
     expect(resolution.reason).toContain("GET /graph/triples answered 500");
@@ -421,11 +422,12 @@ describe("needs-you overlay", () => {
 });
 
 describe("failure handling", () => {
+  // spec: observable-work / Explicit unknown overlays over scoped reads
   it("degrades to failed, never none, when every read throws", async () => {
     stubBackend(() => {
       throw new Error("connect ECONNREFUSED");
     });
-    const resolution = await resolveLinkedRuns([byRun(DEAD_RUN)], HOST);
+    const resolution = await resolveLinkedRuns([byRun(DEAD_RUN)], HOST, "");
     expectNoLinkedRunOnlyForEmptyBindings(resolution, [byRun(DEAD_RUN)]);
     expect(resolution.lookup).toBe("failed");
     expect(resolution.reason).toContain("ECONNREFUSED");
@@ -450,6 +452,7 @@ describe("failure handling", () => {
     expect(resolution.runs.map((r) => r.lookup)).toEqual(["complete", "partial"]);
   });
 
+  // spec: observable-work / Explicit unknown overlays over scoped reads
   it("aborts a read after the timeout and reports it instead of hanging", async () => {
     vi.useFakeTimers();
     vi.stubGlobal(
@@ -463,7 +466,7 @@ describe("failure handling", () => {
           }),
       ),
     );
-    const pending = resolveLinkedRuns([byRun(RUN)], HOST);
+    const pending = resolveLinkedRuns([byRun(RUN)], HOST, "");
     await vi.advanceTimersByTimeAsync(READ_TIMEOUT_MS);
     const resolution = await pending;
     expect(resolution.lookup).toBe("failed");
@@ -551,7 +554,7 @@ describe("work_item_ref binding", () => {
         ? new Response("query failed", { status: 500 })
         : answer(url);
     });
-    const resolution = await resolveLinkedRuns([binding], HOST);
+    const resolution = await resolveLinkedRuns([binding], HOST, "");
     expectNoLinkedRunOnlyForEmptyBindings(resolution, [binding]);
     const rows = resolution.runs.map(
       (r) => `${r.run_entity_id?.split(".").at(-1) ?? "-"}/${r.coordinator_loop_id ?? "?"}`,

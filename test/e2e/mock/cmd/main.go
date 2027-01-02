@@ -17,7 +17,24 @@ func main() {
 	port := flag.Int("port", 8080, "Port for OpenAI mock server")
 	agntcyPort := flag.Int("agntcy-port", 8081, "Port for AGNTCY mock server")
 	fixturePath := flag.String("fixture", "", "Path to a YAML fixture file for deterministic journey responses (optional; takes precedence over the default heuristic)")
+	oidcHost := flag.String("oidc-host", "mock-llm", "Name the backend uses for the stand-in OpenID Connect provider")
+	oidcPort := flag.Int("oidc-port", 8443, "Port for the stand-in provider")
+	oidcBrowserURL := flag.String("oidc-browser-url", "https://localhost:8443", "Address the browser uses for the stand-in provider")
+	oidcCertFile := flag.String("oidc-cert-file", "", "Where to write the stand-in provider's certificate; the provider runs only when this is set")
 	flag.Parse()
+
+	// First, so that the certificate exists once the OpenAI server reports healthy.
+	if *oidcCertFile != "" {
+		oidcServer, err := mock.NewOIDCServer(*oidcHost, *oidcPort, *oidcBrowserURL, *oidcCertFile)
+		if err != nil {
+			log.Fatalf("Failed to set up the stand-in provider: %v", err)
+		}
+		if err := oidcServer.Start(); err != nil {
+			log.Fatalf("Failed to start the stand-in provider: %v", err)
+		}
+		defer func() { _ = oidcServer.Stop() }()
+		log.Printf("Stand-in OpenID Connect provider at %s", oidcServer.Issuer())
+	}
 
 	// Start OpenAI mock server
 	openaiAddr := fmt.Sprintf(":%d", *port)

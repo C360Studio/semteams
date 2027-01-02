@@ -278,7 +278,7 @@ paths:
     /loops/{id}/approval:
         post:
             summary: Submit human approval response for a gated tool call
-            description: Drives the beta.19 approval flow over HTTP. The loop must be awaiting approval (see config.approval_required). Decision is one of approve, reject, modify; modified_arguments substitutes for the original tool call arguments when decision=modify. Identity comes from X-User-Id-aware middleware via ctx (preferred) or the body user_id field (fallback), defaulting to http-user.
+            description: Drives the beta.19 approval flow over HTTP. The loop must be awaiting approval (see config.approval_required). Decision is one of approve, reject, modify; modified_arguments substitutes for the original tool call arguments when decision=modify. The approval is recorded against the signed-in person; a user_id in the body does not change that.
             tags:
                 - AgenticDispatch
             parameters:

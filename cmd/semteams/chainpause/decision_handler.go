@@ -47,7 +47,7 @@ type DecisionRequest struct {
 	Verb string `json:"verb"`
 	// Reason is free-text rationale, bounded at 1024 chars.
 	Reason string `json:"reason,omitempty"`
-	// UserID is optional; resolves via X-User-Id header first (ADR-030 identity seam).
+	// UserID is optional, and the signed-in person wins over it (ADR-030).
 	UserID string `json:"user_id,omitempty"`
 }
 

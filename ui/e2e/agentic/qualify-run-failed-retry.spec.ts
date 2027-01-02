@@ -102,7 +102,6 @@ test("an operator retry of a paused failed planner completes a linked run and de
       verb: "retry",
       reason: "qualify probe retry",
     },
-    headers: { "X-User-Id": "qualify-probe" },
   });
   const decidedBody = await decided.text();
   expect(decided.status(), `chain-pause decide: ${decidedBody}`).toBe(200);

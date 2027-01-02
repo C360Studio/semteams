@@ -48,6 +48,7 @@ test.describe("ADR-053 Phase 4c — approval resumes the run (awaiting_approval�
 
   test.setTimeout(120_000);
 
+  // spec: sign-in / Every backend request has a verified person and role
   test("operator approves gated bash → run resumes awaiting_approval→executing", async ({
     page,
     request,
@@ -122,7 +123,6 @@ test.describe("ADR-053 Phase 4c — approval resumes the run (awaiting_approval�
           data: {
             decision: "approve",
             execution_id: pendingExecutionId,
-            user_id: "e2e-operator",
           },
         },
       );

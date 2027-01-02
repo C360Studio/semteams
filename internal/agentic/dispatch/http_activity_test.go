@@ -726,6 +726,80 @@ func TestActivityStream_SlowClientDoesNotStallPeers(t *testing.T) {
 	}
 }
 
+// hookedRecorder calls onWrite before each write reaches the recorder.
+type hookedRecorder struct {
+	*sseRecorder
+	onWrite func(p []byte)
+}
+
+func (r hookedRecorder) Write(p []byte) (int, error) {
+	r.onWrite(p)
+	return r.sseRecorder.Write(p)
+}
+
+// A request that ends while the stored loops, or one batch of changes, are
+// being sent gets nothing more.
+//
+// spec: sign-in / A live stream does not outlive its session
+func TestActivityStreamStopsInTheMiddleOfItsOutput(t *testing.T) {
+	loops := []string{
+		"00000000-0000-4000-8000-000000000011", "00000000-0000-4000-8000-000000000012", "00000000-0000-4000-8000-000000000013",
+	}
+	src := newFakeActivitySource()
+	hooks := newActivityHookChans()
+	comp := newActivityTestComponent(t, src, hooks.hooks())
+	first := startActivityClient(t, comp)
+	w := src.waitWatcher(t, 1)
+	put := func(id string, rev uint64) {
+		w.updates <- putEntry(id, loopEntityJSON(t, id, agentic.LoopStateExecuting, int(rev)), rev)
+		hooks.waitAppliedKey(t, id)
+	}
+	for i, id := range loops {
+		put(id, uint64(i+1))
+	}
+	w.updates <- nil
+	hooks.waitCaughtUp(t)
+	first.rec.waitFor(t, "sync_complete")
+
+	// serve runs the handler until onActivity, called with the number of each
+	// activity event, cancels the request.
+	serve := func(method string, onActivity func(n int, cancel func())) string {
+		ctx, cancel := context.WithTimeout(t.Context(), activityTestWait)
+		defer cancel()
+		rec, n := newSSERecorder(), 0
+		comp.handleActivityStream(hookedRecorder{rec, func(p []byte) {
+			if bytes.HasPrefix(p, []byte("event: activity")) {
+				n++
+				onActivity(n, cancel)
+			}
+		}}, httptest.NewRequest(method, "/activity", nil).WithContext(ctx))
+		require.ErrorIs(t, ctx.Err(), context.Canceled, "the handler never reached the cancellation")
+		return rec.contents()
+	}
+
+	for _, method := range []string{http.MethodGet, http.MethodHead} {
+		replay := serve(method, func(_ int, cancel func()) { cancel() })
+		require.Len(t, activityFrames(t, replay), 1, method)
+		require.NotContains(t, replay, "sync_complete", method)
+	}
+
+	// The fourth event is the first change. While it is being written, all three
+	// loops change, so the next batch holds three events.
+	batch := serve(http.MethodGet, func(n int, cancel func()) {
+		switch n {
+		case 3:
+			put(loops[0], 4)
+		case 4:
+			for i, id := range loops {
+				put(id, uint64(i+5))
+			}
+		case 5:
+			cancel()
+		}
+	})
+	require.Len(t, activityFrames(t, batch), 5)
+}
+
 // TestActivityStream_NilNATSClientDegradesPerRequest: without a NATS client
 // (and no injected source) the endpoint degrades per request with today's
 // bucket-access SSE error — view laziness keeps AGENT_LOOPS absence a

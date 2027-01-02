@@ -5,6 +5,25 @@
 	# Global options
 	auto_https off
 	admin off
+
+	# One filter for the access log and for everything else Caddy prints, a failed
+	# request to the backend included. A sign-in reply carries its code and state
+	# in the address, and the login redirect carries the state.
+	log {
+		output stdout
+		format filter {
+			wrap json
+			fields {
+				request>uri query {
+					delete code
+					delete state
+				}
+				request>headers>Referer delete
+				resp_headers>Location delete
+				headers>Location delete
+			}
+		}
+	}
 }
 
 :3000 {
@@ -18,6 +37,11 @@
 	}
 
 	handle /health {
+		reverse_proxy backend:8080
+	}
+
+	# Sign-in, sign-out and who is signed in
+	handle /auth/* {
 		reverse_proxy backend:8080
 	}
 
@@ -85,8 +109,6 @@
 		Referrer-Policy "strict-origin-when-cross-origin"
 	}
 
-	log {
-		output stdout
-		format json
-	}
+	# Requests go to the filtered log in the global options
+	log
 }

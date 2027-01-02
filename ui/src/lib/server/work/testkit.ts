@@ -6,8 +6,21 @@
 // Test-only: nothing in production imports this module.
 
 import { vi } from "vitest";
+import type { Caller } from "$lib/server/session/check";
+import type { Role } from "$lib/types/session";
 
 export const mockEnv: Record<string, string | undefined> = {};
+
+/** A caller with these roles, as the server hook would set it. */
+export function callerWith(roles: { all_programs?: Role; programs?: Record<string, Role> }): Caller {
+  return {
+    session: { sign_in: "on", person: { id: "ada", name: "Ada" }, programs: {}, ...roles },
+    cookie: "semteams_session=ada",
+  };
+}
+
+/** A person who reads everything. */
+export const operator = callerWith({ all_programs: "admin" });
 
 /** Replace the whole environment for one test. */
 export function setEnv(values: Record<string, string | undefined>): void {

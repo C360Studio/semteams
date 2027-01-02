@@ -76,7 +76,7 @@ export async function assertAutoresearchTerminalDelivery(
   expect(rootTask.loop_id).toBe(root.loop_id);
   expect(rootTask.channel_type).toBe("http");
   expect(rootTask.channel_id).toBeTruthy();
-  expect(rootTask.user_id).toBe("ui-anonymous");
+  expect(rootTask.user_id).toMatch(/\.semteams\.work\.person\.local-operator$/);
   // The repair deliberately restores native typed lineage only at the terminal
   // handoff. related_loops cannot substitute for these dispatcher-owned fields.
   expect(terminalTask.parent_loop_id).toBe(root.loop_id);

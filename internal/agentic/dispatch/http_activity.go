@@ -540,6 +540,9 @@ func (c *Component) handleActivityStream(w http.ResponseWriter, r *http.Request)
 	flusher.Flush()
 
 	c.replayActivitySnapshot(ctx, w, flusher, clientID, snap)
+	if ctx.Err() != nil {
+		return // the replay may be cut short, so it is not complete
+	}
 
 	c.sendActivityEvent(w, flusher, "sync_complete", map[string]string{
 		"message": "Initial sync complete",
@@ -576,6 +579,9 @@ func (c *Component) replayActivitySnapshot(ctx context.Context, w http.ResponseW
 		return items[i].key < items[j].key
 	})
 	for _, it := range items {
+		if ctx.Err() != nil {
+			return
+		}
 		if it.poison != nil {
 			c.emitActivityPoison(w, flusher, it.key, it.poison)
 			continue
@@ -589,7 +595,7 @@ func (c *Component) replayActivitySnapshot(ctx context.Context, w http.ResponseW
 // stalled HTTP write parks only this loop (this client's request goroutine)
 // — the view watcher, the projection, and every other client keep flowing,
 // and this client's pending deltas coalesce last-writer-wins until it drains
-// again (slowness never disconnects it).
+// again (slowness never disconnects it, up to the request's own limit).
 func (c *Component) streamActivityDeltas(ctx context.Context, w http.ResponseWriter, flusher http.Flusher,
 	clientID string, sub *graphview.Subscription[activityRecord]) {
 	// Heartbeat ticker for connection health
@@ -630,6 +636,9 @@ func (c *Component) streamActivityDeltas(ctx context.Context, w http.ResponseWri
 				return
 			}
 			for _, d := range batch {
+				if ctx.Err() != nil {
+					break // the next turn of the loop ends the stream
+				}
 				c.writeActivityDelta(ctx, w, flusher, clientID, d)
 			}
 		}

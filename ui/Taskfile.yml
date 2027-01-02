@@ -167,7 +167,9 @@ tasks:
       - echo ""
       - echo "📱 Open http://localhost:{{.DEV_UI_PORT}} in your browser"
       - echo ""
-      - npm run dev -- --port {{.DEV_VITE_PORT}} --host
+      # Caddy has the only published port, so the UI's server asks the backend
+      # through it. BACKEND_HOST inside the Caddy container stays backend:8080.
+      - BACKEND_HOST=localhost:{{.DEV_UI_PORT}} npm run dev -- --port {{.DEV_VITE_PORT}} --host
 
   dev:docker:
     desc: Start UI in Docker (backend at host.docker.internal:8080)
@@ -281,6 +283,32 @@ tasks:
           FIXTURE: "{{.FIXTURE}}"
           AGENTIC_CONFIG: "{{.AGENTIC_CONFIG}}"
       - npx playwright test e2e/agentic/real-time-activity-stream.spec.ts
+      - task: test:e2e:agentic:cleanup
+
+  test:e2e:agentic:sign-in:
+    desc: Run the sign-in journey (sign-in on, against a stand-in provider over HTTPS)
+    summary: |
+      A refused account, then sign in, send a chat message and sign out; and a
+      person with one program. It is not in the CI list. The sign-in file names
+      http://localhost:3100 and the provider's page is on port 3143, so both
+      ports must be free.
+    vars:
+      FIXTURE: real-time-activity-stream.yaml
+      AGENTIC_CONFIG: e2e-flow-bootstrap.json
+    cmds:
+      - defer: rm -rf .sign-in-e2e
+      - defer: { task: test:e2e:agentic:cleanup:on-failure, vars: { FAILED_WITH: '{{.EXIT_CODE}}' } }
+      - rm -rf .sign-in-e2e && mkdir .sign-in-e2e
+      - task: test:e2e:agentic:stack:up
+        vars:
+          FIXTURE: "{{.FIXTURE}}"
+          AGENTIC_CONFIG: "{{.AGENTIC_CONFIG}}"
+          E2E_AGENTIC_UI_PORT: "3100"
+          COMPOSE_OVERLAY: "-f docker-compose.sign-in-e2e.yml"
+          # Everything else needs a session. This one answers only once the
+          # backend has read the provider's metadata.
+          READY_PATHS: /auth/login
+      - E2E_AGENTIC_UI_PORT=3100 npx playwright test e2e/agentic/sign-in.spec.ts
       - task: test:e2e:agentic:cleanup
 
   test:e2e:agentic:ops-agent:
@@ -1852,10 +1880,8 @@ tasks:
   test:e2e:agentic:probe:approve:
     desc: |
       Approve a loop's pending tool call (R2 source-acquisition + any
-      approval-gated journey). Pass the loop_id as CLI arg; optional
-      X-User-Id via USER_ID env var (default "ui-anonymous").
+      approval-gated journey). Pass the loop_id as CLI arg.
         task test:e2e:agentic:probe:approve -- loop_70876992
-        USER_ID=alice task test:e2e:agentic:probe:approve -- loop_70876992
     cmds:
       - |
         LOOP_ID="{{.CLI_ARGS}}"
@@ -1863,11 +1889,9 @@ tasks:
           echo "Usage: task test:e2e:agentic:probe:approve -- <loop_id>" >&2
           exit 1
         fi
-        USER_ID="${USER_ID:-ui-anonymous}"
         curl -sf -X POST "http://localhost:3100/teams-dispatch/loops/$LOOP_ID/approval" \
           -H 'Content-Type: application/json' \
-          -H "X-User-Id: $USER_ID" \
-          -d "$(jq -nc --arg uid "$USER_ID" '{decision:"approve",user_id:$uid}')" \
+          -d "$(jq -nc '{decision:"approve"}')" \
           | jq
 
   test:e2e:agentic:probe:reject:
@@ -1883,12 +1907,10 @@ tasks:
           echo "Usage: task test:e2e:agentic:probe:reject -- <loop_id>" >&2
           exit 1
         fi
-        USER_ID="${USER_ID:-ui-anonymous}"
         REASON="${REASON:-rejected via probe task}"
         curl -sf -X POST "http://localhost:3100/teams-dispatch/loops/$LOOP_ID/approval" \
           -H 'Content-Type: application/json' \
-          -H "X-User-Id: $USER_ID" \
-          -d "$(jq -nc --arg uid "$USER_ID" --arg r "$REASON" '{decision:"reject",user_id:$uid,reason:$r}')" \
+          -d "$(jq -nc --arg r "$REASON" '{decision:"reject",reason:$r}')" \
           | jq
 
   test:e2e:agentic:probe:triples:
@@ -1943,6 +1965,10 @@ tasks:
       # fast; the sandbox is always-warm under ADR-042 MVP-7 follow-up
       # and no longer profile-gated.
       COMPOSE_PROFILES: '{{.COMPOSE_PROFILES | default ""}}'
+      # More compose files, as -f flags, and the paths that must answer before
+      # the stack counts as ready. Only the sign-in journey sets them.
+      COMPOSE_OVERLAY: '{{.COMPOSE_OVERLAY | default ""}}'
+      READY_PATHS: '{{.READY_PATHS | default "/teams-dispatch/commands /teams-dispatch/loops"}}'
       # Opt-in BRAVE_SEARCH_API_KEY forwarding. Real-LLM smokes (smoke6
       # and similar) pass the host's key via the BACKEND_BRAVE_KEY task
       # var; mock-LLM journeys leave it unset and the backend boots with
@@ -2060,7 +2086,7 @@ tasks:
           NO_CACHE_FLAG="--no-cache"
         fi
         docker compose -f docker-compose.agentic-e2e.yml build $NO_CACHE_FLAG backend sandbox mock-llm
-      - docker compose -f docker-compose.agentic-e2e.yml up -d
+      - docker compose -f docker-compose.agentic-e2e.yml {{.COMPOSE_OVERLAY}} up -d
       - |
         PORT="{{.E2E_AGENTIC_UI_PORT}}"
         echo "Waiting for stack at http://localhost:${PORT} ..."
@@ -2070,9 +2096,12 @@ tasks:
             # Wait for component HTTP handlers + graphview loop projection (#420:
             # /teams-dispatch/loops returns fail-closed 503 while graphview catches up)
             for j in $(seq 1 20); do
-              if curl -sf "http://localhost:${PORT}/teams-dispatch/commands" > /dev/null 2>&1 && \
-                 curl -sf "http://localhost:${PORT}/teams-dispatch/loops" > /dev/null 2>&1; then
-                echo "✅ Stack ready (health + dispatch + loops) after ~$((i + j))s"
+              READY=1
+              for path in {{.READY_PATHS}}; do
+                curl -sf "http://localhost:${PORT}${path}" > /dev/null 2>&1 || READY=0
+              done
+              if [ "$READY" = 1 ]; then
+                echo "✅ Stack ready (health {{.READY_PATHS}}) after ~$((i + j))s"
                 exit 0
               fi
               sleep 1

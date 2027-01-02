@@ -1,7 +1,9 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
+  import { session } from "$lib/stores/session.svelte";
   import GlobalStatus from "./GlobalStatus.svelte";
+  import PersonMenu from "./PersonMenu.svelte";
 </script>
 
 <header class="top-nav" data-testid="top-nav">
@@ -24,7 +26,13 @@
       Runs
     </a>
   </nav>
-  <GlobalStatus />
+  <div class="end">
+    <!-- Status and admin are about runs, which need a role on all programs. -->
+    {#if session.allows("read")}
+      <GlobalStatus />
+    {/if}
+    <PersonMenu />
+  </div>
 </header>
 
 <style>
@@ -49,6 +57,13 @@
 
   .app-name:hover {
     color: var(--ui-interactive-primary, #3b82f6);
+  }
+
+  .end {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-left: auto;
   }
 
   nav {

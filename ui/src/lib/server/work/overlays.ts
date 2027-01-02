@@ -81,13 +81,13 @@ interface Reader {
   loop(loopId: string): Promise<Read<Record<string, unknown>>>;
 }
 
-async function getJson(url: string, label: string): Promise<unknown> {
+async function getJson(url: string, label: string, cookie: string): Promise<unknown> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), READ_TIMEOUT_MS);
   try {
     const response = await fetch(url, {
       signal: controller.signal,
-      headers: { Accept: "application/json" },
+      headers: { Accept: "application/json", cookie },
     });
     if (!response.ok) throw new Error(`${label} answered ${response.status}`);
     return await response.json();
@@ -109,7 +109,8 @@ async function attempt<T>(fn: () => Promise<T>): Promise<Read<T>> {
   }
 }
 
-function createReader(backendHost: string): Reader {
+/** Reads as the caller, so the backend decides what they may see. */
+function createReader(backendHost: string, cookie: string): Reader {
   const base = `http://${backendHost}`;
   return {
     triples: (params) =>
@@ -117,6 +118,7 @@ function createReader(backendHost: string): Reader {
         const body = await getJson(
           `${base}/graph/triples?${new URLSearchParams(params).toString()}`,
           "GET /graph/triples",
+          cookie,
         );
         if (!Array.isArray(body)) throw new Error("GET /graph/triples returned a non-array body");
         return body.filter(
@@ -127,7 +129,7 @@ function createReader(backendHost: string): Reader {
     loop: (loopId) =>
       attempt(async () => {
         const path = `/teams-dispatch/loops/${encodeURIComponent(loopId)}`;
-        const body = await getJson(`${base}${path}`, `GET ${path}`);
+        const body = await getJson(`${base}${path}`, `GET ${path}`, cookie);
         if (!isObject(body)) throw new Error(`GET ${path} returned a non-object body`);
         return body;
       }),
@@ -471,8 +473,9 @@ export interface RunsResolution {
 export async function resolveLinkedRuns(
   bindings: LinkedRunBinding[],
   backendHost: string,
+  cookie: string,
 ): Promise<RunsResolution> {
-  const reader = createReader(backendHost);
+  const reader = createReader(backendHost, cookie);
   const resolutions = await Promise.all(bindings.map((b) => resolveBinding(reader, b)));
 
   const seen = new Set<string>();

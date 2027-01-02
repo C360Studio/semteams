@@ -6,7 +6,7 @@ vi.mock("$env/dynamic/private", async () => ({
 }));
 
 import * as route from "./+server";
-import { setEnv } from "$lib/server/work/testkit";
+import { operator, setEnv } from "$lib/server/work/testkit";
 
 // Config problems are logged server-side; keep the run quiet.
 beforeEach(() => {
@@ -18,7 +18,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const call = () => route.GET({} as unknown as Parameters<typeof route.GET>[0]);
+const call = () => route.GET({ locals: { caller: operator } } as unknown as Parameters<typeof route.GET>[0]);
 
 describe("GET /api/work/portfolio", () => {
   it("serves the fixture set's programs, projects and repositories", async () => {

@@ -112,6 +112,9 @@ services:
     environment:
       - SEMTEAMS_NATS_URLS=nats://nats:4222
       - SEMTEAMS_LOG_LEVEL=debug
+      # Every journey runs with sign-in off, except the sign-in one, which adds
+      # docker-compose.sign-in-e2e.yml.
+      - SEMTEAMS_SIGN_IN=off
       - AGENTIC_LLM_URL=http://mock-llm:8080/v1
       # Status report / github_read (#267, #273) — point github_read at the
       # operator-configured C360 portfolio and the mock-llm GitHub REST API

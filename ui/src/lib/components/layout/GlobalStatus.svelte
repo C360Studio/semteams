@@ -4,6 +4,7 @@
   // pill, and the admin entrypoint. User menu / notifications bell
   // will land here next.
   import { resolve } from "$app/paths";
+  import { session } from "$lib/stores/session.svelte";
   import { systemStatus } from "$lib/stores/systemStatus.svelte";
   import { taskStore } from "$lib/stores/taskStore.svelte";
   import StatusPopover from "./StatusPopover.svelte";
@@ -22,15 +23,17 @@
     </span>
   {/if}
 
-  <a
-    class="admin-link"
-    href={resolve("/admin")}
-    data-testid="admin-link"
-    title="Admin"
-    aria-label="Admin"
-  >
-    <span aria-hidden="true">⚙</span>
-  </a>
+  {#if session.allows("admin")}
+    <a
+      class="admin-link"
+      href={resolve("/admin")}
+      data-testid="admin-link"
+      title="Admin"
+      aria-label="Admin"
+    >
+      <span aria-hidden="true">⚙</span>
+    </a>
+  {/if}
 
   <div class="status-anchor">
     <button
@@ -63,7 +66,6 @@
     display: flex;
     align-items: center;
     gap: 0.625rem;
-    margin-left: auto;
     font-size: 0.75rem;
     color: var(--ui-text-secondary, #6b7280);
   }

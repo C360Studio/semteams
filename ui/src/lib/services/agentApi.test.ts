@@ -83,6 +83,7 @@ describe("agentApi", () => {
   // =========================================================================
 
   describe("sendMessage", () => {
+    // spec: sign-in / Every backend request has a verified person and role
     it("should POST to /teams-dispatch/message with JSON body", async () => {
       mockFetch.mockResolvedValueOnce({
         ok: true,
@@ -93,15 +94,13 @@ describe("agentApi", () => {
 
       expect(mockFetch).toHaveBeenCalledWith("/teams-dispatch/message", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-User-Id": "ui-anonymous",
-        },
-        body: JSON.stringify({ content: "Hello", user_id: "ui-anonymous" }),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content: "Hello" }),
       });
       expect(result).toEqual({ content: "Hello from agent" });
     });
 
+    // spec: sign-in / Every backend request has a verified person and role
     it("should throw AgentApiError on failure", async () => {
       mockFetch.mockResolvedValueOnce({
         ok: false,
@@ -122,6 +121,7 @@ describe("agentApi", () => {
       }
     });
 
+    // spec: sign-in / Every backend request has a verified person and role
     it("should handle malformed error JSON gracefully", async () => {
       mockFetch.mockResolvedValueOnce({
         ok: false,
@@ -137,6 +137,7 @@ describe("agentApi", () => {
       );
     });
 
+    // spec: sign-in / Every backend request has a verified person and role
     it("includes run_id and in_reply_to when opts are provided", async () => {
       mockFetch.mockResolvedValueOnce({
         ok: true,
@@ -151,12 +152,12 @@ describe("agentApi", () => {
       const [, init] = mockFetch.mock.calls[0];
       expect(JSON.parse(init.body)).toEqual({
         content: "My reply",
-        user_id: "ui-anonymous",
         run_id: "run-abc",
         in_reply_to: "loop-ask-1",
       });
     });
 
+    // spec: sign-in / Every backend request has a verified person and role
     it("omits run_id/in_reply_to when opts are absent", async () => {
       mockFetch.mockResolvedValueOnce({
         ok: true,
@@ -167,7 +168,7 @@ describe("agentApi", () => {
 
       const [, init] = mockFetch.mock.calls[0];
       const parsed = JSON.parse(init.body);
-      expect(parsed).toEqual({ content: "Hello no opts", user_id: "ui-anonymous" });
+      expect(parsed).toEqual({ content: "Hello no opts" });
       expect(parsed.run_id).toBeUndefined();
       expect(parsed.in_reply_to).toBeUndefined();
     });
@@ -261,7 +262,8 @@ describe("agentApi", () => {
   // =========================================================================
 
   describe("submitApproval", () => {
-    it("POSTs to /teams-dispatch/loops/{id}/approval with X-User-Id and JSON body", async () => {
+    // spec: sign-in / Every backend request has a verified person and role
+    it("POSTs to /teams-dispatch/loops/{id}/approval with a JSON body that names no person", async () => {
       mockFetch.mockResolvedValueOnce({
         ok: true,
         statusText: "OK",
@@ -285,19 +287,16 @@ describe("agentApi", () => {
       expect(url).toBe("/teams-dispatch/loops/loop-1/approval");
       expect(init.method).toBe("POST");
       expect(init.headers["Content-Type"]).toBe("application/json");
-      // The default identity is "ui-anonymous" — both header and body
-      // carry it so the request resolves with or without the product
-      // middleware deployed.
-      expect(init.headers["X-User-Id"]).toBe("ui-anonymous");
+      expect(Object.keys(init.headers)).toEqual(["Content-Type"]);
       expect(JSON.parse(init.body)).toEqual({
         decision: "approve",
         execution_id: "execution-pending",
-        user_id: "ui-anonymous",
       });
       expect(result.accepted).toBe(true);
       expect(result.decision).toBe("approve");
     });
 
+    // spec: sign-in / Every backend request has a verified person and role
     it("forwards modified_arguments and reason for the modify path", async () => {
       mockFetch.mockResolvedValueOnce({
         ok: true,
@@ -324,64 +323,10 @@ describe("agentApi", () => {
         execution_id: "execution-pending",
         modified_arguments: { path: "/tmp/safe" },
         reason: "narrow scope",
-        user_id: "ui-anonymous",
       });
     });
 
-    it("body honours explicit user_id; header always reflects the store (middleware seam wins downstream)", async () => {
-      mockFetch.mockResolvedValueOnce({
-        ok: true,
-        statusText: "OK",
-        json: async () => ({
-          loop_id: "loop-3",
-          decision: "reject",
-          execution_id: "execution-pending",
-          accepted: true,
-          timestamp: "2026-04-29T10:32:00Z",
-        }),
-      });
-
-      await agentApi.submitApproval("loop-3", {
-        decision: "reject",
-        execution_id: "execution-pending",
-        user_id: "alice@example.com",
-      });
-
-      const [, init] = mockFetch.mock.calls[0];
-      // Header always reflects the store — the middleware lifts it
-      // into ctx, which dominates the body per upstream
-      // IdentityFromRequest precedence. Body fallback carries the
-      // caller's explicit value for deployments that skip the
-      // middleware (then the body becomes the resolution source).
-      expect(init.headers["X-User-Id"]).toBe("ui-anonymous");
-      expect(JSON.parse(init.body).user_id).toBe("alice@example.com");
-    });
-
-    it("treats an empty user_id as absent and falls back to the store value", async () => {
-      mockFetch.mockResolvedValueOnce({
-        ok: true,
-        statusText: "OK",
-        json: async () => ({
-          loop_id: "loop-empty",
-          decision: "approve",
-          execution_id: "execution-pending",
-          accepted: true,
-          timestamp: "2026-04-29T10:33:00Z",
-        }),
-      });
-
-      await agentApi.submitApproval("loop-empty", {
-        decision: "approve",
-        execution_id: "execution-pending",
-        user_id: "   ",
-      });
-
-      const [, init] = mockFetch.mock.calls[0];
-      // Empty / whitespace-only caller user_id collapses to the
-      // store value so body and header agree.
-      expect(JSON.parse(init.body).user_id).toBe("ui-anonymous");
-    });
-
+    // spec: sign-in / Every backend request has a verified person and role
     it("throws AgentApiError on 404 unknown loop", async () => {
       mockFetch.mockResolvedValueOnce({
         ok: false,
@@ -402,6 +347,7 @@ describe("agentApi", () => {
       });
     });
 
+    // spec: sign-in / Every backend request has a verified person and role
     it("throws AgentApiError on 409 stale state", async () => {
       mockFetch.mockResolvedValueOnce({
         ok: false,
@@ -421,6 +367,7 @@ describe("agentApi", () => {
       });
     });
 
+    // spec: sign-in / Every backend request has a verified person and role
     it("throws AgentApiError on 400 bad body", async () => {
       mockFetch.mockResolvedValueOnce({
         ok: false,
@@ -437,6 +384,7 @@ describe("agentApi", () => {
       ).rejects.toBeInstanceOf(AgentApiError);
     });
 
+    // spec: sign-in / Every backend request has a verified person and role
     it("tolerates a non-JSON error body without throwing in the catch", async () => {
       mockFetch.mockResolvedValueOnce({
         ok: false,

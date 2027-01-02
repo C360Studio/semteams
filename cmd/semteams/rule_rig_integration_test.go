@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"net"
 	"os"
 	"path/filepath"
@@ -66,6 +67,7 @@ type ruleRig struct {
 	cancel    context.CancelFunc          // ends the current boot's context
 	signal    context.CancelFunc          // sends the current boot its stop signal
 	compose   func(*composedRuntime)      // changes the composition before StartAll, when set
+	services  types.ServiceConfigs        // more services for the next boot, when set
 	done      chan error
 	org       string
 	platform  string
@@ -376,6 +378,7 @@ func (r *ruleRig) setPorts(cfg *config.Config) {
 		"service-manager": {Enabled: true, Config: json.RawMessage(fmt.Sprintf(`{"http_port":%d}`, httpPort))},
 		"metrics":         {Enabled: true, Config: json.RawMessage(fmt.Sprintf(`{"port":%d,"path":"/metrics"}`, metricsPort))},
 	}
+	maps.Copy(ports, r.services)
 	bucket, err := config.BucketName(cfg.Platform.Org, cfg.Platform.ID)
 	require.NoError(r.t, err)
 	js, err := r.broker.Client.JetStream()
