@@ -2,7 +2,7 @@
 
 ## Context
 
-SemTeams read at `f0dc6500`, #531 at `c5caa24b`, #532 at `753d816a`, SemEngine at the pin `v0.1.0-beta.1` (`SE/`).
+SemTeams read at `f0dc6500`, #531 as built at `560e06e6`, #532 at `f9bf50a4`, SemEngine at the pin `v0.1.0-beta.1` (`SE/`).
 
 - **Names that exist:** `cmd/semteams/vocab/work.go:41-63` has state, status, priority, both dates, money, parent, blocked-by and assigned-to. It has no name for a
   description, a change, a comment or a handle. An undeclared name is refused.
@@ -20,12 +20,12 @@ SemTeams read at `f0dc6500`, #531 at `c5caa24b`, #532 at `753d816a`, SemEngine a
 | Question | Result |
 |---|---|
 | A new status and its change record in one reconcile | Stored together; a second save from the old revision is refused and stores nothing |
-| How many change records fit | The write failed at 2,500 (1.06 MB, NATS's message limit), reported as "commit unknown" |
+| How many change records fit | 2,250 did; the write failed at 2,500 (1.06 MB, 424 bytes each, NATS's message limit), as "commit unknown" |
 | Reading 1,000 tasks with 2,000 characters and 10 records each | 129 ms in 10 pages with the prefix read |
 | The scan behind Runs, 1,640 issues, then with those tasks | 180 ms, then 305 ms |
 
-**Framework alignment** (`cmd/semteams/tools/README.md`): SemEngine has no task or history primitive. This is product data on its mutation client,
-with no new tool, bucket or stream. History describes one entity and drives nothing, so it does not compete with SemEngine #24.
+**Framework alignment** (`cmd/semteams/tools/README.md`): SemEngine has no task or history primitive. This is product data on its mutation client, with no new tool, bucket
+or stream. History drives nothing, so it does not compete with SemEngine #24.
 
 ## Goals / Non-Goals
 Daily use without a second tool, and a stored form that later steps add to. Non-goals are in the proposal.
@@ -36,9 +36,8 @@ Daily use without a second tool, and a stored form that later steps add to. Non-
 - **A (recommended): a `work.item` with authority `native` and kind `semteams`,** ID `<org>.<platform>.semteams.work.item.<uuid>`. The browser makes the UUID, so
   sending a create again after a lost answer makes no second task. All values, links included, belong to the one source `semteams-work`, so any writer can correct them.
   A task has one or more projects, at most one parent and one assignee. Ends of `parent` and `blocked-by` are stored items, GitHub issues included, given as an ID or as
-  `owner/repo#number`. Two matches for one number are refused.
-- **B: links on a task through #531's route.** Nothing new, but only its maker could remove a wrong blocker. **Adopter seam:** #531's route refuses a link that starts
-  at a task, and the task route refuses a GitHub item.
+  `owner/repo#number`. Two matches for one number are refused. Its message type is #531's `work.item.v1`, which #531's route needs at a link's end.
+- **B: links through #531's route.** Only its maker could remove a wrong blocker. **Adopter seam:** that route refuses a link from a task; the task route, a GitHub item.
 
 ### D2. What is stored now, and what gets a screen
 | #492 names | Stored as | Written and shown in this change |
@@ -53,18 +52,20 @@ Daily use without a second tool, and a stored form that later steps add to. Non-
 - **A (recommended): this table.** A comment is its own entity, so posting one never makes an open edit fail, and GitHub issues could have them too. Cost changes have
   their own name under `work.cost.`, so one filter hides amounts and their history. **B: names only when their writer comes.** The owner ruled for the complete shape.
 - **Left out, and why adding it later is cheap.** Each is a new optional name that old tasks lack, and no stored value changes: labels, effort, order on a board,
-  attachments, reminders and repeats. Several assignees: the link may repeat already, and only the server's check changes. An amount for each payment: a new entity type
-  beside the totals (#490 D4). A run started for a task: a name on new runs. **Not cheap, so decided here:** the words for status and priority (D4), who and when (D3),
-  and the old text of a description, which is lost.
+  attachments, reminders and repeats. Several assignees: the link may repeat already. An amount for each payment: a new entity type beside the totals (#490 D4). A run
+  started for a task: a name on new runs. **Not cheap, so decided here:** the words for status and priority (D4), history (D3), and a description's old text, which is lost.
 - **Adopter seam:** the first writer of a cost builds the filter of `work-vocabulary` first, and records changes in `work.cost.change` only.
 
 ### D3. Change history
-- **A (recommended): one statement on the task for each save,** in the same write as the new values. It is a JSON text: `at`, `by` (the person's entity ID) and `set`, a
-  list of `field`, `from` and `to`. The first says `created`. For a description it has no text. Cost: the entity grows. A save that would take it past 768 KiB, over
-  1,500 saves of one field, is refused before NATS could leave it unclear.
-- **B: an entity for each change.** Easy to search across tasks, but two writes: a failure between them loses a change or records a false one. **C: a separate bucket or
-  stream.** The same gap, and near the journal that ADR-061 forbids. **Adopter seam:** read from the records when a task was created or closed. The export of #532
-  writes every statement, so it holds them.
+- **A (recommended): one statement on the task for each save of any field** (third ruling), in the same write as the new values. It is a JSON text: `at`, `by` (the
+  person's entity ID) and `set`, a list of `field` with `from` and `to`, with `added` and `removed` for a list (projects, blockers), or alone for a description. The first
+  says `created`. So one more blocker costs one ID, however long the list is.
+- **Room for status.** Size is that of the encoded write. A create, or a save of anything but the status, is refused when the result is over 512 KiB, about 1,200 records.
+  A save of the status alone may go to 768 KiB, well below NATS's limit. Its record is small, so over 500 more fit, whatever filled the rest; then it is refused too.
+  A shorter description makes room again. The button to complete a task sends the status alone.
+- **B: an entity for each change.** No limit, but two writes: a failure between them loses a change or records a false one. **C: a separate bucket or stream.** The same
+  gap, and near the journal that ADR-061 forbids. **D: status only.** The owner ruled against it. **Adopter seam:** the records say when a task was created or closed, and
+  the export of #532 writes every statement, so it holds them.
 
 ### D4. Status and priority
 - **A (recommended): the fixed words of the proposal, stored as text,** with `work.item.state` set by the server: `closed` for Done and Cancelled, else `open`. The
@@ -74,8 +75,7 @@ Daily use without a second tool, and a stored form that later steps add to. Non-
 ### D5. Two people at once
 - **A (recommended): each change names the revision it was made from and only the fields it changes.** If the task has moved on, the answer is 409 with the current
   task. A request whose values are all stored already succeeds and adds no record. **B: merge different fields silently.** Someone could then close a task without
-  seeing that its text changed. **C: last save wins,** which #533 rules out.
-- **Adopter seam:** an unclear answer says so, and sending the same request again is safe.
+  seeing that its text changed. **C: last save wins,** which #533 rules out. **Adopter seam:** an unclear answer says so, and sending the same request again is safe.
 
 ### D6. Who may write
 - **A (recommended): a role on each program of the task's projects.** To read: one of them. To write: all of them, before and after the change. The task routes need a
@@ -88,7 +88,7 @@ Daily use without a second tool, and a stored form that later steps add to. Non-
 ### D7. The Work page
 - **A (recommended): one table and one board for each project.** Columns are those of its repositories, in order, then any status of a task that no column has, ignoring
   capitals; Cancelled only when used. Notices about a failed read stay per source. The browser reads `GET /api/work/tasks` and writes to the backend's
-  `/work-graph/tasks`, which #531 routes in the proxies. Cards are not dragged. **B: a section for tasks beside the repositories.** Smaller, but #533 asks for the same
+  `/work-graph/tasks`; the handle routes are under `/work-graph/` too, which #531 routes in the proxies. Cards are not dragged. **B: a section for tasks beside the repositories.** Smaller, but #533 asks for the same
   table and board.
 - **Adopter seam:** a deployment without GitHub needs a portfolio with projects, `WORK_SOURCE=github`, and no token.
 

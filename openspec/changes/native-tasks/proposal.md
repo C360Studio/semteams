@@ -9,7 +9,8 @@ It merges after #531 (PR #537) and #532 (PR #538). It changes no gate file (prot
 "i can already answer - i think we get the data shape as complete as we can based on what we know now or we are going to regret it".
 So this change settles how everything #492 names is stored, and builds the screens for tasks only. **Second ruling, same day**
 ([recorded](https://github.com/C360Studio/semteams/pull/539#issuecomment-8309483945)): "agree to your recommendation - and i think users will need to add there github
-handle as a profile field?  if the user is not in semteams then we just leave it as it comes form github?"
+handle as a profile field?  if the user is not in semteams then we just leave it as it comes form github?" **Third ruling, same day, on what history keeps**
+([recorded](https://github.com/C360Studio/semteams/pull/539#issuecomment-8311315737)): "keep history for all changes". So history is not narrowed to status.
 
 ## Decisions you are making by approving
 
@@ -19,8 +20,10 @@ Approving accepts the recommended option of each decision unless you name anothe
   assignee, status, priority, start and due day, a parent, and the things that block it. GitHub issues stay read-only (D1).
 - **The stored form of comments and of changes to costs is fixed now, without a screen.** Comments and costs each get their own later
   step. Nothing can store a cost until agents are kept from reading costs, as you ruled for #490 (D2).
-- **Every save keeps a record of who changed what, and when,** with the old and new values. It is stored in the same write as the
-  change, so neither can exist without the other. For a description it records only that it changed, not the old text (D3).
+- **Every save keeps a record of who changed what, and when,** as you ruled, with the old and new values. For a list it holds what was
+  added and removed, and for a description only that it changed, not the old text. It is stored in the same write as the change (D3).
+- **Other edits can never block a status change.** A task that reaches a set size, after about 1,200 small edits, refuses them with that
+  reason. The space above it is for status changes only, over 500 more, so the task can still be completed (D3).
 - **Status is Todo, In Progress, Done or Cancelled; priority is Urgent, High, Medium or Low.** Done and Cancelled close a task. There
   is no delete: a task made by mistake is cancelled (D4).
 - **If someone else saved first, your save is refused.** You see their version, your text stays in the form, and you choose (D5).

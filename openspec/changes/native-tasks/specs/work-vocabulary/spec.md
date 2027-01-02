@@ -52,8 +52,8 @@ under the declared SemTeams namespace, which is local and not registered. No two
 
 ### Requirement: Changes and comments have one stored form
 
-A change record SHALL be a JSON object with `at`, `by` (a person's entity ID) and `set`, a list of changed fields, each with `field` and, except
-for a description, `from` and `to`. A change of a `work.cost.` value SHALL be recorded in `work.cost.change` and never in
+A change record SHALL be a JSON object with `at`, `by` (a person's entity ID) and `set`, a list of changed fields. Each SHALL have `field`, and `from`
+and `to` for a single value, `added` and `removed` for a list, or neither for a description. A change of a `work.cost.` value SHALL be recorded in `work.cost.change` and never in
 `work.item.change`. A comment SHALL be one `work.comment` entity with the item it is on, its author, its text and the time it was posted.
 
 #### Scenario: The hardware-plus-software program with comments and a changed cost

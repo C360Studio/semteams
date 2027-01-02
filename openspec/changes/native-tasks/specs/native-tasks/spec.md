@@ -54,9 +54,10 @@ portfolio, and at most one parent and one assignee. SemTeams SHALL NOT write to 
 
 ### Requirement: Every save of a task records who, when and what
 
-Each stored change of a task SHALL add one `work.item.change` record in the same write, with the signed-in person, the time, and for each
-changed field its name, old value and new value. For the description it SHALL name the field without its text. A record SHALL NOT be
-changed or removed by a later save. A save that changes nothing SHALL add no record.
+Each stored change of any field SHALL add one `work.item.change` record in the same write, with the signed-in person, the time and each
+changed field: its old and new value, for a list what was added and removed, and for the description no text. No later save SHALL
+change or remove a record. A save that changes nothing SHALL add none. However many other edits are stored, a task SHALL have room
+for a status change.
 
 #### Scenario: Status changes
 
@@ -76,11 +77,25 @@ changed or removed by a later save. A save that changes nothing SHALL add no rec
 - **WHEN** the task is read
 - **THEN** neither its values nor its history changed
 
-#### Scenario: A very long history
+#### Scenario: Every other field changes
 
-- **GIVEN** a task whose stored size is at the limit
-- **WHEN** a person saves another change
-- **THEN** it is refused with that reason, and every earlier record is still there
+- **GIVEN** a task with 200 blockers
+- **WHEN** a person saves a new title, assignee, priority, both days and parent, then one more blocker and one fewer, another project, and a new description
+- **THEN** the records hold the old and new value of each single field, and only the added or removed blocker and project
+- **AND** the last says that the description changed, without its old or new text
+
+#### Scenario: Many edits before a status change
+
+- **GIVEN** a task with a long list of blockers, edited until a further edit is refused because the task is too large
+- **WHEN** a person sets its status to Done, and later to Todo and to Done again
+- **THEN** each is stored with its record, the task is closed, and every earlier record is still there
+- **AND** an edit of another field, alone or together with the status, is refused with that reason and stores nothing
+
+#### Scenario: Making room
+
+- **GIVEN** a task that refuses edits because it is too large, with a long description
+- **WHEN** a person saves a much shorter description, and then a new title
+- **THEN** both are stored with their records
 
 #### Scenario: Backup, restore and export
 
