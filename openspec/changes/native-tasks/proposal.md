@@ -1,6 +1,7 @@
 # Create, edit, assign and complete tasks that live in SemTeams
 
 Approved-by:
+Judged-by: codex (gpt-6.3-astra, high) sha256:6fd9335cb09c
 
 Track: `design`. It adds a capability (`native-tasks`) and changes Requirements in four others. Closes #533 (PR #539), part of #492.
 It merges after #531 (PR #537) and #532 (PR #538). It changes no gate file (protocol § 2 *Gate files*), and `tasks.md` names none.

@@ -6,7 +6,7 @@ Docker stacks and `task validate` wait while another session on this host runs o
 
 ## 1. Approval
 
-- [ ] 1.1 `proposal.md`, `design.md` (D1 to D9) and the five spec deltas are approved at the digest `task spec:queue` prints, and this hold is removed in the same edit. Hold: OPEN-Q proposal awaits owner approval
+- [ ] 1.1 `proposal.md`, `design.md` (D1 to D9) and the five spec deltas are approved at the digest `task spec:queue` prints, and this hold is removed in the same edit.
 - [ ] 1.2 Merge `main` once #537 and #538 are in it. Acceptance: #531's design as merged still fits D1 and D9, which were checked at `560e06e6` (PR #537 in review); the two deltas that build on #531 (`sign-in`, `work-entities`) still match the living specs word for word outside this change's edits. Hold: BLOCKED #537 and #538 are not merged
 
 ## 2. Backend
