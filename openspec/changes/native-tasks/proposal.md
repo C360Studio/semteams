@@ -27,7 +27,8 @@ Approving accepts the recommended option of each decision unless you name anothe
 - **The write role on a program lets a person change the tasks of its projects.** Nobody gets a separate role on a single project yet.
   Roles are in the sign-in file and not in stored data, so adding that later changes no task (D6).
 - **Each person can enter their GitHub handle,** in the menu under their name. Issues assigned to that handle then count as theirs, also
-  ones assigned earlier. Anyone else stays as GitHub names them. Nobody checks that a handle is really yours, so it gives no access (D9).
+  ones assigned earlier. Anyone else stays as GitHub names them. Nobody checks that a handle is really yours, so it gives no access.
+  Nobody can enter one for somebody else; an admin on all programs can only clear it, for example when a person has left (D9).
 - **Tasks and GitHub issues share one table and one board for each project,** instead of one for each repository. A filter shows what
   is assigned to you, GitHub issues included once you have entered your handle (D7).
 - **Agents can read tasks, descriptions and history included,** and so can send them to the model provider. Do not type prices or

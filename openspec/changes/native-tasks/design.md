@@ -98,10 +98,10 @@ Daily use without a second tool, and a stored form that later steps add to. Non-
 
 ### D9. Who a GitHub assignee is
 - **A (recommended): the handle is the person's own statement, compared without capitals.** `work.person.github-handle` has its own source and contract, so a start
-  keeps it. A person sets or clears their own; an admin on all programs, anyone's. #531's query also asks for `assignees`, which lists GitHub's agents too (read on a
-  public issue). Each refresh stores every login as given in `work.item.assignee`, and adds `assigned-to` for each that matches one stored person. So a handle added
-  later matches at the next refresh, and a cleared or renamed one stops matching. The page applies the same rule to what it reads live. A handle that someone else has
-  is refused; if two are stored anyway, it matches nobody.
+  keeps it. Only the person sets their own; an admin on all programs may clear anyone's, as when its holder left. #531's query also asks for `assignees`, which lists
+  GitHub's agents too (read on a public issue). Each refresh stores every login as given in `work.item.assignee`, and adds `assigned-to` for each that matches one
+  stored person. So a handle added later matches at the next refresh, and a cleared or renamed one stops matching. The page applies the same rule to what it reads live.
+  A handle that someone else has is refused; if two are stored anyway, it matches nobody.
 - **B: look up GitHub's numeric account ID when a handle is saved.** It survives a rename, but needs GitHub to answer. It can be added beside A later. **C: handles in
   the sign-in file.** The owner asked for a field that people fill in. **Adopter seam:** a typed handle is a claim. Never use it to sign in, to give a role, or as
   `core.identity.alias`. An item with only `work.item.assignee` is assigned to someone outside SemTeams, not unassigned.

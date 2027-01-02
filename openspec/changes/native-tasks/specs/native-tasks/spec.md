@@ -26,6 +26,13 @@ portfolio, and at most one parent and one assignee. SemTeams SHALL NOT write to 
 - **WHEN** a person makes the issue a blocker by `owner/repo#number`, and the other task the parent, and later another person removes the blocker
 - **THEN** both links are stored, and after the removal only the parent is left
 
+#### Scenario: Sub-items
+
+- **GIVEN** two tasks, and a third whose parent is the first
+- **WHEN** a person opens the first, then gives the third the second as its parent, and opens both again
+- **THEN** the first lists the third as a sub-item before the change and not after it, and the second lists it only after it
+- **AND** the third shows its parent each time
+
 #### Scenario: Values that are refused
 
 - **GIVEN** a stored task and a request for it with one wrong value
@@ -174,7 +181,7 @@ shown as failed, never as no tasks, and SHALL NOT hide the issues; the same hold
 
 ### Requirement: A GitHub assignee is matched to a person by the handle they entered
 
-A person SHALL be able to set and clear their own GitHub handle, and a person with the admin role on all programs anyone's. An observed
+Only the person SHALL be able to set their GitHub handle. They, and a person with the admin role on all programs, SHALL be able to clear it. An observed
 item SHALL keep every assignee as GitHub names them, and SHALL be `work.relation.assigned-to` each person whose handle is that name,
 capitals ignored. A name that fits no person, or more than one, SHALL be shown as GitHub gives it and never as unassigned. A handle
 SHALL NOT affect sign-in or any role.
@@ -205,10 +212,22 @@ SHALL NOT affect sign-in or any role.
 - **THEN** it is refused with the reason that someone has it
 - **AND** if two people have it all the same, an issue assigned to it is linked to neither
 
+#### Scenario: A handle whose holder left
+
+- **GIVEN** a person who is no longer in the sign-in file and whose entity still has the handle `ada-l`
+- **WHEN** an admin on all programs clears it, and another person then enters `ada-l`
+- **THEN** both succeed, and after the next observation issues assigned to `ada-l` are linked to the second person only
+
+#### Scenario: Entering a handle for somebody else
+
+- **GIVEN** a person with the admin role on all programs
+- **WHEN** they send a handle for another person, who has one or has none
+- **THEN** the answer is 403, and that person's handle does not change
+
 #### Scenario: A handle gives no access
 
 - **GIVEN** a person with the read role who enters the handle of someone with the admin role
-- **WHEN** they try to change a task, or the handle of another person
+- **WHEN** they try to change a task, or to clear the handle of another person
 - **THEN** the answer is 403
 
 #### Scenario: An issue without an assignee
