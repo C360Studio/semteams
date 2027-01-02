@@ -1,6 +1,7 @@
 # Store GitHub issues, projects and programs as entities, with links people make
 
 Approved-by:
+Judged-by: codex (gpt-6.3-astra, high) sha256:7faad90c1e2b
 
 Track: `design`. It adds a capability (`work-entities`), changes a Requirement in `work-vocabulary` and in `sign-in`, and touches
 the boot path. Closes #531 (PR #537), part of #492. It changes no gate file (protocol § 2 *Gate files*), and `tasks.md` names none.
