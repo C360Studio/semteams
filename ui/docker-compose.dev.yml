@@ -1,7 +1,7 @@
 # Development Backend Infrastructure for SemTeams UI
 #
 # Starts NATS + the semteams backend + Caddy reverse proxy for local development.
-# Use with native `npm run dev` for the frontend (see `task dev:full`).
+# Use with native `BACKEND_HOST=localhost:${DEV_UI_PORT:-3001} npm run dev` for the frontend (see `task dev:full`).
 #
 # Access the app at: http://localhost:${DEV_UI_PORT:-3001}
 #
