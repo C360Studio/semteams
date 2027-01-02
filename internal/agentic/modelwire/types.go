@@ -94,6 +94,23 @@ type Usage struct {
 	PromptTokens     int `json:"prompt_tokens"`
 	CompletionTokens int `json:"completion_tokens"`
 	TotalTokens      int `json:"total_tokens"`
+	// PromptTokensDetails is absent, null or empty when the provider reports
+	// nothing about its cache.
+	PromptTokensDetails *PromptTokensDetails `json:"prompt_tokens_details,omitempty"`
+}
+
+// PromptTokensDetails breaks down prompt-side token attribution. CachedTokens
+// is a pointer so that a reported zero stays apart from an absent count.
+type PromptTokensDetails struct {
+	CachedTokens *int `json:"cached_tokens,omitempty"`
+}
+
+// Cached returns the reported cached count, or nil when there is none.
+func (d *PromptTokensDetails) Cached() *int {
+	if d == nil {
+		return nil
+	}
+	return d.CachedTokens
 }
 
 // StreamChunk is a single Server-Sent-Events frame from a streaming

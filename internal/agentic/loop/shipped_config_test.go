@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/c360studio/semengine/component"
+	"github.com/c360studio/semengine/model"
 	agenticloop "github.com/c360studio/semteams/internal/agentic/loop"
 )
 
@@ -33,6 +34,7 @@ func TestShippedAgenticAssembliesInheritTrajectoryPortsAndProvideEvidenceStore(t
 					Enabled bool            `json:"enabled"`
 					Config  json.RawMessage `json:"config"`
 				} `json:"components"`
+				ModelRegistry *model.Registry `json:"model_registry"`
 			}
 			if err := json.Unmarshal(encoded, &assembly); err != nil {
 				t.Fatal(err)
@@ -72,7 +74,7 @@ func TestShippedAgenticAssembliesInheritTrajectoryPortsAndProvideEvidenceStore(t
 				}
 			}
 
-			discoverable, err := agenticloop.NewComponent(loopConfig.Config, component.Dependencies{})
+			discoverable, err := agenticloop.NewComponent(loopConfig.Config, component.Dependencies{ModelRegistry: assembly.ModelRegistry})
 			if err != nil {
 				t.Fatalf("construct agentic-loop from shipped config: %v", err)
 			}

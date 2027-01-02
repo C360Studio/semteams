@@ -1508,6 +1508,38 @@ func (h *MessageHandler) HandleModelResponse(ctx context.Context, loopID string,
 		Evidence:          response,
 	})
 
+	// Record trajectory step. This comes before the limit checks below: a call
+	// that ends the loop was answered and is billed like any other.
+	endpoint := response.Endpoint
+	if endpoint == "" {
+		// Produced before responses named their endpoint.
+		endpoint = model.ResolveEndpointName(h.modelRegistry, entity.Model)
+	}
+	step := agentic.TrajectoryStep{
+		Timestamp:      time.Now(),
+		StepType:       "model_call",
+		RequestID:      response.RequestID,
+		Response:       response.Message.Content,
+		TokensIn:       response.TokenUsage.PromptTokens,
+		TokensOut:      response.TokenUsage.CompletionTokens,
+		TokensCachedIn: response.TokenUsage.CachedTokens,
+		CostUSD:        callCost(h.modelRegistry, h.config.CachedInputPricePer1MTokens, endpoint, response.TokenUsage),
+		Duration:       h.computeRequestDuration(response.RequestID),
+		Model:          entity.Model,
+		Provider:       h.resolveProvider(entity.Model),
+		Capability:     entity.Role,
+		RetryCount:     response.RetryCount,
+	}
+	result.TrajectorySteps = append(result.TrajectorySteps, step)
+
+	// Eagerly add step to trajectory manager so token totals are available
+	// when handleCompleteResponse queries the trajectory for cost tracking.
+	if _, addErr := h.trajectoryManager.addStep(loopID, step); addErr != nil {
+		h.logger.Warn("failed to add trajectory step",
+			slog.String("loop_id", loopID),
+			slog.String("error", addErr.Error()))
+	}
+
 	// Check for timeout before processing
 	if h.loopManager.IsTimedOut(loopID) {
 		return h.failTimedOutLoop(loopID, result, "HandleModelResponse")
@@ -1521,30 +1553,6 @@ func (h *MessageHandler) HandleModelResponse(ctx context.Context, loopID string,
 			"HandleModelResponse",
 			"check max iterations",
 		)
-	}
-
-	// Record trajectory step
-	step := agentic.TrajectoryStep{
-		Timestamp:  time.Now(),
-		StepType:   "model_call",
-		RequestID:  response.RequestID,
-		Response:   response.Message.Content,
-		TokensIn:   response.TokenUsage.PromptTokens,
-		TokensOut:  response.TokenUsage.CompletionTokens,
-		Duration:   h.computeRequestDuration(response.RequestID),
-		Model:      entity.Model,
-		Provider:   h.resolveProvider(entity.Model),
-		Capability: entity.Role,
-		RetryCount: response.RetryCount,
-	}
-	result.TrajectorySteps = append(result.TrajectorySteps, step)
-
-	// Eagerly add step to trajectory manager so token totals are available
-	// when handleCompleteResponse queries the trajectory for cost tracking.
-	if _, addErr := h.trajectoryManager.addStep(loopID, step); addErr != nil {
-		h.logger.Warn("failed to add trajectory step",
-			slog.String("loop_id", loopID),
-			slog.String("error", addErr.Error()))
 	}
 
 	// Add assistant response to context manager if enabled.
@@ -2596,6 +2604,8 @@ func (h *MessageHandler) handleCompleteResponse(result *HandlerResult, loopID st
 	if traj, trajErr := h.trajectoryManager.getTrajectory(loopID); trajErr == nil {
 		completion.TokensIn = traj.TotalTokensIn
 		completion.TokensOut = traj.TotalTokensOut
+		completion.TokensCachedIn = traj.TotalTokensCachedIn
+		completion.CostUSD = traj.Cost()
 		trajectorySteps = traj.Steps
 	} else {
 		h.logger.Warn("trajectory unavailable for cost tracking",
@@ -3417,6 +3427,8 @@ func (h *MessageHandler) buildFailureEvent(loopID, reason, errorMsg string) (*ag
 	if traj, trajErr := h.trajectoryManager.getTrajectory(loopID); trajErr == nil {
 		failure.TokensIn = traj.TotalTokensIn
 		failure.TokensOut = traj.TotalTokensOut
+		failure.TokensCachedIn = traj.TotalTokensCachedIn
+		failure.CostUSD = traj.Cost()
 	} else {
 		h.logger.Warn("trajectory unavailable for cost tracking",
 			slog.String("loop_id", loopID),

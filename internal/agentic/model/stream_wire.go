@@ -55,8 +55,7 @@ type wireStreamAccumulator struct {
 	role          string
 	finishReason  string
 	toolCalls     map[int]*wire.ToolCall
-	promptTokens  int
-	completion    int
+	usage         agentic.TokenUsage
 	lastToolIndex int
 	adapter       ProviderAdapter
 	logger        *slog.Logger
@@ -83,8 +82,7 @@ func (a *wireStreamAccumulator) processChunk(ctx context.Context, chunk *wire.St
 		return "", ""
 	}
 	if chunk.Usage != nil {
-		a.promptTokens = chunk.Usage.PromptTokens
-		a.completion = chunk.Usage.CompletionTokens
+		a.usage = wireUsage(a.adapter, chunk.Usage)
 	}
 	if len(chunk.Choices) == 0 {
 		return "", ""
@@ -259,10 +257,7 @@ func (a *wireStreamAccumulator) toAgentResponse(requestID string) agentic.AgentR
 			Content:          a.content.String(),
 			ReasoningContent: a.reasoning.String(),
 		},
-		TokenUsage: agentic.TokenUsage{
-			PromptTokens:     a.promptTokens,
-			CompletionTokens: a.completion,
-		},
+		TokenUsage: a.usage,
 	}
 
 	resp.FinishReason = a.finishReason
@@ -278,7 +273,7 @@ func (a *wireStreamAccumulator) toAgentResponse(requestID string) agentic.AgentR
 				a.logger.Warn("streaming response truncated mid-tool-call: dropping potentially-incomplete tool_calls",
 					"request_id", requestID,
 					"tool_calls_accumulated", len(a.toolCalls),
-					"completion_tokens", a.completion)
+					"completion_tokens", a.usage.CompletionTokens)
 			}
 		}
 		return resp

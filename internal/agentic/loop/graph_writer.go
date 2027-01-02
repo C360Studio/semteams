@@ -289,10 +289,9 @@ func (w *graphWriter) WriteLoopCompletion(ctx context.Context, event *agentic.Lo
 
 	loopEntityID := agentic.LoopExecutionEntityID(w.platform.Org, w.platform.Platform, event.LoopID)
 
-	modelEntityID, cost := resolveModelAccounting(
-		w.modelRegistry, w.platform.Org, w.platform.Platform, event.Model, event.TokensIn, event.TokensOut)
+	modelEntityID := modelUsedEntityID(w.modelRegistry, w.platform.Org, w.platform.Platform, event.Model)
 
-	triples := buildLoopCompletionTriples(loopEntityID, event, modelEntityID, cost, evidenceIncomplete)
+	triples := buildLoopCompletionTriples(loopEntityID, event, modelEntityID, evidenceIncomplete)
 	if err := w.writeBatch(ctx, triples); err != nil {
 		w.logger.Warn("graph_writer: failed to write loop completion batch",
 			"loop_id", event.LoopID, "predicate_count", len(triples), "error", err)
@@ -315,10 +314,9 @@ func (w *graphWriter) WriteLoopFailure(ctx context.Context, event *agentic.LoopF
 
 	loopEntityID := agentic.LoopExecutionEntityID(w.platform.Org, w.platform.Platform, event.LoopID)
 
-	modelEntityID, cost := resolveModelAccounting(
-		w.modelRegistry, w.platform.Org, w.platform.Platform, event.Model, event.TokensIn, event.TokensOut)
+	modelEntityID := modelUsedEntityID(w.modelRegistry, w.platform.Org, w.platform.Platform, event.Model)
 
-	triples := buildLoopFailureTriples(loopEntityID, event, modelEntityID, cost, evidenceIncomplete)
+	triples := buildLoopFailureTriples(loopEntityID, event, modelEntityID, evidenceIncomplete)
 	if err := w.writeBatch(ctx, triples); err != nil {
 		w.logger.Warn("graph_writer: failed to write loop failure batch",
 			"loop_id", event.LoopID, "predicate_count", len(triples), "error", err)
@@ -574,7 +572,7 @@ func appendEvidenceIntegrity(triples []message.Triple, triple func(string, any) 
 }
 
 // buildLoopCompletionTriples constructs triples for a successfully completed loop.
-// cost should be pre-computed via computeCost; pass 0.0 to omit the cost triple.
+// The event carries the cost; the cost triple is omitted when it is 0.
 //
 // Spawn-known triples (role, task, parent, workflow, workflow_step, user,
 // description) are stamped at spawn time by WriteSpawnIdentity (gh#159)
@@ -585,7 +583,6 @@ func buildLoopCompletionTriples(
 	loopEntityID string,
 	event *agentic.LoopCompletedEvent,
 	modelEntityID string,
-	cost float64,
 	evidenceIncomplete bool,
 ) []message.Triple {
 	now := time.Now()
@@ -611,15 +608,18 @@ func buildLoopCompletionTriples(
 	if modelEntityID != "" {
 		triples = append(triples, triple(agvocab.LoopModelUsed, modelEntityID))
 	}
-	if cost > 0 {
-		triples = append(triples, triple(agvocab.LoopCostUSD, cost))
+	if event.TokensCachedIn != nil {
+		triples = append(triples, triple(agvocab.LoopTokensCachedIn, *event.TokensCachedIn))
+	}
+	if event.CostUSD > 0 {
+		triples = append(triples, triple(agvocab.LoopCostUSD, event.CostUSD))
 	}
 
 	return appendEvidenceIntegrity(triples, triple, evidenceIncomplete)
 }
 
 // buildLoopFailureTriples constructs triples for a loop that terminated with an error.
-// cost should be pre-computed via computeCost; pass 0.0 to omit the cost triple.
+// The event carries the cost; the cost triple is omitted when it is 0.
 //
 // Spawn-known triples (role, task, parent, workflow, workflow_step, user,
 // description) are stamped at spawn time by WriteSpawnIdentity (gh#159)
@@ -630,7 +630,6 @@ func buildLoopFailureTriples(
 	loopEntityID string,
 	event *agentic.LoopFailedEvent,
 	modelEntityID string,
-	cost float64,
 	evidenceIncomplete bool,
 ) []message.Triple {
 	now := time.Now()
@@ -666,8 +665,11 @@ func buildLoopFailureTriples(
 	if modelEntityID != "" {
 		triples = append(triples, triple(agvocab.LoopModelUsed, modelEntityID))
 	}
-	if cost > 0 {
-		triples = append(triples, triple(agvocab.LoopCostUSD, cost))
+	if event.TokensCachedIn != nil {
+		triples = append(triples, triple(agvocab.LoopTokensCachedIn, *event.TokensCachedIn))
+	}
+	if event.CostUSD > 0 {
+		triples = append(triples, triple(agvocab.LoopCostUSD, event.CostUSD))
 	}
 
 	return appendEvidenceIntegrity(triples, triple, evidenceIncomplete)
@@ -700,45 +702,48 @@ func buildLoopCancellationTriples(loopEntityID string, event *agentic.LoopCancel
 	return appendEvidenceIntegrity(triples, triple, evidenceIncomplete)
 }
 
-// resolveModelAccounting maps modelName — a CAPABILITY for spawned loops
+// modelUsedEntityID maps modelName — a CAPABILITY for spawned loops
 // (coordinator/developer/reviewer), or an endpoint name for direct-model loops —
-// to its endpoint ONCE via model.ResolveEndpointName, then returns the
-// model-endpoint entity ID and the loop cost, BOTH keyed on the resolved
-// endpoint (the #584 fix). Keying on the raw capability produced a zero cost
-// (an unpriced capability name misses GetEndpoint) and a agent.loop.model-used
-// triple pointing at the capability instead of the real endpoint.
+// to the entity ID of its preferred endpoint (the #584 fix: the raw capability
+// name would point agent.loop.model-used at no endpoint). A call that fell back
+// to another endpoint is priced there (callCost), and is not named here.
 //
-// Resolution is a superset of the prior raw use of modelName: a real endpoint
-// name resolves to itself, so direct-model loops are unchanged. An empty or
-// unresolvable modelName yields an empty entity ID (model-used omitted by the
-// build functions) and zero cost, matching prior behavior. Callers guard
-// org/platform non-empty before this point, so ModelEndpointEntityID is only
-// reached with well-formed parts.
-func resolveModelAccounting(
-	reg model.RegistryReader,
-	org, platform, modelName string,
-	tokensIn, tokensOut int,
-) (modelEntityID string, cost float64) {
+// An empty modelName yields an empty entity ID, and the build functions then
+// omit model-used. Callers guard org/platform non-empty before this point, so
+// ModelEndpointEntityID is only reached with well-formed parts.
+func modelUsedEntityID(reg model.RegistryReader, org, platform, modelName string) string {
 	resolved := model.ResolveEndpointName(reg, modelName)
-	if resolved != "" {
-		modelEntityID = agentic.ModelEndpointEntityID(org, platform, resolved)
+	if resolved == "" {
+		return ""
 	}
-	cost = computeCost(reg, resolved, tokensIn, tokensOut)
-	return modelEntityID, cost
+	return agentic.ModelEndpointEntityID(org, platform, resolved)
 }
 
-// computeCost calculates loop cost from token counts and endpoint pricing.
-// Returns 0.0 if the registry is nil, the endpoint is unknown, or pricing is not configured.
-// endpointName must already be a resolved endpoint name (capabilities are
-// resolved upstream in resolveModelAccounting via model.ResolveEndpointName).
-func computeCost(reg model.RegistryReader, endpointName string, tokensIn, tokensOut int) float64 {
+// callCost is the list price in USD of one model call at the endpoint that
+// answered it, or nil when that endpoint or one of its prices is not known.
+// Cached input without a configured cached price is charged as other input:
+// that reads too high, never too low.
+//
+// Gemini charges writes to its cache from 2027-01-12 and reports no count of
+// them, so that surcharge is not included (#301).
+func callCost(reg model.RegistryReader, cachedPrices map[string]float64, endpointName string, usage agentic.TokenUsage) *float64 {
 	if reg == nil {
-		return 0
+		return nil
 	}
-	ep := reg.GetEndpoint(endpointName) // modelresolveaudit:allow already-resolved (endpointName resolved upstream in resolveModelAccounting via ResolveEndpointName)
-	if ep == nil {
-		return 0
+	ep := reg.GetEndpoint(endpointName) // modelresolveaudit:allow already-resolved (the endpoint that answered, or ResolveEndpointName's answer)
+	if ep == nil || ep.InputPricePer1MTokens <= 0 || ep.OutputPricePer1MTokens <= 0 {
+		return nil
 	}
-	return float64(tokensIn)*ep.InputPricePer1MTokens/1_000_000 +
-		float64(tokensOut)*ep.OutputPricePer1MTokens/1_000_000
+	cached := 0
+	if usage.CachedTokens != nil {
+		cached = *usage.CachedTokens
+	}
+	cachedPrice, ok := cachedPrices[endpointName]
+	if !ok {
+		cachedPrice = ep.InputPricePer1MTokens
+	}
+	cost := (float64(usage.PromptTokens-cached)*ep.InputPricePer1MTokens +
+		float64(cached)*cachedPrice +
+		float64(usage.CompletionTokens)*ep.OutputPricePer1MTokens) / 1_000_000
+	return &cost
 }

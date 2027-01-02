@@ -92,7 +92,7 @@ func TestOpsQuery_LoopOutcomeByRole(t *testing.T) {
 				Iterations:  r.iterations,
 				CompletedAt: time.Now(),
 			}
-			allTriples = append(allTriples, buildLoopCompletionTriples(entityID, event, "", 0, false)...)
+			allTriples = append(allTriples, buildLoopCompletionTriples(entityID, event, "", false)...)
 		} else {
 			event := &agentic.LoopFailedEvent{
 				LoopID:     r.loopID,
@@ -102,7 +102,7 @@ func TestOpsQuery_LoopOutcomeByRole(t *testing.T) {
 				Iterations: r.iterations,
 				FailedAt:   time.Now(),
 			}
-			allTriples = append(allTriples, buildLoopFailureTriples(entityID, event, "", 0, false)...)
+			allTriples = append(allTriples, buildLoopFailureTriples(entityID, event, "", false)...)
 		}
 	}
 
@@ -167,7 +167,7 @@ func TestOpsQuery_IterationDistribution(t *testing.T) {
 			Iterations:  r.iterations,
 			CompletedAt: time.Now(),
 		}
-		allTriples = append(allTriples, buildLoopCompletionTriples(entityID, event, "", 0, false)...)
+		allTriples = append(allTriples, buildLoopCompletionTriples(entityID, event, "", false)...)
 	}
 
 	// Ops agent query: iteration counts for researcher role
@@ -254,7 +254,7 @@ func TestOpsQuery_CostByModel(t *testing.T) {
 	for _, l := range loops {
 		entityID := testLoopEntityID(l.loopID)
 		modelEntityID := testModelEntityID(l.model)
-		cost := computeCost(reg, l.model, l.tokensIn, l.tokensOut)
+		cost := callCost(reg, nil, l.model, agentic.TokenUsage{PromptTokens: l.tokensIn, CompletionTokens: l.tokensOut})
 
 		event := &agentic.LoopCompletedEvent{
 			LoopID:      l.loopID,
@@ -265,10 +265,11 @@ func TestOpsQuery_CostByModel(t *testing.T) {
 			Iterations:  5,
 			TokensIn:    l.tokensIn,
 			TokensOut:   l.tokensOut,
+			CostUSD:     *cost,
 			CompletedAt: time.Now(),
 		}
 
-		triples := buildLoopCompletionTriples(entityID, event, modelEntityID, cost, false)
+		triples := buildLoopCompletionTriples(entityID, event, modelEntityID, false)
 
 		modelUsed, _ := objectFor(triples, agvocab.LoopModelUsed).(string)
 		loopCost, _ := objectFor(triples, agvocab.LoopCostUSD).(float64)

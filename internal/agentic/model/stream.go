@@ -26,16 +26,15 @@ type ChunkHandler func(ctx context.Context, chunk StreamChunk)
 
 // streamAccumulator aggregates streaming deltas into a complete AgentResponse.
 type streamAccumulator struct {
-	content          strings.Builder
-	reasoning        strings.Builder
-	role             string
-	finishReason     openai.FinishReason
-	toolCalls        map[int]*openai.ToolCall
-	promptTokens     int
-	completionTokens int
-	lastToolIndex    int             // tracks last assigned index for provider missing-index inference
-	adapter          ProviderAdapter // normalizes stream deltas for the active provider
-	logger           *slog.Logger
+	content       strings.Builder
+	reasoning     strings.Builder
+	role          string
+	finishReason  openai.FinishReason
+	toolCalls     map[int]*openai.ToolCall
+	usage         agentic.TokenUsage
+	lastToolIndex int             // tracks last assigned index for provider missing-index inference
+	adapter       ProviderAdapter // normalizes stream deltas for the active provider
+	logger        *slog.Logger
 
 	// Inline-think extraction state. Mirrors the non-streaming
 	// extraction in extractThinkBlocks but operates per-delta because
@@ -285,13 +284,14 @@ func (a *streamAccumulator) nextToolIndex() int {
 	return maxIdx + 1
 }
 
-// setUsage records token counts from the final stream chunk.
-func (a *streamAccumulator) setUsage(usage *openai.Usage) {
+// setUsage records token counts from the final stream chunk. cached is the
+// count read from the raw chunk, because the SDK type cannot tell a reported
+// zero from an absent one.
+func (a *streamAccumulator) setUsage(usage *openai.Usage, cached *int) {
 	if usage == nil {
 		return
 	}
-	a.promptTokens = usage.PromptTokens
-	a.completionTokens = usage.CompletionTokens
+	a.usage = billedUsage(a.adapter, usage.PromptTokens, usage.CompletionTokens, usage.TotalTokens, cached)
 }
 
 // toAgentResponse builds the complete response from accumulated deltas.
@@ -308,10 +308,7 @@ func (a *streamAccumulator) toAgentResponse(requestID string) agentic.AgentRespo
 			Content:          a.content.String(),
 			ReasoningContent: a.reasoning.String(),
 		},
-		TokenUsage: agentic.TokenUsage{
-			PromptTokens:     a.promptTokens,
-			CompletionTokens: a.completionTokens,
-		},
+		TokenUsage: a.usage,
 	}
 
 	// Map finish reason to status. The "length" branch handles
@@ -340,7 +337,7 @@ func (a *streamAccumulator) toAgentResponse(requestID string) agentic.AgentRespo
 				a.logger.Warn("streaming response truncated mid-tool-call: dropping potentially-incomplete tool_calls",
 					"request_id", requestID,
 					"tool_calls_accumulated", len(a.toolCalls),
-					"completion_tokens", a.completionTokens)
+					"completion_tokens", a.usage.CompletionTokens)
 			}
 		}
 		return resp

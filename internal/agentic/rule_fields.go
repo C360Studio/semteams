@@ -118,6 +118,9 @@ func (e *LoopCreatedEvent) RuleFields() map[string]any {
 // conditions on (configs/rules/agentic-workflow/architect-editor.json); before
 // this projection existed that rule could never fire.
 //
+// Withheld: CostUSD — a rule can put a field into an agent's prompt, and agents
+// do not see run cost by default (model-cost spec).
+//
 // Withheld: Result (MODEL OUTPUT — the completion body the agent authored),
 // Prompt (the user's task text), Metadata (open caller-populated map). A rule
 // branching on what the agent actually said is a quality judgement over
@@ -135,6 +138,9 @@ func (e *LoopCompletedEvent) RuleFields() map[string]any {
 		"iterations": e.Iterations,
 		"tokens_in":  e.TokensIn,
 		"tokens_out": e.TokensOut,
+	}
+	if e.TokensCachedIn != nil {
+		fields["tokens_cached_in"] = *e.TokensCachedIn
 	}
 	putString(fields, "parent_loop", e.ParentLoopID)
 	putString(fields, "workflow_slug", e.WorkflowSlug)
@@ -173,7 +179,8 @@ func (e *LoopCompletedEvent) RuleFields() map[string]any {
 // change: it needs a validated enum, rejection before publish side effects, and
 // a migration for the two exported builders. That is its own proposal.
 //
-// Withheld: Reason, Error, Prompt (the user's task text), Metadata (open map).
+// Withheld: Reason, Error, Prompt (the user's task text), Metadata (open map),
+// and CostUSD, as on LoopCompletedEvent.
 // `outcome` carries the failure signal a rule can act on today.
 func (e *LoopFailedEvent) RuleFields() map[string]any {
 	fields := map[string]any{
@@ -185,6 +192,9 @@ func (e *LoopFailedEvent) RuleFields() map[string]any {
 		"iterations": e.Iterations,
 		"tokens_in":  e.TokensIn,
 		"tokens_out": e.TokensOut,
+	}
+	if e.TokensCachedIn != nil {
+		fields["tokens_cached_in"] = *e.TokensCachedIn
 	}
 	putString(fields, "parent_loop", e.ParentLoopID)
 	putString(fields, "workflow_slug", e.WorkflowSlug)
@@ -510,6 +520,7 @@ func (r *AgentResponse) RuleFields() map[string]any {
 			"completion_tokens": r.TokenUsage.CompletionTokens,
 		},
 	}
+	putString(fields, "endpoint", r.Endpoint)
 	if r.RetryCount != 0 {
 		fields["retry_count"] = r.RetryCount
 	}

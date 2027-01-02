@@ -1,6 +1,7 @@
 package agenticmodel
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -82,7 +83,7 @@ func NewClient(endpoint *model.EndpointConfig) (*Client, error) {
 	// See model/httpclient.go and operations/09-openai-client-keepalive.md
 	// for the failure modes this addresses.
 	httpClient := model.NewHTTPClient(model.HTTPClientOptionsFromEndpoint(endpoint))
-	config.HTTPClient = httpClient
+	config.HTTPClient = bodyCopyDoer{httpClient}
 
 	client := openai.NewClientWithConfig(config)
 
@@ -630,7 +631,8 @@ func (c *Client) doSingleAttempt(ctx context.Context, chatReq openai.ChatComplet
 		return resp, nil
 	}
 
-	resp, err := c.client.CreateChatCompletion(ctx, chatReq)
+	var body bytes.Buffer
+	resp, err := c.client.CreateChatCompletion(withBodyCopy(ctx, &body), chatReq)
 	if err != nil {
 		if c.logger != nil {
 			c.logger.Debug("API request failed",
@@ -641,7 +643,7 @@ func (c *Client) doSingleAttempt(ctx context.Context, chatReq openai.ChatComplet
 		return agentic.AgentResponse{}, err
 	}
 
-	return c.convertResponse(resp, requestID), nil
+	return c.convertResponse(resp, cachedTokensIn(body.Bytes()), requestID), nil
 }
 
 // sleepWithContext waits for the given duration or until ctx is cancelled.
@@ -684,7 +686,7 @@ func (c *Client) streamChatCompletion(ctx context.Context, chatReq openai.ChatCo
 	firstTokenRecorded := false
 
 	for {
-		chunk, err := stream.Recv()
+		chunk, cached, err := recvChunk(stream)
 		if err == io.EOF {
 			break
 		}
@@ -705,7 +707,7 @@ func (c *Client) streamChatCompletion(ctx context.Context, chatReq openai.ChatCo
 
 		// Record usage from the final chunk (has empty choices)
 		if chunk.Usage != nil {
-			acc.setUsage(chunk.Usage)
+			acc.setUsage(chunk.Usage, cached)
 		}
 
 		// Process choice deltas
@@ -763,7 +765,9 @@ func (c *Client) streamChatCompletion(ctx context.Context, chatReq openai.ChatCo
 // Universal rather than per-adapter because inline-think is a
 // model-family quirk, not a provider quirk — qwen3-via-Ollama (generic
 // adapter) and qwen3-via-OpenAI-compat (openai adapter) both emit it.
-func (c *Client) convertResponse(resp openai.ChatCompletionResponse, requestID string) agentic.AgentResponse {
+//
+// cached is the cached count read from the raw body (see cachedTokensIn).
+func (c *Client) convertResponse(resp openai.ChatCompletionResponse, cached *int, requestID string) agentic.AgentResponse {
 	// ADR-037 chunk 6: NormalizeResponse operates on wire types; round-trip
 	// so adapters can begin extracting provider blobs (chunk 8 Gemini
 	// thought_signature is the first non-no-op consumer).
@@ -772,8 +776,12 @@ func (c *Client) convertResponse(resp openai.ChatCompletionResponse, requestID s
 	applyWireResponseToSDK(wireResp, &resp)
 	extractThinkBlocksFromResponse(&resp)
 
+	// Usage is set before the early return: an answer without a choice is
+	// billed too.
 	response := agentic.AgentResponse{
 		RequestID: requestID,
+		TokenUsage: billedUsage(c.getAdapter(),
+			resp.Usage.PromptTokens, resp.Usage.CompletionTokens, resp.Usage.TotalTokens, cached),
 	}
 
 	if len(resp.Choices) == 0 {
@@ -854,12 +862,6 @@ func (c *Client) convertResponse(resp openai.ChatCompletionResponse, requestID s
 			}
 		}
 		response.Message.ToolCalls = toolCalls
-	}
-
-	// Convert token usage
-	response.TokenUsage = agentic.TokenUsage{
-		PromptTokens:     resp.Usage.PromptTokens,
-		CompletionTokens: resp.Usage.CompletionTokens,
 	}
 
 	return response

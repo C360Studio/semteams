@@ -704,6 +704,7 @@ func (c *Component) handleRequest(ctx context.Context, data []byte) (natsclient.
 	}
 
 	resp, err := c.executeRequest(ctx, client, req, endpoint, capability)
+	resp.Endpoint = endpointName
 	duration := time.Since(startTime).Seconds()
 	latency := time.Since(startTime)
 
@@ -821,7 +822,7 @@ func (c *Component) handleModelError(ctx context.Context, req agentic.AgentReque
 
 	errorCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 	defer cancel()
-	publishErr := c.publishErrorResponseWithTokens(errorCtx, req.RequestID, errorMsg, resp.TokenUsage)
+	publishErr := c.publishErrorResponseWithTokens(errorCtx, req.RequestID, errorMsg, resp.Endpoint, resp.TokenUsage)
 	c.incrementErrors()
 	return publishErr
 }
@@ -1156,16 +1157,18 @@ func (c *Component) outputPortDefs() []component.PortDefinition {
 // publishErrorResponse publishes an error response with zero token usage.
 // Used for errors where no model call occurred (e.g., endpoint not found).
 func (c *Component) publishErrorResponse(ctx context.Context, requestID string, errMsg string) error {
-	return c.publishErrorResponseWithTokens(ctx, requestID, errMsg, agentic.TokenUsage{})
+	return c.publishErrorResponseWithTokens(ctx, requestID, errMsg, "", agentic.TokenUsage{})
 }
 
-// publishErrorResponseWithTokens publishes an error response preserving partial token usage.
-func (c *Component) publishErrorResponseWithTokens(ctx context.Context, requestID string, errMsg string, tokens agentic.TokenUsage) error {
+// publishErrorResponseWithTokens publishes an error response preserving partial
+// token usage and the endpoint that reported it.
+func (c *Component) publishErrorResponseWithTokens(ctx context.Context, requestID, errMsg, endpoint string, tokens agentic.TokenUsage) error {
 	resp := agentic.AgentResponse{
 		RequestID:  requestID,
 		Status:     "error",
 		Error:      errMsg,
 		TokenUsage: tokens,
+		Endpoint:   endpoint,
 	}
 
 	if err := c.publishResponse(ctx, resp); err != nil {

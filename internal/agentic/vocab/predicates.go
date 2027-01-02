@@ -447,7 +447,15 @@ const (
 	// DataType: int
 	LoopTokensIn = "agent.loop.tokens-in"
 
-	// LoopTokensOut is the total output tokens consumed across all iterations.
+	// LoopTokensCachedIn is the part of LoopTokensIn that the provider read
+	// from its cache. Absent when no call reported a cached count, which means
+	// unknown; zero is a reported zero.
+	// Example: 41000
+	// DataType: int
+	LoopTokensCachedIn = "agent.loop.tokens-cached-in"
+
+	// LoopTokensOut is the total output tokens billed across all iterations,
+	// thinking included.
 	// Example: 8192
 	// DataType: int
 	LoopTokensOut = "agent.loop.tokens-out"

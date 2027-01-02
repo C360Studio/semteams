@@ -463,6 +463,10 @@ func registerLoopPredicates() {
 		vocabulary.WithDescription("Total input tokens consumed across all iterations"),
 		vocabulary.WithDataType(vocabulary.DataTypeInt))
 
+	vocabulary.Register(LoopTokensCachedIn,
+		vocabulary.WithDescription("Input tokens read from the provider's cache, a part of the total input tokens; absent when not reported"),
+		vocabulary.WithDataType(vocabulary.DataTypeInt))
+
 	vocabulary.Register(LoopTokensOut,
 		vocabulary.WithDescription("Total output tokens consumed across all iterations"),
 		vocabulary.WithDataType(vocabulary.DataTypeInt))

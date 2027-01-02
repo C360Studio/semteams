@@ -43,10 +43,10 @@
   "product": {
     "model_registry_notes": {
       "endpoints": {
-        "claude-haiku": "Anthropic Claude Haiku 4.5 pricing verified 2026-08-19 (#248): $1.00 / 1M input tokens, $5.00 / 1M output tokens (flat list price; cache read/write rates are tracked in #301 Slice 2).",
-        "claude-sonnet": "Anthropic Claude Sonnet 4.6 pricing verified 2026-08-19 (#248): $3.00 / 1M input tokens, $15.00 / 1M output tokens (flat list price; cache read/write rates are tracked in #301 Slice 2).",
-        "gemini-flash": "Gemini Helium (gemini-helium, stable) since #512; the endpoint keeps its older name because specs, rules and stored cost facts refer to it. provider=gemini + wire_backend=wire engages GeminiAdapter for thought_signature capture. stream=false: no UI consumes SSE chunks, and streaming dropped the signatures on gemini-3-flash-preview (smoke #13, 2026-06-02). reasoning_effort is omitted, so Google's default applies (high). max_tokens is the context window. Pricing verified 2026-12-31 (#512): $1.50 / 1M input tokens, $7.50 / 1M output tokens including thinking, no prompt-length tier. Cached input is billed at $0.075 / 1M, which computeCost does not model (#301).",
-        "gemini-pro": "Gemini 4 Neon (gemini-4-neon, stable, paid tier only) since #512; the endpoint keeps its older name, as gemini-flash does. provider=gemini + wire_backend=wire engages GeminiAdapter for thought_signature capture; stream=false for the reason given under gemini-flash. reasoning_effort is omitted, so Google's default applies (high); this model rejects minimal with HTTP 400. Pricing verified 2026-12-31 (#512): $3.00 / 1M input tokens, $15.00 / 1M output tokens including thinking, no prompt-length tier. Cached input is billed at $0.15 / 1M, which computeCost does not model (#301)."
+        "claude-haiku": "Anthropic Claude Haiku 4.5 pricing verified 2026-08-19 (#248): $1.00 / 1M input tokens, $5.00 / 1M output tokens (flat list price; no cached price, because Anthropic's OpenAI-compatible endpoint does no prompt caching).",
+        "claude-sonnet": "Anthropic Claude Sonnet 4.6 pricing verified 2026-08-19 (#248): $3.00 / 1M input tokens, $15.00 / 1M output tokens (flat list price; no cached price, because Anthropic's OpenAI-compatible endpoint does no prompt caching).",
+        "gemini-flash": "Gemini Helium (gemini-helium, stable) since #512; the endpoint keeps its older name because specs, rules and stored cost facts refer to it. provider=gemini + wire_backend=wire engages GeminiAdapter for thought_signature capture. stream=false: no UI consumes SSE chunks, and streaming dropped the signatures on gemini-3-flash-preview (smoke #13, 2026-06-02). reasoning_effort is omitted, so Google's default applies (high). max_tokens is the context window. Pricing verified 2026-12-31 (#512): $1.50 / 1M input tokens, $7.50 / 1M output tokens including thinking, no prompt-length tier. Cached input is billed at $0.075 / 1M (teams-loop cached_input_price_per_1m_tokens). From 2027-01-12 Google charges cache writes at 1.25 times the input price, which the recorded cost leaves out (#301).",
+        "gemini-pro": "Gemini 4 Neon (gemini-4-neon, stable, paid tier only) since #512; the endpoint keeps its older name, as gemini-flash does. provider=gemini + wire_backend=wire engages GeminiAdapter for thought_signature capture; stream=false for the reason given under gemini-flash. reasoning_effort is omitted, so Google's default applies (high); this model rejects minimal with HTTP 400. Pricing verified 2026-12-31 (#512): $3.00 / 1M input tokens, $15.00 / 1M output tokens including thinking, no prompt-length tier. Cached input is billed at $0.15 / 1M (teams-loop cached_input_price_per_1m_tokens). From 2027-01-12 Google charges cache writes at 1.25 times the input price, which the recorded cost leaves out (#301)."
       },
       "defaults": "Endpoint name (validator enforced). agentic-model's resolveEndpoint walks GetFallbackChain(req.Model) first, but req.Model is set by agentic-dispatch.resolveModel() which returns GetDefault() verbatim — and defaults.model MUST be an endpoint per the registry validator (model/registry.go:396). Capability-chain semantics for HTTP-dispatched coordinator are unreachable upstream-as-shipped (smoke #13 run-2 finding 2026-06-02): rule-pack publish_agent actions are the only way capabilities fire. So the first coordinator loop of an HTTP-dispatched request runs on gemini-flash, and coordinator loops started by a rule run on gemini-pro. gemini-flash is the default for cost."
     }
@@ -407,6 +407,10 @@
         "max_iterations": 50,
         "timeout": "300s",
         "stream_name": "AGENT",
+        "cached_input_price_per_1m_tokens": {
+          "gemini-flash": 0.075,
+          "gemini-pro": 0.15
+        },
         "ports": {
           "inputs": [
             {

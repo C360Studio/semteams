@@ -44,6 +44,39 @@ export async function triples(
   return (await resp.json()) as Triple[];
 }
 
+// USD per 1M tokens: both endpoints of configs/e2e-flow-bootstrap.json.
+const PRICES = { input: 1.5, cached: 0.075, output: 7.5 };
+
+/** Every loop, spawned ones included, has the cost that its tokens give. */
+async function expectEveryLoopPriced(
+  request: APIRequestContext,
+  loops: Loop[],
+) {
+  const factOf = async (predicate: string) => {
+    const facts = await triples(request, predicate);
+    return (l: Loop) =>
+      Number(facts.find((t) => t.subject.endsWith(`.${l.loop_id}`))?.object);
+  };
+  // The last loop's facts can land just after its state does.
+  await expect(async () => {
+    const tokensIn = await factOf("agent.loop.tokens-in");
+    const cachedIn = await factOf("agent.loop.tokens-cached-in");
+    const tokensOut = await factOf("agent.loop.tokens-out");
+    const cost = await factOf("agent.loop.cost-usd");
+    for (const l of loops) {
+      const name = `${l.role ?? "coordinator"} ${l.loop_id}`;
+      expect(cachedIn(l), `cached input of ${name}`).toBeGreaterThan(0);
+      expect(cost(l), `cost of ${name}`).toBeCloseTo(
+        ((tokensIn(l) - cachedIn(l)) * PRICES.input +
+          cachedIn(l) * PRICES.cached +
+          tokensOut(l) * PRICES.output) /
+          1_000_000,
+        9,
+      );
+    }
+  }).toPass({ timeout: 15_000 });
+}
+
 /** Waits up to timeoutMs for the run to end, then checks it and its report. */
 export async function expectFinishedStatusReport(
   request: APIRequestContext,
@@ -69,6 +102,7 @@ export async function expectFinishedStatusReport(
       },
     )
     .toBe("complete");
+  await expectEveryLoopPriced(request, loops);
 
   const runPhases = (await triples(request, "agent.run.phase")).filter((t) =>
     t.subject.includes(".chain.agent.execution."),

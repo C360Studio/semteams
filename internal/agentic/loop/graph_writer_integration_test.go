@@ -297,6 +297,7 @@ func TestWriteLoopCompletion_Integration(t *testing.T) {
 		Iterations:   5,
 		TokensIn:     10000,
 		TokensOut:    2000,
+		CostUSD:      0.3,
 		ParentLoopID: "loop-parent",
 		WorkflowSlug: "code-review",
 		WorkflowStep: "draft",
@@ -368,7 +369,7 @@ func TestWriteLoopCompletion_Integration(t *testing.T) {
 // TestWriteLoopCompletion_Integration_CapabilityResolves drives the #584 fix
 // through the production NATS wire: a loop whose Model is a CAPABILITY name must
 // stamp agent.loop.cost-usd AND record the RESOLVED endpoint in
-// agent.loop.model-used (not the capability). Pre-fix, computeCost/
+// agent.loop.model-used (not the capability). Pre-fix,
 // ModelEndpointEntityID keyed the raw capability → no cost stamp and model-used
 // pointing at the capability. The endpoint path is covered above; this closes the
 // capability path end-to-end.
@@ -407,6 +408,7 @@ func TestWriteLoopCompletion_Integration_CapabilityResolves(t *testing.T) {
 		Iterations:  3,
 		TokensIn:    10000,
 		TokensOut:   2000,
+		CostUSD:     0.3,
 		CompletedAt: time.Now(),
 	}
 
