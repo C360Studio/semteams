@@ -1,6 +1,7 @@
 # Send every backend request of the page through the proxy files
 
 Approved-by:
+Judged-by: codex (gpt-6.3-astra, high) sha256:13706dc00945
 
 Track: design. The change adds one Requirement to `runtime-composition`. It touches no gate file (protocol § 2
 *Gate files*: `.agents/review-policy.json`, `.agents/hosts/`, `scripts/merge-check.sh`, `.github/workflows/`), and

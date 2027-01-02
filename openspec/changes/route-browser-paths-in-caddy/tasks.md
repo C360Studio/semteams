@@ -4,7 +4,7 @@ No task touches a gate file.
 
 ## 1. Approval
 
-- [ ] 1.1 Approve `proposal.md`, `design.md` (D1-D3) and the spec delta at the digest `task spec:queue` prints. Hold: OPEN-Q proposal awaits owner approval
+- [ ] 1.1 Approve `proposal.md`, `design.md` (D1-D3) and the spec delta at the digest `task spec:queue` prints.
 
 ## 2. Routes and the check
 
