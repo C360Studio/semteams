@@ -26,7 +26,8 @@ Approving accepts the recommended option of each decision unless you name anothe
   screen comes with goals (#488). Until #532, links are lost if the graph is lost; the copied issues come back by themselves (D5).
 - **Programs and projects have no web address,** because they come from a file on the server. The rule from #490 that every
   copied entry has one is relaxed for them (D6).
-- **Agents can read the copied titles and addresses,** as they can already read whole issues. No cost is stored (D7).
+- **Agents can read the copied titles and addresses,** as they can already read whole issues. The graph page shows
+  them too, when there are few runs. No cost is stored (D7).
 
 ## Why
 

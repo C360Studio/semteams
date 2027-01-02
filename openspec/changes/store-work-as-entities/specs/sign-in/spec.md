@@ -4,8 +4,8 @@
 
 Every route on the backend's main port except `/health`, `/healthz`, `/readyz` and the sign-in routes SHALL need a session and a
 role on all programs: read for reading runs, the graph and the state of the work observation, write for chat, approvals, chain
-decisions and links between work entities, and admin for every route that is not listed. A role on a named program SHALL NOT count as a role on all programs. The server SHALL set the
-identity from the session and ignore one sent by the caller.
+decisions and links between work entities, and admin for every route that is not listed. A role on a named program SHALL NOT
+count as a role on all programs. The server SHALL set the identity from the session and ignore one sent by the caller.
 
 #### Scenario: No session
 
