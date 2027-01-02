@@ -90,8 +90,17 @@ Work, links, settings and finished runs come back. Some stores keep messages for
 | 31 days | Timers that rules set |
 | 90 days | The record of governance verdicts |
 
-After a restore, anything older is gone. A run that was interrupted can do its work again, model calls included, or need you to
-start it again.
+After a restore, anything older is gone.
+
+**A run that was working when SemTeams stopped** usually has to be started again: send the request again. This is what a research run
+did that was killed during a model call:
+
+- **Restored within 24 hours:** the model call was sent again, two minutes after the stop at the earliest. But the time that a step may
+  take goes on counting while SemTeams is down. Here it had run out, so the step failed and the run ended as `failed`. The limit is
+  the `timeout` of `teams-loop` in the configuration file, 5 minutes as shipped.
+- **Restored after 24 hours:** no model was asked, and the run still shows as `executing`.
+
+So let runs finish before you stop SemTeams for a backup.
 
 ## Export
 
@@ -132,7 +141,8 @@ The file is [JSON-LD](https://www.w3.org/TR/json-ld11/), which any JSON parser r
 ```
 
 - **`@id`** is the entity's address. Its last six parts are the entity ID. A link is an object with the `@id` of another entity.
-- **Several values** of one field are a list. One value is not in a list.
+- **Several values** of one field are a list. One value is not in a list. A link that both GitHub and a person state is in the list twice,
+  so count different targets.
 - **Money** is a whole number in the smallest unit of the currency: 124050 with `USD` is 1,240.50 dollars.
 - **Dates** are calendar days.
 - **Field names** are addresses. They are names, not pages to open. `cmd/semteams/vocab/work.go` describes each one.
