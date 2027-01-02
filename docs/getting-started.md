@@ -287,7 +287,7 @@ there is none.
 **Find an item.** Its ID comes from an internal ID that GitHub gives the issue, so look it up by its key, `owner/repo#number` in lower case:
 
 ```bash
-curl -sG localhost:8080/graph/triples -d predicate=work.source.key --data-urlencode 'object=acme/control#7' | jq -r '.triples[].subject'
+curl -sG localhost:8080/graph/triples -d predicate=work.source.key --data-urlencode 'object=acme/control#7' | jq -r '.[].subject'
 ```
 
 An issue that is no longer copied keeps its last key, so after a rename two items can have one key. Their `work.source.url` and
