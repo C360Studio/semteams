@@ -54,7 +54,9 @@ func readAll(t *testing.T, client *HTTPClient) (repository string, issues []Repo
 	t.Helper()
 	err = client.EachIssuePage(t.Context(), "org", "repo", func(name string, page []RepositoryIssue) error {
 		repository = name
-		issues = append(issues, page...)
+		if issues = append(issues, page...); len(issues) > 20 {
+			return errors.New("the read does not end")
+		}
 		return nil
 	})
 	return repository, issues, err
