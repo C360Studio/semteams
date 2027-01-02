@@ -91,9 +91,9 @@ is not empty, the configured client is its only audience, and its authorized par
 ### Requirement: Every backend request has a verified person and role
 
 Every route on the backend's main port except `/health`, `/healthz`, `/readyz` and the sign-in routes SHALL need a session and a
-role on all programs: read for reading runs and the graph, write for chat, approvals and chain decisions, and admin for every
-route that is not listed. A role on a named program SHALL NOT count as a role on all programs. The server SHALL set the
-identity from the session and ignore one sent by the caller.
+role on all programs: read for reading runs, the graph and the state of the work observation, write for chat, approvals, chain
+decisions and links between work entities, and admin for every route that is not listed. A role on a named program SHALL NOT
+count as a role on all programs. The server SHALL set the identity from the session and ignore one sent by the caller.
 
 #### Scenario: No session
 
@@ -130,6 +130,12 @@ identity from the session and ignore one sent by the caller.
 - **GIVEN** a signed-in person whose browser is on another site
 - **WHEN** that site sends a chat message to SemTeams
 - **THEN** it is refused
+
+#### Scenario: Linking work
+
+- **GIVEN** a person with the read role on all programs, a person with the write role on one program only, and a person with the write role on all programs
+- **WHEN** each sends the same link between two work entities, with another name in `X-User-Id`
+- **THEN** the first two answers are 403, and the third link is recorded against the signed-in person
 
 ### Requirement: A live stream does not outlive its session
 

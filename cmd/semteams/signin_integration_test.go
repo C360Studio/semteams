@@ -98,7 +98,7 @@ func TestTheRealRoutesUseSignIn(t *testing.T) {
 		warnings := slog.New(slog.NewTextHandler(&log, &slog.HandlerOptions{Level: slog.LevelWarn}))
 		s := signin.New(settings, rt.platform.Org, rt.platform.Platform, warnings)
 		s.StreamLimit = 2 * time.Second
-		rt.manager.UseHTTPMiddleware(productMiddleware(s, rt.chainPauseHTTP, quietLogger())...)
+		rt.manager.UseHTTPMiddleware(productMiddleware(s, rt.chainPauseHTTP, nil, quietLogger())...)
 	}
 	rig.boot()
 	requireComposedStarted(t, rig)

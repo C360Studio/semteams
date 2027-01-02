@@ -49,9 +49,11 @@ func TestEachRouteNeedsItsRole(t *testing.T) {
 			"GET /trajectory-gateway/trajectories/abc", "GET /graph/triples?subject=x", "POST /graph-gateway/graphql",
 			"GET /graph-gateway/graphql", "GET /components/health", "GET /components/list", "GET /components/types",
 			"GET /components/types/rule-processor", "GET /message-logger/entries?limit=5",
+			"GET /work-graph/observation",
 		},
 		"write": {
 			"POST /teams-dispatch/message", "POST /teams-dispatch/loops/abc/approval", "POST /teams-loop/chain-pause/decide",
+			"POST /work-graph/links", "DELETE /work-graph/links",
 		},
 		"admin": {
 			"GET /teams-dispatch/debug/state", "GET /teams-dispatch/commands", "GET /teams-dispatch/health",
@@ -59,7 +61,7 @@ func TestEachRouteNeedsItsRole(t *testing.T) {
 			"GET /components/validate", "GET /components/paths", "GET /message-logger/kv/AGENT_LOOPS",
 			"GET /message-logger/kv/AGENT_LOOPS/watch", "GET /message-logger/trace/abc", "GET /message-logger/stats",
 			"GET /message-logger/subjects", "GET /storage-observability/report", "GET /services", "GET /services/health",
-			"GET /openapi.json", "GET /docs", "GET /", "GET /a-new-route",
+			"GET /openapi.json", "GET /docs", "GET /", "GET /a-new-route", "GET /work-graph/links",
 			// Chain-pause answers any POST whose path ends so, whatever comes first.
 			"POST /anything/chain-pause/decide", "POST /health/chain-pause/decide",
 			// Another method, and a path that a mux would rewrite.
