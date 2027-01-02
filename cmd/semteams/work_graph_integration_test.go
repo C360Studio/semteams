@@ -26,19 +26,19 @@ import (
 	agenticdispatch "github.com/c360studio/semteams/internal/agentic/dispatch"
 )
 
-// gitHub is a stand-in that serves two issues a page.
+// gitHub is a stand-in for GitHub's GraphQL that serves two issues a page.
 type gitHub struct {
-	t       *testing.T
 	server  *httptest.Server
 	mu      sync.Mutex
-	issues  map[string][]map[string]any // by owner/name as GitHub spells it, in lower case
+	issues  map[string][]map[string]any // by owner/name in lower case
 	renamed map[string]string
-	status  map[string]int // by owner/name and page, such as org/control?2
+	status  map[string]int  // by owner/name and page, such as org/control?2
+	errors  map[string]bool // the same: the answer holds the issues and an error
 	asked   int
 }
 
 func startGitHub(t *testing.T) *gitHub {
-	g := &gitHub{t: t, issues: map[string][]map[string]any{}, renamed: map[string]string{}, status: map[string]int{}}
+	g := &gitHub{issues: map[string][]map[string]any{}, renamed: map[string]string{}, status: map[string]int{}, errors: map[string]bool{}}
 	g.server = httptest.NewServer(http.HandlerFunc(g.serve))
 	t.Cleanup(g.server.Close)
 	return g
@@ -48,23 +48,36 @@ func (g *gitHub) serve(w http.ResponseWriter, r *http.Request) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	g.asked++
-	name := strings.ToLower(strings.TrimSuffix(strings.TrimPrefix(r.URL.Path, "/repos/"), "/issues"))
-	if now, moved := g.renamed[name]; moved {
-		http.Redirect(w, r, "/repos/"+now+"/issues?"+r.URL.RawQuery, http.StatusMovedPermanently)
+	var question struct {
+		Variables struct{ Owner, Name, After string }
+	}
+	if err := json.NewDecoder(r.Body).Decode(&question); err != nil {
+		w.WriteHeader(http.StatusBadRequest)
 		return
 	}
+	name := strings.ToLower(question.Variables.Owner + "/" + question.Variables.Name)
+	if now, moved := g.renamed[name]; moved {
+		name = now
+	}
 	page := 1
-	_, _ = fmt.Sscan(r.URL.Query().Get("page"), &page)
-	if status := g.status[fmt.Sprintf("%s?%d", name, page)]; status != 0 {
+	_, _ = fmt.Sscan(question.Variables.After, &page)
+	at := fmt.Sprintf("%s?%d", name, page)
+	if status := g.status[at]; status != 0 {
 		w.WriteHeader(status)
 		return
 	}
 	all := g.issues[name]
 	from, to := min(2*(page-1), len(all)), min(2*page, len(all))
-	if to < len(all) {
-		w.Header().Set("Link", fmt.Sprintf(`<%s%s?page=%d>; rel="next"`, g.server.URL, r.URL.Path, page+1))
+	answer := map[string]any{"data": map[string]any{"repository": map[string]any{
+		"nameWithOwner": name,
+		"issues": map[string]any{
+			"pageInfo": map[string]any{"hasNextPage": to < len(all), "endCursor": fmt.Sprint(page + 1)}, "nodes": append([]map[string]any{}, all[from:to]...),
+		},
+	}}}
+	if g.errors[at] {
+		answer["errors"] = []map[string]any{{"message": "Something went wrong"}}
 	}
-	_ = json.NewEncoder(w).Encode(all[from:to])
+	_ = json.NewEncoder(w).Encode(answer)
 }
 
 func (g *gitHub) change(edit func()) {
@@ -74,10 +87,20 @@ func (g *gitHub) change(edit func()) {
 }
 
 func ghIssue(id int, repository string, number int, title string) map[string]any {
-	return map[string]any{
-		"id": id, "number": number, "title": title, "state": "open", "body": "text",
-		"html_url": fmt.Sprintf("https://github.com/%s/issues/%d", repository, number),
-	}
+	issue := ghRef(id, repository, number)
+	issue["number"], issue["title"], issue["state"] = number, title, "OPEN"
+	relate(issue, nil)
+	return issue
+}
+
+func ghRef(id int, repository string, number int) map[string]any {
+	return map[string]any{"fullDatabaseId": fmt.Sprint(id), "url": fmt.Sprintf("https://github.com/%s/issues/%d", repository, number)}
+}
+
+// relate gives an issue its parent, which may be nil, and its blockers.
+func relate(issue, parent map[string]any, blockers ...map[string]any) {
+	issue["parent"] = parent
+	issue["blockedBy"] = map[string]any{"totalCount": len(blockers), "nodes": append([]map[string]any{}, blockers...)}
 }
 
 // observe makes one pass as the product composes it and returns the observer.
@@ -147,10 +170,8 @@ const roverPortfolio = `{"programs":[{"id":"rover","name":"Rover","projects":[
 func TestThePortfolioIsObserved(t *testing.T) {
 	rig := startRuleRig(t, []string{"research/09-loop-failed-run-outcome.json"}, nil)
 	gh := startGitHub(t)
-	pull := ghIssue(13, "Org/Control", 3, "A pull request")
-	pull["pull_request"] = map[string]any{}
 	gh.issues["org/control"] = []map[string]any{
-		ghIssue(11, "Org/Control", 1, "Motor driver"), ghIssue(12, "Org/Control", 2, "Brake"), pull, ghIssue(14, "Org/Control", 4, "Lamp"),
+		ghIssue(11, "Org/Control", 1, "Motor driver"), ghIssue(12, "Org/Control", 2, "Brake"), ghIssue(14, "Org/Control", 4, "Lamp"),
 	}
 	gh.issues["org/parts"] = []map[string]any{ghIssue(21, "org/parts", 1, "Buy motors")}
 	setWorkEnv(t, roverPortfolio, "token", gh.server.URL)
@@ -163,7 +184,6 @@ func TestThePortfolioIsObserved(t *testing.T) {
 	program, chassis, software := workID(t, rig, "program:rover"), workID(t, rig, "project:chassis"), workID(t, rig, "project:software")
 	motor, brake, lamp := workID(t, rig, "org/control#1"), workID(t, rig, "org/control#2"), workID(t, rig, "org/control#4")
 	buy := workID(t, rig, "org/parts#1")
-	require.Empty(t, workIDs(t, rig, "org/control#3"), "a pull request is not work")
 	facts := func(id string) map[string][]any { return personFacts(rig, id) }
 	require.Equal(t, map[string][]any{
 		"dc.terms.title": {"Rover"}, "work.source.authority": {"observed"}, "work.source.kind": {"portfolio"}, "work.source.key": {"program:rover"},
@@ -198,7 +218,7 @@ func TestThePortfolioIsObserved(t *testing.T) {
 	// did not change keeps its time.
 	authority := rig.read(motor).Entity.GetTriple("work.source.authority").Timestamp
 	gh.change(func() {
-		gh.issues["org/control"][0]["title"], gh.issues["org/control"][0]["state"] = "Motor driver v2", "closed"
+		gh.issues["org/control"][0]["title"], gh.issues["org/control"][0]["state"] = "Motor driver v2", "CLOSED"
 	})
 	observer.Pass(rig.ctx)
 	motorFacts["dc.terms.title"], motorFacts["work.item.state"] = []any{"Motor driver v2"}, []any{"closed"}
@@ -237,7 +257,7 @@ func TestThePortfolioIsObserved(t *testing.T) {
 	gh.change(func() {
 		clear(gh.status)
 		gh.issues["org/control"][0]["title"] = ""
-		gh.issues["org/control"][3]["title"] = "Lamp v2"
+		gh.issues["org/control"][2]["title"] = "Lamp v2"
 	})
 	observer.Pass(rig.ctx)
 	state = states(t, observer)["Org/Control"]
@@ -335,6 +355,107 @@ func links(rig *ruleRig, id string) map[string]time.Time {
 		}
 	}
 	return out
+}
+
+// The observation's relations are checked by source, apart from people's.
+//
+// spec: work-entities / An item has the parent and blockers that GitHub reports
+func TestParentsAndBlockersAreObserved(t *testing.T) {
+	rig := startRuleRig(t, []string{"research/09-loop-failed-run-outcome.json"}, nil)
+	gh := startGitHub(t)
+	// Chassis is read first and points at Parts, which is not stored yet.
+	gh.issues["org/chassis"] = []map[string]any{ghIssue(1, "org/chassis", 1, "Frame"), ghIssue(2, "org/chassis", 2, "Axle"), ghIssue(3, "org/chassis", 3, "Seat")}
+	gh.issues["org/parts"] = []map[string]any{ghIssue(21, "org/parts", 1, "Order everything"), ghIssue(22, "org/parts", 2, "Buy steel")}
+	frame := gh.issues["org/chassis"][0]
+	relate(frame, ghRef(21, "org/parts", 1), ghRef(2, "org/chassis", 2), ghRef(22, "org/parts", 2))
+	relate(gh.issues["org/chassis"][2], nil, ghRef(99, "else/where", 5))
+	portfolio := func(more string) string {
+		return `{"programs":[{"id":"rover","name":"Rover","projects":[{"id":"chassis","name":"Chassis","repositories":[
+			{"owner":"org","name":"chassis"},{"owner":"org","name":"parts"}` + more + `]}]}]}`
+	}
+	setWorkEnv(t, portfolio(""), "token", gh.server.URL)
+	observer := observe(t, rig, rig.rt.mutation)
+	for name, s := range states(t, observer) {
+		require.Equal(t, "complete", s.State, "%s: %s", name, s.Reason)
+	}
+	item := func(id int) string {
+		return fmt.Sprintf("%s.%s.github.work.item.github-com-%d", rig.org, rig.platform, id)
+	}
+	// relations gives the parent and the blockers that source states.
+	relations := func(id, source string) (out []string) {
+		for _, tr := range rig.read(id).Entity.Triples {
+			if tr.Source == source && (tr.Predicate == "work.relation.parent" || tr.Predicate == "work.relation.blocked-by") {
+				out = append(out, fmt.Sprintf("%s %v", strings.TrimPrefix(tr.Predicate, "work.relation."), tr.Object))
+			}
+		}
+		slices.Sort(out)
+		return out
+	}
+	observed := func(id int) []string { return relations(item(id), "observed:github") }
+
+	all := []string{"blocked-by " + item(2), "blocked-by " + item(22), "parent " + item(21)}
+	require.Equal(t, all, observed(1))
+	for _, key := range []string{"org/chassis#2", "org/parts#1", "org/parts#2"} {
+		workID(t, rig, key) // every target is a stored item
+	}
+	// Outside the portfolio: the ID is there, and no entity has it.
+	require.Equal(t, []string{"blocked-by " + item(99)}, observed(3))
+	require.Empty(t, workIDs(t, rig, "else/where#5"))
+
+	// Nothing changed, so nothing is written.
+	revision := rig.read(item(1)).KVRevision
+	observer.Pass(rig.ctx)
+	require.Equal(t, revision, rig.read(item(1)).KVRevision)
+
+	// An answer with an error is not used, though it holds issues without relations.
+	gh.change(func() {
+		relate(frame, nil)
+		frame["title"] = "Frame v2"
+		gh.errors["org/chassis?1"] = true
+	})
+	observer.Pass(rig.ctx)
+	require.Equal(t, all, observed(1))
+	require.Equal(t, []string{"Frame"}, rig.values(item(1), "dc.terms.title"))
+	state := states(t, observer)["org/chassis"]
+	require.Equal(t, "failed", state.State)
+	require.Contains(t, state.Reason, "Something went wrong")
+
+	// A short list adds and keeps; the rest of the issue is updated.
+	gh.change(func() {
+		clear(gh.errors)
+		relate(frame, ghRef(21, "org/parts", 1), ghRef(3, "org/chassis", 3))
+		frame["blockedBy"].(map[string]any)["totalCount"] = 3
+	})
+	observer.Pass(rig.ctx)
+	require.Equal(t, []string{"blocked-by " + item(2), "blocked-by " + item(22), "blocked-by " + item(3), "parent " + item(21)}, observed(1))
+	require.Equal(t, []string{"Frame v2"}, rig.values(item(1), "dc.terms.title"))
+	state = states(t, observer)["org/chassis"]
+	require.Equal(t, "partial", state.State)
+	require.Contains(t, state.Reason, "org/chassis#1")
+
+	// Ada states two of the relations too. GitHub drops all but one blocker.
+	for _, to := range []int{2, 22} {
+		status, _ := sendLink(rig, observer, http.MethodPost, "ada", item(1), "blocked-by", item(to))
+		require.Equal(t, http.StatusOK, status)
+	}
+	made := links(rig, item(1))
+	gh.change(func() { relate(frame, nil, ghRef(22, "org/parts", 2)) })
+	observer.Pass(rig.ctx)
+	require.Equal(t, "complete", states(t, observer)["org/chassis"].State)
+	require.Equal(t, []string{"blocked-by " + item(22)}, observed(1))
+	require.Equal(t, made, links(rig, item(1)))
+	// Ada takes hers back, and the observation's stays.
+	status, _ := sendLink(rig, observer, http.MethodDelete, "ada", item(1), "blocked-by", item(22))
+	require.Equal(t, http.StatusNoContent, status)
+	require.Equal(t, []string{"blocked-by " + item(22)}, observed(1))
+	require.Equal(t, []string{"blocked-by " + item(2)}, relations(item(1), "operator:ada"))
+
+	// The portfolio takes in the other repository: the same ID is an item now.
+	gh.change(func() { gh.issues["else/where"] = []map[string]any{ghIssue(99, "else/where", 5, "Wheels")} })
+	setWorkEnv(t, portfolio(`,{"owner":"else","name":"where"}`), "token", gh.server.URL)
+	observe(t, rig, rig.rt.mutation)
+	require.Equal(t, item(99), workID(t, rig, "else/where#5"))
+	require.Equal(t, []string{"blocked-by " + item(99)}, observed(3))
 }
 
 // spec: work-entities / A person can link two work entities

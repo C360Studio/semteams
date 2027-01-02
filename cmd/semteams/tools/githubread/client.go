@@ -37,9 +37,6 @@ type ListOpts struct {
 
 // Issue represents a GitHub issue read from GET /repos/{owner}/{repo}/issues.
 type Issue struct {
-	// ID is GitHub's own ID of the issue, which stays the same when the
-	// repository is renamed. It is not part of what github_read returns.
-	ID        int64     `json:"-"`
 	Number    int       `json:"number"`
 	Title     string    `json:"title"`
 	Body      string    `json:"body,omitempty"`
@@ -177,17 +174,9 @@ func (c *HTTPClient) getJSON(ctx context.Context, path string, query url.Values,
 	if len(query) > 0 {
 		endpoint += "?" + query.Encode()
 	}
-	_, err := c.get(ctx, endpoint, path, maxResponseBodySize, dst)
-	return err
-}
-
-// get reads one answer of at most limit bytes from endpoint into dst and
-// returns its headers. Errors name path. A longer answer is cut short, which
-// makes it undecodable JSON and so an error.
-func (c *HTTPClient) get(ctx context.Context, endpoint, path string, limit int64, dst any) (http.Header, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
 	if err != nil {
-		return nil, fmt.Errorf("build request %s: %w", path, err)
+		return fmt.Errorf("build request %s: %w", path, err)
 	}
 	req.Header.Set("Accept", "application/vnd.github+json")
 	req.Header.Set("X-GitHub-Api-Version", apiVersionHeader)
@@ -198,13 +187,13 @@ func (c *HTTPClient) get(ctx context.Context, endpoint, path string, limit int64
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("request %s: %w", path, err)
+		return fmt.Errorf("request %s: %w", path, err)
 	}
 	defer resp.Body.Close()
 
-	body, err := io.ReadAll(io.LimitReader(resp.Body, limit))
+	body, err := io.ReadAll(io.LimitReader(resp.Body, maxResponseBodySize))
 	if err != nil {
-		return nil, fmt.Errorf("read response %s: %w", path, err)
+		return fmt.Errorf("read response %s: %w", path, err)
 	}
 
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
@@ -218,71 +207,13 @@ func (c *HTTPClient) get(ctx context.Context, endpoint, path string, limit int64
 		if msg == "" {
 			msg = http.StatusText(resp.StatusCode)
 		}
-		return nil, &APIError{StatusCode: resp.StatusCode, Message: msg}
+		return &APIError{StatusCode: resp.StatusCode, Message: msg}
 	}
 
 	if err := json.Unmarshal(body, dst); err != nil {
-		return nil, fmt.Errorf("decode response %s: %w", path, err)
+		return fmt.Errorf("decode response %s: %w", path, err)
 	}
-	return resp.Header, nil
-}
-
-// restIssue is one entry of GET /repos/{owner}/{repo}/issues.
-type restIssue struct {
-	ID      int64  `json:"id"`
-	Number  int    `json:"number"`
-	Title   string `json:"title"`
-	Body    string `json:"body"`
-	State   string `json:"state"`
-	HTMLURL string `json:"html_url"`
-	User    struct {
-		Login string `json:"login"`
-	} `json:"user"`
-	Labels []struct {
-		Name string `json:"name"`
-	} `json:"labels"`
-	Assignees []struct {
-		Login string `json:"login"`
-	} `json:"assignees"`
-	Milestone *struct {
-		Title string `json:"title"`
-	} `json:"milestone"`
-	PullRequest *json.RawMessage `json:"pull_request,omitempty"`
-	CreatedAt   time.Time        `json:"created_at"`
-	UpdatedAt   time.Time        `json:"updated_at"`
-}
-
-func (item restIssue) issue() Issue {
-	labels := make([]string, 0, len(item.Labels))
-	for _, l := range item.Labels {
-		if l.Name != "" {
-			labels = append(labels, l.Name)
-		}
-	}
-	assignees := make([]string, 0, len(item.Assignees))
-	for _, a := range item.Assignees {
-		if a.Login != "" {
-			assignees = append(assignees, a.Login)
-		}
-	}
-	var milestone string
-	if item.Milestone != nil {
-		milestone = item.Milestone.Title
-	}
-	return Issue{
-		ID:        item.ID,
-		Number:    item.Number,
-		Title:     item.Title,
-		Body:      item.Body,
-		State:     item.State,
-		Labels:    labels,
-		Assignees: assignees,
-		Milestone: milestone,
-		Author:    item.User.Login,
-		HTMLURL:   item.HTMLURL,
-		CreatedAt: item.CreatedAt.UTC(),
-		UpdatedAt: item.UpdatedAt.UTC(),
-	}
+	return nil
 }
 
 // ListIssues reads repository issues from GET /repos/{owner}/{repo}/issues,
@@ -307,7 +238,28 @@ func (c *HTTPClient) ListIssues(ctx context.Context, owner, repo string, opts Li
 		q.Set("since", opts.Since.UTC().Format(time.RFC3339))
 	}
 
-	var raw []restIssue
+	var raw []struct {
+		Number  int    `json:"number"`
+		Title   string `json:"title"`
+		Body    string `json:"body"`
+		State   string `json:"state"`
+		HTMLURL string `json:"html_url"`
+		User    struct {
+			Login string `json:"login"`
+		} `json:"user"`
+		Labels []struct {
+			Name string `json:"name"`
+		} `json:"labels"`
+		Assignees []struct {
+			Login string `json:"login"`
+		} `json:"assignees"`
+		Milestone *struct {
+			Title string `json:"title"`
+		} `json:"milestone"`
+		PullRequest *json.RawMessage `json:"pull_request,omitempty"`
+		CreatedAt   time.Time        `json:"created_at"`
+		UpdatedAt   time.Time        `json:"updated_at"`
+	}
 	path := fmt.Sprintf("/repos/%s/%s/issues", url.PathEscape(owner), url.PathEscape(repo))
 	if err := c.getJSON(ctx, path, q, &raw); err != nil {
 		return nil, err
@@ -318,7 +270,35 @@ func (c *HTTPClient) ListIssues(ctx context.Context, owner, repo string, opts Li
 		if item.PullRequest != nil {
 			continue
 		}
-		out = append(out, item.issue())
+		labels := make([]string, 0, len(item.Labels))
+		for _, l := range item.Labels {
+			if l.Name != "" {
+				labels = append(labels, l.Name)
+			}
+		}
+		assignees := make([]string, 0, len(item.Assignees))
+		for _, a := range item.Assignees {
+			if a.Login != "" {
+				assignees = append(assignees, a.Login)
+			}
+		}
+		var milestone string
+		if item.Milestone != nil {
+			milestone = item.Milestone.Title
+		}
+		out = append(out, Issue{
+			Number:    item.Number,
+			Title:     item.Title,
+			Body:      item.Body,
+			State:     item.State,
+			Labels:    labels,
+			Assignees: assignees,
+			Milestone: milestone,
+			Author:    item.User.Login,
+			HTMLURL:   item.HTMLURL,
+			CreatedAt: item.CreatedAt.UTC(),
+			UpdatedAt: item.UpdatedAt.UTC(),
+		})
 		if len(out) >= limit {
 			break
 		}

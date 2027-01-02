@@ -1,7 +1,6 @@
 package githubread
 
 import (
-	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -10,97 +9,125 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/stretchr/testify/require"
 )
 
-// pagedGitHub serves pages of issues. link, when set, replaces the next-page
-// address after page one.
-func pagedGitHub(t *testing.T, pages []string, link string) (*HTTPClient, *[]string) {
+// answersWith serves one answer for each question, in order, and records the
+// path and the cursor of each.
+func answersWith(t *testing.T, base string, answers ...string) (*HTTPClient, *[]string) {
 	t.Helper()
 	var asked []string
-	var server *httptest.Server
-	server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		asked = append(asked, r.URL.RequestURI())
-		page := 1
-		_, _ = fmt.Sscan(r.URL.Query().Get("page"), &page)
-		next := fmt.Sprintf("%s/repositories/5/issues?page=%d", server.URL, page+1)
-		if page == 1 && link != "" {
-			next = strings.ReplaceAll(link, "SELF", server.URL+r.URL.RequestURI())
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var question struct {
+			Query     string
+			Variables struct {
+				Owner, Name string
+				After       *string
+			}
 		}
-		if page < len(pages) || link != "" {
-			w.Header().Set("Link", fmt.Sprintf(`<%s/first>; rel="first", <%s>; rel="next"`, server.URL, next))
+		if err := json.NewDecoder(r.Body).Decode(&question); err != nil || !strings.Contains(question.Query, "repository(") {
+			t.Errorf("question: %v, %v", question, err)
 		}
-		_, _ = w.Write([]byte(pages[page-1]))
+		cursor := "start"
+		if question.Variables.After != nil {
+			cursor = *question.Variables.After
+		}
+		asked = append(asked, fmt.Sprintf("%s %s %s/%s %s %s", r.Method, r.URL.Path, question.Variables.Owner, question.Variables.Name, cursor, r.Header.Get("Authorization")))
+		_, _ = w.Write([]byte(answers[min(len(asked), len(answers))-1]))
 	}))
 	t.Cleanup(server.Close)
-	return NewHTTPClient("token", server.URL, 5*time.Second), &asked
+	return NewHTTPClient("token", server.URL+base, 5*time.Second), &asked
 }
 
-func numbers(client *HTTPClient) (out []int, err error) {
-	err = client.EachIssuePage(context.Background(), "org", "repo", func(page []Issue) error {
-		for _, issue := range page {
-			out = append(out, issue.Number)
-		}
+// answerOf is an answer of one page, which leads to next unless that is "-".
+func answerOf(next string, nodes ...string) string {
+	return fmt.Sprintf(`{"data":{"repository":{"nameWithOwner":"Org/Repo","issues":{"pageInfo":{"hasNextPage":%t,"endCursor":%q},"nodes":[%s]}}}}`,
+		next != "-", next, strings.Join(nodes, ","))
+}
+
+func node(id string, number int, more string) string {
+	return fmt.Sprintf(`{"fullDatabaseId":%s,"number":%d,"title":"T","url":"https://github.com/Org/Repo/issues/%d","state":"CLOSED"%s}`, id, number, number, more)
+}
+
+func readAll(t *testing.T, client *HTTPClient) (repository string, issues []RepositoryIssue, err error) {
+	t.Helper()
+	err = client.EachIssuePage(t.Context(), "org", "repo", func(name string, page []RepositoryIssue) error {
+		repository = name
+		issues = append(issues, page...)
 		return nil
 	})
-	return out, err
+	return repository, issues, err
 }
 
 // spec: work-entities / Observed work has one entity for each thing
-func TestEachIssuePageReadsEveryPageWithoutPullRequests(t *testing.T) {
-	client, asked := pagedGitHub(t, []string{
-		`[{"id":9007199254740993,"number":1},{"id":2,"number":2,"pull_request":{}}]`, `[{"id":3,"number":3}]`, `[]`,
-	}, "")
-	got, err := numbers(client)
-	if err != nil || fmt.Sprint(got) != "[1 3]" {
-		t.Fatalf("issues = %v, %v; want [1 3]", got, err)
-	}
-	if want := "/repos/org/repo/issues?state=all&sort=created&direction=asc&per_page=100"; len(*asked) != 3 || (*asked)[0] != want {
-		t.Errorf("asked %q, want %q and two more pages", *asked, want)
-	}
-	var id int64
-	_ = client.EachIssuePage(t.Context(), "org", "repo", func(page []Issue) error { id = page[0].ID; return errors.New("stop") })
-	if id != 9007199254740993 {
-		t.Errorf("issue ID = %d: it must not go through a float", id)
-	}
+// spec: work-entities / An item has the parent and blockers that GitHub reports
+func TestEachIssuePageReadsEveryPageWithItsRelations(t *testing.T) {
+	client, asked := answersWith(t, "",
+		answerOf("c1", node(`"9007199254740993"`, 1, `,"parent":{"fullDatabaseId":"5","url":"u5"},"blockedBy":{"totalCount":2,"nodes":[{"fullDatabaseId":"6","url":"u6"},{"fullDatabaseId":"7","url":"u7"}]}`)),
+		answerOf("c2", node("null", 2, `,"parent":null,"blockedBy":{"totalCount":0,"nodes":[]}`)),
+		answerOf("-", node(`"3"`, 3, `,"blockedBy":{"totalCount":2,"nodes":[null,{"fullDatabaseId":"8","url":"u8"}]}`)),
+	)
+	repository, issues, err := readAll(t, client)
+	require.NoError(t, err)
+	require.Equal(t, "Org/Repo", repository)
+	at := func(n int) string { return fmt.Sprintf("https://github.com/Org/Repo/issues/%d", n) }
+	require.Equal(t, []RepositoryIssue{
+		{ID: 9007199254740993, Number: 1, Title: "T", URL: at(1), State: "closed", Parent: &IssueRef{5, "u5"}, Blocked: []IssueRef{{6, "u6"}, {7, "u7"}}},
+		{Number: 2, Title: "T", URL: at(2), State: "closed"},
+		{ID: 3, Number: 3, Title: "T", URL: at(3), State: "closed", Blocked: []IssueRef{{8, "u8"}}, BlockersMissing: true},
+	}, issues)
+	require.Equal(t, []string{
+		"POST /graphql org/repo start Bearer token", "POST /graphql org/repo c1 Bearer token", "POST /graphql org/repo c2 Bearer token",
+	}, *asked)
+
+	// A server of one's own, and a repository without issues, which still has a name.
+	client, asked = answersWith(t, "/api/v3", answerOf("-"))
+	repository, issues, err = readAll(t, client)
+	require.NoError(t, err)
+	require.Equal(t, "Org/Repo", repository)
+	require.Empty(t, issues)
+	require.Contains(t, (*asked)[0], "POST /api/graphql ")
 }
 
 // spec: work-entities / A failed observation is never shown as no work
 func TestEachIssuePageNeverEndsEarlyWithoutAnError(t *testing.T) {
-	big := `[{"id":1,"number":1,"body":"` + strings.Repeat("x", maxIssuePageSize) + `"}]`
+	one, good := node(`"1"`, 1, ""), answerOf("c1", node(`"1"`, 1, ""))
+	withError := strings.TrimSuffix(answerOf("-", node(`"2"`, 2, "")), "}") + `,"errors":[{"message":"Something went wrong"}]}`
 	for name, tc := range map[string]struct {
-		pages []string
-		link  string
-		want  string
-		read  string
+		answers []string
+		want    string
+		read    int
 	}{
-		"another host":   {[]string{`[{"number":1}]`}, "https://example.net/issues?page=2", "another host: example.net", "[1]"},
-		"another scheme": {[]string{`[{"number":1}]`}, "ftp://SELF", "another host", "[1]"},
-		"the same page":  {[]string{`[{"number":1}]`}, "SELF", "earlier page", "[1]"},
-		"cut short":      {[]string{`[{"number":1}]`, `[{"number":2}`}, "", "page 2", "[1]"},
-		"too long":       {[]string{big}, "", "page 1", "[]"},
+		"data and an error":      {[]string{good, withError}, "page 2: GitHub: Something went wrong", 1},
+		"no repository":          {[]string{`{"data":{"repository":null}}`}, "gave no repository", 0},
+		"an issue is left out":   {[]string{good, answerOf("-", "null")}, "left out an issue", 1},
+		"the same cursor":        {[]string{good, good}, "does not lead to a new page", 2},
+		"no cursor":              {[]string{answerOf("", one)}, "does not lead to a new page", 1},
+		"cut short":              {[]string{good, answerOf("-", one)[:90]}, "page 2: decode", 1},
+		"too long, but readable": {[]string{good, answerOf("-", one) + strings.Repeat(" ", maxIssuePage)}, "longer than", 1},
 	} {
 		t.Run(name, func(t *testing.T) {
-			client, asked := pagedGitHub(t, tc.pages, tc.link)
-			got, err := numbers(client)
-			if err == nil || !strings.Contains(err.Error(), tc.want) {
-				t.Errorf("error = %v, want one with %q", err, tc.want)
-			}
-			if fmt.Sprint(got) != tc.read {
-				t.Errorf("issues = %v, want %s", got, tc.read)
-			}
-			if len(*asked) > 2 {
-				t.Errorf("asked %q", *asked)
-			}
+			client, asked := answersWith(t, "", tc.answers...)
+			_, issues, err := readAll(t, client)
+			require.ErrorContains(t, err, tc.want)
+			require.Len(t, issues, tc.read)
+			require.LessOrEqual(t, len(*asked), 2)
 		})
 	}
-}
 
-// What github_read gives a model, and what its cursors hash, has no GitHub ID.
-//
-// spec: work-entities / Observed work has one entity for each thing
-func TestTheIssueIDStaysOutOfGithubRead(t *testing.T) {
-	encoded, err := json.Marshal(Issue{ID: 42, Number: 1})
-	if err != nil || strings.Contains(string(encoded), "42") {
-		t.Errorf("encoded issue %s, %v", encoded, err)
-	}
+	client, asked := answersWith(t, "", good)
+	stop := errors.New("stop")
+	require.ErrorIs(t, client.EachIssuePage(t.Context(), "org", "repo", func(string, []RepositoryIssue) error { return stop }), stop)
+	require.Len(t, *asked, 1)
+
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusForbidden)
+		_, _ = w.Write([]byte(`{"message":"API rate limit exceeded"}`))
+	}))
+	t.Cleanup(server.Close)
+	_, _, err := readAll(t, NewHTTPClient("token", server.URL, 0))
+	var refused *APIError
+	require.ErrorAs(t, err, &refused)
+	require.Equal(t, APIError{http.StatusForbidden, "API rate limit exceeded"}, *refused)
 }

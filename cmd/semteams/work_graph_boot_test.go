@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"io"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
@@ -59,6 +60,7 @@ func TestTheObservationEndsBeforeTheServices(t *testing.T) {
 	defer signal()
 	asked, ended := make(chan struct{}), make(chan struct{})
 	gitHub := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+		_, _ = io.Copy(io.Discard, r.Body) // the server notices that the client left only after this
 		close(asked)
 		<-r.Context().Done()
 		close(ended)

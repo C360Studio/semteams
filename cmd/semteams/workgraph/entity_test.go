@@ -1,6 +1,7 @@
 package workgraph
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 
@@ -12,17 +13,16 @@ import (
 
 var acme = authority{"acme", "dep1"}
 
-func issue(id int64, repository string, number int) githubread.Issue {
-	path := map[int]string{7: "7", 8: "8"}[number]
-	return githubread.Issue{
-		ID: id, Number: number, Title: "Motor driver", State: "open", HTMLURL: "https://github.com/" + repository + "/issues/" + path,
+func issue(id int64, repository string, number int) githubread.RepositoryIssue {
+	return githubread.RepositoryIssue{
+		ID: id, Number: number, Title: "Motor driver", State: "open", URL: fmt.Sprintf("https://github.com/%s/issues/%d", repository, number),
 	}
 }
 
 // spec: work-entities / Observed work has one entity for each thing
 func TestAnItemIsNamedByGitHubsOwnID(t *testing.T) {
 	project := []string{"acme.dep1.portfolio.work.project.control"}
-	get := func(i githubread.Issue) *Entity {
+	get := func(i githubread.RepositoryIssue) *Entity {
 		t.Helper()
 		e, err := acme.item(i, project)
 		require.NoError(t, err)
@@ -39,7 +39,7 @@ func TestAnItemIsNamedByGitHubsOwnID(t *testing.T) {
 	require.NotEqual(t, first.ID, get(issue(7449809490, "Org/Old", 7)).ID, "another issue at the same address")
 
 	elsewhere := issue(7449809489, "Org/Old", 7)
-	elsewhere.HTMLURL = "https://git.example.net/Org/Old/issues/7"
+	elsewhere.URL = "https://git.example.net/Org/Old/issues/7"
 	require.Equal(t, "acme.dep1.github.work.item.git-example-net-7449809489", get(elsewhere).ID)
 }
 
@@ -47,16 +47,22 @@ func TestAnItemIsNamedByGitHubsOwnID(t *testing.T) {
 func TestAnItemWithoutARequiredFieldIsRefused(t *testing.T) {
 	project := []string{"acme.dep1.portfolio.work.project.control"}
 	for name, tc := range map[string]struct {
-		damage   func(*githubread.Issue)
+		damage   func(*githubread.RepositoryIssue)
 		projects []string
 		want     string
 	}{
-		"no ID":           {func(i *githubread.Issue) { i.ID = 0 }, project, "no issue ID"},
-		"no title":        {func(i *githubread.Issue) { i.Title = " " }, project, "no title"},
-		"no address":      {func(i *githubread.Issue) { i.HTMLURL = "" }, project, "not the address of issue 7"},
-		"another address": {func(i *githubread.Issue) { i.Number = 8 }, project, "not the address of issue 8"},
-		"unknown state":   {func(i *githubread.Issue) { i.State = "locked" }, project, "neither open nor closed"},
-		"no project":      {func(*githubread.Issue) {}, nil, "part of nothing"},
+		"no ID":           {func(i *githubread.RepositoryIssue) { i.ID = 0 }, project, "no issue ID"},
+		"no title":        {func(i *githubread.RepositoryIssue) { i.Title = " " }, project, "no title"},
+		"no address":      {func(i *githubread.RepositoryIssue) { i.URL = "" }, project, "not the address of an issue"},
+		"another address": {func(i *githubread.RepositoryIssue) { i.Number = 8 }, project, "not the address of issue 8"},
+		"a parent without an ID": {func(i *githubread.RepositoryIssue) {
+			i.Parent = &githubread.IssueRef{URL: i.URL}
+		}, project, "parent: GitHub gave no issue ID"},
+		"a blocker without an address": {func(i *githubread.RepositoryIssue) {
+			i.Blocked = []githubread.IssueRef{{ID: 5}}
+		}, project, "blocker: "},
+		"unknown state": {func(i *githubread.RepositoryIssue) { i.State = "locked" }, project, "neither open nor closed"},
+		"no project":    {func(*githubread.RepositoryIssue) {}, nil, "part of nothing"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			i := issue(1, "org/repo", 7)
@@ -67,6 +73,19 @@ func TestAnItemWithoutARequiredFieldIsRefused(t *testing.T) {
 	}
 	require.ErrorContains(t, acme.portfolioEntity(typeProgram, "alpha", " ").Validate(), "no title")
 	require.ErrorContains(t, acme.portfolioEntity(typeProject, "alpha", "Alpha").Validate(), "part of nothing")
+}
+
+// The ID of a target comes from the target's own address, not the item's.
+//
+// spec: work-entities / An item has the parent and blockers that GitHub reports
+func TestAnItemNamesItsTargetsByTheirOwnID(t *testing.T) {
+	i := issue(1, "org/repo", 7)
+	i.Parent = &githubread.IssueRef{ID: 2, URL: "https://github.com/Other/Place/issues/3"}
+	i.Blocked = []githubread.IssueRef{{ID: 4, URL: "https://git.example.net/a/b/issues/5"}}
+	e, err := acme.item(i, []string{"acme.dep1.portfolio.work.project.control"})
+	require.NoError(t, err)
+	require.Equal(t, "acme.dep1.github.work.item.github-com-2", e.Parent)
+	require.Equal(t, []string{"acme.dep1.github.work.item.git-example-net-4"}, e.BlockedBy)
 }
 
 // spec: work-entities / Observed work has one entity for each thing
@@ -92,7 +111,7 @@ func TestWhatTheContractsAllow(t *testing.T) {
 	want := map[string][]string{
 		"semteams.work-program":    source,
 		"semteams.work-project":    append([]string{"work.relation.part-of"}, source...),
-		"semteams.work-item":       append([]string{"work.relation.part-of", "work.source.url", "work.item.state"}, source...),
+		"semteams.work-item":       append([]string{"work.relation.part-of", "work.relation.parent", "work.relation.blocked-by", "work.source.url", "work.item.state"}, source...),
 		"semteams.work-item-links": {"work.relation.part-of", "work.relation.parent", "work.relation.blocked-by"},
 	}
 	got := map[string][]string{}

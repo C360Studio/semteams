@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"slices"
+	"strings"
 	"sync"
 	"time"
 
@@ -39,7 +40,7 @@ type Status struct {
 // Issues reads every issue of a repository page by page. A nil error means that
 // every page was read.
 type Issues interface {
-	EachIssuePage(ctx context.Context, owner, repo string, visit func([]githubread.Issue) error) error
+	EachIssuePage(ctx context.Context, owner, name string, visit func(repository string, page []githubread.RepositoryIssue) error) error
 }
 
 // Config is what an Observer needs.
@@ -143,7 +144,7 @@ func (o *Observer) Stop(ctx context.Context) error {
 }
 
 // Pass reads and stores everything once: programs, projects, then issues, so
-// that a link's target comes before the link.
+// that what a project or an issue is part of comes first.
 func (o *Observer) Pass(ctx context.Context) {
 	o.finish(ctx, &o.portfolio, o.observePortfolio(ctx))
 	for i, r := range o.configured() {
@@ -197,20 +198,22 @@ func (o *Observer) observeRepository(ctx context.Context, r repository) outcome 
 	}
 	var done outcome
 	configured := portfolio.RepositoryKey(r.Owner, r.Name)
-	err := o.cfg.Issues.EachIssuePage(ctx, r.Owner, r.Name, func(page []githubread.Issue) error {
-		// GitHub redirects the old name of a renamed repository. Storing under it
-		// would let two entries for one repository overwrite each other's projects.
-		for _, issue := range page {
-			if _, name, err := issueAddress(issue); err == nil && name != configured {
-				return fmt.Errorf("the portfolio lists %s, and GitHub answers as %s: put the new name in the portfolio document", configured, name)
-			}
+	err := o.cfg.Issues.EachIssuePage(ctx, r.Owner, r.Name, func(current string, page []githubread.RepositoryIssue) error {
+		// GitHub also answers to the old name of a renamed repository. Storing under
+		// it would let two entries for one repository overwrite each other's projects.
+		if current = strings.ToLower(current); current != configured {
+			return fmt.Errorf("the portfolio lists %s, and GitHub answers as %s: put the new name in the portfolio document", configured, current)
 		}
 		for _, issue := range page {
 			if ctx.Err() != nil {
 				return ctx.Err()
 			}
 			e, err := o.ids.item(issue, r.projects)
-			o.store(ctx, &done, fmt.Sprintf("%s#%d", configured, issue.Number), e, err)
+			name := fmt.Sprintf("%s#%d", configured, issue.Number)
+			o.store(ctx, &done, name, e, err)
+			if issue.BlockersMissing {
+				done.problems = append(done.problems, fmt.Errorf("%s: GitHub did not list all its blockers", name))
+			}
 		}
 		return nil
 	})

@@ -49,11 +49,19 @@ type Entity struct {
 	Kind  string `json:"kind"` // github or portfolio
 	Title string `json:"title"`
 	// Key names the record in its source now. It is not the identity.
-	Key     string    `json:"key"`
-	URL     string    `json:"url,omitempty"`
-	State   string    `json:"state,omitempty"`
-	PartOf  []string  `json:"part_of,omitempty"`
-	WroteAt time.Time `json:"wrote_at"`
+	Key    string   `json:"key"`
+	URL    string   `json:"url,omitempty"`
+	State  string   `json:"state,omitempty"`
+	PartOf []string `json:"part_of,omitempty"`
+	// Parent and BlockedBy are the IDs of other items, which need not be stored:
+	// they can be outside the portfolio, or not read yet.
+	Parent    string    `json:"parent,omitempty"`
+	BlockedBy []string  `json:"blocked_by,omitempty"`
+	WroteAt   time.Time `json:"wrote_at"`
+
+	// blockersMissing keeps the observed blockers that are stored, because
+	// GitHub did not list all that it has.
+	blockersMissing bool
 }
 
 func messageType(entityType string) message.Type {
@@ -88,6 +96,10 @@ func (e *Entity) Triples() []message.Triple {
 	state(vocab.WorkItemState, e.State)
 	for _, parent := range e.PartOf {
 		state(vocab.WorkRelationPartOf, parent)
+	}
+	state(vocab.WorkRelationParent, e.Parent)
+	for _, blocker := range e.BlockedBy {
+		state(vocab.WorkRelationBlockedBy, blocker)
 	}
 	return out
 }
@@ -168,7 +180,8 @@ func Contracts() []projection.Contract {
 		contract(observedContract(typeProgram), typeProgram, observedGroup, source...),
 		contract(observedContract(typeProject), typeProject, observedGroup, with(vocab.WorkRelationPartOf)...),
 		contract(observedContract(typeItem), typeItem, observedGroup,
-			with(vocab.WorkSourceURL, vocab.WorkItemState, vocab.WorkRelationPartOf)...),
+			with(vocab.WorkSourceURL, vocab.WorkItemState, vocab.WorkRelationPartOf,
+				vocab.WorkRelationParent, vocab.WorkRelationBlockedBy)...),
 		contract(linksContract, typeItem, linksGroup, linkPredicates()...),
 	}
 }
@@ -202,35 +215,52 @@ func (a authority) portfolioID(entityType, id string) string {
 // item builds the entity of an issue that is part of projects. Its identity is
 // GitHub's own ID of the issue on that host, so a renamed repository keeps its
 // items, and another issue at an old address is another item.
-func (a authority) item(issue githubread.Issue, projects []string) (*Entity, error) {
-	if issue.ID <= 0 {
-		return nil, errors.New("GitHub gave no issue ID")
-	}
-	host, repository, err := issueAddress(issue)
+func (a authority) item(issue githubread.RepositoryIssue, projects []string) (*Entity, error) {
+	id, address, err := a.itemID(issue.ID, issue.URL)
 	if err != nil {
 		return nil, err
 	}
+	if address.number != strconv.Itoa(issue.Number) {
+		return nil, fmt.Errorf("address %q is not the address of issue %d", issue.URL, issue.Number)
+	}
 	e := &Entity{
-		ID: a.org + "." + a.platform + "." + kindGitHub + ".work." + typeItem + "." +
-			strings.ReplaceAll(host, ".", "-") + "-" + strconv.FormatInt(issue.ID, 10),
-		Type: typeItem, Kind: kindGitHub, Title: issue.Title,
-		Key: repository + "#" + strconv.Itoa(issue.Number), URL: issue.HTMLURL, State: issue.State, PartOf: projects,
+		ID: id, Type: typeItem, Kind: kindGitHub, Title: issue.Title, Key: address.repository + "#" + address.number,
+		URL: issue.URL, State: issue.State, PartOf: projects, blockersMissing: issue.BlockersMissing,
+	}
+	if issue.Parent != nil {
+		if e.Parent, _, err = a.itemID(issue.Parent.ID, issue.Parent.URL); err != nil {
+			return nil, fmt.Errorf("parent: %w", err)
+		}
+	}
+	for _, blocker := range issue.Blocked {
+		blockerID, _, err := a.itemID(blocker.ID, blocker.URL)
+		if err != nil {
+			return nil, fmt.Errorf("blocker: %w", err)
+		}
+		e.BlockedBy = append(e.BlockedBy, blockerID)
 	}
 	return e, e.Validate()
 }
 
+// issueAddress is the web address of an issue, with the names in lower case.
+type issueAddress struct{ host, repository, number string }
+
 var issuePath = regexp.MustCompile(`^/([^/]+/[^/]+)/issues/([0-9]+)$`)
 
-// issueAddress returns the host and the owner/name, in lower case, of the
-// issue's web address.
-func issueAddress(issue githubread.Issue) (host, repository string, err error) {
-	address, err := url.Parse(issue.HTMLURL)
+// itemID returns the entity ID of the issue with GitHub's ID id at address.
+func (a authority) itemID(id int64, address string) (string, issueAddress, error) {
+	if id <= 0 {
+		return "", issueAddress{}, errors.New("GitHub gave no issue ID")
+	}
+	parsed, err := url.Parse(address)
 	if err != nil {
-		return "", "", fmt.Errorf("address: %w", err)
+		return "", issueAddress{}, fmt.Errorf("address: %w", err)
 	}
-	match := issuePath.FindStringSubmatch(address.Path)
-	if address.Hostname() == "" || match == nil || match[2] != strconv.Itoa(issue.Number) {
-		return "", "", fmt.Errorf("address %q is not the address of issue %d", issue.HTMLURL, issue.Number)
+	match := issuePath.FindStringSubmatch(parsed.Path)
+	if parsed.Hostname() == "" || match == nil {
+		return "", issueAddress{}, fmt.Errorf("%q is not the address of an issue", address)
 	}
-	return strings.ToLower(address.Hostname()), strings.ToLower(match[1]), nil
+	at := issueAddress{strings.ToLower(parsed.Hostname()), strings.ToLower(match[1]), match[2]}
+	return a.org + "." + a.platform + "." + kindGitHub + ".work." + typeItem + "." +
+		strings.ReplaceAll(at.host, ".", "-") + "-" + strconv.FormatInt(id, 10), at, nil
 }

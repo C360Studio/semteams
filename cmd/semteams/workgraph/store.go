@@ -3,12 +3,15 @@ package workgraph
 import (
 	"context"
 	"errors"
+	"fmt"
 	"slices"
 
 	"github.com/c360studio/semengine/graph"
 	"github.com/c360studio/semengine/message"
 	"github.com/c360studio/semengine/pkg/projection"
 	"github.com/google/uuid"
+
+	"github.com/c360studio/semteams/cmd/semteams/vocab"
 )
 
 // maxAttempts bounds the retries of a write that met another write.
@@ -30,8 +33,14 @@ func failedAs(err error, kind projection.MutationErrorKind) bool {
 func put(ctx context.Context, g Graph, e *Entity) error {
 	var err error
 	for range maxAttempts {
-		err = restate(ctx, g, observedContract(e.Type), observedGroup, e.ID, e.source(), func([]message.Triple) []message.Triple {
-			return e.Triples()
+		err = restate(ctx, g, observedContract(e.Type), observedGroup, e.ID, e.source(), func(stored []message.Triple) []message.Triple {
+			want := e.Triples()
+			for _, s := range stored {
+				if e.blockersMissing && s.Predicate == vocab.WorkRelationBlockedBy && !slices.Contains(e.BlockedBy, fmt.Sprint(s.Object)) {
+					want = append(want, s)
+				}
+			}
+			return want
 		})
 		if !failedAs(err, projection.MutationNotFound) {
 			return err
