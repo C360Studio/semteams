@@ -56,8 +56,8 @@ portfolio, and at most one parent and one assignee. SemTeams SHALL NOT write to 
 
 Each stored change of any field SHALL add one `work.item.change` record in the same write, with the signed-in person, the time and each
 changed field: its old and new value, for a list what was added and removed, and for the description no text. No later save SHALL
-change or remove a record. A save that changes nothing SHALL add none. However many other edits are stored, a task SHALL have room
-for a status change.
+change or remove a record. A save that changes nothing SHALL add none. An open task SHALL always have room
+for one save that sets it to Done, by any permitted writer.
 
 #### Scenario: Status changes
 
@@ -90,6 +90,13 @@ for a status change.
 - **WHEN** a person sets its status to Done, and later to Todo and to Done again
 - **THEN** each is stored with its record, the task is closed, and every earlier record is still there
 - **AND** an edit of another field, alone or together with the status, is refused with that reason and stores nothing
+
+#### Scenario: The last reopen
+
+- **GIVEN** a closed task with long valid IDs, close to the size limit for status changes, and two writers, one with a short ID and one with the longest valid ID
+- **WHEN** the first reopens it and the second sets it to Done, again and again, until a reopen is refused
+- **THEN** after every accepted reopen, Done is stored with its record
+- **AND** the refused reopen gives the size as the reason, and the task is still closed with its history unchanged
 
 #### Scenario: Making room
 

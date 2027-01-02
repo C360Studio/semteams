@@ -59,10 +59,10 @@ Daily use without a second tool, and a stored form that later steps add to. Non-
 ### D3. Change history
 - **A (recommended): one statement on the task for each save of any field** (third ruling), in the same write as the new values. It is a JSON text: `at`, `by` (the
   person's entity ID) and `set`, a list of `field` with `from` and `to`, with `added` and `removed` for a list (projects, blockers), or alone for a description. The first
-  says `created`. So one more blocker costs one ID, however long the list is.
-- **Room for status.** Size is that of the encoded write. A create, or a save of anything but the status, is refused when the result is over 512 KiB, about 1,200 records.
-  A save of the status alone may go to 768 KiB, well below NATS's limit. Its record is small, so over 500 more fit, whatever filled the rest; then it is refused too.
-  A shorter description makes room again. The button to complete a task sends the status alone.
+  says `created`. So one more blocker costs one ID, however long the list is. **Room for status:** size is that of the encoded write. A create, or a save that changes
+  another field, also with the status, is refused over 512 KiB. A save of the status alone may use up to 768 KiB, below NATS's limit. One that leaves the task open is
+  accepted only if one later save to Done, with its record, still fits for any permitted writer (a person ID has at most 256 bytes, `SE/pkg/types/entity_id.go:13`), and else
+  refused before writing. How many fit depends on their encoded size. A shorter description makes room. The button to complete a task sends the status alone.
 - **B: an entity for each change.** No limit, but two writes: a failure between them loses a change or records a false one. **C: a separate bucket or stream.** The same
   gap, and near the journal that ADR-061 forbids. **D: status only.** The owner ruled against it. **Adopter seam:** the records say when a task was created or closed, and
   the export of #532 writes every statement, so it holds them.

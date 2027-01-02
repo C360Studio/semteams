@@ -22,8 +22,8 @@ Approving accepts the recommended option of each decision unless you name anothe
   step. Nothing can store a cost until agents are kept from reading costs, as you ruled for #490 (D2).
 - **Every save keeps a record of who changed what, and when,** as you ruled, with the old and new values. For a list it holds what was
   added and removed, and for a description only that it changed, not the old text. It is stored in the same write as the change (D3).
-- **Other edits can never block a status change.** A task that reaches a set size, after about 1,200 small edits, refuses them with that
-  reason. The space above it is for status changes only, over 500 more, so the task can still be completed (D3).
+- **An open task can always be completed.** A task that reaches a set size, after about 1,200 small edits, refuses other edits. The space
+  above it is for status changes only, and a task is not reopened unless it can still be set to Done afterwards (D3).
 - **Status is Todo, In Progress, Done or Cancelled; priority is Urgent, High, Medium or Low.** Done and Cancelled close a task. There
   is no delete: a task made by mistake is cancelled (D4).
 - **If someone else saved first, your save is refused.** You see their version, your text stays in the form, and you choose (D5).
