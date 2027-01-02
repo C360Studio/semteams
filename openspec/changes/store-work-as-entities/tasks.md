@@ -21,7 +21,7 @@ Each task writes its failing tests first, and `task mutate:check` reports `detec
 
 ## 3. Proxy and documents
 
-- [ ] 3.1 After #534 has merged, merge `main` and add `/work-graph/*` to the three Caddyfiles. Acceptance: the test that #534 adds still passes, a test fails when one of the three routes is removed, and a run on a real Caddy shows the path and the cookie reach the backend.
+- [x] 3.1 After #534 has merged, merge `main` and add `/work-graph/*` to the three Caddyfiles. Acceptance: the test that #534 adds still passes, a test fails when one of the three routes is removed, and a run on a real Caddy shows the path and the cookie reach the backend.
 - [x] 3.2 `docs/getting-started.md`: the two settings, what is copied and when, the state, how to look up an ID with the existing graph read, and how to make and remove a link with sign-in off and on. `configs/portfolio/README.md`: that the backend reads the document too, and what a renamed repository does.
 
 ## 4. Gates, review and archive
