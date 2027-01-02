@@ -230,6 +230,9 @@ Each role includes the one before it.
 | `write` | Also chat, start and cancel their own runs, and answer approvals. |
 | `admin` | Also everything else, such as `/admin/flows` and stored configuration. |
 
+Message logs, which the trace of a run shows, hold the text of prompts, answers and tool results from every run. With sign-in off,
+anyone who can open the page can read them.
+
 A role in `programs` covers that program in Work and nothing more. Runs, chat and the graph do not know which program they belong
 to, so they need a role on all programs. For a person without one:
 

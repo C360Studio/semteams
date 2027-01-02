@@ -91,6 +91,14 @@
 		reverse_proxy {$BACKEND_HOST:backend:8080}
 	}
 
+	# The message list, which the Trace view reads. It holds the text of prompts,
+	# answers and tool results. The backend gives it to people with the read role
+	# on all programs; with sign-in off, to anyone who can reach this port. The
+	# log's other paths can read any stored bucket, so they are not routed.
+	handle /message-logger/entries {
+		reverse_proxy {$BACKEND_HOST:backend:8080}
+	}
+
 	# Vite dev server
 	handle {
 		reverse_proxy {$UI_HOST:host.docker.internal:5173}
