@@ -262,6 +262,10 @@ Sign-in protects the page and port 8080. These have no sign-in, so nobody else m
 Port 8080 is plain HTTP, so let only the proxy reach it. A proxy of your own in front of Caddy can log the address of a sign-in
 reply, which holds a short-lived code: leave the query of `/auth/callback` out of its log, as the three Caddyfiles in `ui/` do.
 
+### Backups
+
+SemTeams keeps its work in NATS only. [Back up, restore and export](backup.md) says how to copy it and bring it back.
+
 ### Running a pack that needs a sandbox
 
 The **research** pack runs anywhere — `task dev:research` is enough.

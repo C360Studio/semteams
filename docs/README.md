@@ -15,6 +15,8 @@ NATS streams, payload registry) is documented in SemEngine. Anything
   [`architecture.md`](architecture.md) — the substrate-plus-overlays runtime in plain English
 - **new to SemTeams (how do I run it?)** →
   [`getting-started.md`](getting-started.md)
+- **backing up, restoring or exporting a deployment** →
+  [`backup.md`](backup.md)
 - **extending the product shell** →
   [`product-shell wiring record`](adr/029-product-shell-wiring.md)
   + [`../cmd/semteams/tools/README.md`](../cmd/semteams/tools/README.md)
