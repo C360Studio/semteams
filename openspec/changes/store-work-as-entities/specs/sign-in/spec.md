@@ -1,0 +1,50 @@
+## MODIFIED Requirements
+
+### Requirement: Every backend request has a verified person and role
+
+Every route on the backend's main port except `/health`, `/healthz`, `/readyz` and the sign-in routes SHALL need a session and a
+role on all programs: read for reading runs, the graph and the state of the work observation, write for chat, approvals, chain
+decisions and links between work entities, and admin for every route that is not listed. A role on a named program SHALL NOT count as a role on all programs. The server SHALL set the
+identity from the session and ignore one sent by the caller.
+
+#### Scenario: No session
+
+- **GIVEN** sign-in is on
+- **WHEN** a request without a valid session reaches any other route, including while services are starting
+- **THEN** the answer is 401 and the route does not run
+
+#### Scenario: A claimed name
+
+- **GIVEN** a signed-in person with the write role on all programs
+- **WHEN** they approve a tool call with another name in `X-User-Id` and in the request body
+- **THEN** the approval is recorded against the signed-in person
+
+#### Scenario: Too low a role
+
+- **GIVEN** a person with the read role on all programs, and a person with a role on one program only
+- **WHEN** the first sends a chat message and the second lists runs
+- **THEN** both answers are 403
+
+#### Scenario: A program with a confusing id
+
+- **GIVEN** a portfolio with a program whose id is `*`, and a person who is admin on that program only
+- **WHEN** they list runs, and open Work
+- **THEN** the first answer is 403, and Work shows that one program
+
+#### Scenario: A route nobody listed
+
+- **GIVEN** a backend route that is missing from the role table
+- **WHEN** a person with the write role on all programs calls it
+- **THEN** the answer is 403
+
+#### Scenario: A change sent from another site
+
+- **GIVEN** a signed-in person whose browser is on another site
+- **WHEN** that site sends a chat message to SemTeams
+- **THEN** it is refused
+
+#### Scenario: Linking work
+
+- **GIVEN** a person with the read role on all programs, a person with the write role on one program only, and a person with the write role on all programs
+- **WHEN** each sends the same link between two work entities, with another name in `X-User-Id`
+- **THEN** the first two answers are 403, and the third link is recorded against the signed-in person
