@@ -1,6 +1,7 @@
 # Back up, restore and export a deployment (#532)
 
 Approved-by:
+Judged-by: codex (gpt-6.3-astra, high) sha256:841dcc9feaf0
 
 Track: `design`: it adds spec Requirements. Closes #532 (PR #538), part of #492, and merges after #531. It changes no gate
 file (protocol § 2 *Gate files*), and `tasks.md` names none.
