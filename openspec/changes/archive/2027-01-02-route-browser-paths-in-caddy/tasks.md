@@ -22,6 +22,6 @@ No task touches a gate file.
 
 ## 5. Verify, review, archive
 
-- [ ] 5.1 `task validate` passes on a clean tree.
-- [ ] 5.2 A `svelte-reviewer` lane cross-agent review records `Verdict: APPROVE`.
-- [ ] 5.3 `openspec archive route-browser-paths-in-caddy` with the spec sync, in one documents-only commit.
+- [x] 5.1 `task validate` passes on a clean tree.
+- [x] 5.2 A `svelte-reviewer` lane cross-agent review records `Verdict: APPROVE`.
+- [x] 5.3 `openspec archive route-browser-paths-in-caddy` with the spec sync, in one documents-only commit.
