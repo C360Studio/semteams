@@ -239,8 +239,8 @@ func (s servicesWithObserver) StopAll(ctx context.Context) error {
 }
 
 // newWorkObserver composes the observation from the portfolio document and the
-// GitHub settings that github_read uses. It needs a token, because GitHub's
-// limit without one would leave nothing for github_read and the Work page.
+// GitHub settings that github_read uses. It reads no issues without a token,
+// because GitHub's GraphQL answers nobody without one.
 func newWorkObserver(platform types.PlatformMeta, graph workgraph.Graph, logger *slog.Logger) (*workgraph.Observer, error) {
 	cfg := workgraph.Config{
 		Org: platform.Org, Platform: platform.Platform, Graph: graph, Logger: logger,
