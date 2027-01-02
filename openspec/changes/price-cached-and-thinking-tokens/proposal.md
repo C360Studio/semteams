@@ -1,6 +1,7 @@
 # Make the recorded cost of a run match what the provider charges
 
 Approved-by:
+Judged-by: codex (gpt-6.3-astra, high) sha256:bc2da45490d2
 
 Track: `design`, for the new capability `model-cost`. Addresses #301 (PR #541), slices 1 and 2; the issue stays open. No gate file changes.
 
