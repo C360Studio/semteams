@@ -37,7 +37,7 @@ come from GitHub's stable ID of the issue and its host, and the other two from t
 #### Scenario: A repository that was renamed
 
 - **GIVEN** a portfolio that lists a repository under its old name
-- **WHEN** GitHub answers with issues whose address names another repository
+- **WHEN** GitHub answers with another repository's name
 - **THEN** no entity is added or changed, and the repository's state is `failed` with both names in the reason
 
 #### Scenario: The portfolio gets the new name
@@ -104,17 +104,61 @@ observation of other repositories.
 - **WHEN** the state is asked for
 - **THEN** the answer says that observation is off and names the setting, and not that there are no repositories
 
-#### Scenario: A next-page link to another host
+#### Scenario: An answer with an error in it
 
-- **GIVEN** a GitHub answer whose next-page link names another host
+- **GIVEN** a GitHub answer that holds issues and also an error
 - **WHEN** the repository is observed
-- **THEN** nothing is sent to that host, and the state is `partial`
+- **THEN** nothing from that answer is stored, no stored value or relation changes, and the state has GitHub's message
 
 #### Scenario: Stopping while observing
 
 - **GIVEN** an observation that waits for GitHub
 - **WHEN** SemTeams gets its stop signal
 - **THEN** the observation ends before the services stop, within the shutdown limit
+
+### Requirement: An item has the parent and blockers that GitHub reports
+
+An observed item SHALL have a `work.relation.parent` and `work.relation.blocked-by` statement, with the observation's source, for each
+parent and blocker that GitHub reports for its issue, in any repository. A target SHALL be named by its entity ID, stored or not. A
+relation SHALL be removed only after GitHub gave that issue's relations in full and without it.
+
+#### Scenario: A parent and blockers across repositories
+
+- **GIVEN** an issue with a parent in another repository of the portfolio and two blockers, one of them in its own repository
+- **WHEN** the portfolio is observed once
+- **THEN** the item points at the three stored items, whichever repository was read first
+
+#### Scenario: A target outside the portfolio
+
+- **GIVEN** an issue blocked by an issue of a repository that the portfolio does not list
+- **WHEN** it is observed
+- **THEN** the item is `blocked-by` the other issue's entity ID, and no entity is stored for that issue
+- **AND** when the portfolio lists that repository and it is observed, the same ID is a stored item
+
+#### Scenario: A relation that is removed on GitHub
+
+- **GIVEN** an item with a parent and two blockers from GitHub
+- **WHEN** the parent and one blocker are removed on GitHub and the repository is observed
+- **THEN** the item has the other blocker only
+
+#### Scenario: A read that fails part of the way
+
+- **GIVEN** stored items with relations from GitHub
+- **WHEN** the page that holds their issues fails
+- **THEN** their relations stay as they were
+
+#### Scenario: A list of blockers that is not whole
+
+- **GIVEN** an item with a stored blocker, and an answer that counts more blockers than it lists and does not list the stored one
+- **WHEN** it is observed
+- **THEN** the stored blocker stays, the listed ones are added, and the state is `partial` and names the issue
+
+#### Scenario: GitHub and a person state one relation
+
+- **GIVEN** a blocker that GitHub reports and that a person also linked
+- **WHEN** it is removed on GitHub and the repository is observed
+- **THEN** the person's statement stays, with its original time
+- **AND** when the person removes theirs instead, the observation's statement stays
 
 ### Requirement: A person can link two work entities
 
